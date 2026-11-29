@@ -47,7 +47,7 @@ type RecentlyViewedService struct {
 	Option *RecentlyViewedOptionService
 }
 
-// ListIssues returns a list of issues recently viewed by the authenticated user.
+// Issues returns a list of issues recently viewed by the authenticated user.
 //
 // This method supports options returned by methods in [RecentlyViewedOptionService],
 // such as:
@@ -56,8 +56,8 @@ type RecentlyViewedService struct {
 //   - [RecentlyViewedOptionService.WithOrder]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues
-func (s *RecentlyViewedService) ListIssues(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedIssue, error) {
-	v, err := s.base.ListIssues(ctx, toInnerOptions(opts)...)
+func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedIssue, error) {
+	v, err := s.base.Issues(ctx, toInnerOptions(opts)...)
 	return recentlyViewedIssuesFromModel(v), convertError(err)
 }
 
@@ -70,7 +70,7 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 	return issueFromModel(v), convertError(err)
 }
 
-// ListProjects returns a list of projects recently viewed by the authenticated user.
+// Projects returns a list of projects recently viewed by the authenticated user.
 //
 // This method supports options returned by methods in [RecentlyViewedOptionService],
 // such as:
@@ -79,12 +79,12 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 //   - [RecentlyViewedOptionService.WithOrder]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects
-func (s *RecentlyViewedService) ListProjects(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedProject, error) {
-	v, err := s.base.ListProjects(ctx, toInnerOptions(opts)...)
+func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedProject, error) {
+	v, err := s.base.Projects(ctx, toInnerOptions(opts)...)
 	return recentlyViewedProjectsFromModel(v), convertError(err)
 }
 
-// ListWikis returns a list of Wiki pages recently viewed by the authenticated user.
+// Wikis returns a list of Wiki pages recently viewed by the authenticated user.
 //
 // This method supports options returned by methods in [RecentlyViewedOptionService],
 // such as:
@@ -93,8 +93,8 @@ func (s *RecentlyViewedService) ListProjects(ctx context.Context, opts ...Reques
 //   - [RecentlyViewedOptionService.WithOrder]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis
-func (s *RecentlyViewedService) ListWikis(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedWiki, error) {
-	v, err := s.base.ListWikis(ctx, toInnerOptions(opts)...)
+func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedWiki, error) {
+	v, err := s.base.Wikis(ctx, toInnerOptions(opts)...)
 	return recentlyViewedWikisFromModel(v), convertError(err)
 }
 
