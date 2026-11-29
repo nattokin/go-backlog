@@ -249,7 +249,7 @@ func TestService_Count(t *testing.T) {
 	}
 }
 
-func TestService_TagList(t *testing.T) {
+func TestService_Tags(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -313,7 +313,7 @@ func TestService_TagList(t *testing.T) {
 			}
 
 			s := wiki.NewService(method)
-			tags, err := s.TagList(context.Background(), tc.projectIDOrKey)
+			tags, err := s.Tags(context.Background(), tc.projectIDOrKey)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Error(t, err)
