@@ -70,6 +70,7 @@ const (
 	ParamMin                               APIParamOptionType = "min"
 	ParamMinID                             APIParamOptionType = "minId"
 	ParamName                              APIParamOptionType = "name"
+	ParamNote                              APIParamOptionType = "note"
 	ParamNotifiedUserIDs                   APIParamOptionType = "notifiedUserId[]"
 	ParamOffset                            APIParamOptionType = "offset"
 	ParamOrder                             APIParamOptionType = "order"

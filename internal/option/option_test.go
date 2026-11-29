@@ -78,6 +78,7 @@ func TestAPIParamOptionType_Value(t *testing.T) {
 		option.ParamMin:                               "min",
 		option.ParamMinID:                             "minId",
 		option.ParamName:                              "name",
+		option.ParamNote:                              "note",
 		option.ParamNotifiedUserIDs:                   "notifiedUserId[]",
 		option.ParamOffset:                            "offset",
 		option.ParamOrder:                             "order",
