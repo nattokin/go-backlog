@@ -173,11 +173,6 @@ func (s *IssueOptionService) WithIDs(ids []int) RequestOption {
 	return &requestOption{opt: s.base.WithIDs(ids)}
 }
 
-// WithIssueSort sets the field to sort issue list results by.
-func (s *IssueOptionService) WithIssueSort(sort IssueSort) RequestOption {
-	return &requestOption{opt: s.base.WithIssueSort(string(sort))}
-}
-
 // WithIssueTypeID sets the issue type ID of the issue.
 func (s *IssueOptionService) WithIssueTypeID(id int) RequestOption {
 	return &requestOption{opt: s.base.WithIssueTypeID(id)}
@@ -259,6 +254,11 @@ func (s *IssueOptionService) WithResolutionIDs(ids []int) RequestOption {
 // WithSharedFile filters to include only issues with shared files.
 func (s *IssueOptionService) WithSharedFile(enabled bool) RequestOption {
 	return &requestOption{opt: s.base.WithSharedFile(enabled)}
+}
+
+// WithSort sets the field to sort issue list results by.
+func (s *IssueOptionService) WithSort(sort IssueSort) RequestOption {
+	return &requestOption{opt: s.base.WithIssueSort(string(sort))}
 }
 
 // WithStartDate sets the start date of the issue.
