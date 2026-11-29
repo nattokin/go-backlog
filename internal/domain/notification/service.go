@@ -70,8 +70,10 @@ func (s *Service) Count(ctx context.Context, opts ...*option.APIParamOption) (in
 	return decodeCount(resp)
 }
 
-// ResetUnreadCount resets the unread notification count of the authenticated user.
-// It returns the count in the response.
+// ResetUnreadCount marks all unread notifications of the authenticated user
+// as read in the notification list (sets alreadyRead to true), and returns
+// the number of notifications that were marked.
+// It does not change resourceAlreadyRead; use MarkAsRead for that.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/reset-unread-notification-count
 func (s *Service) ResetUnreadCount(ctx context.Context) (int, error) {
@@ -83,7 +85,8 @@ func (s *Service) ResetUnreadCount(ctx context.Context) (int, error) {
 	return decodeCount(resp)
 }
 
-// MarkAsRead marks the notification with the given ID as read.
+// MarkAsRead marks the target of the notification with the given ID as checked
+// (sets resourceAlreadyRead to true).
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification
 func (s *Service) MarkAsRead(ctx context.Context, id int) error {

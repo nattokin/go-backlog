@@ -50,8 +50,10 @@ func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) 
 	return v, convertError(err)
 }
 
-// ResetUnreadCount resets the unread notification count of the authenticated user.
-// It returns the count in the response.
+// ResetUnreadCount marks all unread notifications of the authenticated user
+// as read in the notification list (sets alreadyRead to true), and returns
+// the number of notifications that were marked.
+// It does not change resourceAlreadyRead; use [NotificationService.MarkAsRead] for that.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/reset-unread-notification-count
 func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error) {
@@ -59,7 +61,8 @@ func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error)
 	return v, convertError(err)
 }
 
-// MarkAsRead marks the notification with the given ID as read.
+// MarkAsRead marks the target of the notification with the given ID as checked
+// (sets resourceAlreadyRead to true).
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification
 func (s *NotificationService) MarkAsRead(ctx context.Context, id int) error {
@@ -76,8 +79,8 @@ type NotificationOptionService struct {
 	base *option.OptionService
 }
 
-// WithAlreadyRead counts only notifications that are read (true) or unread (false)
-// since the user last checked.
+// WithAlreadyRead filters notifications by whether they have been checked
+// in the notification list.
 func (s *NotificationOptionService) WithAlreadyRead(enabled bool) RequestOption {
 	return &requestOption{opt: s.base.WithAlreadyRead(enabled)}
 }
@@ -102,7 +105,9 @@ func (s *NotificationOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: s.base.WithOrder(string(order))}
 }
 
-// WithResourceAlreadyRead counts only notifications that are read (true) or unread (false).
+// WithResourceAlreadyRead filters notifications by whether their target has
+// been checked (see [NotificationService.MarkAsRead]).
+// When it is set, only notifications in projects the user participates in are counted.
 func (s *NotificationOptionService) WithResourceAlreadyRead(enabled bool) RequestOption {
 	return &requestOption{opt: s.base.WithResourceAlreadyRead(enabled)}
 }
