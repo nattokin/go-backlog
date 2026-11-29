@@ -18,10 +18,10 @@ type Service struct {
 	method *client.Method
 }
 
-// ListIssues returns a list of issues recently viewed by the authenticated user.
+// Issues returns a list of issues recently viewed by the authenticated user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues
-func (s *Service) ListIssues(ctx context.Context, opts ...*option.APIParamOption) ([]*model.RecentlyViewedIssue, error) {
+func (s *Service) Issues(ctx context.Context, opts ...*option.APIParamOption) ([]*model.RecentlyViewedIssue, error) {
 	query := url.Values{}
 	validOptionKeys := []option.APIParamOptionType{option.ParamCount, option.ParamOffset, option.ParamOrder}
 	if err := option.ApplyOptions(query, validOptionKeys, opts...); err != nil {
@@ -64,10 +64,10 @@ func (s *Service) AddIssue(ctx context.Context, issueIDOrKey string) (*model.Iss
 	return v, nil
 }
 
-// ListProjects returns a list of projects recently viewed by the authenticated user.
+// Projects returns a list of projects recently viewed by the authenticated user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects
-func (s *Service) ListProjects(ctx context.Context, opts ...*option.APIParamOption) ([]*model.RecentlyViewedProject, error) {
+func (s *Service) Projects(ctx context.Context, opts ...*option.APIParamOption) ([]*model.RecentlyViewedProject, error) {
 	query := url.Values{}
 	validOptionKeys := []option.APIParamOptionType{option.ParamCount, option.ParamOffset, option.ParamOrder}
 	if err := option.ApplyOptions(query, validOptionKeys, opts...); err != nil {
@@ -87,10 +87,10 @@ func (s *Service) ListProjects(ctx context.Context, opts ...*option.APIParamOpti
 	return v, nil
 }
 
-// ListWikis returns a list of Wiki pages recently viewed by the authenticated user.
+// Wikis returns a list of Wiki pages recently viewed by the authenticated user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis
-func (s *Service) ListWikis(ctx context.Context, opts ...*option.APIParamOption) ([]*model.RecentlyViewedWiki, error) {
+func (s *Service) Wikis(ctx context.Context, opts ...*option.APIParamOption) ([]*model.RecentlyViewedWiki, error) {
 	query := url.Values{}
 	validOptionKeys := []option.APIParamOptionType{option.ParamCount, option.ParamOffset, option.ParamOrder}
 	if err := option.ApplyOptions(query, validOptionKeys, opts...); err != nil {

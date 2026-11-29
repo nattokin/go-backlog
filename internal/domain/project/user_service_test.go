@@ -408,7 +408,7 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 	}
 }
 
-func TestProjectUserService_AdminList(t *testing.T) {
+func TestProjectUserService_Admins(t *testing.T) {
 	cases := map[string]struct {
 		projectKey string
 
@@ -444,7 +444,7 @@ func TestProjectUserService_AdminList(t *testing.T) {
 				method.Get = tc.mockGetFn
 			}
 			s := project.NewUserService(method)
-			users, err := s.AdminList(context.Background(), tc.projectKey)
+			users, err := s.Admins(context.Background(), tc.projectKey)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Error(t, err)

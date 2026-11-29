@@ -17,7 +17,7 @@ import (
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestService_ListIssues(t *testing.T) {
+func TestService_Issues(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -81,7 +81,7 @@ func TestService_ListIssues(t *testing.T) {
 			}
 
 			s := recentlyviewed.NewService(method)
-			got, err := s.ListIssues(context.Background(), tc.opts...)
+			got, err := s.Issues(context.Background(), tc.opts...)
 
 			if tc.wantErr {
 				assert.Error(t, err)
@@ -175,7 +175,7 @@ func TestService_AddIssue(t *testing.T) {
 	}
 }
 
-func TestService_ListProjects(t *testing.T) {
+func TestService_Projects(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -230,7 +230,7 @@ func TestService_ListProjects(t *testing.T) {
 			}
 
 			s := recentlyviewed.NewService(method)
-			got, err := s.ListProjects(context.Background(), tc.opts...)
+			got, err := s.Projects(context.Background(), tc.opts...)
 
 			if tc.wantErr {
 				assert.Error(t, err)
@@ -248,7 +248,7 @@ func TestService_ListProjects(t *testing.T) {
 	}
 }
 
-func TestService_ListWikis(t *testing.T) {
+func TestService_Wikis(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -303,7 +303,7 @@ func TestService_ListWikis(t *testing.T) {
 			}
 
 			s := recentlyviewed.NewService(method)
-			got, err := s.ListWikis(context.Background(), tc.opts...)
+			got, err := s.Wikis(context.Background(), tc.opts...)
 
 			if tc.wantErr {
 				assert.Error(t, err)
@@ -407,25 +407,25 @@ func TestService_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"ListIssues", func(t *testing.T, m *client.Method) {
+		{"Issues", func(t *testing.T, m *client.Method) {
 			m.Get = makeGetFn(t)
 			s := recentlyviewed.NewService(m)
-			s.ListIssues(ctx) //nolint:errcheck
+			s.Issues(ctx) //nolint:errcheck
 		}},
 		{"AddIssue", func(t *testing.T, m *client.Method) {
 			m.Post = makePostFn(t)
 			s := recentlyviewed.NewService(m)
 			s.AddIssue(ctx, "1") //nolint:errcheck
 		}},
-		{"ListProjects", func(t *testing.T, m *client.Method) {
+		{"Projects", func(t *testing.T, m *client.Method) {
 			m.Get = makeGetFn(t)
 			s := recentlyviewed.NewService(m)
-			s.ListProjects(ctx) //nolint:errcheck
+			s.Projects(ctx) //nolint:errcheck
 		}},
-		{"ListWikis", func(t *testing.T, m *client.Method) {
+		{"Wikis", func(t *testing.T, m *client.Method) {
 			m.Get = makeGetFn(t)
 			s := recentlyviewed.NewService(m)
-			s.ListWikis(ctx) //nolint:errcheck
+			s.Wikis(ctx) //nolint:errcheck
 		}},
 		{"AddWiki", func(t *testing.T, m *client.Method) {
 			m.Post = makePostFn(t)

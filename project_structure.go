@@ -151,11 +151,11 @@ func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string
 	return userFromModel(v), convertError(err)
 }
 
-// AdminList returns a list of all admin users in the project.
+// Admins returns a list of all admin users in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators
-func (s *ProjectUserService) AdminList(ctx context.Context, projectIDOrKey string) ([]*User, error) {
-	v, err := s.base.AdminList(ctx, projectIDOrKey)
+func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string) ([]*User, error) {
+	v, err := s.base.Admins(ctx, projectIDOrKey)
 	return usersFromModel(v), convertError(err)
 }
 

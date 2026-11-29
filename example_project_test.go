@@ -620,7 +620,7 @@ func ExampleProjectUserService_AddAdmin() {
 	// ID: 1, UserID: admin
 }
 
-func ExampleProjectUserService_AdminList() {
+func ExampleProjectUserService_Admins() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -630,7 +630,7 @@ func ExampleProjectUserService_AdminList() {
 		return
 	}
 
-	users, err := c.Project.User.AdminList(context.Background(), "TEST")
+	users, err := c.Project.User.Admins(context.Background(), "TEST")
 	if err != nil {
 		fmt.Println("error:", err)
 		return
