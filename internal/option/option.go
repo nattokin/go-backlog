@@ -20,7 +20,6 @@ const (
 	ParamAllEvent                          APIParamOptionType = "allEvent"
 	ParamAllowAddItem                      APIParamOptionType = "allowAddItem"
 	ParamAllowInput                        APIParamOptionType = "allowInput"
-	ParamAlreadyRead                       APIParamOptionType = "alreadyRead"
 	ParamApplicableIssueTypeIDs            APIParamOptionType = "applicableIssueTypes[]"
 	ParamArchived                          APIParamOptionType = "archived"
 	ParamAssigneeID                        APIParamOptionType = "assigneeId"

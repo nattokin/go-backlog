@@ -28,7 +28,6 @@ func TestAPIParamOptionType_Value(t *testing.T) {
 		option.ParamAllEvent:                          "allEvent",
 		option.ParamAllowAddItem:                      "allowAddItem",
 		option.ParamAllowInput:                        "allowInput",
-		option.ParamAlreadyRead:                       "alreadyRead",
 		option.ParamApplicableIssueTypeIDs:            "applicableIssueTypes[]",
 		option.ParamArchived:                          "archived",
 		option.ParamAssigneeID:                        "assigneeId",
