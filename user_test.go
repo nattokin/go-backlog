@@ -89,7 +89,7 @@ func TestUserService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"Add": {
+		"Create": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/users", req.URL.Path)
@@ -101,15 +101,15 @@ func TestUserService(t *testing.T) {
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.Add(ctx, "newuser", "password", "New User", "new@example.com", backlog.RoleAdministrator)
+				got, err := c.User.Create(ctx, "newuser", "password", "New User", "new@example.com", backlog.RoleAdministrator)
 				require.NoError(t, err)
 				assert.Equal(t, "admin", got.UserID)
 			},
 		},
-		"Add/error": {
+		"Create/error": {
 			doFunc: mock.NewUnauthorizedDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.Add(ctx, "newuser", "password", "New User", "new@example.com", backlog.RoleGuestReporter)
+				_, err := c.User.Create(ctx, "newuser", "password", "New User", "new@example.com", backlog.RoleGuestReporter)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))
