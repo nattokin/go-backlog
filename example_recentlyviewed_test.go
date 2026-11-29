@@ -7,7 +7,7 @@ import (
 	backlog "github.com/nattokin/go-backlog"
 )
 
-func ExampleRecentlyViewedService_ListIssues() {
+func ExampleRecentlyViewedService_Issues() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -17,7 +17,7 @@ func ExampleRecentlyViewedService_ListIssues() {
 		return
 	}
 
-	issues, err := c.RecentlyViewed.ListIssues(context.Background())
+	issues, err := c.RecentlyViewed.Issues(context.Background())
 	if err != nil {
 		fmt.Println("error:", err)
 		return
@@ -47,7 +47,7 @@ func ExampleRecentlyViewedService_AddIssue() {
 	// IssueKey: TEST-1
 }
 
-func ExampleRecentlyViewedService_ListProjects() {
+func ExampleRecentlyViewedService_Projects() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -57,7 +57,7 @@ func ExampleRecentlyViewedService_ListProjects() {
 		return
 	}
 
-	projects, err := c.RecentlyViewed.ListProjects(context.Background())
+	projects, err := c.RecentlyViewed.Projects(context.Background())
 	if err != nil {
 		fmt.Println("error:", err)
 		return
@@ -67,7 +67,7 @@ func ExampleRecentlyViewedService_ListProjects() {
 	// ProjectKey: TEST
 }
 
-func ExampleRecentlyViewedService_ListWikis() {
+func ExampleRecentlyViewedService_Wikis() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -77,7 +77,7 @@ func ExampleRecentlyViewedService_ListWikis() {
 		return
 	}
 
-	wikis, err := c.RecentlyViewed.ListWikis(context.Background())
+	wikis, err := c.RecentlyViewed.Wikis(context.Background())
 	if err != nil {
 		fmt.Println("error:", err)
 		return
