@@ -97,10 +97,10 @@ func (s *UserService) Add(ctx context.Context, projectIDOrKey string, userID int
 	return addUser(ctx, s.method, spath, userID)
 }
 
-// Delete removes a user from the project.
+// Remove removes a user from the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-user
-func (s *UserService) Delete(ctx context.Context, projectIDOrKey string, userID int) (*model.User, error) {
+func (s *UserService) Remove(ctx context.Context, projectIDOrKey string, userID int) (*model.User, error) {
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -148,10 +148,10 @@ func (s *UserService) Admins(ctx context.Context, projectIDOrKey string) ([]*mod
 	return getUserList(ctx, s.method, spath, nil)
 }
 
-// DeleteAdmin removes a user from the project administrators.
+// RemoveAdmin removes a user from the project administrators.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator
-func (s *UserService) DeleteAdmin(ctx context.Context, projectIDOrKey string, userID int) (*model.User, error) {
+func (s *UserService) RemoveAdmin(ctx context.Context, projectIDOrKey string, userID int) (*model.User, error) {
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
