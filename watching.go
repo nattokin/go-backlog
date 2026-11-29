@@ -62,7 +62,7 @@ func (s *WatchingService) One(ctx context.Context, watchingID int) (*Watching, e
 	return watchingFromModel(v), convertError(err)
 }
 
-// Create adds a watching for an issue.
+// Add adds a watching to an issue.
 // issueIDOrKey can be an issue ID or an issue key.
 //
 // This method supports options returned by methods in [WatchingOptionService],
@@ -70,8 +70,8 @@ func (s *WatchingService) One(ctx context.Context, watchingID int) (*Watching, e
 //   - [WatchingOptionService.WithNote]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-watching
-func (s *WatchingService) Create(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Watching, error) {
-	v, err := s.base.Create(ctx, issueIDOrKey, toInnerOptions(opts)...)
+func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Watching, error) {
+	v, err := s.base.Add(ctx, issueIDOrKey, toInnerOptions(opts)...)
 	return watchingFromModel(v), convertError(err)
 }
 

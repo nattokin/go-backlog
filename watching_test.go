@@ -129,7 +129,7 @@ func TestWatchingService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"Create": {
+		"Add": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/watchings", req.URL.Path)
@@ -143,24 +143,24 @@ func TestWatchingService(t *testing.T) {
 				return mock.NewCreatedResponse(fixture.Watching.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Watching.Create(ctx, "PRJ-1", c.Watching.Option.WithNote("Check before release"))
+				got, err := c.Watching.Add(ctx, "PRJ-1", c.Watching.Option.WithNote("Check before release"))
 				require.NoError(t, err)
 				assert.Equal(t, &fixture.Watching.Single, got)
 			},
 		},
-		"Create/invalid": {
+		"Add/invalid": {
 			doFunc: mock.NewUnexpectedDoFunc(t),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Watching.Create(ctx, "")
+				_, err := c.Watching.Add(ctx, "")
 				require.Error(t, err)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
 			},
 		},
-		"Create/error": {
+		"Add/error": {
 			doFunc: mock.NewNotFoundDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Watching.Create(ctx, "PRJ-1")
+				_, err := c.Watching.Add(ctx, "PRJ-1")
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))
