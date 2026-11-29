@@ -67,7 +67,7 @@ func ExampleUserService_Me() {
 	// ID: 1, UserID: admin
 }
 
-func ExampleUserService_Add() {
+func ExampleUserService_Create() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -77,7 +77,7 @@ func ExampleUserService_Add() {
 		return
 	}
 
-	user, err := c.User.Add(
+	user, err := c.User.Create(
 		context.Background(),
 		"admin",
 		"password",
