@@ -183,7 +183,7 @@ func ExampleRecentlyViewedOptionService() {
 		return
 	}
 
-	issues, err := c.RecentlyViewed.ListIssues(
+	issues, err := c.RecentlyViewed.Issues(
 		context.Background(),
 		c.RecentlyViewed.Option.WithCount(20),
 		c.RecentlyViewed.Option.WithOrder(backlog.OrderDesc),
