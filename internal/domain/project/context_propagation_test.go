@@ -202,10 +202,10 @@ func Test_contextPropagation(t *testing.T) {
 			s := project.NewUserService(m)
 			s.AddAdmin(ctx, "TEST", 1) //nolint:errcheck
 		}},
-		{"UserService.AdminList", func(t *testing.T, m *client.Method) {
+		{"UserService.Admins", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewUserService(m)
-			s.AdminList(ctx, "TEST") //nolint:errcheck
+			s.Admins(ctx, "TEST") //nolint:errcheck
 		}},
 		{"UserService.DeleteAdmin", func(t *testing.T, m *client.Method) {
 			m.Delete = makeMockFn(t)

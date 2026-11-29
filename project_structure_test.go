@@ -358,22 +358,22 @@ func TestProjectUserService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"AdminList": {
+		"Admins": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/administrators", req.URL.Path)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.User.AdminList(ctx, "TEST")
+				got, err := c.Project.User.Admins(ctx, "TEST")
 				require.NoError(t, err)
 				assert.Len(t, got, 4)
 			},
 		},
-		"AdminList/error": {
+		"Admins/error": {
 			doFunc: mock.NewNotFoundDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.User.AdminList(ctx, "TEST")
+				_, err := c.Project.User.Admins(ctx, "TEST")
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))
