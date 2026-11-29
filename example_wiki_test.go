@@ -27,7 +27,7 @@ func ExampleWikiService_List() {
 	// ID: 112, Name: test1
 }
 
-func ExampleWikiService_TagList() {
+func ExampleWikiService_Tags() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -37,7 +37,7 @@ func ExampleWikiService_TagList() {
 		return
 	}
 
-	tags, err := c.Wiki.TagList(context.Background(), "MYPROJECT")
+	tags, err := c.Wiki.Tags(context.Background(), "MYPROJECT")
 	if err != nil {
 		fmt.Println("error:", err)
 		return
