@@ -111,10 +111,10 @@ func (s *Service) One(ctx context.Context, watchingID int) (*model.Watching, err
 	return v, nil
 }
 
-// Create adds a watching for an issue.
+// Add adds a watching to an issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-watching
-func (s *Service) Create(ctx context.Context, issueIDOrKey string, opts ...*option.APIParamOption) (*model.Watching, error) {
+func (s *Service) Add(ctx context.Context, issueIDOrKey string, opts ...*option.APIParamOption) (*model.Watching, error) {
 	form := url.Values{}
 	validOptionKeys := []option.APIParamOptionType{option.ParamNote}
 

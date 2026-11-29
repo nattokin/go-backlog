@@ -70,7 +70,7 @@ func ExampleWatchingService_One() {
 	// ID: 1, Note: Check before release
 }
 
-func ExampleWatchingService_Create() {
+func ExampleWatchingService_Add() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -80,7 +80,7 @@ func ExampleWatchingService_Create() {
 		return
 	}
 
-	w, err := c.Watching.Create(
+	w, err := c.Watching.Add(
 		context.Background(),
 		"PRJ-1",
 		c.Watching.Option.WithNote("Check before release"),

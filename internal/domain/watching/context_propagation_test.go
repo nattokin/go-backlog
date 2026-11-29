@@ -44,10 +44,10 @@ func Test_contextPropagation(t *testing.T) {
 			s := watching.NewService(m)
 			s.One(ctx, 1) //nolint:errcheck
 		}},
-		{"Service.Create", func(t *testing.T, m *client.Method) {
+		{"Service.Add", func(t *testing.T, m *client.Method) {
 			m.Post = makeMockFn(t)
 			s := watching.NewService(m)
-			s.Create(ctx, "PRJ-1") //nolint:errcheck
+			s.Add(ctx, "PRJ-1") //nolint:errcheck
 		}},
 		{"Service.Update", func(t *testing.T, m *client.Method) {
 			m.Patch = makeMockFn(t)
