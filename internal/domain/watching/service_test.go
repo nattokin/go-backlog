@@ -387,7 +387,7 @@ func TestService_One(t *testing.T) {
 	}
 }
 
-func TestService_Create(t *testing.T) {
+func TestService_Add(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -478,7 +478,7 @@ func TestService_Create(t *testing.T) {
 				method.Post = tc.mockPostFn
 			}
 			s := watching.NewService(method)
-			got, err := s.Create(context.Background(), tc.issueIDOrKey, tc.opts...)
+			got, err := s.Add(context.Background(), tc.issueIDOrKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Error(t, err)
