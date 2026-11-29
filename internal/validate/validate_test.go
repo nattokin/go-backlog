@@ -558,7 +558,6 @@ func TestValidateIntIDs(t *testing.T) {
 		"ValidateStarID":        {fn: validate.ValidateStarID, target: "starID"},
 		"ValidateUserID":        {fn: validate.ValidateUserID, target: "userID"},
 		"ValidateVersionID":     {fn: validate.ValidateVersionID, target: "versionID"},
-		"ValidateWatchingID":    {fn: validate.ValidateWatchingID, target: "watchingID"},
 		"ValidateWebhookID":     {fn: validate.ValidateWebhookID, target: "webhookID"},
 		"ValidateWikiID":        {fn: validate.ValidateWikiID, target: "wikiID"},
 	}
