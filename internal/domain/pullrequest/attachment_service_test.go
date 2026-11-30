@@ -103,7 +103,7 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 	}
 }
 
-func TestPullRequestAttachmentService_Remove(t *testing.T) {
+func TestPullRequestAttachmentService_Delete(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey     string
 		repositoryIDOrName string
@@ -186,7 +186,7 @@ func TestPullRequestAttachmentService_Remove(t *testing.T) {
 			}
 			s := pullrequest.NewAttachmentService(method)
 
-			attachment, err := s.Remove(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
+			attachment, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
 
 			if tc.expectError {
 				assert.Error(t, err)

@@ -256,22 +256,22 @@ func TestWikiAttachmentService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"Remove": {
+		"Delete": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/attachments/8", req.URL.Path)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Wiki.Attachment.Remove(ctx, 34, 8)
+				got, err := c.Wiki.Attachment.Delete(ctx, 34, 8)
 				require.NoError(t, err)
 				assert.Equal(t, 8, got.ID)
 			},
 		},
-		"Remove/error": {
+		"Delete/error": {
 			doFunc: mock.NewNotFoundDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Wiki.Attachment.Remove(ctx, 34, 8)
+				_, err := c.Wiki.Attachment.Delete(ctx, 34, 8)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))

@@ -184,11 +184,11 @@ func (s *PullRequestAttachmentService) List(ctx context.Context, projectIDOrKey 
 	return attachmentsFromModel(v), convertError(err)
 }
 
-// Remove removes a file attached to the pull request.
+// Delete deletes a file attached to the pull request.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-pull-request-attachments
-func (s *PullRequestAttachmentService) Remove(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, attachmentID int) (*Attachment, error) {
-	v, err := s.base.Remove(ctx, projectIDOrKey, repositoryIDOrName, prNumber, attachmentID)
+func (s *PullRequestAttachmentService) Delete(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, attachmentID int) (*Attachment, error) {
+	v, err := s.base.Delete(ctx, projectIDOrKey, repositoryIDOrName, prNumber, attachmentID)
 	return attachmentFromModel(v), convertError(err)
 }
 
