@@ -45,9 +45,9 @@ func (s *OptionService) WithInitialShift(days int) *APIParamOption {
 }
 
 // WithInitialValueType sets `initialValueType` for Date type custom fields.
-// 1: Today, 2: Today + initialShift days, 3: Specified date.
+// The value must be at least 1.
 func (s *OptionService) WithInitialValueType(initialValueType int) *APIParamOption {
-	return intRangeOption(ParamInitialValueType, initialValueType, 1, 3)
+	return positiveIntOption(ParamInitialValueType, initialValueType)
 }
 
 // WithIssueID sets `issueId`.
@@ -89,12 +89,10 @@ func (s *OptionService) WithOffset(offset int) *APIParamOption {
 	}
 }
 
-// WithParentChild sets `parentChild`. Valid range: 0–10.
-// 0: All, 1: Not child, 2: Child or grandchild, 3: Standalone, 4: Has children,
-// 5: Grandchild only, 6: Child only, 7: Top level only, 8: Exclude grandchild,
-// 9: Exclude top level, 10: Leaf only.
+// WithParentChild sets `parentChild`.
+// The value must be at least 0.
 func (s *OptionService) WithParentChild(parentChild int) *APIParamOption {
-	return intRangeOption(ParamParentChild, parentChild, 0, 10)
+	return nonNegativeIntOption(ParamParentChild, parentChild)
 }
 
 // WithParentIssueID sets `parentIssueId`.
