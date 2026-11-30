@@ -211,7 +211,7 @@ func ExampleWikiAttachmentService_Download() {
 	// ContentType: image/png, FileName: A.png
 }
 
-func ExampleWikiAttachmentService_Remove() {
+func ExampleWikiAttachmentService_Delete() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -221,7 +221,7 @@ func ExampleWikiAttachmentService_Remove() {
 		return
 	}
 
-	attachment, err := c.Wiki.Attachment.Remove(context.Background(), 34, 8)
+	attachment, err := c.Wiki.Attachment.Delete(context.Background(), 34, 8)
 	if err != nil {
 		fmt.Println("error:", err)
 		return

@@ -30,8 +30,8 @@ func (s *Service) List(ctx context.Context, spath string) ([]*model.Attachment, 
 	return v, nil
 }
 
-// Remove deletes the attachment at spath and returns it.
-func (s *Service) Remove(ctx context.Context, spath string) (*model.Attachment, error) {
+// Delete deletes the attachment at spath and returns it.
+func (s *Service) Delete(ctx context.Context, spath string) (*model.Attachment, error) {
 	resp, err := s.method.Delete(ctx, spath, nil)
 	if err != nil {
 		return nil, err

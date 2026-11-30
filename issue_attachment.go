@@ -20,11 +20,11 @@ func (s *IssueAttachmentService) List(ctx context.Context, issueIDOrKey string) 
 	return attachmentsFromModel(v), convertError(err)
 }
 
-// Remove removes a file attached to the issue.
+// Delete deletes a file attached to the issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-attachment
-func (s *IssueAttachmentService) Remove(ctx context.Context, issueIDOrKey string, attachmentID int) (*Attachment, error) {
-	v, err := s.base.Remove(ctx, issueIDOrKey, attachmentID)
+func (s *IssueAttachmentService) Delete(ctx context.Context, issueIDOrKey string, attachmentID int) (*Attachment, error) {
+	v, err := s.base.Delete(ctx, issueIDOrKey, attachmentID)
 	return attachmentFromModel(v), convertError(err)
 }
 

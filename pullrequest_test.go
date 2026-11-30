@@ -303,22 +303,22 @@ func TestPullRequestAttachmentService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"Remove": {
+		"Delete": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/attachments/8", req.URL.Path)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.PullRequest.Attachment.Remove(ctx, "TEST", "repo", 1, 8)
+				got, err := c.PullRequest.Attachment.Delete(ctx, "TEST", "repo", 1, 8)
 				require.NoError(t, err)
 				assert.Equal(t, 8, got.ID)
 			},
 		},
-		"Remove/error": {
+		"Delete/error": {
 			doFunc: mock.NewNotFoundDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.PullRequest.Attachment.Remove(ctx, "TEST", "repo", 1, 8)
+				_, err := c.PullRequest.Attachment.Delete(ctx, "TEST", "repo", 1, 8)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))

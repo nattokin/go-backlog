@@ -214,7 +214,7 @@ func ExampleIssueAttachmentService_Download() {
 	// ContentType: image/png, FileName: A.png
 }
 
-func ExampleIssueAttachmentService_Remove() {
+func ExampleIssueAttachmentService_Delete() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -224,7 +224,7 @@ func ExampleIssueAttachmentService_Remove() {
 		return
 	}
 
-	attachment, err := c.Issue.Attachment.Remove(context.Background(), "TEST-1", 8)
+	attachment, err := c.Issue.Attachment.Delete(context.Background(), "TEST-1", 8)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
