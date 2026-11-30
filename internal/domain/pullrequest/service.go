@@ -69,7 +69,7 @@ func (s *Service) List(ctx context.Context, projectIDOrKey string, repoIDOrName 
 // All returns an iterator that lazily fetches all pull requests with automatic pagination.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-list
-func (s *Service) All(ctx context.Context, perPage int, projectIDOrKey string, repoIDOrName string, opts ...*option.APIParamOption) (iter.Seq2[*model.PullRequest, error], error) {
+func (s *Service) All(ctx context.Context, projectIDOrKey string, repoIDOrName string, perPage int, opts ...*option.APIParamOption) (iter.Seq2[*model.PullRequest, error], error) {
 	o := &option.OptionService{}
 
 	var ves validation.Errors

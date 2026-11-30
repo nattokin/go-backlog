@@ -252,7 +252,7 @@ func TestService_All(t *testing.T) {
 		}
 
 		s := pullrequest.NewService(method)
-		seq, err := s.All(ctx, 2, "PRJ", "repo1")
+		seq, err := s.All(ctx, "PRJ", "repo1", 2)
 		require.NoError(t, err)
 		var got []int
 		for pr, err := range seq {
@@ -281,7 +281,7 @@ func TestService_All(t *testing.T) {
 		}
 
 		s := pullrequest.NewService(method)
-		seq, err := s.All(ctx, 2, "PRJ", "repo1")
+		seq, err := s.All(ctx, "PRJ", "repo1", 2)
 		require.NoError(t, err)
 		var got []int
 		for pr, err := range seq {
@@ -303,7 +303,7 @@ func TestService_All(t *testing.T) {
 		}
 
 		s := pullrequest.NewService(method)
-		seq, err := s.All(ctx, 10, "PRJ", "repo1")
+		seq, err := s.All(ctx, "PRJ", "repo1", 10)
 		require.NoError(t, err)
 		for pr, err := range seq {
 			assert.Nil(t, pr)
@@ -316,7 +316,7 @@ func TestService_All(t *testing.T) {
 		t.Parallel()
 
 		s := pullrequest.NewService(mock.NewMethod(t))
-		_, err := s.All(ctx, 10, "", "repo1")
+		_, err := s.All(ctx, "", "repo1", 10)
 		require.Error(t, err)
 		var ves validation.Errors
 		assert.ErrorAs(t, err, &ves)
@@ -326,7 +326,7 @@ func TestService_All(t *testing.T) {
 		t.Parallel()
 
 		s := pullrequest.NewService(mock.NewMethod(t))
-		_, err := s.All(ctx, 10, "PRJ", "")
+		_, err := s.All(ctx, "PRJ", "", 10)
 		require.Error(t, err)
 		var ves validation.Errors
 		assert.ErrorAs(t, err, &ves)
@@ -336,7 +336,7 @@ func TestService_All(t *testing.T) {
 		t.Parallel()
 
 		s := pullrequest.NewService(mock.NewMethod(t))
-		_, err := s.All(ctx, 0, "PRJ", "repo1")
+		_, err := s.All(ctx, "PRJ", "repo1", 0)
 		require.Error(t, err)
 		var ves validation.Errors
 		assert.ErrorAs(t, err, &ves)
@@ -347,7 +347,7 @@ func TestService_All(t *testing.T) {
 
 		o := &option.OptionService{}
 		s := pullrequest.NewService(mock.NewMethod(t))
-		_, err := s.All(ctx, 0, "", "", o.WithStatusIDs([]int{0}))
+		_, err := s.All(ctx, "", "", 0, o.WithStatusIDs([]int{0}))
 		require.Error(t, err)
 		var ves validation.Errors
 		require.ErrorAs(t, err, &ves)
@@ -358,7 +358,7 @@ func TestService_All(t *testing.T) {
 		t.Parallel()
 
 		s := pullrequest.NewService(mock.NewMethod(t))
-		_, err := s.All(ctx, 10, "PRJ", "repo1", mock.NewInvalidTypeOption())
+		_, err := s.All(ctx, "PRJ", "repo1", 10, mock.NewInvalidTypeOption())
 		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
@@ -369,7 +369,7 @@ func TestService_All(t *testing.T) {
 
 		o := &option.OptionService{}
 		s := pullrequest.NewService(mock.NewMethod(t))
-		_, err := s.All(ctx, 10, "PRJ", "repo1", o.WithOffset(5))
+		_, err := s.All(ctx, "PRJ", "repo1", 10, o.WithOffset(5))
 		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
@@ -380,7 +380,7 @@ func TestService_All(t *testing.T) {
 
 		o := &option.OptionService{}
 		s := pullrequest.NewService(mock.NewMethod(t))
-		_, err := s.All(ctx, 10, "PRJ", "repo1", o.WithCount(50))
+		_, err := s.All(ctx, "PRJ", "repo1", 10, o.WithCount(50))
 		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
