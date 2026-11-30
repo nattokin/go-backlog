@@ -76,7 +76,7 @@ func TestPullRequestService(t *testing.T) {
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				seq, err := c.PullRequest.All(ctx, 100, "TEST", "repo")
+				seq, err := c.PullRequest.All(ctx, "TEST", "repo", 100)
 				require.NoError(t, err)
 				var got []*backlog.PullRequest
 				for pr, err := range seq {
@@ -95,7 +95,7 @@ func TestPullRequestService(t *testing.T) {
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				seq, err := c.PullRequest.All(ctx, 100, "TEST", "repo")
+				seq, err := c.PullRequest.All(ctx, "TEST", "repo", 100)
 				require.NoError(t, err)
 				var got []*backlog.PullRequest
 				for pr, err := range seq {
@@ -109,7 +109,7 @@ func TestPullRequestService(t *testing.T) {
 		},
 		"All/error": {
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.PullRequest.All(ctx, 0, "TEST", "repo")
+				_, err := c.PullRequest.All(ctx, "TEST", "repo", 0)
 				require.Error(t, err)
 				var target *backlog.ValidationError
 				assert.True(t, errors.As(err, &target))
