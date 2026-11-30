@@ -37,7 +37,7 @@ func ExamplePullRequestService_All() {
 		return
 	}
 
-	seq, err := c.PullRequest.All(context.Background(), 100, "TEST", "myrepo")
+	seq, err := c.PullRequest.All(context.Background(), "TEST", "myrepo", 100)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
