@@ -309,7 +309,7 @@ func TestProjectUserService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"Delete": {
+		"Remove": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/users", req.URL.Path)
@@ -321,15 +321,15 @@ func TestProjectUserService(t *testing.T) {
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.User.Delete(ctx, "TEST", 1)
+				got, err := c.Project.User.Remove(ctx, "TEST", 1)
 				require.NoError(t, err)
 				assert.Equal(t, "admin", got.UserID)
 			},
 		},
-		"Delete/error": {
+		"Remove/error": {
 			doFunc: mock.NewNotFoundDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.User.Delete(ctx, "TEST", 1)
+				_, err := c.Project.User.Remove(ctx, "TEST", 1)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))
@@ -358,28 +358,28 @@ func TestProjectUserService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"AdminList": {
+		"Admins": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/administrators", req.URL.Path)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.User.AdminList(ctx, "TEST")
+				got, err := c.Project.User.Admins(ctx, "TEST")
 				require.NoError(t, err)
 				assert.Len(t, got, 4)
 			},
 		},
-		"AdminList/error": {
+		"Admins/error": {
 			doFunc: mock.NewNotFoundDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.User.AdminList(ctx, "TEST")
+				_, err := c.Project.User.Admins(ctx, "TEST")
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"DeleteAdmin": {
+		"RemoveAdmin": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/administrators", req.URL.Path)
@@ -391,15 +391,15 @@ func TestProjectUserService(t *testing.T) {
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.User.DeleteAdmin(ctx, "TEST", 1)
+				got, err := c.Project.User.RemoveAdmin(ctx, "TEST", 1)
 				require.NoError(t, err)
 				assert.Equal(t, "admin", got.UserID)
 			},
 		},
-		"DeleteAdmin/error": {
+		"RemoveAdmin/error": {
 			doFunc: mock.NewNotFoundDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.User.DeleteAdmin(ctx, "TEST", 1)
+				_, err := c.Project.User.RemoveAdmin(ctx, "TEST", 1)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))

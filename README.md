@@ -89,6 +89,17 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 - [Link Shared Files to Issue](https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-issue) - Links shared files to an issue.
 - [Remove Link to Shared File from Issue](https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-issue) - Removes a shared file link from an issue.
 
+### Client.[Notification](https://pkg.go.dev/github.com/nattokin/go-backlog#NotificationService)
+
+- [Get Notification](https://developer.nulab.com/docs/backlog/api/2/get-notification/) - Returns a list of notifications for the authenticated user.
+- [Count Notification](https://developer.nulab.com/docs/backlog/api/2/count-notification/) - Returns the number of notifications for the authenticated user.
+- [Reset Unread Notification Count](https://developer.nulab.com/docs/backlog/api/2/reset-unread-notification-count/) - Resets the unread notification count.
+- [Read Notification](https://developer.nulab.com/docs/backlog/api/2/read-notification/) - Marks a notification as read.
+
+### Client.[Priority](https://pkg.go.dev/github.com/nattokin/go-backlog#PriorityService)
+
+- [Get Priority List](https://developer.nulab.com/docs/backlog/api/2/get-priority-list/) - Returns a list of priorities.
+
 ### Client.[Project](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectService)
 
 - [Get Project List](https://developer.nulab.com/docs/backlog/api/2/get-project-list) - Returns a list of projects.
@@ -198,6 +209,10 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 - [Get List of Git Repositories](https://developer.nulab.com/docs/backlog/api/2/get-list-of-git-repositories/) - Returns a list of Git repositories in a project.
 - [Get Git Repository](https://developer.nulab.com/docs/backlog/api/2/get-git-repository/) - Returns information about a specific Git repository.
 
+### Client.[Resolution](https://pkg.go.dev/github.com/nattokin/go-backlog#ResolutionService)
+
+- [Get Resolution List](https://developer.nulab.com/docs/backlog/api/2/get-resolution-list/) - Returns a list of resolutions.
+
 ### Client.[Space](https://pkg.go.dev/github.com/nattokin/go-backlog#SpaceService)
 
 - [Get Space](https://developer.nulab.com/docs/backlog/api/2/get-space) - Returns information about your space.
@@ -235,6 +250,16 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 - [Get Received Star List](https://developer.nulab.com/docs/backlog/api/2/get-received-star-list) - Returns a list of stars received by a user.
 - [Count User Received Stars](https://developer.nulab.com/docs/backlog/api/2/count-user-received-stars) - Returns the number of stars received by a user.
+
+### Client.[Watching](https://pkg.go.dev/github.com/nattokin/go-backlog#WatchingService)
+
+- [Get Watching List](https://developer.nulab.com/docs/backlog/api/2/get-watching-list/) - Returns a list of watchings for a user.
+- [Count Watching](https://developer.nulab.com/docs/backlog/api/2/count-watching/) - Returns the number of watchings for a user.
+- [Get Watching](https://developer.nulab.com/docs/backlog/api/2/get-watching/) - Returns information about a specific watching.
+- [Add Watching](https://developer.nulab.com/docs/backlog/api/2/add-watching/) - Adds a watching.
+- [Update Watching](https://developer.nulab.com/docs/backlog/api/2/update-watching/) - Updates a watching.
+- [Delete Watching](https://developer.nulab.com/docs/backlog/api/2/delete-watching/) - Deletes a watching.
+- [Mark Watching as Read](https://developer.nulab.com/docs/backlog/api/2/mark-watching-as-read/) - Marks a watching as read.
 
 ### Client.[Wiki](https://pkg.go.dev/github.com/nattokin/go-backlog#WikiService)
 

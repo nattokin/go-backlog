@@ -18,7 +18,7 @@ import (
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-func TestUserService_Add(t *testing.T) {
+func TestUserService_Create(t *testing.T) {
 	cases := map[string]struct {
 		userID      string
 		password    string
@@ -159,7 +159,7 @@ func TestUserService_Add(t *testing.T) {
 				method.Post = tc.mockPostFn
 			}
 			s := user.NewService(method)
-			got, err := s.Add(context.Background(), tc.userID, tc.password, tc.name, tc.mailAddress, tc.roleType)
+			got, err := s.Create(context.Background(), tc.userID, tc.password, tc.name, tc.mailAddress, tc.roleType)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Error(t, err)

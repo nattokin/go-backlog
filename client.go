@@ -33,6 +33,10 @@ type Client struct {
 
 	// Issue provides access to issue-related API endpoints.
 	Issue *IssueService
+	// Notification provides access to notification-related API endpoints.
+	Notification *NotificationService
+	// Priority provides access to priority-related API endpoints.
+	Priority *PriorityService
 	// Project provides access to project-related API endpoints.
 	Project *ProjectService
 	// PullRequest provides access to pull request-related API endpoints.
@@ -41,12 +45,16 @@ type Client struct {
 	RecentlyViewed *RecentlyViewedService
 	// Repository provides access to Git repository endpoints.
 	Repository *RepositoryService
+	// Resolution provides access to resolution-related API endpoints.
+	Resolution *ResolutionService
 	// Space provides access to space-related API endpoints.
 	Space *SpaceService
 	// Star provides access to star-related API endpoints.
 	Star *StarService
 	// User provides access to user-related API endpoints.
 	User *UserService
+	// Watching provides access to watching-related API endpoints.
+	Watching *WatchingService
 	// Wiki provides access to wiki-related API endpoints.
 	Wiki *WikiService
 }
@@ -134,6 +142,10 @@ func initServices(c *Client) {
 
 	c.Issue = newIssueService(c.httpClient.Method, baseOptionService)
 
+	c.Notification = newNotificationService(c.httpClient.Method, baseOptionService)
+
+	c.Priority = newPriorityService(c.httpClient.Method)
+
 	c.Project = newProjectService(c.httpClient.Method, baseOptionService)
 
 	c.PullRequest = newPullRequestService(c.httpClient.Method, baseOptionService)
@@ -142,11 +154,15 @@ func initServices(c *Client) {
 
 	c.Repository = newRepositoryService(c.httpClient.Method)
 
+	c.Resolution = newResolutionService(c.httpClient.Method)
+
 	c.Space = newSpaceService(c.httpClient.Method, baseOptionService)
 
 	c.Star = newStarService(c.httpClient.Method, baseOptionService)
 
 	c.User = newUserService(c.httpClient.Method, baseOptionService)
+
+	c.Watching = newWatchingService(c.httpClient.Method, baseOptionService)
 
 	c.Wiki = newWikiService(c.httpClient.Method, baseOptionService)
 }

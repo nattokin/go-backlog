@@ -135,11 +135,12 @@ func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, use
 	return userFromModel(v), convertError(err)
 }
 
-// Delete deletes a user from the project.
+// Remove removes a user from the project.
+// The user itself is not deleted from the space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-user
-func (s *ProjectUserService) Delete(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
-	v, err := s.base.Delete(ctx, projectIDOrKey, userID)
+func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
+	v, err := s.base.Remove(ctx, projectIDOrKey, userID)
 	return userFromModel(v), convertError(err)
 }
 
@@ -151,19 +152,19 @@ func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string
 	return userFromModel(v), convertError(err)
 }
 
-// AdminList returns a list of all admin users in the project.
+// Admins returns a list of all admin users in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators
-func (s *ProjectUserService) AdminList(ctx context.Context, projectIDOrKey string) ([]*User, error) {
-	v, err := s.base.AdminList(ctx, projectIDOrKey)
+func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string) ([]*User, error) {
+	v, err := s.base.Admins(ctx, projectIDOrKey)
 	return usersFromModel(v), convertError(err)
 }
 
-// DeleteAdmin removes an admin user from the project.
+// RemoveAdmin removes the project administrator role from a user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator
-func (s *ProjectUserService) DeleteAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
-	v, err := s.base.DeleteAdmin(ctx, projectIDOrKey, userID)
+func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
+	v, err := s.base.RemoveAdmin(ctx, projectIDOrKey, userID)
 	return userFromModel(v), convertError(err)
 }
 
