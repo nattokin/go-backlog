@@ -281,7 +281,7 @@ func TestProjectCustomFieldService_Create_readBack(t *testing.T) {
 			fieldType: backlog.CustomFieldTypeDate,
 			opts: func(o *backlog.ProjectCustomFieldOptionService) []backlog.RequestOption {
 				return []backlog.RequestOption{
-					o.WithMinDate("2024-01-15"), o.WithMaxDate("2024-12-31"), o.WithInitialValueType(2), o.WithInitialShift(7),
+					o.WithMinDate("2024-01-15"), o.WithMaxDate("2024-12-31"), o.WithInitialValueType(backlog.CustomFieldInitialValueShift), o.WithInitialShift(7),
 				}
 			},
 			wantForm: map[string]string{"min": "2024-01-15", "max": "2024-12-31", "initialValueType": "2", "initialShift": "7"},
@@ -715,7 +715,7 @@ func TestProjectCustomFieldOptionService(t *testing.T) {
 			wantKey: option.ParamUnit.Value(),
 		},
 		"WithInitialValueType": {
-			option:  s.WithInitialValueType(1),
+			option:  s.WithInitialValueType(backlog.CustomFieldInitialValueToday),
 			wantKey: option.ParamInitialValueType.Value(),
 		},
 		"WithInitialDate": {
