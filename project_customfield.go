@@ -232,19 +232,18 @@ func (s *ProjectCustomFieldOptionService) WithUnit(unit string) RequestOption {
 }
 
 // WithInitialValueType sets the initial value type for a date type custom field.
-// 1: today, 2: today+N days, 3: specified date.
-func (s *ProjectCustomFieldOptionService) WithInitialValueType(initialValueType int) RequestOption {
-	return &requestOption{opt: s.base.WithInitialValueType(initialValueType)}
+func (s *ProjectCustomFieldOptionService) WithInitialValueType(initialValueType CustomFieldInitialValueType) RequestOption {
+	return &requestOption{opt: s.base.WithInitialValueType(int(initialValueType))}
 }
 
 // WithInitialDate sets the initial date ("yyyy-MM-dd") for a date type custom field
-// when InitialValueType is 3.
+// when the initial value type is [CustomFieldInitialValueDate].
 func (s *ProjectCustomFieldOptionService) WithInitialDate(date string) RequestOption {
 	return &requestOption{opt: s.base.WithInitialDate(date)}
 }
 
 // WithInitialShift sets the number of days to shift from today for a date type custom field
-// when InitialValueType is 2.
+// when the initial value type is [CustomFieldInitialValueShift].
 func (s *ProjectCustomFieldOptionService) WithInitialShift(days int) RequestOption {
 	return &requestOption{opt: s.base.WithInitialShift(days)}
 }
