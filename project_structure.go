@@ -160,7 +160,7 @@ func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string) 
 	return usersFromModel(v), convertError(err)
 }
 
-// RemoveAdmin removes an admin user from the project.
+// RemoveAdmin removes the project administrator role from a user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator
 func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
