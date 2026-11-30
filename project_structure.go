@@ -136,6 +136,7 @@ func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, use
 }
 
 // Remove removes a user from the project.
+// The user itself is not deleted from the space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-user
 func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
