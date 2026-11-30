@@ -73,10 +73,10 @@ func (s *Service) Me(ctx context.Context) (*model.User, error) {
 	return getUser(ctx, s.method, "users/myself")
 }
 
-// Add adds a new user to the space.
+// Create creates a new user in the space.
 //
 // This endpoint is not listed in the Backlog API documentation.
-func (s *Service) Add(ctx context.Context, userID, password, name, mailAddress string, roleType int) (*model.User, error) {
+func (s *Service) Create(ctx context.Context, userID, password, name, mailAddress string, roleType int) (*model.User, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
 	validTypes := []option.APIParamOptionType{option.ParamPassword, option.ParamName, option.ParamMailAddress, option.ParamRoleType}

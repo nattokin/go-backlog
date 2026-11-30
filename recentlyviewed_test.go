@@ -25,14 +25,14 @@ func TestRecentlyViewedService(t *testing.T) {
 		doFunc func(req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
-		"ListIssues": {
+		"Issues": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedIssues", req.URL.Path)
 				return mock.NewResponse(fixture.RecentlyViewed.IssueListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.RecentlyViewed.ListIssues(ctx)
+				got, err := c.RecentlyViewed.Issues(ctx)
 				require.NoError(t, err)
 				require.Len(t, got, 2)
 				require.NotNil(t, got[0].Issue)
@@ -44,7 +44,7 @@ func TestRecentlyViewedService(t *testing.T) {
 				assert.Equal(t, "TEST-2", got[1].Issue.IssueKey)
 			},
 		},
-		"ListIssues/with-options": {
+		"Issues/with-options": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				q := req.URL.Query()
 				assert.Equal(t, "5", q.Get("count"))
@@ -54,7 +54,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				o := c.RecentlyViewed.Option
-				got, err := c.RecentlyViewed.ListIssues(ctx,
+				got, err := c.RecentlyViewed.Issues(ctx,
 					o.WithCount(5),
 					o.WithOffset(10),
 					o.WithOrder(backlog.OrderAsc),
@@ -63,10 +63,10 @@ func TestRecentlyViewedService(t *testing.T) {
 				assert.Len(t, got, 2)
 			},
 		},
-		"ListIssues/error": {
+		"Issues/error": {
 			doFunc: mock.NewUnauthorizedDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.RecentlyViewed.ListIssues(ctx)
+				_, err := c.RecentlyViewed.Issues(ctx)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))
@@ -126,14 +126,14 @@ func TestRecentlyViewedService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"ListProjects": {
+		"Projects": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedProjects", req.URL.Path)
 				return mock.NewResponse(fixture.RecentlyViewed.ProjectListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.RecentlyViewed.ListProjects(ctx)
+				got, err := c.RecentlyViewed.Projects(ctx)
 				require.NoError(t, err)
 				require.Len(t, got, 2)
 				require.NotNil(t, got[0].Project)
@@ -145,23 +145,23 @@ func TestRecentlyViewedService(t *testing.T) {
 				assert.Equal(t, "DEMO", got[1].Project.ProjectKey)
 			},
 		},
-		"ListProjects/error": {
+		"Projects/error": {
 			doFunc: mock.NewUnauthorizedDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.RecentlyViewed.ListProjects(ctx)
+				_, err := c.RecentlyViewed.Projects(ctx)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"ListWikis": {
+		"Wikis": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedWikis", req.URL.Path)
 				return mock.NewResponse(fixture.RecentlyViewed.WikiListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.RecentlyViewed.ListWikis(ctx)
+				got, err := c.RecentlyViewed.Wikis(ctx)
 				require.NoError(t, err)
 				require.Len(t, got, 2)
 				require.NotNil(t, got[0].Page)
@@ -172,10 +172,10 @@ func TestRecentlyViewedService(t *testing.T) {
 				assert.Equal(t, "Guide", got[1].Page.Name)
 			},
 		},
-		"ListWikis/error": {
+		"Wikis/error": {
 			doFunc: mock.NewUnauthorizedDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.RecentlyViewed.ListWikis(ctx)
+				_, err := c.RecentlyViewed.Wikis(ctx)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))

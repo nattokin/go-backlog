@@ -75,6 +75,15 @@ var exampleRoutes = map[string]respondFunc{
 	"POST /issues/TEST-1/sharedFiles":          jsonBody(fixture.SharedFile.ListJSON),
 	"DELETE /issues/TEST-1/sharedFiles/454403": jsonBody(fixture.SharedFile.SingleJSON),
 
+	// Notification
+	"GET /notifications":                 jsonBody(fixture.Notification.ListJSON),
+	"GET /notifications/count":           jsonBody(fixture.Notification.CountJSON),
+	"POST /notifications/markAsRead":     jsonBody(fixture.Notification.ResetUnreadCountJSON),
+	"POST /notifications/299/markAsRead": noContent(),
+
+	// Priority
+	"GET /priorities": jsonBody(fixture.Priority.ListJSON),
+
 	// Project
 	"GET /projects":         jsonBody(fixture.Project.ListJSON),
 	"POST /projects":        jsonBody(fixture.Project.SingleJSON),
@@ -161,6 +170,9 @@ var exampleRoutes = map[string]respondFunc{
 	"GET /projects/TEST/git/repositories":     jsonBody(fixture.Repository.ListJSON),
 	"GET /projects/TEST/git/repositories/foo": jsonBody(fixture.Repository.SingleJSON),
 
+	// Resolution
+	"GET /resolutions": jsonBody(fixture.Resolution.ListJSON),
+
 	// Space
 	"GET /activities/3153":    jsonBody(fixture.Activity.SingleJSON),
 	"GET /space":              jsonBody(fixture.Space.SpaceJSON),
@@ -190,6 +202,15 @@ var exampleRoutes = map[string]respondFunc{
 	"GET /users/1/stars/count": jsonBody(fixture.Star.CountJSON),
 
 	"GET /users/myself": jsonBody(fixture.User.SingleJSON),
+
+	// Watching
+	"GET /users/1/watchings":       jsonBody(fixture.Watching.ListJSON),
+	"GET /users/1/watchings/count": jsonBody(fixture.Watching.CountJSON),
+	"POST /watchings":              jsonBody(fixture.Watching.SingleJSON),
+	"GET /watchings/1":             jsonBody(fixture.Watching.SingleJSON),
+	"PATCH /watchings/1":           jsonBody(fixture.Watching.SingleJSON),
+	"DELETE /watchings/1":          jsonBody(fixture.Watching.SingleJSON),
+	"POST /watchings/1/markAsRead": noContent(),
 
 	// Wiki
 	"GET /wikis":       jsonBody(fixture.Wiki.ListJSON),

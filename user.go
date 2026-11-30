@@ -62,14 +62,14 @@ func (s *UserService) Me(ctx context.Context) (*User, error) {
 	return userFromModel(v), convertError(err)
 }
 
-// Add adds a user to your space.
+// Create creates a user in your space.
 //
 // This endpoint is not listed in the Backlog API documentation, although
 // the official Backlog client libraries (backlog-js and backlog4j) still
 // implement it. Whether it is still available is unverified and may depend
 // on the space.
-func (s *UserService) Add(ctx context.Context, userID, password, name, mailAddress string, roleType Role) (*User, error) {
-	v, err := s.base.Add(ctx, userID, password, name, mailAddress, int(roleType))
+func (s *UserService) Create(ctx context.Context, userID, password, name, mailAddress string, roleType Role) (*User, error) {
+	v, err := s.base.Create(ctx, userID, password, name, mailAddress, int(roleType))
 	return userFromModel(v), convertError(err)
 }
 
