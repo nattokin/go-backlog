@@ -580,7 +580,7 @@ func ExampleProjectUserService_Add() {
 	// ID: 1, UserID: admin
 }
 
-func ExampleProjectUserService_Delete() {
+func ExampleProjectUserService_Remove() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -590,7 +590,7 @@ func ExampleProjectUserService_Delete() {
 		return
 	}
 
-	user, err := c.Project.User.Delete(context.Background(), "TEST", 1)
+	user, err := c.Project.User.Remove(context.Background(), "TEST", 1)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
@@ -640,7 +640,7 @@ func ExampleProjectUserService_Admins() {
 	// ID: 1, UserID: admin
 }
 
-func ExampleProjectUserService_DeleteAdmin() {
+func ExampleProjectUserService_RemoveAdmin() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -650,7 +650,7 @@ func ExampleProjectUserService_DeleteAdmin() {
 		return
 	}
 
-	user, err := c.Project.User.DeleteAdmin(context.Background(), "TEST", 1)
+	user, err := c.Project.User.RemoveAdmin(context.Background(), "TEST", 1)
 	if err != nil {
 		fmt.Println("error:", err)
 		return

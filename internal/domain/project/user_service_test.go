@@ -231,7 +231,7 @@ func TestProjectUserService_Add(t *testing.T) {
 	}
 }
 
-func TestProjectUserService_Delete(t *testing.T) {
+func TestProjectUserService_Remove(t *testing.T) {
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -295,7 +295,7 @@ func TestProjectUserService_Delete(t *testing.T) {
 				method.Delete = tc.mockDeleteFn
 			}
 			s := project.NewUserService(method)
-			u, err := s.Delete(context.Background(), tc.projectKey, tc.userID)
+			u, err := s.Remove(context.Background(), tc.projectKey, tc.userID)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Error(t, err)
@@ -463,7 +463,7 @@ func TestProjectUserService_Admins(t *testing.T) {
 	}
 }
 
-func TestProjectUserService_DeleteAdmin(t *testing.T) {
+func TestProjectUserService_RemoveAdmin(t *testing.T) {
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -508,7 +508,7 @@ func TestProjectUserService_DeleteAdmin(t *testing.T) {
 				method.Delete = tc.mockDeleteFn
 			}
 			s := project.NewUserService(method)
-			u, err := s.DeleteAdmin(context.Background(), tc.projectKey, tc.userID)
+			u, err := s.RemoveAdmin(context.Background(), tc.projectKey, tc.userID)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Error(t, err)
