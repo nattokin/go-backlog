@@ -136,12 +136,13 @@ func TestOptionService_int(t *testing.T) {
 			key:       option.ParamInitialValueType.Value(),
 			wantValue: 3,
 		},
+		"WithInitialValueType-valid-4": {
+			option:    o.WithInitialValueType(4),
+			key:       option.ParamInitialValueType.Value(),
+			wantValue: 4,
+		},
 		"WithInitialValueType-invalid-0": {
 			option:  o.WithInitialValueType(0),
-			wantErr: true,
-		},
-		"WithInitialValueType-invalid-4": {
-			option:  o.WithInitialValueType(4),
 			wantErr: true,
 		},
 		"WithIssueID-valid-1": {
@@ -224,9 +225,10 @@ func TestOptionService_int(t *testing.T) {
 			key:       option.ParamParentChild.Value(),
 			wantValue: 10,
 		},
-		"WithParentChild-invalid-11": {
-			option:  o.WithParentChild(11),
-			wantErr: true,
+		"WithParentChild-valid-11": {
+			option:    o.WithParentChild(11),
+			key:       option.ParamParentChild.Value(),
+			wantValue: 11,
 		},
 		"WithParentChild-invalid-negative": {
 			option:  o.WithParentChild(-1),
