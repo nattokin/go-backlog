@@ -77,10 +77,10 @@ func (s *AttachmentService) List(ctx context.Context, wikiID int) ([]*model.Atta
 	return s.base.List(ctx, spath)
 }
 
-// Remove removes an attachment from the wiki page.
+// Delete deletes an attachment of the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-wiki-attachment
-func (s *AttachmentService) Remove(ctx context.Context, wikiID, attachmentID int) (*model.Attachment, error) {
+func (s *AttachmentService) Delete(ctx context.Context, wikiID, attachmentID int) (*model.Attachment, error) {
 	var ves validation.Errors
 	if ve := validate.ValidateWikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
@@ -93,7 +93,7 @@ func (s *AttachmentService) Remove(ctx context.Context, wikiID, attachmentID int
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "attachments", strconv.Itoa(attachmentID))
-	return s.base.Remove(ctx, spath)
+	return s.base.Delete(ctx, spath)
 }
 
 // Download downloads a file attached to the wiki page.

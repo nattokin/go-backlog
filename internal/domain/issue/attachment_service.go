@@ -34,10 +34,10 @@ func (s *AttachmentService) List(ctx context.Context, issueIDOrKey string) ([]*m
 	return s.base.List(ctx, spath)
 }
 
-// Remove removes an attachment from the issue.
+// Delete deletes an attachment of the issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-attachment
-func (s *AttachmentService) Remove(ctx context.Context, issueIDOrKey string, attachmentID int) (*model.Attachment, error) {
+func (s *AttachmentService) Delete(ctx context.Context, issueIDOrKey string, attachmentID int) (*model.Attachment, error) {
 	var ves validation.Errors
 	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -50,7 +50,7 @@ func (s *AttachmentService) Remove(ctx context.Context, issueIDOrKey string, att
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "attachments", strconv.Itoa(attachmentID))
-	return s.base.Remove(ctx, spath)
+	return s.base.Delete(ctx, spath)
 }
 
 // Download downloads an attachment from the issue.
