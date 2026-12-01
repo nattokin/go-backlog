@@ -207,6 +207,7 @@ func (s *IssueOptionService) WithOrder(order Order) RequestOption {
 }
 
 // WithParentChild filters issues by parent/child (subtask) relationship.
+// Use the [IssueParentChild] constants; other non-negative values are sent to the API as is.
 func (s *IssueOptionService) WithParentChild(parentChild IssueParentChild) RequestOption {
 	return &requestOption{opt: s.base.WithParentChild(int(parentChild))}
 }

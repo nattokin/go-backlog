@@ -231,7 +231,8 @@ func (s *ProjectCustomFieldOptionService) WithUnit(unit string) RequestOption {
 	return &requestOption{opt: s.base.WithUnit(unit)}
 }
 
-// WithInitialValueType sets the initial value type for a date type custom field.
+// WithInitialValueType sets how the initial value of a date type custom field is decided.
+// Use the [CustomFieldInitialValueType] constants; other positive values are sent to the API as is.
 func (s *ProjectCustomFieldOptionService) WithInitialValueType(initialValueType CustomFieldInitialValueType) RequestOption {
 	return &requestOption{opt: s.base.WithInitialValueType(int(initialValueType))}
 }

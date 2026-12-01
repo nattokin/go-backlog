@@ -45,7 +45,8 @@ func (s *OptionService) WithInitialShift(days int) *APIParamOption {
 }
 
 // WithInitialValueType sets `initialValueType` for Date type custom fields.
-// The value must be at least 1.
+// Only values that can never be valid (less than 1) are rejected; the upper bound is
+// not checked so that values added to the API later can be used.
 func (s *OptionService) WithInitialValueType(initialValueType int) *APIParamOption {
 	return positiveIntOption(ParamInitialValueType, initialValueType)
 }
@@ -90,7 +91,8 @@ func (s *OptionService) WithOffset(offset int) *APIParamOption {
 }
 
 // WithParentChild sets `parentChild`.
-// The value must be at least 0.
+// Only values that can never be valid (negative) are rejected; the upper bound is
+// not checked so that values added to the API later can be used.
 func (s *OptionService) WithParentChild(parentChild int) *APIParamOption {
 	return nonNegativeIntOption(ParamParentChild, parentChild)
 }
