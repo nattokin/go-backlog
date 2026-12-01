@@ -298,9 +298,10 @@ func TestOptionService_int(t *testing.T) {
 			option:  o.WithRoleType(0),
 			wantErr: true,
 		},
-		"WithRoleType-invalid-7": {
-			option:  o.WithRoleType(7),
-			wantErr: true,
+		"WithRoleType-valid-7": {
+			option:    o.WithRoleType(7),
+			key:       option.ParamRoleType.Value(),
+			wantValue: 7,
 		},
 		"WithSenderID-valid-1": {
 			option:    o.WithSenderID(1),
