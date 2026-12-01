@@ -70,7 +70,7 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string)
 	return webhooksFromModel(v), convertError(err)
 }
 
-// Create adds a webhook to the project.
+// Create creates a webhook in the project.
 //
 // This method supports options returned by methods in [ProjectWebhookOptionService],
 // such as:

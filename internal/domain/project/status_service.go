@@ -43,7 +43,7 @@ func (s *StatusService) List(ctx context.Context, projectIDOrKey string) ([]*mod
 	return v, nil
 }
 
-// Create adds a new status to a project.
+// Create creates a new status in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-status
 func (s *StatusService) Create(ctx context.Context, projectIDOrKey, name, color string) (*model.Status, error) {
