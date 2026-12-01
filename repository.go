@@ -45,8 +45,8 @@ func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string) ([]
 // One returns information about a specific Git repository.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-git-repository
-func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repoIDOrName string) (*Repository, error) {
-	v, err := s.base.One(ctx, projectIDOrKey, repoIDOrName)
+func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string) (*Repository, error) {
+	v, err := s.base.One(ctx, projectIDOrKey, repositoryIDOrName)
 	return repositoryFromModel(v), convertError(err)
 }
 

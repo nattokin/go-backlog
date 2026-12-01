@@ -89,16 +89,16 @@ func (s *Service) ResetUnreadCount(ctx context.Context) (int, error) {
 // (sets resourceAlreadyRead to true).
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification
-func (s *Service) MarkAsRead(ctx context.Context, id int) error {
+func (s *Service) MarkAsRead(ctx context.Context, notificationID int) error {
 	var ves validation.Errors
-	if ve := validate.ValidateNotificationID(id); ve != nil {
+	if ve := validate.ValidateNotificationID(notificationID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return ves
 	}
 
-	spath := client.PathJoin("notifications", strconv.Itoa(id), "markAsRead")
+	spath := client.PathJoin("notifications", strconv.Itoa(notificationID), "markAsRead")
 	if _, err := s.method.Post(ctx, spath, nil); err != nil {
 		return err
 	}

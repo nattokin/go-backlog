@@ -49,8 +49,8 @@ func (s *UserService) List(ctx context.Context) ([]*User, error) {
 // One returns a user in your space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user
-func (s *UserService) One(ctx context.Context, id int) (*User, error) {
-	v, err := s.base.One(ctx, id)
+func (s *UserService) One(ctx context.Context, userID int) (*User, error) {
+	v, err := s.base.One(ctx, userID)
 	return userFromModel(v), convertError(err)
 }
 
@@ -89,8 +89,8 @@ func (s *UserService) Create(ctx context.Context, userID, password, name, mailAd
 // the official Backlog JavaScript client library (backlog-js) still
 // implements it. Whether it is still available is unverified and may depend
 // on the space.
-func (s *UserService) Update(ctx context.Context, id int, option RequestOption, opts ...RequestOption) (*User, error) {
-	v, err := s.base.Update(ctx, id, toInnerOption(option), toInnerOptions(opts)...)
+func (s *UserService) Update(ctx context.Context, userID int, option RequestOption, opts ...RequestOption) (*User, error) {
+	v, err := s.base.Update(ctx, userID, toInnerOption(option), toInnerOptions(opts)...)
 	return userFromModel(v), convertError(err)
 }
 
@@ -100,8 +100,8 @@ func (s *UserService) Update(ctx context.Context, id int, option RequestOption, 
 // the official Backlog client libraries (backlog-js and backlog4j) still
 // implement it. Whether it is still available is unverified and may depend
 // on the space.
-func (s *UserService) Delete(ctx context.Context, id int) (*User, error) {
-	v, err := s.base.Delete(ctx, id)
+func (s *UserService) Delete(ctx context.Context, userID int) (*User, error) {
+	v, err := s.base.Delete(ctx, userID)
 	return userFromModel(v), convertError(err)
 }
 
@@ -110,8 +110,8 @@ func (s *UserService) Delete(ctx context.Context, id int) (*User, error) {
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-icon
-func (s *UserService) Icon(ctx context.Context, id int) (*FileData, error) {
-	v, err := s.base.Icon(ctx, id)
+func (s *UserService) Icon(ctx context.Context, userID int) (*FileData, error) {
+	v, err := s.base.Icon(ctx, userID)
 	return fileDataFromModel(v), convertError(err)
 }
 
