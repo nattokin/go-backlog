@@ -100,12 +100,12 @@ func TestUserService_Create(t *testing.T) {
 			roleType:               0,
 			wantValidationErrCount: 1,
 		},
-		"error-validation-roleType-7": {
+		"error-validation-roleType-negative": {
 			userID:                 "admin",
 			password:               "password",
 			name:                   "admin",
 			mailAddress:            "admin@example.com",
-			roleType:               7,
+			roleType:               -1,
 			wantValidationErrCount: 1,
 		},
 		"error-validation-multiple-options": {

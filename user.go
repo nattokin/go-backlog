@@ -64,6 +64,9 @@ func (s *UserService) Me(ctx context.Context) (*User, error) {
 
 // Create creates a user in your space.
 //
+// roleType specifies the role of the user. Use the [Role] constants; other positive
+// values are sent to the API as is.
+//
 // This endpoint is not listed in the Backlog API documentation, although
 // the official Backlog client libraries (backlog-js and backlog4j) still
 // implement it. Whether it is still available is unverified and may depend
@@ -166,6 +169,7 @@ func (s *UserOptionService) WithPassword(password string) RequestOption {
 }
 
 // WithRoleType sets the role type of a user.
+// Use the [Role] constants; other positive values are sent to the API as is.
 func (s *UserOptionService) WithRoleType(role Role) RequestOption {
 	return &requestOption{opt: s.base.WithRoleType(int(role))}
 }
