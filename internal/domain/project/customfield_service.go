@@ -43,7 +43,7 @@ func (s *CustomFieldService) List(ctx context.Context, projectIDOrKey string) ([
 	return v, nil
 }
 
-// Create adds a new custom field to a project.
+// Create creates a new custom field in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-custom-field
 func (s *CustomFieldService) Create(ctx context.Context, projectIDOrKey string, fieldType int, name string, opts ...*option.APIParamOption) (*model.CustomField, error) {
