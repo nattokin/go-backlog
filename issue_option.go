@@ -152,6 +152,7 @@ func (s *IssueOptionService) WithEstimatedHours(hours float64) RequestOption {
 
 // WithExpand adds extra fields to the returned issues,
 // such as [IssueExpandChildIssueSummary].
+// Use the [IssueExpand] constants; other non-empty values are sent to the API as is.
 func (s *IssueOptionService) WithExpand(expands []IssueExpand) RequestOption {
 	values := make([]string, len(expands))
 	for i, v := range expands {
@@ -202,6 +203,7 @@ func (s *IssueOptionService) WithOffset(offset int) RequestOption {
 }
 
 // WithOrder sets the sort order of results.
+// Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *IssueOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: s.base.WithOrder(string(order))}
 }
@@ -253,6 +255,7 @@ func (s *IssueOptionService) WithSharedFile(enabled bool) RequestOption {
 }
 
 // WithSort sets the field to sort issue list results by.
+// Use the [IssueSort] constants; other non-empty values are sent to the API as is.
 func (s *IssueOptionService) WithSort(sort IssueSort) RequestOption {
 	return &requestOption{opt: s.base.WithIssueSort(string(sort))}
 }
