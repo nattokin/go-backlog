@@ -39,7 +39,7 @@ func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string
 	return categoriesFromModel(v), convertError(err)
 }
 
-// Create adds a new category to a project.
+// Create creates a new category in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-category
 func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey string, name string) (*Category, error) {
