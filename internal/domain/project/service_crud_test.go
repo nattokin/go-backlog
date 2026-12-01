@@ -176,14 +176,14 @@ func TestService_Create(t *testing.T) {
 		"error-validation-opt-single": {
 			key:                    "TEST",
 			name:                   "test",
-			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("invalid")},
+			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("")},
 			wantValidationErrCount: 1,
 		},
 
 		"error-validation-all": {
 			key:                    "",
 			name:                   "",
-			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("invalid")},
+			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("")},
 			wantValidationErrCount: 3,
 		},
 
@@ -344,20 +344,20 @@ func TestService_Update(t *testing.T) {
 
 		"error-validation-fixed-option": {
 			projectIDOrKey:         "TEST",
-			option:                 o.WithTextFormattingRule("invalid"),
+			option:                 o.WithTextFormattingRule(""),
 			wantValidationErrCount: 1,
 		},
 
 		"error-validation-opt-single": {
 			projectIDOrKey:         "TEST",
 			option:                 o.WithName("test"),
-			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("invalid")},
+			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("")},
 			wantValidationErrCount: 1,
 		},
 
 		"error-validation-all": {
 			projectIDOrKey:         "",
-			option:                 o.WithTextFormattingRule("invalid"),
+			option:                 o.WithTextFormattingRule(""),
 			opts:                   []*option.APIParamOption{o.WithKey("")},
 			wantValidationErrCount: 3,
 		},
@@ -371,7 +371,7 @@ func TestService_Update(t *testing.T) {
 		},
 		"error-nil-option-with-invalid-values": {
 			projectIDOrKey:         "",
-			option:                 o.WithTextFormattingRule("invalid"),
+			option:                 o.WithTextFormattingRule(""),
 			opts:                   []*option.APIParamOption{nil},
 			wantInvalidOptionError: true,
 		},
@@ -384,7 +384,7 @@ func TestService_Update(t *testing.T) {
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			projectIDOrKey: "",
-			option:         o.WithTextFormattingRule("invalid"),
+			option:         o.WithTextFormattingRule(""),
 			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
 			wantErrType:    &option.InvalidOptionKeyError{},
 		},

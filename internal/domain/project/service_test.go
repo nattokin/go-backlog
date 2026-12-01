@@ -55,7 +55,7 @@ func TestService_List(t *testing.T) {
 		// WithTextFormattingRule is not in List's valid types (all, archived only)
 		// → InvalidOptionKeyError, not ValidationErrors
 		"error-validation-opt-single": {
-			opts:        []*option.APIParamOption{o.WithTextFormattingRule("invalid")},
+			opts:        []*option.APIParamOption{o.WithTextFormattingRule("")},
 			wantErrType: &option.InvalidOptionKeyError{},
 		},
 
@@ -66,7 +66,7 @@ func TestService_List(t *testing.T) {
 		// WithTextFormattingRule hits invalid key before nil is checked
 		// → InvalidOptionKeyError
 		"error-nil-option-with-invalid-values": {
-			opts:        []*option.APIParamOption{o.WithTextFormattingRule("invalid"), nil},
+			opts:        []*option.APIParamOption{o.WithTextFormattingRule(""), nil},
 			wantErrType: &option.InvalidOptionKeyError{},
 		},
 
@@ -75,7 +75,7 @@ func TestService_List(t *testing.T) {
 			wantErrType: &option.InvalidOptionKeyError{},
 		},
 		"error-option-invalid-type-with-invalid-values": {
-			opts:        []*option.APIParamOption{o.WithTextFormattingRule("invalid"), mock.NewInvalidTypeOption()},
+			opts:        []*option.APIParamOption{o.WithTextFormattingRule(""), mock.NewInvalidTypeOption()},
 			wantErrType: &option.InvalidOptionKeyError{},
 		},
 
