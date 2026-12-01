@@ -1,8 +1,6 @@
 package backlog
 
 import (
-	"time"
-
 	"github.com/nattokin/go-backlog/internal/domain/issue"
 	"github.com/nattokin/go-backlog/internal/option"
 )
@@ -70,6 +68,16 @@ func (s *IssueOptionService) WithCreatedUserIDs(ids []int) RequestOption {
 	return &requestOption{opt: s.base.WithCreatedUserIDs(ids)}
 }
 
+// WithCustomFieldDate sets the value of a Date type custom field.
+// The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
+//
+// The parameter name is dynamically generated as "customField_{id}".
+//
+// Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
+func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOption {
+	return &requestOption{opt: issue.WithCustomFieldDate(id, date)}
+}
+
 // WithCustomFieldItems sets the selected items of a list-type custom field
 // (Single list, Multiple list, Checkbox, Radio).
 //
@@ -108,16 +116,6 @@ func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestO
 //
 // Returns an error if id is less than 1 or value is empty.
 func (s *IssueOptionService) WithCustomFieldString(id int, value string) RequestOption {
-	return &requestOption{opt: issue.WithCustomField(id, value)}
-}
-
-// WithCustomFieldTime sets the value of a Date type custom field.
-//
-// The parameter name is dynamically generated as "customField_{id}".
-// The value is formatted as "yyyy-MM-dd".
-//
-// Returns an error if id is less than 1 or value is a zero time.Time.
-func (s *IssueOptionService) WithCustomFieldTime(id int, value time.Time) RequestOption {
 	return &requestOption{opt: issue.WithCustomField(id, value)}
 }
 

@@ -3,7 +3,6 @@ package backlog_test
 import (
 	"context"
 	"fmt"
-	"time"
 
 	backlog "github.com/nattokin/go-backlog"
 )
@@ -76,7 +75,7 @@ func ExampleIssueOptionService_customField() {
 		id        int
 		numValue  float64
 		strValue  string
-		timeValue time.Time
+		dateValue string
 		itemIDs   []int
 	}{
 		"Num": {
@@ -87,9 +86,9 @@ func ExampleIssueOptionService_customField() {
 			id:       2,
 			strValue: "test",
 		},
-		"Time": {
+		"Date": {
 			id:        3,
-			timeValue: time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
+			dateValue: "2024-01-01",
 		},
 		"Items": {
 			id:      4,
@@ -106,7 +105,7 @@ func ExampleIssueOptionService_customField() {
 		"PRJ-1",
 		c.Issue.Option.WithCustomFieldNum(params["Num"].id, params["Num"].numValue),
 		c.Issue.Option.WithCustomFieldString(params["String"].id, params["String"].strValue),
-		c.Issue.Option.WithCustomFieldTime(params["Time"].id, params["Time"].timeValue),
+		c.Issue.Option.WithCustomFieldDate(params["Date"].id, params["Date"].dateValue),
 
 		// Select items from the list custom field.
 		c.Issue.Option.WithCustomFieldItems(params["Items"].id, params["Items"].itemIDs),
