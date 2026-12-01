@@ -67,16 +67,11 @@ func (s *OptionService) WithKeyword(keyword string) *APIParamOption {
 	}
 }
 
-// WithIssueSort sets `sort`.
-// The value must be a sort key accepted by the issue list endpoints.
+// WithIssueSort sets `sort` for the issue list endpoints.
+// Only empty or whitespace-only values are rejected; the known sort keys are not checked
+// so that values added to the API later can be used.
 func (s *OptionService) WithIssueSort(sort string) *APIParamOption {
-	return &APIParamOption{
-		Type: ParamSort,
-		CheckFunc: func() *validation.Error {
-			return validate.ValidateIssueSort(ParamSort.Value(), sort)
-		},
-		SetFunc: setStringFunc(ParamSort, sort),
-	}
+	return nonEmptyStringOption(ParamSort, sort)
 }
 
 // WithMailAddress sets `mailAddress`.
@@ -106,15 +101,10 @@ func (s *OptionService) WithNote(note string) *APIParamOption {
 }
 
 // WithOrder sets `order`.
-// The value must be "asc" or "desc".
+// Only empty or whitespace-only values are rejected; the known orders are not checked
+// so that values added to the API later can be used.
 func (s *OptionService) WithOrder(order string) *APIParamOption {
-	return &APIParamOption{
-		Type: ParamOrder,
-		CheckFunc: func() *validation.Error {
-			return validate.ValidateOrder(ParamOrder.Value(), order)
-		},
-		SetFunc: setStringFunc(ParamOrder, order),
-	}
+	return nonEmptyStringOption(ParamOrder, order)
 }
 
 // WithPassword sets `password`.
@@ -152,15 +142,10 @@ func (s *OptionService) WithTemplateSummary(summary string) *APIParamOption {
 }
 
 // WithTextFormattingRule sets `textFormattingRule`.
-// The value must be "backlog" or "markdown".
+// Only empty or whitespace-only values are rejected; the known formatting rules are not checked
+// so that values added to the API later can be used.
 func (s *OptionService) WithTextFormattingRule(format string) *APIParamOption {
-	return &APIParamOption{
-		Type: ParamTextFormattingRule,
-		CheckFunc: func() *validation.Error {
-			return validate.ValidateTextFormattingRule(ParamTextFormattingRule.Value(), format)
-		},
-		SetFunc: setStringFunc(ParamTextFormattingRule, format),
-	}
+	return nonEmptyStringOption(ParamTextFormattingRule, format)
 }
 
 // WithUnit sets `unit` for Number type custom fields.
@@ -171,16 +156,11 @@ func (s *OptionService) WithUnit(unit string) *APIParamOption {
 	}
 }
 
-// WithWatchingSort sets `sort`.
-// The value must be a sort key accepted by the watching list endpoint.
+// WithWatchingSort sets `sort` for the watching list endpoint.
+// Only empty or whitespace-only values are rejected; the known sort keys are not checked
+// so that values added to the API later can be used.
 func (s *OptionService) WithWatchingSort(sort string) *APIParamOption {
-	return &APIParamOption{
-		Type: ParamSort,
-		CheckFunc: func() *validation.Error {
-			return validate.ValidateWatchingSort(ParamSort.Value(), sort)
-		},
-		SetFunc: setStringFunc(ParamSort, sort),
-	}
+	return nonEmptyStringOption(ParamSort, sort)
 }
 
 // nonEmptyStringOption builds a *APIParamOption that rejects empty or whitespace-only strings.

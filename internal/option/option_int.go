@@ -127,9 +127,11 @@ func (s *OptionService) WithResolutionID(id int) *APIParamOption {
 	return nonNegativeIntOption(ParamResolutionID, id)
 }
 
-// WithRoleType sets `roleType`. Valid range: 1–6.
+// WithRoleType sets `roleType`.
+// Only values that can never be valid (less than 1) are rejected; the upper bound is
+// not checked so that values added to the API later can be used.
 func (s *OptionService) WithRoleType(roleType int) *APIParamOption {
-	return intRangeOption(ParamRoleType, int(roleType), 1, 6)
+	return positiveIntOption(ParamRoleType, roleType)
 }
 
 // WithSenderID sets `senderId`.

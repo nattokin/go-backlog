@@ -13,19 +13,6 @@ import (
 
 var datePattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 
-var validIssueSorts = []string{
-	"issueType", "category", "version", "milestone", "summary", "status",
-	"priority", "attachment", "sharedFile", "created", "createdUser",
-	"updated", "updatedUser", "assignee", "startDate", "dueDate",
-	"estimatedHours", "actualHours", "childIssue",
-}
-
-var validIssueExpands = []string{"childIssueSummary"}
-
-var validTextFormattingRules = []string{"backlog", "markdown"}
-
-var validWatchingSorts = []string{"created", "updated", "issueUpdated"}
-
 // ValidateDateFormat validates that date is formatted as yyyy-MM-dd.
 func ValidateDateFormat(field, date string) *validation.Error {
 	if !datePattern.MatchString(date) {
@@ -63,26 +50,6 @@ func ValidateIntRange(field string, value, min, max int) *validation.Error {
 	return nil
 }
 
-// ValidateIssueExpand validates that expand is one of the Backlog issue expansion fields.
-func ValidateIssueExpand(field, expand string) *validation.Error {
-	for _, v := range validIssueExpands {
-		if expand == v {
-			return nil
-		}
-	}
-	return validation.NewError(field, fmt.Sprintf("invalid %s: must be a valid expand value, got %q", field, expand))
-}
-
-// ValidateIssueSort validates that sort is one of the Backlog issue-list sort keys.
-func ValidateIssueSort(field, sort string) *validation.Error {
-	for _, v := range validIssueSorts {
-		if sort == v {
-			return nil
-		}
-	}
-	return validation.NewError(field, fmt.Sprintf("invalid %s: must be a valid sort value", field))
-}
-
 // ValidateNonEmptyString validates that value is not empty or whitespace-only.
 func ValidateNonEmptyString(field, value string) *validation.Error {
 	if strings.TrimSpace(value) == "" {
@@ -105,14 +72,6 @@ func ValidateNonNegativeInts(field string, values []int) *validation.Error {
 		if v < 0 {
 			return validation.NewError(field, fmt.Sprintf("invalid %s: %d must not be less than 0", field, v))
 		}
-	}
-	return nil
-}
-
-// ValidateOrder validates that order is "asc" or "desc".
-func ValidateOrder(field, order string) *validation.Error {
-	if order != "asc" && order != "desc" {
-		return validation.NewError(field, fmt.Sprintf("invalid %s: must be only 'asc' or 'desc'", field))
 	}
 	return nil
 }
@@ -164,26 +123,6 @@ func ValidatePositiveInts(field string, values []int) *validation.Error {
 		}
 	}
 	return nil
-}
-
-// ValidateTextFormattingRule validates that format is "backlog" or "markdown".
-func ValidateTextFormattingRule(field, format string) *validation.Error {
-	for _, v := range validTextFormattingRules {
-		if format == v {
-			return nil
-		}
-	}
-	return validation.NewError(field, fmt.Sprintf("invalid %s: must be only 'backlog' or 'markdown'", field))
-}
-
-// ValidateWatchingSort validates that sort is one of the Backlog watching-list sort keys.
-func ValidateWatchingSort(field, sort string) *validation.Error {
-	for _, v := range validWatchingSorts {
-		if sort == v {
-			return nil
-		}
-	}
-	return validation.NewError(field, fmt.Sprintf("invalid %s: must be a valid sort value", field))
 }
 
 // ValidateActivityID validates that activityID is at least 1.
