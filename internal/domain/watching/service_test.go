@@ -83,12 +83,12 @@ func TestService_List(t *testing.T) {
 		},
 		"error-validation-opt-single": {
 			userID:                 1,
-			opts:                   []*option.APIParamOption{o.WithWatchingSort("summary")},
+			opts:                   []*option.APIParamOption{o.WithWatchingSort("")},
 			wantValidationErrCount: 1,
 		},
 		"error-validation-all": {
 			userID:                 0,
-			opts:                   []*option.APIParamOption{o.WithCount(0), o.WithWatchingSort("summary")},
+			opts:                   []*option.APIParamOption{o.WithCount(0), o.WithWatchingSort("")},
 			wantValidationErrCount: 3,
 		},
 
