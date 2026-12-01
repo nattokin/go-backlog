@@ -257,7 +257,7 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 //   - [IssueOptionService.WithAttachmentIDs]
 //   - [IssueOptionService.WithCustomFieldNum]
 //   - [IssueOptionService.WithCustomFieldString]
-//   - [IssueOptionService.WithCustomFieldTime]
+//   - [IssueOptionService.WithCustomFieldDate]
 //   - [IssueOptionService.WithCustomFieldItems]
 //   - [IssueOptionService.WithCustomFieldOther]
 //
@@ -291,7 +291,7 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 //   - [IssueOptionService.WithComment]
 //   - [IssueOptionService.WithCustomFieldNum]
 //   - [IssueOptionService.WithCustomFieldString]
-//   - [IssueOptionService.WithCustomFieldTime]
+//   - [IssueOptionService.WithCustomFieldDate]
 //   - [IssueOptionService.WithCustomFieldItems]
 //   - [IssueOptionService.WithCustomFieldOther]
 //

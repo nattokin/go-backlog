@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/url"
 	"strconv"
-	"time"
 
 	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validate"
@@ -12,8 +11,8 @@ import (
 )
 
 // WithCustomField returns a *option.APIParamOption that sets a custom field value for
-// non-list types (Text, Sentence, Number, Date).
-func WithCustomField[T string | float64 | time.Time](id int, value T) *option.APIParamOption {
+// Text, Sentence and Number types.
+func WithCustomField[T string | float64](id int, value T) *option.APIParamOption {
 	return &option.APIParamOption{
 		Type: option.ParamCustomField,
 		CheckFunc: func() *validation.Error {
@@ -27,10 +26,6 @@ func WithCustomField[T string | float64 | time.Time](id int, value T) *option.AP
 				if v == "" {
 					return validation.NewError(name, fmt.Sprintf("%s value must not be empty", name))
 				}
-			case time.Time:
-				if v.IsZero() {
-					return validation.NewError(name, fmt.Sprintf("%s date must not be zero value", name))
-				}
 			}
 			return nil
 		},
@@ -42,10 +37,26 @@ func WithCustomField[T string | float64 | time.Time](id int, value T) *option.AP
 				serialized = v
 			case float64:
 				serialized = strconv.FormatFloat(v, 'f', -1, 64)
-			case time.Time:
-				serialized = v.Format("2006-01-02")
 			}
 			vals.Set(key, serialized)
+			return nil
+		},
+	}
+}
+
+// WithCustomFieldDate returns a *option.APIParamOption that sets the value of a
+// Date type custom field. The date must be formatted as yyyy-MM-dd.
+func WithCustomFieldDate(id int, date string) *option.APIParamOption {
+	return &option.APIParamOption{
+		Type: option.ParamCustomField,
+		CheckFunc: func() *validation.Error {
+			if ve := validate.ValidateCustomFieldID(id); ve != nil {
+				return ve
+			}
+			return validate.ValidateDateFormat(option.ParamCustomField.Value(), date)
+		},
+		SetFunc: func(vals url.Values) error {
+			vals.Set(fmt.Sprintf("customField_%d", id), date)
 			return nil
 		},
 	}

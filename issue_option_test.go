@@ -2,7 +2,6 @@ package backlog_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -33,11 +32,11 @@ func TestIssueOptionService(t *testing.T) {
 		"WithCreatedSince":      {option: s.WithCreatedSince(date), wantKey: option.ParamCreatedSince.Value()},
 		"WithCreatedUntil":      {option: s.WithCreatedUntil(date), wantKey: option.ParamCreatedUntil.Value()},
 		"WithCreatedUserIDs":    {option: s.WithCreatedUserIDs([]int{1}), wantKey: option.ParamCreatedUserIDs.Value()},
+		"WithCustomFieldDate":   {option: s.WithCustomFieldDate(1, date), wantKey: "customField"},
 		"WithCustomFieldItems":  {option: s.WithCustomFieldItems(1, []int{10}), wantKey: "customField"},
 		"WithCustomFieldNum":    {option: s.WithCustomFieldNum(1, 3.0), wantKey: "customField"},
 		"WithCustomFieldOther":  {option: s.WithCustomFieldOther(1, "other"), wantKey: "customField"},
 		"WithCustomFieldString": {option: s.WithCustomFieldString(1, "string"), wantKey: "customField"},
-		"WithCustomFieldTime":   {option: s.WithCustomFieldTime(1, time.Date(2024, 6, 1, 0, 0, 0, 0, time.UTC)), wantKey: "customField"},
 		"WithDescription":       {option: s.WithDescription("desc"), wantKey: option.ParamDescription.Value()},
 		"WithDueDate":           {option: s.WithDueDate(date), wantKey: option.ParamDueDate.Value()},
 		"WithDueDateSince":      {option: s.WithDueDateSince(date), wantKey: option.ParamDueDateSince.Value()},
