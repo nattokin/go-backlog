@@ -226,6 +226,7 @@ func (s *WikiHistoryOptionService) WithMinID(id int) RequestOption {
 }
 
 // WithOrder sets the sort order of results.
+// Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *WikiHistoryOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: s.base.WithOrder(string(order))}
 }
