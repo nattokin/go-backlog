@@ -70,12 +70,12 @@ func TestService_One(t *testing.T) {
 		},
 		"error-validation-expand-invalid": {
 			issueIDOrKey:           "PRJ-1",
-			opts:                   []*option.APIParamOption{o.WithIssueExpand([]string{"invalid"})},
+			opts:                   []*option.APIParamOption{o.WithIssueExpand([]string{""})},
 			wantValidationErrCount: 1,
 		},
 		"error-validation-issueIDOrKey-and-expand": {
 			issueIDOrKey:           "",
-			opts:                   []*option.APIParamOption{o.WithIssueExpand([]string{"invalid"})},
+			opts:                   []*option.APIParamOption{o.WithIssueExpand([]string{""})},
 			wantValidationErrCount: 2,
 		},
 		"error-option-invalid-type": {

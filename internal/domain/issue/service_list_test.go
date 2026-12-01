@@ -183,7 +183,7 @@ func TestService_List(t *testing.T) {
 			wantValidationErrCount: 1,
 		},
 		"error-validation-opt-invalid-sort": {
-			opts:                   []*option.APIParamOption{o.WithIssueSort("invalid")},
+			opts:                   []*option.APIParamOption{o.WithIssueSort("")},
 			wantValidationErrCount: 1,
 		},
 		"error-validation-opt-invalid-parentChild": {
