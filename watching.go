@@ -135,6 +135,7 @@ func (s *WatchingOptionService) WithOffset(offset int) RequestOption {
 }
 
 // WithOrder sets the sort order of results.
+// Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *WatchingOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: s.base.WithOrder(string(order))}
 }
@@ -146,6 +147,7 @@ func (s *WatchingOptionService) WithResourceAlreadyRead(enabled bool) RequestOpt
 }
 
 // WithSort sets the field to sort watching list results by.
+// Use the [WatchingSort] constants; other non-empty values are sent to the API as is.
 func (s *WatchingOptionService) WithSort(sort WatchingSort) RequestOption {
 	return &requestOption{opt: s.base.WithWatchingSort(string(sort))}
 }
