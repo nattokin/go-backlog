@@ -48,6 +48,7 @@ func ExampleIssueOptionService() {
 		context.Background(),
 		c.Issue.Option.WithProjectIDs([]int{10}),
 		c.Issue.Option.WithKeyword("first"),
+		c.Issue.Option.WithParentChild(backlog.IssueParentChildExcludeSubtasks),
 		c.Issue.Option.WithCount(50),
 	)
 	if err != nil {

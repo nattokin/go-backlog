@@ -52,7 +52,7 @@ func TestIssueOptionService(t *testing.T) {
 		"WithNotifiedUserIDs":   {option: s.WithNotifiedUserIDs([]int{1}), wantKey: option.ParamNotifiedUserIDs.Value()},
 		"WithOffset":            {option: s.WithOffset(0), wantKey: option.ParamOffset.Value()},
 		"WithOrder":             {option: s.WithOrder(backlog.OrderAsc), wantKey: option.ParamOrder.Value()},
-		"WithParentChild":       {option: s.WithParentChild(0), wantKey: option.ParamParentChild.Value()},
+		"WithParentChild":       {option: s.WithParentChild(backlog.IssueParentChildAll), wantKey: option.ParamParentChild.Value()},
 		"WithParentIssueID":     {option: s.WithParentIssueID(1), wantKey: option.ParamParentIssueID.Value()},
 		"WithParentIssueIDs":    {option: s.WithParentIssueIDs([]int{1}), wantKey: option.ParamParentIssueIDs.Value()},
 		"WithPriorityID":        {option: s.WithPriorityID(1), wantKey: option.ParamPriorityID.Value()},

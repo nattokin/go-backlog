@@ -207,11 +207,9 @@ func (s *IssueOptionService) WithOrder(order Order) RequestOption {
 }
 
 // WithParentChild filters issues by parent/child (subtask) relationship.
-// 0: All, 1: Not child, 2: Child or grandchild, 3: Standalone, 4: Has children,
-// 5: Grandchild only, 6: Child only, 7: Top level only, 8: Exclude grandchild,
-// 9: Exclude top level, 10: Leaf only.
-func (s *IssueOptionService) WithParentChild(parentChild int) RequestOption {
-	return &requestOption{opt: s.base.WithParentChild(parentChild)}
+// Use the [IssueParentChild] constants; other non-negative values are sent to the API as is.
+func (s *IssueOptionService) WithParentChild(parentChild IssueParentChild) RequestOption {
+	return &requestOption{opt: s.base.WithParentChild(int(parentChild))}
 }
 
 // WithParentIssueID sets the ID of the parent issue.

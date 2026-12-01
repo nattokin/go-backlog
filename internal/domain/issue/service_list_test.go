@@ -187,7 +187,7 @@ func TestService_List(t *testing.T) {
 			wantValidationErrCount: 1,
 		},
 		"error-validation-opt-invalid-parentChild": {
-			opts:                   []*option.APIParamOption{o.WithParentChild(11)},
+			opts:                   []*option.APIParamOption{o.WithParentChild(-1)},
 			wantValidationErrCount: 1,
 		},
 		"error-validation-opt-invalid-count": {
