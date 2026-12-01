@@ -86,7 +86,7 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 	return customFieldsFromModel(v), convertError(err)
 }
 
-// Create adds a new custom field to a project.
+// Create creates a new custom field in the project.
 //
 // fieldType specifies the custom field type. Use the CustomFieldType constants:
 //   - [CustomFieldTypeText]
