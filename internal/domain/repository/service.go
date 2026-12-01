@@ -45,19 +45,19 @@ func (s *Service) List(ctx context.Context, projectIDOrKey string) ([]*model.Rep
 // One returns a specific Git repository.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-git-repository
-func (s *Service) One(ctx context.Context, projectIDOrKey string, repoIDOrName string) (*model.Repository, error) {
+func (s *Service) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string) (*model.Repository, error) {
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateRepositoryIDOrName(repoIDOrName); ve != nil {
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, ves
 	}
 
-	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repoIDOrName)
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName)
 	resp, err := s.method.Get(ctx, spath, nil)
 	if err != nil {
 		return nil, err

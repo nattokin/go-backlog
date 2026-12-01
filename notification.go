@@ -65,8 +65,8 @@ func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error)
 // (sets resourceAlreadyRead to true).
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification
-func (s *NotificationService) MarkAsRead(ctx context.Context, id int) error {
-	return convertError(s.base.MarkAsRead(ctx, id))
+func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int) error {
+	return convertError(s.base.MarkAsRead(ctx, notificationID))
 }
 
 // ──────────────────────────────────────────────────────────────
