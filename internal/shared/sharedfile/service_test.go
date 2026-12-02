@@ -76,7 +76,7 @@ func TestService_List(t *testing.T) {
 
 func TestService_Link(t *testing.T) {
 	cases := map[string]struct {
-		fileIDs []int
+		sharedFileIDs []int
 
 		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
 
@@ -84,7 +84,7 @@ func TestService_Link(t *testing.T) {
 		wantErrType error
 	}{
 		"success": {
-			fileIDs: []int{454403, 54},
+			sharedFileIDs: []int{454403, 54},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles", spath)
 				assert.Equal(t, []string{"454403", "54"}, form["fileId[]"])
@@ -93,21 +93,21 @@ func TestService_Link(t *testing.T) {
 			wantFirstID: 454403,
 		},
 		"error-client-network": {
-			fileIDs: []int{1},
+			sharedFileIDs: []int{1},
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, errors.New("network")
 			},
 			wantErrType: errors.New(""),
 		},
 		"error-client-api-error": {
-			fileIDs: []int{1},
+			sharedFileIDs: []int{1},
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			wantErrType: &client.APIResponseError{},
 		},
 		"error-response-invalid-json": {
-			fileIDs: []int{1},
+			sharedFileIDs: []int{1},
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -122,7 +122,7 @@ func TestService_Link(t *testing.T) {
 			m := mock.NewMethod(t)
 			m.Post = tc.mockPostFn
 			s := sharedfile.NewService(m)
-			got, err := s.Link(context.Background(), "issues/TEST-1/sharedFiles", tc.fileIDs)
+			got, err := s.Link(context.Background(), "issues/TEST-1/sharedFiles", tc.sharedFileIDs)
 
 			if tc.wantErrType != nil {
 				assert.Nil(t, got)
