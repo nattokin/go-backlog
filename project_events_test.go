@@ -122,7 +122,7 @@ func TestProjectWebhookService(t *testing.T) {
 					"TEST",
 					"notify",
 					"https://example.com/webhook",
-					c.Project.Webhook.Option.WithActivityTypeIDs([]int{1, 2}),
+					c.Project.Webhook.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
 				)
 				require.NoError(t, err)
 			},
@@ -195,7 +195,7 @@ func TestProjectWebhookService(t *testing.T) {
 					ctx,
 					"TEST",
 					1,
-					c.Project.Webhook.Option.WithActivityTypeIDs([]int{1, 2}),
+					c.Project.Webhook.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
 				)
 				require.NoError(t, err)
 			},
@@ -268,7 +268,7 @@ func TestProjectWebhookOptionService(t *testing.T) {
 			wantKey: option.ParamAllEvent.Value(),
 		},
 		"WithActivityTypeIDs": {
-			option:  s.WithActivityTypeIDs([]int{1, 2}),
+			option:  s.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
 			wantKey: "activityTypeIds[]",
 		},
 		"WithHookURL": {

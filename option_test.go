@@ -106,7 +106,7 @@ func TestActivityOptionService(t *testing.T) {
 			wantValue []int
 		}{
 			"with-query-activity-type-ids": {
-				option:    o.WithActivityTypeIDs([]int{1, 2, 3}),
+				option:    o.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated, backlog.ActivityTypeIssueCommented}),
 				key:       option.ParamActivityTypeIDs.Value(),
 				wantValue: []int{1, 2, 3},
 			},

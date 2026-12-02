@@ -20,10 +20,8 @@ type Attachment struct {
 type Activity struct {
 	ID      int
 	Project *Project
-	// Type is the activity type ID, such as 1 for a created issue.
-	// See the Backlog API docs for the list of IDs:
-	// https://developer.nulab.com/docs/backlog/api/2/get-recent-updates
-	Type          int
+	// Type is the type of the activity, such as [ActivityTypeIssueCreated].
+	Type          ActivityType
 	Content       *ActivityContent
 	Notifications []*Notification
 	CreatedUser   *User
@@ -240,7 +238,7 @@ func activityFromModel(m *model.Activity) *Activity {
 	return &Activity{
 		ID:            m.ID,
 		Project:       projectFromModel(m.Project),
-		Type:          m.Type,
+		Type:          ActivityType(m.Type),
 		Content:       activityContentFromModel(m.Content),
 		Notifications: notifications,
 		CreatedUser:   userFromModel(m.CreatedUser),
