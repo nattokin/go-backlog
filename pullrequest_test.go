@@ -48,7 +48,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.List(ctx, "TEST", "repo",
-					c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatus{backlog.PullRequestStatusOpen, backlog.PullRequestStatusClosed}),
+					c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatusType{backlog.PullRequestStatusTypeOpen, backlog.PullRequestStatusTypeClosed}),
 					c.PullRequest.Option.WithCount(10),
 				)
 				require.NoError(t, err)
@@ -136,7 +136,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Count(ctx, "TEST", "repo",
-					c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatus{backlog.PullRequestStatusOpen}),
+					c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatusType{backlog.PullRequestStatusTypeOpen}),
 				)
 				require.NoError(t, err)
 				assert.Equal(t, 3, got)
@@ -451,7 +451,7 @@ func TestPullRequestOptionService(t *testing.T) {
 		"WithIssueIDs":        {option: s.WithIssueIDs([]int{1}), wantKey: option.ParamIssueIDs.Value()},
 		"WithNotifiedUserIDs": {option: s.WithNotifiedUserIDs([]int{1}), wantKey: option.ParamNotifiedUserIDs.Value()},
 		"WithOffset":          {option: s.WithOffset(0), wantKey: option.ParamOffset.Value()},
-		"WithStatusIDs":       {option: s.WithStatusIDs([]backlog.PullRequestStatus{backlog.PullRequestStatusOpen}), wantKey: option.ParamStatusIDs.Value()},
+		"WithStatusIDs":       {option: s.WithStatusIDs([]backlog.PullRequestStatusType{backlog.PullRequestStatusTypeOpen}), wantKey: option.ParamStatusIDs.Value()},
 		"WithSummary":         {option: s.WithSummary("summary"), wantKey: option.ParamSummary.Value()},
 	}
 
@@ -459,6 +459,39 @@ func TestPullRequestOptionService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			assert.Equal(t, tc.wantKey, tc.option.Key())
+		})
+	}
+}
+
+func TestPullRequestStatus_Is(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		status *backlog.PullRequestStatus
+		t      backlog.PullRequestStatusType
+		want   bool
+	}{
+		"match": {
+			status: &backlog.PullRequestStatus{ID: 3, Name: "Merged"},
+			t:      backlog.PullRequestStatusTypeMerged,
+			want:   true,
+		},
+		"mismatch": {
+			status: &backlog.PullRequestStatus{ID: 1, Name: "Open"},
+			t:      backlog.PullRequestStatusTypeMerged,
+			want:   false,
+		},
+		"nil": {
+			status: nil,
+			t:      backlog.PullRequestStatusTypeOpen,
+			want:   false,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, tc.status.Is(tc.t))
 		})
 	}
 }
