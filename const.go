@@ -101,7 +101,8 @@ const (
 // CustomFieldInitialValueType defines how the initial value of a date type custom field is decided.
 type CustomFieldInitialValueType int
 
-// CustomFieldInitialValueType constants for use with [ProjectCustomFieldOptionService.WithInitialValueType].
+// CustomFieldInitialValueType constants for use with [ProjectCustomFieldOptionService.WithInitialValueType]
+// and the InitialValueType field of [CustomFieldInitialDate].
 const (
 	// CustomFieldInitialValueToday uses the current date.
 	CustomFieldInitialValueToday CustomFieldInitialValueType = 1
@@ -115,7 +116,7 @@ const (
 // CustomFieldType represents the type identifier of a custom field.
 type CustomFieldType int
 
-// CustomFieldType constants for use with [ProjectCustomFieldService.Create].
+// CustomFieldType constants for use with [ProjectCustomFieldService.Create] and the Type field of [CustomField].
 const (
 	CustomFieldTypeText         CustomFieldType = 1
 	CustomFieldTypeSentence     CustomFieldType = 2

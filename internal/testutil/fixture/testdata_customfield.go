@@ -33,9 +33,9 @@ var CustomField = customFieldFixtures{
 }
 `,
 	Single: &backlog.CustomField{
-		ID:     1,
-		TypeID: 1,
-		Name:   "Sprint",
+		ID:   1,
+		Type: 1,
+		Name: "Sprint",
 	},
 	ListJSON: `
 [
@@ -66,13 +66,13 @@ var CustomField = customFieldFixtures{
 `,
 	List: []*backlog.CustomField{
 		{
-			ID:     1,
-			TypeID: 1,
-			Name:   "Sprint",
+			ID:   1,
+			Type: 1,
+			Name: "Sprint",
 		},
 		{
 			ID:           2,
-			TypeID:       5,
+			Type:         5,
 			Name:         "Priority Label",
 			Required:     true,
 			AllowAddItem: true,
@@ -102,7 +102,7 @@ var CustomField = customFieldFixtures{
 `,
 	Number: &backlog.CustomField{
 		ID:                     3,
-		TypeID:                 3,
+		Type:                   3,
 		Name:                   "Estimate",
 		ApplicableIssueTypeIDs: []int{},
 		Items:                  []*backlog.CustomFieldItem{},
@@ -136,7 +136,7 @@ var CustomField = customFieldFixtures{
 `,
 	Date: &backlog.CustomField{
 		ID:                     4,
-		TypeID:                 4,
+		Type:                   4,
 		Name:                   "Deadline",
 		ApplicableIssueTypeIDs: []int{},
 		Items:                  []*backlog.CustomFieldItem{},
@@ -165,7 +165,7 @@ var CustomField = customFieldFixtures{
 `,
 	CheckBox: &backlog.CustomField{
 		ID:                     5,
-		TypeID:                 7,
+		Type:                   7,
 		Name:                   "Platform",
 		ApplicableIssueTypeIDs: []int{},
 		AllowAddItem:           true,
