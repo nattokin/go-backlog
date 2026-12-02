@@ -32,12 +32,14 @@ func (s *OptionService) WithAttachmentIDs(ids []int) *APIParamOption {
 }
 
 // WithIssueExpand sets `expand[]` for the issue list endpoints.
+// Only empty or whitespace-only elements are rejected; the known expansion fields are not
+// checked so that values added to the API later can be used.
 func (s *OptionService) WithIssueExpand(expands []string) *APIParamOption {
 	return &APIParamOption{
 		Type: ParamExpand,
 		CheckFunc: func() *validation.Error {
 			for _, expand := range expands {
-				if ve := validate.ValidateIssueExpand(ParamExpand.Value(), expand); ve != nil {
+				if ve := validate.ValidateNonEmptyString(ParamExpand.Value(), expand); ve != nil {
 					return ve
 				}
 			}

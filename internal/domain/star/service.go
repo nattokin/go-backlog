@@ -43,16 +43,16 @@ func (s *Service) Add(ctx context.Context, opt *option.APIParamOption) error {
 // Remove removes a star by its ID.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star
-func (s *Service) Remove(ctx context.Context, id int) error {
+func (s *Service) Remove(ctx context.Context, starID int) error {
 	var ves validation.Errors
-	if ve := validate.ValidateStarID(id); ve != nil {
+	if ve := validate.ValidateStarID(starID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return ves
 	}
 
-	spath := client.PathJoin("stars", strconv.Itoa(id))
+	spath := client.PathJoin("stars", strconv.Itoa(starID))
 	if _, err := s.method.Delete(ctx, spath, nil); err != nil {
 		return err
 	}

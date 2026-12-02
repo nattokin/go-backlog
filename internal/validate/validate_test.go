@@ -114,55 +114,6 @@ func TestValidateIntRange(t *testing.T) {
 	}
 }
 
-func TestValidateIssueExpand(t *testing.T) {
-	cases := map[string]struct {
-		expand  string
-		wantErr bool
-	}{
-		"valid-childIssueSummary": {expand: "childIssueSummary"},
-		"invalid-empty":           {expand: "", wantErr: true},
-		"invalid-other":           {expand: "invalid", wantErr: true},
-	}
-
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			ve := validate.ValidateIssueExpand("expand", tc.expand)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
-				return
-			}
-			assert.Nil(t, ve)
-		})
-	}
-}
-
-func TestValidateIssueSort(t *testing.T) {
-	cases := map[string]struct {
-		sort    string
-		wantErr bool
-	}{
-		"valid-summary": {sort: "summary"},
-		"valid-status":  {sort: "status"},
-		"invalid-empty": {sort: "", wantErr: true},
-		"invalid-other": {sort: "invalid", wantErr: true},
-	}
-
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			ve := validate.ValidateIssueSort("sort", tc.sort)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
-				return
-			}
-			assert.Nil(t, ve)
-		})
-	}
-}
-
 func TestValidateNonEmptyString(t *testing.T) {
 	cases := map[string]struct {
 		value   string
@@ -234,31 +185,6 @@ func TestValidateNonNegativeInts(t *testing.T) {
 					assert.Equal(t, "resolutionId", ve.Target())
 					assert.Equal(t, "invalid resolutionId: -1 must not be less than 0", ve.Message())
 				}
-				return
-			}
-			assert.Nil(t, ve)
-		})
-	}
-}
-
-func TestValidateOrder(t *testing.T) {
-	cases := map[string]struct {
-		order   string
-		wantErr bool
-	}{
-		"valid-asc":     {order: "asc"},
-		"valid-desc":    {order: "desc"},
-		"invalid-empty": {order: "", wantErr: true},
-		"invalid-other": {order: "invalid", wantErr: true},
-	}
-
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			ve := validate.ValidateOrder("order", tc.order)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
 				return
 			}
 			assert.Nil(t, ve)
@@ -407,60 +333,6 @@ func TestValidatePositiveInts(t *testing.T) {
 			ve := validate.ValidatePositiveInts("userId", tc.values)
 			if tc.wantErr {
 				assert.NotNil(t, ve)
-				return
-			}
-			assert.Nil(t, ve)
-		})
-	}
-}
-
-func TestValidateTextFormattingRule(t *testing.T) {
-	cases := map[string]struct {
-		format  string
-		wantErr bool
-	}{
-		"valid-backlog":  {format: "backlog"},
-		"valid-markdown": {format: "markdown"},
-		"invalid-empty":  {format: "", wantErr: true},
-		"invalid-other":  {format: "invalid", wantErr: true},
-	}
-
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			ve := validate.ValidateTextFormattingRule("textFormattingRule", tc.format)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
-				return
-			}
-			assert.Nil(t, ve)
-		})
-	}
-}
-
-func TestValidateWatchingSort(t *testing.T) {
-	cases := map[string]struct {
-		sort    string
-		wantErr bool
-	}{
-		"valid-created":      {sort: "created"},
-		"valid-updated":      {sort: "updated"},
-		"valid-issueUpdated": {sort: "issueUpdated"},
-		"invalid-empty":      {sort: "", wantErr: true},
-		"invalid-issue-sort": {sort: "summary", wantErr: true},
-	}
-
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			ve := validate.ValidateWatchingSort("sort", tc.sort)
-			if tc.wantErr {
-				if assert.NotNil(t, ve) {
-					assert.Equal(t, "sort", ve.Target())
-					assert.Equal(t, "invalid sort: must be a valid sort value", ve.Message())
-				}
 				return
 			}
 			assert.Nil(t, ve)

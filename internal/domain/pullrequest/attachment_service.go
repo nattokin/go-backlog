@@ -40,10 +40,10 @@ func (s *AttachmentService) List(ctx context.Context, projectIDOrKey string, rep
 	return s.base.List(ctx, spath)
 }
 
-// Remove removes an attachment from the pull request.
+// Delete deletes an attachment of the pull request.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-pull-request-attachments
-func (s *AttachmentService) Remove(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, attachmentID int) (*model.Attachment, error) {
+func (s *AttachmentService) Delete(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, attachmentID int) (*model.Attachment, error) {
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -62,7 +62,7 @@ func (s *AttachmentService) Remove(ctx context.Context, projectIDOrKey string, r
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "attachments", strconv.Itoa(attachmentID))
-	return s.base.Remove(ctx, spath)
+	return s.base.Delete(ctx, spath)
 }
 
 // Download downloads an attachment from the pull request.

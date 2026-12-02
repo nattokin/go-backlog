@@ -28,7 +28,7 @@ func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey strin
 	return issueTypesFromModel(v), convertError(err)
 }
 
-// Create adds a new issue type to a project.
+// Create creates a new issue type in the project.
 //
 // This method supports options returned by methods in [ProjectIssueTypeOptionService],
 // such as:

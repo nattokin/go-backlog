@@ -2,6 +2,20 @@ package backlog
 
 import "fmt"
 
+// CustomFieldInitialValueType defines how the initial value of a date type custom field is decided.
+type CustomFieldInitialValueType int
+
+// CustomFieldInitialValueType constants for use with [ProjectCustomFieldOptionService.WithInitialValueType].
+const (
+	// CustomFieldInitialValueToday uses the current date.
+	CustomFieldInitialValueToday CustomFieldInitialValueType = 1
+	// CustomFieldInitialValueShift uses the current date plus the days set by
+	// [ProjectCustomFieldOptionService.WithInitialShift].
+	CustomFieldInitialValueShift CustomFieldInitialValueType = 2
+	// CustomFieldInitialValueDate uses the date set by [ProjectCustomFieldOptionService.WithInitialDate].
+	CustomFieldInitialValueDate CustomFieldInitialValueType = 3
+)
+
 // CustomFieldType represents the type identifier of a custom field.
 type CustomFieldType int
 
@@ -71,6 +85,35 @@ type IssueExpand string
 const (
 	// IssueExpandChildIssueSummary adds [Issue.ChildIssueSummary] to the returned issues.
 	IssueExpandChildIssueSummary IssueExpand = "childIssueSummary"
+)
+
+// IssueParentChild defines the parent/child (subtask) relationship to filter issues by.
+type IssueParentChild int
+
+// IssueParentChild constants for use with [IssueOptionService.WithParentChild].
+const (
+	// IssueParentChildAll matches all issues.
+	IssueParentChildAll IssueParentChild = 0
+	// IssueParentChildExcludeSubtasks matches issues that are not subtasks.
+	IssueParentChildExcludeSubtasks IssueParentChild = 1
+	// IssueParentChildSubtask matches 2nd or 3rd level subtasks.
+	IssueParentChildSubtask IssueParentChild = 2
+	// IssueParentChildStandalone matches issues that are neither parents nor subtasks.
+	IssueParentChildStandalone IssueParentChild = 3
+	// IssueParentChildHasSubtasks matches issues that have subtasks.
+	IssueParentChildHasSubtasks IssueParentChild = 4
+	// IssueParentChildThirdLevelSubtask matches 3rd level subtasks.
+	IssueParentChildThirdLevelSubtask IssueParentChild = 5
+	// IssueParentChildSecondLevelSubtask matches 2nd level subtasks.
+	IssueParentChildSecondLevelSubtask IssueParentChild = 6
+	// IssueParentChildTopLevel matches top level issues.
+	IssueParentChildTopLevel IssueParentChild = 7
+	// IssueParentChildExcludeThirdLevelSubtask matches issues except 3rd level subtasks.
+	IssueParentChildExcludeThirdLevelSubtask IssueParentChild = 8
+	// IssueParentChildExcludeTopLevel matches issues except top level issues in a 3-level hierarchy.
+	IssueParentChildExcludeTopLevel IssueParentChild = 9
+	// IssueParentChildBottomLevelSubtask matches bottom level subtasks.
+	IssueParentChildBottomLevelSubtask IssueParentChild = 10
 )
 
 // Order defines the sort order (ascending or descending).

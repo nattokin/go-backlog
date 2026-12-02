@@ -159,11 +159,11 @@ func (s *WikiAttachmentService) List(ctx context.Context, wikiID int) ([]*Attach
 	return attachmentsFromModel(v), convertError(err)
 }
 
-// Remove removes an attachment from the wiki page.
+// Delete deletes a file attached to the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-wiki-attachment
-func (s *WikiAttachmentService) Remove(ctx context.Context, wikiID, attachmentID int) (*Attachment, error) {
-	v, err := s.base.Remove(ctx, wikiID, attachmentID)
+func (s *WikiAttachmentService) Delete(ctx context.Context, wikiID, attachmentID int) (*Attachment, error) {
+	v, err := s.base.Delete(ctx, wikiID, attachmentID)
 	return attachmentFromModel(v), convertError(err)
 }
 
@@ -226,6 +226,7 @@ func (s *WikiHistoryOptionService) WithMinID(id int) RequestOption {
 }
 
 // WithOrder sets the sort order of results.
+// Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *WikiHistoryOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: s.base.WithOrder(string(order))}
 }

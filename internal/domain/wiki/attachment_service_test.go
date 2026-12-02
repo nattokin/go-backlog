@@ -214,7 +214,7 @@ func TestWikiAttachmentService_List(t *testing.T) {
 	}
 }
 
-func TestWikiAttachmentService_Remove(t *testing.T) {
+func TestWikiAttachmentService_Delete(t *testing.T) {
 	cases := map[string]struct {
 		wikiID       int
 		attachmentID int
@@ -289,7 +289,7 @@ func TestWikiAttachmentService_Remove(t *testing.T) {
 			}
 			s := wiki.NewAttachmentService(method)
 
-			attachment, err := s.Remove(context.Background(), tc.wikiID, tc.attachmentID)
+			attachment, err := s.Delete(context.Background(), tc.wikiID, tc.attachmentID)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Error(t, err)

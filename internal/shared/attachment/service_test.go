@@ -76,7 +76,7 @@ func TestService_List(t *testing.T) {
 	}
 }
 
-func TestService_Remove(t *testing.T) {
+func TestService_Delete(t *testing.T) {
 	cases := map[string]struct {
 		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
 
@@ -118,7 +118,7 @@ func TestService_Remove(t *testing.T) {
 			m := mock.NewMethod(t)
 			m.Delete = tc.mockDeleteFn
 			s := attachment.NewService(m)
-			got, err := s.Remove(context.Background(), "issues/TEST-1/attachments/8")
+			got, err := s.Delete(context.Background(), "issues/TEST-1/attachments/8")
 
 			if tc.wantErrType != nil {
 				assert.Nil(t, got)

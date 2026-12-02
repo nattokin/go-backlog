@@ -45,9 +45,10 @@ func (s *OptionService) WithInitialShift(days int) *APIParamOption {
 }
 
 // WithInitialValueType sets `initialValueType` for Date type custom fields.
-// 1: Today, 2: Today + initialShift days, 3: Specified date.
+// Only values that can never be valid (less than 1) are rejected; the upper bound is
+// not checked so that values added to the API later can be used.
 func (s *OptionService) WithInitialValueType(initialValueType int) *APIParamOption {
-	return intRangeOption(ParamInitialValueType, initialValueType, 1, 3)
+	return positiveIntOption(ParamInitialValueType, initialValueType)
 }
 
 // WithIssueID sets `issueId`.
@@ -89,12 +90,11 @@ func (s *OptionService) WithOffset(offset int) *APIParamOption {
 	}
 }
 
-// WithParentChild sets `parentChild`. Valid range: 0–10.
-// 0: All, 1: Not child, 2: Child or grandchild, 3: Standalone, 4: Has children,
-// 5: Grandchild only, 6: Child only, 7: Top level only, 8: Exclude grandchild,
-// 9: Exclude top level, 10: Leaf only.
+// WithParentChild sets `parentChild`.
+// Only values that can never be valid (negative) are rejected; the upper bound is
+// not checked so that values added to the API later can be used.
 func (s *OptionService) WithParentChild(parentChild int) *APIParamOption {
-	return intRangeOption(ParamParentChild, parentChild, 0, 10)
+	return nonNegativeIntOption(ParamParentChild, parentChild)
 }
 
 // WithParentIssueID sets `parentIssueId`.
@@ -127,9 +127,11 @@ func (s *OptionService) WithResolutionID(id int) *APIParamOption {
 	return nonNegativeIntOption(ParamResolutionID, id)
 }
 
-// WithRoleType sets `roleType`. Valid range: 1–6.
+// WithRoleType sets `roleType`.
+// Only values that can never be valid (less than 1) are rejected; the upper bound is
+// not checked so that values added to the API later can be used.
 func (s *OptionService) WithRoleType(roleType int) *APIParamOption {
-	return intRangeOption(ParamRoleType, int(roleType), 1, 6)
+	return positiveIntOption(ParamRoleType, roleType)
 }
 
 // WithSenderID sets `senderId`.

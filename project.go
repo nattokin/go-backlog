@@ -200,6 +200,7 @@ func (s *ProjectOptionService) WithSubtaskingEnabled(enabled bool) RequestOption
 }
 
 // WithTextFormattingRule sets the text formatting rule.
+// Use the [Format] constants; other non-empty values are sent to the API as is.
 func (s *ProjectOptionService) WithTextFormattingRule(format Format) RequestOption {
 	return &requestOption{opt: s.base.WithTextFormattingRule(string(format))}
 }

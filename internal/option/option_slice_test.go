@@ -83,8 +83,13 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamExpand.Value(),
 			wantVals: []string{"childIssueSummary"},
 		},
-		"WithIssueExpand-invalid-value": {
-			option:  o.WithIssueExpand([]string{"childIssueSummary", "invalid"}),
+		"WithIssueExpand-unknown-value": {
+			option:   o.WithIssueExpand([]string{"childIssueSummary", "unknown"}),
+			key:      option.ParamExpand.Value(),
+			wantVals: []string{"childIssueSummary", "unknown"},
+		},
+		"WithIssueExpand-invalid-empty-element": {
+			option:  o.WithIssueExpand([]string{"childIssueSummary", ""}),
 			wantErr: true,
 		},
 		"WithProjectIDs-valid": {

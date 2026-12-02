@@ -37,7 +37,7 @@ func ExamplePullRequestService_All() {
 		return
 	}
 
-	seq, err := c.PullRequest.All(context.Background(), 100, "TEST", "myrepo")
+	seq, err := c.PullRequest.All(context.Background(), "TEST", "myrepo", 100)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
@@ -174,7 +174,7 @@ func ExamplePullRequestAttachmentService_Download() {
 	// ContentType: image/png, FileName: A.png
 }
 
-func ExamplePullRequestAttachmentService_Remove() {
+func ExamplePullRequestAttachmentService_Delete() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -184,7 +184,7 @@ func ExamplePullRequestAttachmentService_Remove() {
 		return
 	}
 
-	attachment, err := c.PullRequest.Attachment.Remove(context.Background(), "TEST", "myrepo", 1, 8)
+	attachment, err := c.PullRequest.Attachment.Delete(context.Background(), "TEST", "myrepo", 1, 8)
 	if err != nil {
 		fmt.Println("error:", err)
 		return

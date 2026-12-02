@@ -65,8 +65,8 @@ func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error)
 // (sets resourceAlreadyRead to true).
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification
-func (s *NotificationService) MarkAsRead(ctx context.Context, id int) error {
-	return convertError(s.base.MarkAsRead(ctx, id))
+func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int) error {
+	return convertError(s.base.MarkAsRead(ctx, notificationID))
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -101,6 +101,7 @@ func (s *NotificationOptionService) WithMinID(id int) RequestOption {
 }
 
 // WithOrder sets the sort order of results.
+// Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *NotificationOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: s.base.WithOrder(string(order))}
 }
