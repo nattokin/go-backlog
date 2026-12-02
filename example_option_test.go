@@ -365,7 +365,7 @@ func ExampleActivityOptionService_spaceWithOptions() {
 
 	activities, err := c.Space.Activity.List(
 		context.Background(),
-		c.Space.Activity.Option.WithActivityTypeIDs([]int{1, 2}),
+		c.Space.Activity.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
 		c.Space.Activity.Option.WithCount(20),
 	)
 	if err != nil {
@@ -391,7 +391,7 @@ func ExampleActivityOptionService_projectWithOptions() {
 	activities, err := c.Project.Activity.List(
 		context.Background(),
 		"TEST",
-		c.Project.Activity.Option.WithActivityTypeIDs([]int{1, 2}),
+		c.Project.Activity.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
 		c.Project.Activity.Option.WithOrder(backlog.OrderDesc),
 	)
 	if err != nil {
@@ -417,7 +417,7 @@ func ExampleActivityOptionService_userWithOptions() {
 	activities, err := c.User.Activity.List(
 		context.Background(),
 		1,
-		c.User.Activity.Option.WithActivityTypeIDs([]int{1, 2}),
+		c.User.Activity.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
 		c.User.Activity.Option.WithCount(20),
 	)
 	if err != nil {

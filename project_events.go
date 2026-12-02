@@ -16,7 +16,7 @@ type Webhook struct {
 	Description     string
 	HookURL         string
 	AllEvent        bool
-	ActivityTypeIDs []int
+	ActivityTypeIDs []ActivityType
 	CreatedUser     *User
 	Created         Timestamp
 	UpdatedUser     *User
@@ -126,9 +126,14 @@ type ProjectWebhookOptionService struct {
 	base *option.OptionService
 }
 
-// WithActivityTypeIDs sets activity type IDs for webhook events.
-func (s *ProjectWebhookOptionService) WithActivityTypeIDs(typeIDs []int) RequestOption {
-	return &requestOption{opt: s.base.WithWebhookActivityTypeIDs(typeIDs)}
+// WithActivityTypeIDs sets the activity types for webhook events.
+// Use the [ActivityType] constants; other positive values are sent to the API as is.
+func (s *ProjectWebhookOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
+	ids := make([]int, len(activityTypes))
+	for i, activityType := range activityTypes {
+		ids[i] = int(activityType)
+	}
+	return &requestOption{opt: s.base.WithWebhookActivityTypeIDs(ids)}
 }
 
 // WithAllEvent sets whether the webhook receives all events.
@@ -188,12 +193,24 @@ func webhookFromModel(m *model.Webhook) *Webhook {
 		Description:     m.Description,
 		HookURL:         m.HookURL,
 		AllEvent:        m.AllEvent,
-		ActivityTypeIDs: m.ActivityTypeIDs,
+		ActivityTypeIDs: activityTypesFromModel(m.ActivityTypeIDs),
 		CreatedUser:     userFromModel(m.CreatedUser),
 		Created:         Timestamp{m.Created},
 		UpdatedUser:     userFromModel(m.UpdatedUser),
 		Updated:         Timestamp{m.Updated},
 	}
+}
+
+func activityTypesFromModel(ids []int) []ActivityType {
+	if ids == nil {
+		return nil
+	}
+
+	result := make([]ActivityType, len(ids))
+	for i, v := range ids {
+		result[i] = ActivityType(v)
+	}
+	return result
 }
 
 func webhooksFromModel(ms []*model.Webhook) []*Webhook {

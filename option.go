@@ -51,9 +51,14 @@ type ActivityOptionService struct {
 	base *option.OptionService
 }
 
-// WithActivityTypeIDs filters activities by type IDs.
-func (s *ActivityOptionService) WithActivityTypeIDs(typeIDs []int) RequestOption {
-	return &requestOption{opt: s.base.WithActivityTypeIDs(typeIDs)}
+// WithActivityTypeIDs filters activities by type.
+// Use the [ActivityType] constants; other positive values are sent to the API as is.
+func (s *ActivityOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
+	ids := make([]int, len(activityTypes))
+	for i, activityType := range activityTypes {
+		ids[i] = int(activityType)
+	}
+	return &requestOption{opt: s.base.WithActivityTypeIDs(ids)}
 }
 
 // WithMinID filters activities whose ID is greater than or equal to id.

@@ -10,11 +10,15 @@ import (
 )
 
 // WithActivityTypeIDs sets `activityTypeId[]` for activity list endpoints.
+// Only values that can never be valid (less than 1) are rejected; the upper bound is
+// not checked so that activity types added to the API later can be used.
 func (s *OptionService) WithActivityTypeIDs(typeIDs []int) *APIParamOption {
 	return positiveIntSliceOption(ParamActivityTypeIDs, "activityTypeIds", typeIDs)
 }
 
 // WithWebhookActivityTypeIDs sets `activityTypeIds[]` for the Add/Update Webhook endpoints.
+// Only values that can never be valid (less than 1) are rejected; the upper bound is
+// not checked so that activity types added to the API later can be used.
 func (s *OptionService) WithWebhookActivityTypeIDs(typeIDs []int) *APIParamOption {
 	return positiveIntSliceOption(ParamWebhookActivityTypeIDs, "activityTypeIds", typeIDs)
 }

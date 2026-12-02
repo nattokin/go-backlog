@@ -18,7 +18,7 @@ var webhookAllEvent = &backlog.Webhook{
 	Name:            "Example Webhook",
 	HookURL:         "https://example.com/webhook",
 	AllEvent:        true,
-	ActivityTypeIDs: []int{},
+	ActivityTypeIDs: []backlog.ActivityType{},
 	CreatedUser: &backlog.User{
 		ID:          1,
 		UserID:      "admin",
@@ -45,7 +45,7 @@ var webhookActivityTypes = &backlog.Webhook{
 	Description:     "Webhook for issue updates",
 	HookURL:         "https://example.com/issues",
 	AllEvent:        false,
-	ActivityTypeIDs: []int{1, 2, 3, 4},
+	ActivityTypeIDs: []backlog.ActivityType{1, 2, 3, 4},
 	CreatedUser: &backlog.User{
 		ID:          1,
 		UserID:      "admin",
