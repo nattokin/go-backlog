@@ -2,6 +2,103 @@ package backlog
 
 import "fmt"
 
+// ActivityType defines the type of an activity, such as an issue being created.
+type ActivityType int
+
+// ActivityType constants for use with [ActivityOptionService.WithActivityTypeIDs]
+// and [ProjectWebhookOptionService.WithActivityTypeIDs].
+// The Backlog API does not document the values 27 to 33.
+const (
+	// ActivityTypeIssueCreated is an issue being created.
+	ActivityTypeIssueCreated ActivityType = 1
+	// ActivityTypeIssueUpdated is an issue being updated.
+	ActivityTypeIssueUpdated ActivityType = 2
+	// ActivityTypeIssueCommented is a comment being added to an issue.
+	ActivityTypeIssueCommented ActivityType = 3
+	// ActivityTypeIssueDeleted is an issue being deleted.
+	ActivityTypeIssueDeleted ActivityType = 4
+	// ActivityTypeWikiCreated is a wiki page being created.
+	ActivityTypeWikiCreated ActivityType = 5
+	// ActivityTypeWikiUpdated is a wiki page being updated.
+	ActivityTypeWikiUpdated ActivityType = 6
+	// ActivityTypeWikiDeleted is a wiki page being deleted.
+	ActivityTypeWikiDeleted ActivityType = 7
+	// ActivityTypeFileAdded is a shared file being added.
+	ActivityTypeFileAdded ActivityType = 8
+	// ActivityTypeFileUpdated is a shared file being updated.
+	ActivityTypeFileUpdated ActivityType = 9
+	// ActivityTypeFileDeleted is a shared file being deleted.
+	ActivityTypeFileDeleted ActivityType = 10
+	// ActivityTypeSVNCommitted is a commit to a Subversion repository.
+	ActivityTypeSVNCommitted ActivityType = 11
+	// ActivityTypeGitPushed is a push to a Git repository.
+	ActivityTypeGitPushed ActivityType = 12
+	// ActivityTypeGitRepositoryCreated is a Git repository being created.
+	ActivityTypeGitRepositoryCreated ActivityType = 13
+	// ActivityTypeIssueMultiUpdated is issues being updated in bulk.
+	ActivityTypeIssueMultiUpdated ActivityType = 14
+	// ActivityTypeProjectUserAdded is a user being added to a project.
+	ActivityTypeProjectUserAdded ActivityType = 15
+	// ActivityTypeProjectUserDeleted is a user being removed from a project.
+	ActivityTypeProjectUserDeleted ActivityType = 16
+	// ActivityTypeCommentNotificationAdded is a notification being added to a comment.
+	ActivityTypeCommentNotificationAdded ActivityType = 17
+	// ActivityTypePullRequestAdded is a pull request being created.
+	ActivityTypePullRequestAdded ActivityType = 18
+	// ActivityTypePullRequestUpdated is a pull request being updated.
+	ActivityTypePullRequestUpdated ActivityType = 19
+	// ActivityTypePullRequestCommented is a comment being added to a pull request.
+	ActivityTypePullRequestCommented ActivityType = 20
+	// ActivityTypePullRequestDeleted is a pull request being deleted.
+	ActivityTypePullRequestDeleted ActivityType = 21
+	// ActivityTypeMilestoneCreated is a milestone being created.
+	ActivityTypeMilestoneCreated ActivityType = 22
+	// ActivityTypeMilestoneUpdated is a milestone being updated.
+	ActivityTypeMilestoneUpdated ActivityType = 23
+	// ActivityTypeMilestoneDeleted is a milestone being deleted.
+	ActivityTypeMilestoneDeleted ActivityType = 24
+	// ActivityTypeProjectGroupAdded is a group being added to a project.
+	ActivityTypeProjectGroupAdded ActivityType = 25
+	// ActivityTypeProjectGroupDeleted is a group being removed from a project.
+	ActivityTypeProjectGroupDeleted ActivityType = 26
+	// ActivityTypeStatusDeleted is an issue status being deleted.
+	ActivityTypeStatusDeleted ActivityType = 34
+	// ActivityTypeIssueDatesMultiUpdated is the dates of issues being updated in bulk.
+	ActivityTypeIssueDatesMultiUpdated ActivityType = 35
+	// ActivityTypeDocumentCreated is a document being created.
+	ActivityTypeDocumentCreated ActivityType = 36
+	// ActivityTypeDocumentDeleted is a document being deleted.
+	ActivityTypeDocumentDeleted ActivityType = 37
+	// ActivityTypeDocumentTitleUpdated is the title of a document being updated.
+	ActivityTypeDocumentTitleUpdated ActivityType = 38
+	// ActivityTypeDocumentRevisionUpdated is a new revision of a document being saved.
+	ActivityTypeDocumentRevisionUpdated ActivityType = 39
+	// ActivityTypeDocumentCommented is a comment being added to a document.
+	ActivityTypeDocumentCommented ActivityType = 40
+	// ActivityTypeDocumentCommentUpdated is a comment on a document being updated.
+	ActivityTypeDocumentCommentUpdated ActivityType = 41
+	// ActivityTypeDocumentCommentDeleted is a comment on a document being deleted.
+	ActivityTypeDocumentCommentDeleted ActivityType = 42
+	// ActivityTypeDocumentCommentReplyCreated is a reply being added to a comment on a document.
+	ActivityTypeDocumentCommentReplyCreated ActivityType = 43
+	// ActivityTypeDocumentCommentReplyUpdated is a reply to a comment on a document being updated.
+	ActivityTypeDocumentCommentReplyUpdated ActivityType = 44
+	// ActivityTypeDocumentCommentReplyDeleted is a reply to a comment on a document being deleted.
+	ActivityTypeDocumentCommentReplyDeleted ActivityType = 45
+	// ActivityTypeDocumentAttachmentAdded is a file being attached to a document.
+	ActivityTypeDocumentAttachmentAdded ActivityType = 46
+	// ActivityTypeIssueMultiCreated is issues being created in bulk.
+	ActivityTypeIssueMultiCreated ActivityType = 47
+	// ActivityTypeDocumentMultiCreated is documents being created in bulk.
+	ActivityTypeDocumentMultiCreated ActivityType = 48
+	// ActivityTypeDocumentMentioned is a user being mentioned in a document.
+	ActivityTypeDocumentMentioned ActivityType = 49
+	// ActivityTypeRelatedIssueAdded is a related issue being added to an issue.
+	ActivityTypeRelatedIssueAdded ActivityType = 50
+	// ActivityTypeRelatedIssueDeleted is a related issue being removed from an issue.
+	ActivityTypeRelatedIssueDeleted ActivityType = 51
+)
+
 // CustomFieldInitialValueType defines how the initial value of a date type custom field is decided.
 type CustomFieldInitialValueType int
 
