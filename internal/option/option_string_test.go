@@ -254,10 +254,10 @@ func TestOptionService_string(t *testing.T) {
 			key:     option.ParamOrder.Value(),
 			wantErr: true,
 		},
-		"WithOrder-invalid": {
-			option:  o.WithOrder("invalid"),
-			key:     option.ParamOrder.Value(),
-			wantErr: true,
+		"WithOrder-unknown": {
+			option:    o.WithOrder("unknown"),
+			key:       option.ParamOrder.Value(),
+			wantValue: "unknown",
 		},
 		"WithPassword-invalid-empty": {
 			option:  o.WithPassword(""),
@@ -279,11 +279,6 @@ func TestOptionService_string(t *testing.T) {
 			key:       option.ParamPassword.Value(),
 			wantValue: "abcdefghi",
 		},
-		"WithTextFormattingRule-invalid": {
-			option:  o.WithTextFormattingRule("invalid"),
-			key:     option.ParamTextFormattingRule.Value(),
-			wantErr: true,
-		},
 		"WithTextFormattingRule-invalid-empty": {
 			option:  o.WithTextFormattingRule(""),
 			key:     option.ParamTextFormattingRule.Value(),
@@ -298,6 +293,11 @@ func TestOptionService_string(t *testing.T) {
 			option:    o.WithTextFormattingRule("markdown"),
 			key:       option.ParamTextFormattingRule.Value(),
 			wantValue: "markdown",
+		},
+		"WithTextFormattingRule-unknown": {
+			option:    o.WithTextFormattingRule("unknown"),
+			key:       option.ParamTextFormattingRule.Value(),
+			wantValue: "unknown",
 		},
 	}
 
@@ -343,8 +343,9 @@ func TestOptionService_string(t *testing.T) {
 			"updatedUser":    {sort: "updatedUser"},
 			"version":        {sort: "version"},
 
-			"empty":   {sort: "", wantErr: true},
-			"invalid": {sort: "invalid", wantErr: true},
+			"unknown": {sort: "unknown"},
+
+			"empty": {sort: "", wantErr: true},
 		}
 
 		for name, tc := range cases {
@@ -375,8 +376,9 @@ func TestOptionService_string(t *testing.T) {
 			"issueUpdated": {sort: "issueUpdated"},
 			"updated":      {sort: "updated"},
 
-			"empty":      {sort: "", wantErr: true},
-			"issue-sort": {sort: "summary", wantErr: true},
+			"unknown": {sort: "unknown"},
+
+			"empty": {sort: "", wantErr: true},
 		}
 
 		for name, tc := range cases {

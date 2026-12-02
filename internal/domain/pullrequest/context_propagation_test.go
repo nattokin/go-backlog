@@ -41,7 +41,7 @@ func Test_contextPropagation(t *testing.T) {
 		{"Service.All", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := pullrequest.NewService(m)
-			seq, err := s.All(ctx, 10, "PRJ", "repo1")
+			seq, err := s.All(ctx, "PRJ", "repo1", 10)
 			require.NoError(t, err)
 			for range seq {
 				break
@@ -72,10 +72,10 @@ func Test_contextPropagation(t *testing.T) {
 			s := pullrequest.NewAttachmentService(m)
 			s.List(ctx, "TEST", "repo", 1) //nolint:errcheck
 		}},
-		{"AttachmentService.Remove", func(t *testing.T, m *client.Method) {
+		{"AttachmentService.Delete", func(t *testing.T, m *client.Method) {
 			m.Delete = makeMockFn(t)
 			s := pullrequest.NewAttachmentService(m)
-			s.Remove(ctx, "TEST", "repo", 1, 1) //nolint:errcheck
+			s.Delete(ctx, "TEST", "repo", 1, 1) //nolint:errcheck
 		}},
 		{"AttachmentService.Download", func(t *testing.T, m *client.Method) {
 			m.Download = makeMockFn(t)

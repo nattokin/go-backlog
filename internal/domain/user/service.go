@@ -53,16 +53,16 @@ func (s *Service) List(ctx context.Context) ([]*model.User, error) {
 // One returns a single user by ID.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user
-func (s *Service) One(ctx context.Context, id int) (*model.User, error) {
+func (s *Service) One(ctx context.Context, userID int) (*model.User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(id); ve != nil {
+	if ve := validate.ValidateUserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, ves
 	}
 
-	spath := client.PathJoin("users", strconv.Itoa(id))
+	spath := client.PathJoin("users", strconv.Itoa(userID))
 	return getUser(ctx, s.method, spath)
 }
 
@@ -112,19 +112,19 @@ func (s *Service) Create(ctx context.Context, userID, password, name, mailAddres
 // Update updates an existing user.
 //
 // This endpoint is not listed in the Backlog API documentation.
-func (s *Service) Update(ctx context.Context, id int, opt *option.APIParamOption, opts ...*option.APIParamOption) (*model.User, error) {
+func (s *Service) Update(ctx context.Context, userID int, opt *option.APIParamOption, opts ...*option.APIParamOption) (*model.User, error) {
 	form := url.Values{}
 	validTypes := []option.APIParamOptionType{option.ParamName, option.ParamPassword, option.ParamMailAddress, option.ParamRoleType}
 	options := append([]*option.APIParamOption{opt}, opts...)
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(id); ve != nil {
+	if ve := validate.ValidateUserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, validTypes, options...)); err != nil {
 		return nil, err
 	}
 
-	spath := client.PathJoin("users", strconv.Itoa(id))
+	spath := client.PathJoin("users", strconv.Itoa(userID))
 
 	resp, err := s.method.Patch(ctx, spath, form)
 	if err != nil {
@@ -142,16 +142,16 @@ func (s *Service) Update(ctx context.Context, id int, opt *option.APIParamOption
 // Delete deletes a user by ID.
 //
 // This endpoint is not listed in the Backlog API documentation.
-func (s *Service) Delete(ctx context.Context, id int) (*model.User, error) {
+func (s *Service) Delete(ctx context.Context, userID int) (*model.User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(id); ve != nil {
+	if ve := validate.ValidateUserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, ves
 	}
 
-	spath := client.PathJoin("users", strconv.Itoa(id))
+	spath := client.PathJoin("users", strconv.Itoa(userID))
 	resp, err := s.method.Delete(ctx, spath, nil)
 	if err != nil {
 		return nil, err
@@ -169,16 +169,16 @@ func (s *Service) Delete(ctx context.Context, id int) (*model.User, error) {
 // The caller is responsible for closing FileData.Body after use.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-icon
-func (s *Service) Icon(ctx context.Context, id int) (*model.FileData, error) {
+func (s *Service) Icon(ctx context.Context, userID int) (*model.FileData, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(id); ve != nil {
+	if ve := validate.ValidateUserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, ves
 	}
 
-	spath := client.PathJoin("users", strconv.Itoa(id), "icon")
+	spath := client.PathJoin("users", strconv.Itoa(userID), "icon")
 	resp, err := s.method.Download(ctx, spath, nil)
 	if err != nil {
 		return nil, err

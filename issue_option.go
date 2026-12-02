@@ -1,8 +1,6 @@
 package backlog
 
 import (
-	"time"
-
 	"github.com/nattokin/go-backlog/internal/domain/issue"
 	"github.com/nattokin/go-backlog/internal/option"
 )
@@ -70,6 +68,16 @@ func (s *IssueOptionService) WithCreatedUserIDs(ids []int) RequestOption {
 	return &requestOption{opt: s.base.WithCreatedUserIDs(ids)}
 }
 
+// WithCustomFieldDate sets the value of a Date type custom field.
+// The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
+//
+// The parameter name is dynamically generated as "customField_{id}".
+//
+// Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
+func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOption {
+	return &requestOption{opt: issue.WithCustomFieldDate(id, date)}
+}
+
 // WithCustomFieldItems sets the selected items of a list-type custom field
 // (Single list, Multiple list, Checkbox, Radio).
 //
@@ -111,16 +119,6 @@ func (s *IssueOptionService) WithCustomFieldString(id int, value string) Request
 	return &requestOption{opt: issue.WithCustomField(id, value)}
 }
 
-// WithCustomFieldTime sets the value of a Date type custom field.
-//
-// The parameter name is dynamically generated as "customField_{id}".
-// The value is formatted as "yyyy-MM-dd".
-//
-// Returns an error if id is less than 1 or value is a zero time.Time.
-func (s *IssueOptionService) WithCustomFieldTime(id int, value time.Time) RequestOption {
-	return &requestOption{opt: issue.WithCustomField(id, value)}
-}
-
 // WithDescription sets the description of the issue.
 func (s *IssueOptionService) WithDescription(description string) RequestOption {
 	return &requestOption{opt: s.base.WithDescription(description)}
@@ -154,6 +152,7 @@ func (s *IssueOptionService) WithEstimatedHours(hours float64) RequestOption {
 
 // WithExpand adds extra fields to the returned issues,
 // such as [IssueExpandChildIssueSummary].
+// Use the [IssueExpand] constants; other non-empty values are sent to the API as is.
 func (s *IssueOptionService) WithExpand(expands []IssueExpand) RequestOption {
 	values := make([]string, len(expands))
 	for i, v := range expands {
@@ -204,16 +203,15 @@ func (s *IssueOptionService) WithOffset(offset int) RequestOption {
 }
 
 // WithOrder sets the sort order of results.
+// Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *IssueOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: s.base.WithOrder(string(order))}
 }
 
 // WithParentChild filters issues by parent/child (subtask) relationship.
-// 0: All, 1: Not child, 2: Child or grandchild, 3: Standalone, 4: Has children,
-// 5: Grandchild only, 6: Child only, 7: Top level only, 8: Exclude grandchild,
-// 9: Exclude top level, 10: Leaf only.
-func (s *IssueOptionService) WithParentChild(parentChild int) RequestOption {
-	return &requestOption{opt: s.base.WithParentChild(parentChild)}
+// Use the [IssueParentChild] constants; other non-negative values are sent to the API as is.
+func (s *IssueOptionService) WithParentChild(parentChild IssueParentChild) RequestOption {
+	return &requestOption{opt: s.base.WithParentChild(int(parentChild))}
 }
 
 // WithParentIssueID sets the ID of the parent issue.
@@ -257,6 +255,7 @@ func (s *IssueOptionService) WithSharedFile(enabled bool) RequestOption {
 }
 
 // WithSort sets the field to sort issue list results by.
+// Use the [IssueSort] constants; other non-empty values are sent to the API as is.
 func (s *IssueOptionService) WithSort(sort IssueSort) RequestOption {
 	return &requestOption{opt: s.base.WithIssueSort(string(sort))}
 }

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/url"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -66,23 +65,6 @@ func TestWithCustomField(t *testing.T) {
 			option:  issue.WithCustomField(-1, 1.0),
 			wantErr: true,
 		},
-		"time": {
-			option:    issue.WithCustomField(1, time.Date(2024, 1, 10, 9, 0, 0, 0, time.UTC)),
-			key:       "customField_1",
-			wantValue: "2024-01-10",
-		},
-		"time-invalid-zero": {
-			option:  issue.WithCustomField(2, time.Time{}),
-			wantErr: true,
-		},
-		"time-invalid-id-zero": {
-			option:  issue.WithCustomField(0, time.Date(2024, 1, 10, 9, 0, 0, 0, time.UTC)),
-			wantErr: true,
-		},
-		"time-invalid-id-negative": {
-			option:  issue.WithCustomField(-1, time.Date(2024, 1, 10, 9, 0, 0, 0, time.UTC)),
-			wantErr: true,
-		},
 	}
 
 	for name, tc := range cases {
@@ -103,6 +85,62 @@ func TestWithCustomField(t *testing.T) {
 			_, exists := form[tc.key]
 			assert.True(t, exists)
 			assert.Equal(t, tc.wantValue, form.Get(tc.key))
+		})
+	}
+}
+
+func TestWithCustomFieldDate(t *testing.T) {
+	cases := map[string]struct {
+		id        int
+		date      string
+		wantValue string
+		wantErr   bool
+	}{
+		"valid": {
+			id:        1,
+			date:      "2024-01-10",
+			wantValue: "2024-01-10",
+		},
+		"invalid-empty": {
+			id:      1,
+			date:    "",
+			wantErr: true,
+		},
+		"invalid-format": {
+			id:      1,
+			date:    "2024/01/10",
+			wantErr: true,
+		},
+		"invalid-id-zero": {
+			id:      0,
+			date:    "2024-01-10",
+			wantErr: true,
+		},
+		"invalid-id-negative": {
+			id:      -1,
+			date:    "2024-01-10",
+			wantErr: true,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			opt := issue.WithCustomFieldDate(tc.id, tc.date)
+			ve := opt.Check()
+			if tc.wantErr {
+				assert.NotNil(t, ve)
+				var errType *validation.Error
+				assert.ErrorAs(t, ve, &errType)
+				return
+			}
+			require.Nil(t, ve)
+
+			form := url.Values{}
+			require.NoError(t, opt.Set(form))
+			key := fmt.Sprintf("customField_%d", tc.id)
+			assert.Equal(t, tc.wantValue, form.Get(key))
 		})
 	}
 }

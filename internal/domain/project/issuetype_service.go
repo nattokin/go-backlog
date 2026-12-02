@@ -43,7 +43,7 @@ func (s *IssueTypeService) List(ctx context.Context, projectIDOrKey string) ([]*
 	return v, nil
 }
 
-// Create adds a new issue type to a project.
+// Create creates a new issue type in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue-type
 func (s *IssueTypeService) Create(ctx context.Context, projectIDOrKey, name, color string, opts ...*option.APIParamOption) (*model.IssueType, error) {

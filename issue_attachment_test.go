@@ -45,22 +45,22 @@ func TestIssueAttachmentService(t *testing.T) {
 				assert.True(t, errors.As(err, &target))
 			},
 		},
-		"Remove": {
+		"Delete": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/issues/TEST-1/attachments/8", req.URL.Path)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Attachment.Remove(ctx, "TEST-1", 8)
+				got, err := c.Issue.Attachment.Delete(ctx, "TEST-1", 8)
 				require.NoError(t, err)
 				assert.Equal(t, 8, got.ID)
 			},
 		},
-		"Remove/error": {
+		"Delete/error": {
 			doFunc: mock.NewNotFoundDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Attachment.Remove(ctx, "TEST-1", 8)
+				_, err := c.Issue.Attachment.Delete(ctx, "TEST-1", 8)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))

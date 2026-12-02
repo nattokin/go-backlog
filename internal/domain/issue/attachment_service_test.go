@@ -89,7 +89,7 @@ func TestIssueAttachmentService_List(t *testing.T) {
 	}
 }
 
-func TestIssueAttachmentService_Remove(t *testing.T) {
+func TestIssueAttachmentService_Delete(t *testing.T) {
 	cases := map[string]struct {
 		issueIDOrKey string
 		attachmentID int
@@ -154,7 +154,7 @@ func TestIssueAttachmentService_Remove(t *testing.T) {
 			}
 			s := issue.NewAttachmentService(method)
 
-			attachment, err := s.Remove(context.Background(), tc.issueIDOrKey, tc.attachmentID)
+			attachment, err := s.Delete(context.Background(), tc.issueIDOrKey, tc.attachmentID)
 
 			if tc.expectError {
 				assert.Error(t, err)
