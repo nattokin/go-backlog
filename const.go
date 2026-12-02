@@ -178,12 +178,19 @@ const (
 	IssueStatusClosed     = 4
 )
 
-// Pull request status ID constants for use with [PullRequestOptionService.WithStatusIDs].
+// PullRequestStatus defines the status of a pull request to filter pull requests by.
+type PullRequestStatus int
+
+// PullRequestStatus constants for use with [PullRequestOptionService.WithStatusIDs].
 const (
-	PullRequestStatusOpen   = 1
-	PullRequestStatusClosed = 2
-	PullRequestStatusMerged = 3
-	PullRequestStatusDraft  = 4
+	// PullRequestStatusOpen matches open pull requests.
+	PullRequestStatusOpen PullRequestStatus = 1
+	// PullRequestStatusClosed matches closed pull requests.
+	PullRequestStatusClosed PullRequestStatus = 2
+	// PullRequestStatusMerged matches merged pull requests.
+	PullRequestStatusMerged PullRequestStatus = 3
+	// PullRequestStatusDraft matches draft pull requests.
+	PullRequestStatusDraft PullRequestStatus = 4
 )
 
 // WatchingSort defines the field to sort watching list results by.

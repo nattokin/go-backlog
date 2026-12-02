@@ -48,7 +48,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.List(ctx, "TEST", "repo",
-					c.PullRequest.Option.WithStatusIDs([]int{backlog.PullRequestStatusOpen, backlog.PullRequestStatusClosed}),
+					c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatus{backlog.PullRequestStatusOpen, backlog.PullRequestStatusClosed}),
 					c.PullRequest.Option.WithCount(10),
 				)
 				require.NoError(t, err)
@@ -136,7 +136,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Count(ctx, "TEST", "repo",
-					c.PullRequest.Option.WithStatusIDs([]int{backlog.PullRequestStatusOpen}),
+					c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatus{backlog.PullRequestStatusOpen}),
 				)
 				require.NoError(t, err)
 				assert.Equal(t, 3, got)
@@ -451,7 +451,7 @@ func TestPullRequestOptionService(t *testing.T) {
 		"WithIssueIDs":        {option: s.WithIssueIDs([]int{1}), wantKey: option.ParamIssueIDs.Value()},
 		"WithNotifiedUserIDs": {option: s.WithNotifiedUserIDs([]int{1}), wantKey: option.ParamNotifiedUserIDs.Value()},
 		"WithOffset":          {option: s.WithOffset(0), wantKey: option.ParamOffset.Value()},
-		"WithStatusIDs":       {option: s.WithStatusIDs([]int{backlog.PullRequestStatusOpen}), wantKey: option.ParamStatusIDs.Value()},
+		"WithStatusIDs":       {option: s.WithStatusIDs([]backlog.PullRequestStatus{backlog.PullRequestStatusOpen}), wantKey: option.ParamStatusIDs.Value()},
 		"WithSummary":         {option: s.WithSummary("summary"), wantKey: option.ParamSummary.Value()},
 	}
 

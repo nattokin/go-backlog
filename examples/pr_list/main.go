@@ -11,8 +11,8 @@ import (
 	"github.com/nattokin/go-backlog"
 )
 
-// prStatusIDs maps status name to Backlog pull request status ID constants.
-var prStatusIDs = map[string]int{
+// prStatuses maps status name to Backlog pull request status constants.
+var prStatuses = map[string]backlog.PullRequestStatus{
 	"open":   backlog.PullRequestStatusOpen,
 	"closed": backlog.PullRequestStatusClosed,
 	"merged": backlog.PullRequestStatusMerged,
@@ -48,11 +48,11 @@ func main() {
 
 	opts := []backlog.RequestOption{}
 	if *statusFlag != "" {
-		id, ok := prStatusIDs[*statusFlag]
+		status, ok := prStatuses[*statusFlag]
 		if !ok {
 			log.Fatalf("unknown status %q: must be open, closed, merged, or draft", *statusFlag)
 		}
-		opts = append(opts, c.PullRequest.Option.WithStatusIDs([]int{id}))
+		opts = append(opts, c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatus{status}))
 	}
 
 	total, err := c.PullRequest.Count(ctx, projectKey, repoName, opts...)

@@ -290,8 +290,13 @@ func (s *PullRequestOptionService) WithOffset(offset int) RequestOption {
 	return &requestOption{opt: s.base.WithOffset(offset)}
 }
 
-// WithStatusIDs filters pull requests by status IDs.
-func (s *PullRequestOptionService) WithStatusIDs(ids []int) RequestOption {
+// WithStatusIDs filters pull requests by status.
+// Use the [PullRequestStatus] constants; other positive values are sent to the API as is.
+func (s *PullRequestOptionService) WithStatusIDs(statuses []PullRequestStatus) RequestOption {
+	ids := make([]int, len(statuses))
+	for i, status := range statuses {
+		ids[i] = int(status)
+	}
 	return &requestOption{opt: s.base.WithStatusIDs(ids)}
 }
 
