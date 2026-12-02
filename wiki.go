@@ -251,16 +251,16 @@ func (s *WikiSharedFileService) List(ctx context.Context, wikiID int) ([]*Shared
 // Link links shared files to the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-wiki
-func (s *WikiSharedFileService) Link(ctx context.Context, wikiID int, fileIDs []int) ([]*SharedFile, error) {
-	v, err := s.base.Link(ctx, wikiID, fileIDs)
+func (s *WikiSharedFileService) Link(ctx context.Context, wikiID int, sharedFileIDs []int) ([]*SharedFile, error) {
+	v, err := s.base.Link(ctx, wikiID, sharedFileIDs)
 	return sharedFilesFromModel(v), convertError(err)
 }
 
 // Unlink removes a shared file link from the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-wiki
-func (s *WikiSharedFileService) Unlink(ctx context.Context, wikiID, fileID int) (*SharedFile, error) {
-	v, err := s.base.Unlink(ctx, wikiID, fileID)
+func (s *WikiSharedFileService) Unlink(ctx context.Context, wikiID, sharedFileID int) (*SharedFile, error) {
+	v, err := s.base.Unlink(ctx, wikiID, sharedFileID)
 	return sharedFileFromModel(v), convertError(err)
 }
 

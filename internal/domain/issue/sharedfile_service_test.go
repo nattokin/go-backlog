@@ -113,14 +113,14 @@ func TestSharedFileService_List(t *testing.T) {
 func TestSharedFileService_Link(t *testing.T) {
 	cases := map[string]struct {
 		issueIDOrKey           string
-		fileIDs                []int
+		sharedFileIDs          []int
 		expectError            bool
 		wantValidationErrCount int
 		mockPostFn             func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success-single": {
-			issueIDOrKey: "TEST-1",
-			fileIDs:      []int{454403},
+			issueIDOrKey:  "TEST-1",
+			sharedFileIDs: []int{454403},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles", spath)
 				assert.Equal(t, []string{"454403"}, form["fileId[]"])
@@ -128,52 +128,52 @@ func TestSharedFileService_Link(t *testing.T) {
 			},
 		},
 		"success-multiple": {
-			issueIDOrKey: "TEST-1",
-			fileIDs:      []int{454403, 454404},
+			issueIDOrKey:  "TEST-1",
+			sharedFileIDs: []int{454403, 454404},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
 		"error-issueIDOrKey-empty": {
 			issueIDOrKey:           "",
-			fileIDs:                []int{1},
+			sharedFileIDs:          []int{1},
 			wantValidationErrCount: 1,
 		},
-		"error-fileIDs-empty": {
+		"error-sharedFileIDs-empty": {
 			issueIDOrKey:           "TEST-1",
-			fileIDs:                []int{},
+			sharedFileIDs:          []int{},
 			wantValidationErrCount: 1,
 		},
-		"error-fileIDs-invalid": {
+		"error-sharedFileIDs-invalid": {
 			issueIDOrKey:           "TEST-1",
-			fileIDs:                []int{0, 1},
+			sharedFileIDs:          []int{0, 1},
 			wantValidationErrCount: 1,
 		},
 		"error-validation-all": {
 			issueIDOrKey:           "",
-			fileIDs:                []int{},
+			sharedFileIDs:          []int{},
 			wantValidationErrCount: 2,
 		},
 		"error-client": {
-			issueIDOrKey: "TEST-1",
-			fileIDs:      []int{454403},
-			expectError:  true,
+			issueIDOrKey:  "TEST-1",
+			sharedFileIDs: []int{454403},
+			expectError:   true,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
 		"error-client-api-error": {
-			issueIDOrKey: "TEST-1",
-			fileIDs:      []int{454403},
-			expectError:  true,
+			issueIDOrKey:  "TEST-1",
+			sharedFileIDs: []int{454403},
+			expectError:   true,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 		},
 		"error-invalid-json": {
-			issueIDOrKey: "TEST-1",
-			fileIDs:      []int{454403},
-			expectError:  true,
+			issueIDOrKey:  "TEST-1",
+			sharedFileIDs: []int{454403},
+			expectError:   true,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -190,7 +190,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			}
 			s := issue.NewSharedFileService(method)
 
-			files, err := s.Link(context.Background(), tc.issueIDOrKey, tc.fileIDs)
+			files, err := s.Link(context.Background(), tc.issueIDOrKey, tc.sharedFileIDs)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, files)
@@ -221,14 +221,14 @@ func TestSharedFileService_Link(t *testing.T) {
 func TestSharedFileService_Unlink(t *testing.T) {
 	cases := map[string]struct {
 		issueIDOrKey           string
-		fileID                 int
+		sharedFileID           int
 		expectError            bool
 		wantValidationErrCount int
 		mockDeleteFn           func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success": {
 			issueIDOrKey: "TEST-1",
-			fileID:       454403,
+			sharedFileID: 454403,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles/454403", spath)
 				return mock.NewResponse(fixture.SharedFile.SingleJSON), nil
@@ -236,32 +236,32 @@ func TestSharedFileService_Unlink(t *testing.T) {
 		},
 		"error-issueIDOrKey-empty": {
 			issueIDOrKey:           "",
-			fileID:                 454403,
+			sharedFileID:           454403,
 			wantValidationErrCount: 1,
 		},
 		"error-issueIDOrKey-zero": {
 			issueIDOrKey:           "0",
-			fileID:                 454403,
+			sharedFileID:           454403,
 			wantValidationErrCount: 1,
 		},
-		"error-fileID-zero": {
+		"error-sharedFileID-zero": {
 			issueIDOrKey:           "TEST-1",
-			fileID:                 0,
+			sharedFileID:           0,
 			wantValidationErrCount: 1,
 		},
-		"error-fileID-negative": {
+		"error-sharedFileID-negative": {
 			issueIDOrKey:           "TEST-1",
-			fileID:                 -1,
+			sharedFileID:           -1,
 			wantValidationErrCount: 1,
 		},
 		"error-validation-all": {
 			issueIDOrKey:           "",
-			fileID:                 0,
+			sharedFileID:           0,
 			wantValidationErrCount: 2,
 		},
 		"error-client": {
 			issueIDOrKey: "TEST-1",
-			fileID:       454403,
+			sharedFileID: 454403,
 			expectError:  true,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
@@ -269,7 +269,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "TEST-1",
-			fileID:       454403,
+			sharedFileID: 454403,
 			expectError:  true,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
@@ -277,7 +277,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 		},
 		"error-invalid-json": {
 			issueIDOrKey: "TEST-1",
-			fileID:       454403,
+			sharedFileID: 454403,
 			expectError:  true,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
@@ -295,7 +295,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			}
 			s := issue.NewSharedFileService(method)
 
-			file, err := s.Unlink(context.Background(), tc.issueIDOrKey, tc.fileID)
+			file, err := s.Unlink(context.Background(), tc.issueIDOrKey, tc.sharedFileID)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, file)

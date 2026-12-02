@@ -25,9 +25,9 @@ func TestService_List(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
-		projectIDOrKey string
-		repoIDOrName   string
-		opts           []*option.APIParamOption
+		projectIDOrKey     string
+		repositoryIDOrName string
+		opts               []*option.APIParamOption
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
@@ -37,8 +37,8 @@ func TestService_List(t *testing.T) {
 		wantNumbers            []int
 	}{
 		"success-no-options": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests", spath)
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
@@ -46,8 +46,8 @@ func TestService_List(t *testing.T) {
 			wantNumbers: []int{1, 2},
 		},
 		"success-with-all-options": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
 			opts: []*option.APIParamOption{
 				o.WithStatusIDs([]int{1, 2}),
 				o.WithAssigneeIDs([]int{10}),
@@ -68,9 +68,9 @@ func TestService_List(t *testing.T) {
 			wantNumbers: []int{1, 2},
 		},
 		"success-with-statusIDs": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			opts:           []*option.APIParamOption{o.WithStatusIDs([]int{1, 2})},
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			opts:               []*option.APIParamOption{o.WithStatusIDs([]int{1, 2})},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, []string{"1", "2"}, query["statusId[]"])
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
@@ -78,8 +78,8 @@ func TestService_List(t *testing.T) {
 			wantNumbers: []int{1, 2},
 		},
 		"success-with-count-and-offset": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
 			opts: []*option.APIParamOption{
 				o.WithCount(50),
 				o.WithOffset(10),
@@ -94,80 +94,80 @@ func TestService_List(t *testing.T) {
 
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			wantValidationErrCount: 1,
 		},
 		"error-validation-projectIDOrKey-zero": {
 			projectIDOrKey:         "0",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			wantValidationErrCount: 1,
 		},
-		"error-validation-repoIDOrName-empty": {
+		"error-validation-repositoryIDOrName-empty": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			wantValidationErrCount: 1,
 		},
-		"error-validation-repoIDOrName-zero": {
+		"error-validation-repositoryIDOrName-zero": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "0",
+			repositoryIDOrName:     "0",
 			wantValidationErrCount: 1,
 		},
 		"error-validation-opt-invalid-statusID": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			opts:                   []*option.APIParamOption{o.WithStatusIDs([]int{0})},
 			wantValidationErrCount: 1,
 		},
 		"error-validation-opt-invalid-count": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			opts:                   []*option.APIParamOption{o.WithCount(0)},
 			wantValidationErrCount: 1,
 		},
 		"error-validation-all": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			opts:                   []*option.APIParamOption{o.WithCount(0)},
 			wantValidationErrCount: 3,
 		},
 
 		"error-nil-option-with-valid-values": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			opts:                   []*option.APIParamOption{nil},
 			wantInvalidOptionError: true,
 		},
 		"error-nil-option-with-invalid-values": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			opts:                   []*option.APIParamOption{nil},
 			wantInvalidOptionError: true,
 		},
 
 		"error-option-invalid-type": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			opts:               []*option.APIParamOption{mock.NewInvalidTypeOption()},
+			wantErrType:        &option.InvalidOptionKeyError{},
 		},
 
 		"error-option-set-failed": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			opts:           []*option.APIParamOption{mock.NewFailingSetOption(option.ParamOffset)},
-			wantErrType:    errors.New(""),
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			opts:               []*option.APIParamOption{mock.NewFailingSetOption(option.ParamOffset)},
+			wantErrType:        errors.New(""),
 		},
 		"error-client-network": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, errors.New("network error")
 			},
 			wantErrType: errors.New(""),
 		},
 		"error-response-invalid-json": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -184,7 +184,7 @@ func TestService_List(t *testing.T) {
 				method.Get = tc.mockGetFn
 			}
 			s := pullrequest.NewService(method)
-			prs, err := s.List(context.Background(), tc.projectIDOrKey, tc.repoIDOrName, tc.opts...)
+			prs, err := s.List(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Error(t, err)

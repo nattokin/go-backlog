@@ -32,11 +32,11 @@ func (s *Service) List(ctx context.Context, spath string) ([]*model.SharedFile, 
 	return v, nil
 }
 
-// Link links the shared files identified by fileIDs at spath and returns
+// Link links the shared files identified by sharedFileIDs at spath and returns
 // the linked files.
-func (s *Service) Link(ctx context.Context, spath string, fileIDs []int) ([]*model.SharedFile, error) {
+func (s *Service) Link(ctx context.Context, spath string, sharedFileIDs []int) ([]*model.SharedFile, error) {
 	form := url.Values{}
-	for _, id := range fileIDs {
+	for _, id := range sharedFileIDs {
 		form.Add("fileId[]", strconv.Itoa(id))
 	}
 

@@ -104,8 +104,8 @@ func TestSharedFileService_List(t *testing.T) {
 
 func TestSharedFileService_Link(t *testing.T) {
 	cases := map[string]struct {
-		wikiID  int
-		fileIDs []int
+		wikiID        int
+		sharedFileIDs []int
 
 		expectError            bool
 		wantValidationErrCount int
@@ -113,8 +113,8 @@ func TestSharedFileService_Link(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success-single": {
-			wikiID:  1234,
-			fileIDs: []int{454403},
+			wikiID:        1234,
+			sharedFileIDs: []int{454403},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/sharedFiles", spath)
 				assert.Equal(t, []string{"454403"}, form["fileId[]"])
@@ -123,8 +123,8 @@ func TestSharedFileService_Link(t *testing.T) {
 		},
 
 		"success-multiple": {
-			wikiID:  1,
-			fileIDs: []int{454403, 454404},
+			wikiID:        1,
+			sharedFileIDs: []int{454403, 454404},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
@@ -132,41 +132,41 @@ func TestSharedFileService_Link(t *testing.T) {
 
 		"error-wikiID-zero": {
 			wikiID:                 0,
-			fileIDs:                []int{1},
+			sharedFileIDs:          []int{1},
 			wantValidationErrCount: 1,
 		},
 
-		"error-fileIDs-empty": {
+		"error-sharedFileIDs-empty": {
 			wikiID:                 1,
-			fileIDs:                []int{},
+			sharedFileIDs:          []int{},
 			wantValidationErrCount: 1,
 		},
 
-		"error-fileIDs-invalid": {
+		"error-sharedFileIDs-invalid": {
 			wikiID:                 1,
-			fileIDs:                []int{0, 1},
+			sharedFileIDs:          []int{0, 1},
 			wantValidationErrCount: 1,
 		},
 
 		"error-validation-all": {
 			wikiID:                 0,
-			fileIDs:                []int{},
+			sharedFileIDs:          []int{},
 			wantValidationErrCount: 2,
 		},
 
 		"error-client": {
-			wikiID:      1234,
-			fileIDs:     []int{454403},
-			expectError: true,
+			wikiID:        1234,
+			sharedFileIDs: []int{454403},
+			expectError:   true,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
 
 		"error-invalid-json": {
-			wikiID:      1234,
-			fileIDs:     []int{454403},
-			expectError: true,
+			wikiID:        1234,
+			sharedFileIDs: []int{454403},
+			expectError:   true,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -183,7 +183,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			}
 			s := wiki.NewSharedFileService(method)
 
-			files, err := s.Link(context.Background(), tc.wikiID, tc.fileIDs)
+			files, err := s.Link(context.Background(), tc.wikiID, tc.sharedFileIDs)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, files)
@@ -214,8 +214,8 @@ func TestSharedFileService_Link(t *testing.T) {
 
 func TestSharedFileService_Unlink(t *testing.T) {
 	cases := map[string]struct {
-		wikiID int
-		fileID int
+		wikiID       int
+		sharedFileID int
 
 		expectError            bool
 		wantValidationErrCount int
@@ -223,8 +223,8 @@ func TestSharedFileService_Unlink(t *testing.T) {
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success": {
-			wikiID: 1234,
-			fileID: 454403,
+			wikiID:       1234,
+			sharedFileID: 454403,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/sharedFiles/454403", spath)
 				return mock.NewResponse(fixture.SharedFile.SingleJSON), nil
@@ -233,47 +233,47 @@ func TestSharedFileService_Unlink(t *testing.T) {
 
 		"error-wikiID-zero": {
 			wikiID:                 0,
-			fileID:                 454403,
+			sharedFileID:           454403,
 			wantValidationErrCount: 1,
 		},
 
 		"error-wikiID-negative": {
 			wikiID:                 -1,
-			fileID:                 454403,
+			sharedFileID:           454403,
 			wantValidationErrCount: 1,
 		},
 
-		"error-fileID-zero": {
+		"error-sharedFileID-zero": {
 			wikiID:                 1,
-			fileID:                 0,
+			sharedFileID:           0,
 			wantValidationErrCount: 1,
 		},
 
-		"error-fileID-negative": {
+		"error-sharedFileID-negative": {
 			wikiID:                 1,
-			fileID:                 -1,
+			sharedFileID:           -1,
 			wantValidationErrCount: 1,
 		},
 
 		"error-validation-all": {
 			wikiID:                 0,
-			fileID:                 0,
+			sharedFileID:           0,
 			wantValidationErrCount: 2,
 		},
 
 		"error-client": {
-			wikiID:      1234,
-			fileID:      454403,
-			expectError: true,
+			wikiID:       1234,
+			sharedFileID: 454403,
+			expectError:  true,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
 
 		"error-invalid-json": {
-			wikiID:      1234,
-			fileID:      454403,
-			expectError: true,
+			wikiID:       1234,
+			sharedFileID: 454403,
+			expectError:  true,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -290,7 +290,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			}
 			s := wiki.NewSharedFileService(method)
 
-			file, err := s.Unlink(context.Background(), tc.wikiID, tc.fileID)
+			file, err := s.Unlink(context.Background(), tc.wikiID, tc.sharedFileID)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, file)

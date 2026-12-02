@@ -481,7 +481,7 @@ func TestValidateIntIDs(t *testing.T) {
 		"ValidateNotificationID": {fn: validate.ValidateNotificationID, target: "notificationID"},
 		"ValidatePRNumber":       {fn: validate.ValidatePRNumber, target: "prNumber"},
 		"ValidateProjectID":      {fn: validate.ValidateProjectID, target: "projectID"},
-		"ValidateSharedFileID":   {fn: validate.ValidateSharedFileID, target: "fileID"},
+		"ValidateSharedFileID":   {fn: validate.ValidateSharedFileID, target: "sharedFileID"},
 		"ValidateStarID":         {fn: validate.ValidateStarID, target: "starID"},
 		"ValidateUserID":         {fn: validate.ValidateUserID, target: "userID"},
 		"ValidateVersionID":      {fn: validate.ValidateVersionID, target: "versionID"},

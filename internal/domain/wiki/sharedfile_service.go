@@ -37,15 +37,15 @@ func (s *SharedFileService) List(ctx context.Context, wikiID int) ([]*model.Shar
 // Link links shared files to the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-wiki
-func (s *SharedFileService) Link(ctx context.Context, wikiID int, fileIDs []int) ([]*model.SharedFile, error) {
+func (s *SharedFileService) Link(ctx context.Context, wikiID int, sharedFileIDs []int) ([]*model.SharedFile, error) {
 	var ves validation.Errors
 	if ve := validate.ValidateWikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(fileIDs) == 0 {
-		ves = append(ves, validation.NewError("fileIDs", "fileIDs must not be empty"))
+	if len(sharedFileIDs) == 0 {
+		ves = append(ves, validation.NewError("sharedFileIDs", "sharedFileIDs must not be empty"))
 	} else {
-		for _, id := range fileIDs {
+		for _, id := range sharedFileIDs {
 			if ve := validate.ValidateSharedFileID(id); ve != nil {
 				ves = append(ves, ve)
 				break
@@ -57,25 +57,25 @@ func (s *SharedFileService) Link(ctx context.Context, wikiID int, fileIDs []int)
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "sharedFiles")
-	return s.base.Link(ctx, spath, fileIDs)
+	return s.base.Link(ctx, spath, sharedFileIDs)
 }
 
 // Unlink removes a shared file link from the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-wiki
-func (s *SharedFileService) Unlink(ctx context.Context, wikiID, fileID int) (*model.SharedFile, error) {
+func (s *SharedFileService) Unlink(ctx context.Context, wikiID, sharedFileID int) (*model.SharedFile, error) {
 	var ves validation.Errors
 	if ve := validate.ValidateWikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateSharedFileID(fileID); ve != nil {
+	if ve := validate.ValidateSharedFileID(sharedFileID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, ves
 	}
 
-	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "sharedFiles", strconv.Itoa(fileID))
+	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "sharedFiles", strconv.Itoa(sharedFileID))
 	return s.base.Unlink(ctx, spath)
 }
 
