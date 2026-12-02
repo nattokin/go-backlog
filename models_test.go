@@ -119,7 +119,7 @@ func Test_customFieldFromModel(t *testing.T) {
 			},
 			want: &CustomField{
 				ID:                     1,
-				TypeID:                 6,
+				Type:                   6,
 				Name:                   "custom",
 				Description:            "desc",
 				Required:               true,
@@ -154,7 +154,7 @@ func Test_customFieldFromModel(t *testing.T) {
 			},
 			want: &CustomField{
 				ID:           3,
-				TypeID:       3,
+				Type:         3,
 				Items:        []*CustomFieldItem{},
 				Min:          &minNumber,
 				Max:          &maxNumber,
@@ -172,7 +172,7 @@ func Test_customFieldFromModel(t *testing.T) {
 			},
 			want: &CustomField{
 				ID:          4,
-				TypeID:      4,
+				Type:        4,
 				Items:       []*CustomFieldItem{},
 				MinDate:     Timestamp{minDate},
 				MaxDate:     Timestamp{maxDate},
@@ -187,7 +187,7 @@ func Test_customFieldFromModel(t *testing.T) {
 			},
 			want: &CustomField{
 				ID:         5,
-				TypeID:     7,
+				Type:       7,
 				Items:      []*CustomFieldItem{},
 				AllowInput: true,
 			},
@@ -385,7 +385,7 @@ func Test_issueFromModel(t *testing.T) {
 				UpdatedUser:    wantUser,
 				Updated:        Timestamp{updated},
 				CustomFields: []*CustomField{
-					{ID: 1, TypeID: 6, Name: "OS", Items: []*CustomFieldItem{
+					{ID: 1, Type: 6, Name: "OS", Items: []*CustomFieldItem{
 						{ID: 1, Name: "Windows", DisplayOrder: 0},
 					}},
 				},
