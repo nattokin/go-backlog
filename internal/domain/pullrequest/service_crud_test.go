@@ -20,9 +20,9 @@ import (
 
 func TestService_One(t *testing.T) {
 	cases := map[string]struct {
-		projectIDOrKey string
-		repoIDOrName   string
-		prNumber       int
+		projectIDOrKey     string
+		repositoryIDOrName string
+		prNumber           int
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
@@ -31,9 +31,9 @@ func TestService_One(t *testing.T) {
 		wantNumber             int
 	}{
 		"success": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests/1", spath)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
@@ -43,42 +43,42 @@ func TestService_One(t *testing.T) {
 
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			prNumber:               1,
 			wantValidationErrCount: 1,
 		},
-		"error-validation-repoIDOrName-empty": {
+		"error-validation-repositoryIDOrName-empty": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			prNumber:               1,
 			wantValidationErrCount: 1,
 		},
 		"error-validation-prNumber-zero": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			prNumber:               0,
 			wantValidationErrCount: 1,
 		},
 		"error-validation-all": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			prNumber:               0,
 			wantValidationErrCount: 3,
 		},
 
 		"error-client-network": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, errors.New("network error")
 			},
 			wantErrType: errors.New(""),
 		},
 		"error-response-invalid-json": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -95,7 +95,7 @@ func TestService_One(t *testing.T) {
 				method.Get = tc.mockGetFn
 			}
 			s := pullrequest.NewService(method)
-			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repoIDOrName, tc.prNumber)
+			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Error(t, err)
@@ -125,13 +125,13 @@ func TestService_Create(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
-		projectIDOrKey string
-		repoIDOrName   string
-		summary        string
-		description    string
-		base           string
-		branch         string
-		opts           []*option.APIParamOption
+		projectIDOrKey     string
+		repositoryIDOrName string
+		summary            string
+		description        string
+		base               string
+		branch             string
+		opts               []*option.APIParamOption
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
@@ -141,12 +141,12 @@ func TestService_Create(t *testing.T) {
 		wantNumber             int
 	}{
 		"success-required-only": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			summary:        "test PR",
-			description:    "test description",
-			base:           "main",
-			branch:         "feature/foo",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			summary:            "test PR",
+			description:        "test description",
+			base:               "main",
+			branch:             "feature/foo",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests", spath)
 				assert.Equal(t, "test PR", form.Get("summary"))
@@ -155,12 +155,12 @@ func TestService_Create(t *testing.T) {
 			wantNumber: 1,
 		},
 		"success-with-options": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			summary:        "test PR",
-			description:    "desc",
-			base:           "main",
-			branch:         "feature/foo",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			summary:            "test PR",
+			description:        "desc",
+			base:               "main",
+			branch:             "feature/foo",
 			opts: []*option.APIParamOption{
 				o.WithAssigneeID(5),
 				o.WithIssueID(10),
@@ -175,16 +175,16 @@ func TestService_Create(t *testing.T) {
 
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			summary:                "test PR",
 			description:            "desc",
 			base:                   "main",
 			branch:                 "feature/foo",
 			wantValidationErrCount: 1,
 		},
-		"error-validation-repoIDOrName-empty": {
+		"error-validation-repositoryIDOrName-empty": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			summary:                "test PR",
 			description:            "desc",
 			base:                   "main",
@@ -193,7 +193,7 @@ func TestService_Create(t *testing.T) {
 		},
 		"error-validation-summary-empty": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			summary:                "",
 			description:            "desc",
 			base:                   "main",
@@ -202,7 +202,7 @@ func TestService_Create(t *testing.T) {
 		},
 		"error-validation-base-empty": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			summary:                "test PR",
 			description:            "desc",
 			base:                   "",
@@ -211,7 +211,7 @@ func TestService_Create(t *testing.T) {
 		},
 		"error-validation-branch-empty": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			summary:                "test PR",
 			description:            "desc",
 			base:                   "main",
@@ -220,7 +220,7 @@ func TestService_Create(t *testing.T) {
 		},
 		"error-validation-opt-single": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			summary:                "test PR",
 			description:            "desc",
 			base:                   "main",
@@ -230,7 +230,7 @@ func TestService_Create(t *testing.T) {
 		},
 		"error-validation-all": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			summary:                "",
 			description:            "",
 			base:                   "",
@@ -240,7 +240,7 @@ func TestService_Create(t *testing.T) {
 
 		"error-nil-option-with-valid-values": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			summary:                "test PR",
 			description:            "desc",
 			base:                   "main",
@@ -250,7 +250,7 @@ func TestService_Create(t *testing.T) {
 		},
 		"error-nil-option-with-invalid-values": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			summary:                "",
 			description:            "",
 			base:                   "",
@@ -260,35 +260,35 @@ func TestService_Create(t *testing.T) {
 		},
 
 		"error-option-invalid-type": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			summary:        "test PR",
-			description:    "desc",
-			base:           "main",
-			branch:         "feature/foo",
-			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			summary:            "test PR",
+			description:        "desc",
+			base:               "main",
+			branch:             "feature/foo",
+			opts:               []*option.APIParamOption{mock.NewInvalidTypeOption()},
+			wantErrType:        &option.InvalidOptionKeyError{},
 		},
 
 		"error-client-network": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			summary:        "test PR",
-			description:    "desc",
-			base:           "main",
-			branch:         "feature/foo",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			summary:            "test PR",
+			description:        "desc",
+			base:               "main",
+			branch:             "feature/foo",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("network error")
 			},
 			wantErrType: errors.New(""),
 		},
 		"error-response-invalid-json": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			summary:        "test PR",
-			description:    "desc",
-			base:           "main",
-			branch:         "feature/foo",
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			summary:            "test PR",
+			description:        "desc",
+			base:               "main",
+			branch:             "feature/foo",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -305,7 +305,7 @@ func TestService_Create(t *testing.T) {
 				method.Post = tc.mockPostFn
 			}
 			s := pullrequest.NewService(method)
-			got, err := s.Create(context.Background(), tc.projectIDOrKey, tc.repoIDOrName, tc.summary, tc.description, tc.base, tc.branch, tc.opts...)
+			got, err := s.Create(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.summary, tc.description, tc.base, tc.branch, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Error(t, err)
@@ -343,11 +343,11 @@ func TestService_Update(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
-		projectIDOrKey string
-		repoIDOrName   string
-		prNumber       int
-		option         *option.APIParamOption
-		opts           []*option.APIParamOption
+		projectIDOrKey     string
+		repositoryIDOrName string
+		prNumber           int
+		option             *option.APIParamOption
+		opts               []*option.APIParamOption
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
@@ -357,10 +357,10 @@ func TestService_Update(t *testing.T) {
 		wantNumber             int
 	}{
 		"success-summary": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
-			option:         o.WithSummary("Updated PR"),
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
+			option:             o.WithSummary("Updated PR"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests/1", spath)
 				assert.Equal(t, "Updated PR", form.Get("summary"))
@@ -369,11 +369,11 @@ func TestService_Update(t *testing.T) {
 			wantNumber: 1,
 		},
 		"success-with-comment": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
-			option:         o.WithSummary("Updated PR"),
-			opts:           []*option.APIParamOption{o.WithComment("looks good")},
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
+			option:             o.WithSummary("Updated PR"),
+			opts:               []*option.APIParamOption{o.WithComment("looks good")},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "looks good", form.Get("comment"))
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
@@ -381,10 +381,10 @@ func TestService_Update(t *testing.T) {
 			wantNumber: 1,
 		},
 		"success-with-issueID": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
-			option:         o.WithIssueID(42),
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
+			option:             o.WithIssueID(42),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "42", form.Get("issueId"))
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
@@ -394,35 +394,35 @@ func TestService_Update(t *testing.T) {
 
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			prNumber:               1,
 			option:                 o.WithSummary("x"),
 			wantValidationErrCount: 1,
 		},
-		"error-validation-repoIDOrName-empty": {
+		"error-validation-repositoryIDOrName-empty": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			prNumber:               1,
 			option:                 o.WithSummary("x"),
 			wantValidationErrCount: 1,
 		},
 		"error-validation-prNumber-zero": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			prNumber:               0,
 			option:                 o.WithSummary("x"),
 			wantValidationErrCount: 1,
 		},
 		"error-validation-fixed-option": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			prNumber:               1,
 			option:                 o.WithAssigneeID(0),
 			wantValidationErrCount: 1,
 		},
 		"error-validation-all": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			prNumber:               0,
 			option:                 o.WithSummary(""),
 			wantValidationErrCount: 4,
@@ -430,7 +430,7 @@ func TestService_Update(t *testing.T) {
 
 		"error-nil-option-with-valid-values": {
 			projectIDOrKey:         "PRJ",
-			repoIDOrName:           "repo1",
+			repositoryIDOrName:     "repo1",
 			prNumber:               1,
 			option:                 o.WithSummary("x"),
 			opts:                   []*option.APIParamOption{nil},
@@ -438,7 +438,7 @@ func TestService_Update(t *testing.T) {
 		},
 		"error-nil-option-with-invalid-values": {
 			projectIDOrKey:         "",
-			repoIDOrName:           "",
+			repositoryIDOrName:     "",
 			prNumber:               0,
 			option:                 o.WithSummary(""),
 			opts:                   []*option.APIParamOption{nil},
@@ -446,28 +446,28 @@ func TestService_Update(t *testing.T) {
 		},
 
 		"error-option-invalid-type": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
-			option:         mock.NewInvalidTypeOption(),
-			wantErrType:    &option.InvalidOptionKeyError{},
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
+			option:             mock.NewInvalidTypeOption(),
+			wantErrType:        &option.InvalidOptionKeyError{},
 		},
 
 		"error-client-network": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
-			option:         o.WithSummary("x"),
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
+			option:             o.WithSummary("x"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("network error")
 			},
 			wantErrType: errors.New(""),
 		},
 		"error-response-invalid-json": {
-			projectIDOrKey: "PRJ",
-			repoIDOrName:   "repo1",
-			prNumber:       1,
-			option:         o.WithSummary("x"),
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
+			option:             o.WithSummary("x"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -484,7 +484,7 @@ func TestService_Update(t *testing.T) {
 				method.Patch = tc.mockPatchFn
 			}
 			s := pullrequest.NewService(method)
-			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.repoIDOrName, tc.prNumber, tc.option, tc.opts...)
+			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Error(t, err)
