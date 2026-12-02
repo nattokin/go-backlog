@@ -94,6 +94,29 @@ func ExamplePullRequestService_One() {
 	// ID: 2, Summary: test PR
 }
 
+func ExamplePullRequestStatus_Is() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	pr, err := c.PullRequest.One(context.Background(), "TEST", "myrepo", 1)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Open: %t, Merged: %t\n",
+		pr.Status.Is(backlog.PullRequestStatusTypeOpen),
+		pr.Status.Is(backlog.PullRequestStatusTypeMerged),
+	)
+	// Output:
+	// Open: true, Merged: false
+}
+
 func ExamplePullRequestService_Create() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

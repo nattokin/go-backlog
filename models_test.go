@@ -507,7 +507,7 @@ func Test_pullRequestFromModel(t *testing.T) {
 		Description:  "PR desc",
 		Base:         "main",
 		Branch:       "feature",
-		Status:       &Status{ID: 1, ProjectID: 3, Name: "Open", Color: "#ed8077", DisplayOrder: 1000},
+		Status:       &PullRequestStatus{ID: 1, Name: "Open"},
 		Assignee:     wantUser,
 		Issue: &Issue{
 			ID:      10,
@@ -780,6 +780,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"priority":                 {call: func() any { return priorityFromModel(nil) }},
 		"project":                  {call: func() any { return projectFromModel(nil) }},
 		"pull_request":             {call: func() any { return pullRequestFromModel(nil) }},
+		"pull_request_status":      {call: func() any { return pullRequestStatusFromModel(nil) }},
 		"recently_viewed_issue":    {call: func() any { return recentlyViewedIssueFromModel(nil) }},
 		"recently_viewed_issues":   {call: func() any { return recentlyViewedIssuesFromModel(nil) }},
 		"recently_viewed_project":  {call: func() any { return recentlyViewedProjectFromModel(nil) }},

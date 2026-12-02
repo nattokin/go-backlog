@@ -12,11 +12,11 @@ import (
 )
 
 // prStatuses maps status name to Backlog pull request status constants.
-var prStatuses = map[string]backlog.PullRequestStatus{
-	"open":   backlog.PullRequestStatusOpen,
-	"closed": backlog.PullRequestStatusClosed,
-	"merged": backlog.PullRequestStatusMerged,
-	"draft":  backlog.PullRequestStatusDraft,
+var prStatuses = map[string]backlog.PullRequestStatusType{
+	"open":   backlog.PullRequestStatusTypeOpen,
+	"closed": backlog.PullRequestStatusTypeClosed,
+	"merged": backlog.PullRequestStatusTypeMerged,
+	"draft":  backlog.PullRequestStatusTypeDraft,
 }
 
 func main() {
@@ -52,7 +52,7 @@ func main() {
 		if !ok {
 			log.Fatalf("unknown status %q: must be open, closed, merged, or draft", *statusFlag)
 		}
-		opts = append(opts, c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatus{status}))
+		opts = append(opts, c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatusType{status}))
 	}
 
 	total, err := c.PullRequest.Count(ctx, projectKey, repoName, opts...)
