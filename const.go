@@ -178,6 +178,24 @@ const (
 	IssueStatusClosed     = 4
 )
 
+// Priority ID constants for use with [IssueOptionService.WithPriorityID],
+// [IssueOptionService.WithPriorityIDs] and [IssueService.Create].
+const (
+	PriorityHigh   = 2
+	PriorityNormal = 3
+	PriorityLow    = 4
+)
+
+// Resolution ID constants for use with [IssueOptionService.WithResolutionID]
+// and [IssueOptionService.WithResolutionIDs].
+const (
+	ResolutionFixed           = 0
+	ResolutionWontFix         = 1
+	ResolutionInvalid         = 2
+	ResolutionDuplication     = 3
+	ResolutionCannotReproduce = 4
+)
+
 // PullRequestStatus defines the status of a pull request to filter pull requests by.
 type PullRequestStatus int
 
