@@ -292,19 +292,20 @@ const (
 	ResolutionCannotReproduce = 4
 )
 
-// PullRequestStatus defines the status of a pull request to filter pull requests by.
-type PullRequestStatus int
+// PullRequestStatusType defines the type of a pull request status, such as open or merged.
+type PullRequestStatusType int
 
-// PullRequestStatus constants for use with [PullRequestOptionService.WithStatusIDs].
+// PullRequestStatusType constants for use with [PullRequestOptionService.WithStatusIDs]
+// and [PullRequestStatus.Is].
 const (
-	// PullRequestStatusOpen matches open pull requests.
-	PullRequestStatusOpen PullRequestStatus = 1
-	// PullRequestStatusClosed matches closed pull requests.
-	PullRequestStatusClosed PullRequestStatus = 2
-	// PullRequestStatusMerged matches merged pull requests.
-	PullRequestStatusMerged PullRequestStatus = 3
-	// PullRequestStatusDraft matches draft pull requests.
-	PullRequestStatusDraft PullRequestStatus = 4
+	// PullRequestStatusTypeOpen is an open pull request.
+	PullRequestStatusTypeOpen PullRequestStatusType = 1
+	// PullRequestStatusTypeClosed is a closed pull request.
+	PullRequestStatusTypeClosed PullRequestStatusType = 2
+	// PullRequestStatusTypeMerged is a merged pull request.
+	PullRequestStatusTypeMerged PullRequestStatusType = 3
+	// PullRequestStatusTypeDraft is a draft pull request.
+	PullRequestStatusTypeDraft PullRequestStatusType = 4
 )
 
 // WatchingSort defines the field to sort watching list results by.

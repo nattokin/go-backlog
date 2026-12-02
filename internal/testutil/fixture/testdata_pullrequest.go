@@ -63,7 +63,7 @@ var PullRequest = pullRequestFixtures{
 		Description:  "test description",
 		Base:         "main",
 		Branch:       "feature/foo",
-		Status:       &backlog.Status{ID: 1, Name: "Open"},
+		Status:       &backlog.PullRequestStatus{ID: 1, Name: "Open"},
 		MergeCommit:  "abc123def456",
 		CreatedUser: &backlog.User{
 			ID:          1,
@@ -179,7 +179,7 @@ var PullRequest = pullRequestFixtures{
 			Description:  "test description",
 			Base:         "main",
 			Branch:       "feature/foo",
-			Status:       &backlog.Status{ID: 1, Name: "Open"},
+			Status:       &backlog.PullRequestStatus{ID: 1, Name: "Open"},
 			MergeCommit:  "abc123def456",
 			CreatedUser: &backlog.User{
 				ID:          1,
@@ -208,7 +208,7 @@ var PullRequest = pullRequestFixtures{
 			Summary:      "second PR",
 			Base:         "main",
 			Branch:       "feature/bar",
-			Status:       &backlog.Status{ID: 2, Name: "Closed"},
+			Status:       &backlog.PullRequestStatus{ID: 2, Name: "Closed"},
 			CreatedUser: &backlog.User{
 				ID:          1,
 				UserID:      "admin",

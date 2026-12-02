@@ -24,7 +24,7 @@ type PullRequest struct {
 	Description  string
 	Base         string
 	Branch       string
-	Status       *Status
+	Status       *PullRequestStatus
 	Assignee     *User
 	Issue        *Issue
 	BaseCommit   string
@@ -38,6 +38,17 @@ type PullRequest struct {
 	Updated      Timestamp
 	Attachments  []*Attachment
 	Stars        []*Star
+}
+
+// PullRequestStatus represents the status of a pull request.
+type PullRequestStatus struct {
+	ID   int
+	Name string
+}
+
+// Is reports whether the status is t. It returns false if s is nil.
+func (s *PullRequestStatus) Is(t PullRequestStatusType) bool {
+	return s != nil && s.ID == int(t)
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -291,8 +302,8 @@ func (s *PullRequestOptionService) WithOffset(offset int) RequestOption {
 }
 
 // WithStatusIDs filters pull requests by status.
-// Use the [PullRequestStatus] constants; other positive values are sent to the API as is.
-func (s *PullRequestOptionService) WithStatusIDs(statuses []PullRequestStatus) RequestOption {
+// Use the [PullRequestStatusType] constants; other positive values are sent to the API as is.
+func (s *PullRequestOptionService) WithStatusIDs(statuses []PullRequestStatusType) RequestOption {
 	ids := make([]int, len(statuses))
 	for i, status := range statuses {
 		ids[i] = int(status)
@@ -362,7 +373,7 @@ func pullRequestFromModel(m *model.PullRequest) *PullRequest {
 		Description:  m.Description,
 		Base:         m.Base,
 		Branch:       m.Branch,
-		Status:       statusFromModel(m.Status),
+		Status:       pullRequestStatusFromModel(m.Status),
 		Assignee:     userFromModel(m.Assignee),
 		Issue:        issueFromModel(m.Issue),
 		BaseCommit:   m.BaseCommit,
@@ -388,4 +399,14 @@ func pullRequestsFromModel(ms []*model.PullRequest) []*PullRequest {
 		result[i] = pullRequestFromModel(v)
 	}
 	return result
+}
+
+func pullRequestStatusFromModel(m *model.Status) *PullRequestStatus {
+	if m == nil {
+		return nil
+	}
+	return &PullRequestStatus{
+		ID:   m.ID,
+		Name: m.Name,
+	}
 }
