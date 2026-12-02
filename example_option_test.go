@@ -291,7 +291,7 @@ func ExamplePullRequestOptionService() {
 		context.Background(),
 		"TEST",
 		"myrepo",
-		c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatus{backlog.PullRequestStatusOpen}),
+		c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatusType{backlog.PullRequestStatusTypeOpen}),
 		c.PullRequest.Option.WithCount(50),
 	)
 	if err != nil {
