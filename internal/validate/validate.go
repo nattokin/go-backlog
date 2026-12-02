@@ -193,9 +193,9 @@ func ValidateRepositoryIDOrName(repositoryIDOrName string) *validation.Error {
 	return ValidateIDOrKey("repositoryIDOrName", repositoryIDOrName)
 }
 
-// ValidateSharedFileID validates that fileID is at least 1.
-func ValidateSharedFileID(fileID int) *validation.Error {
-	return ValidatePositiveInt("fileID", fileID)
+// ValidateSharedFileID validates that sharedFileID is at least 1.
+func ValidateSharedFileID(sharedFileID int) *validation.Error {
+	return ValidatePositiveInt("sharedFileID", sharedFileID)
 }
 
 // ValidateStarID validates that starID is at least 1.
