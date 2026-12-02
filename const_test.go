@@ -104,3 +104,111 @@ func TestRole_String(t *testing.T) {
 
 	}
 }
+
+func TestActivityType_ID(t *testing.T) {
+	cases := map[string]struct {
+		activityType backlog.ActivityType
+		want         int
+	}{
+		"IssueCreated": {
+			activityType: backlog.ActivityTypeIssueCreated,
+			want:         1,
+		},
+		"RelatedIssueDeleted": {
+			activityType: backlog.ActivityTypeRelatedIssueDeleted,
+			want:         51,
+		},
+		"NoConstant": {
+			activityType: backlog.ActivityType(21),
+			want:         21,
+		},
+	}
+
+	for n, tc := range cases {
+		t.Run(n, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.activityType.ID())
+		})
+	}
+}
+
+func TestCustomFieldInitialValueType_ID(t *testing.T) {
+	cases := map[string]struct {
+		initialValueType backlog.CustomFieldInitialValueType
+		want             int
+	}{
+		"Today": {
+			initialValueType: backlog.CustomFieldInitialValueToday,
+			want:             1,
+		},
+		"Shift": {
+			initialValueType: backlog.CustomFieldInitialValueShift,
+			want:             2,
+		},
+		"Date": {
+			initialValueType: backlog.CustomFieldInitialValueDate,
+			want:             3,
+		},
+	}
+
+	for n, tc := range cases {
+		t.Run(n, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.initialValueType.ID())
+		})
+	}
+}
+
+func TestCustomFieldType_ID(t *testing.T) {
+	cases := map[string]struct {
+		fieldType backlog.CustomFieldType
+		want      int
+	}{
+		"Text": {
+			fieldType: backlog.CustomFieldTypeText,
+			want:      1,
+		},
+		"Radio": {
+			fieldType: backlog.CustomFieldTypeRadio,
+			want:      8,
+		},
+		"NoConstant": {
+			fieldType: backlog.CustomFieldType(9),
+			want:      9,
+		},
+	}
+
+	for n, tc := range cases {
+		t.Run(n, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.fieldType.ID())
+		})
+	}
+}
+
+func TestPullRequestStatusType_ID(t *testing.T) {
+	cases := map[string]struct {
+		statusType backlog.PullRequestStatusType
+		want       int
+	}{
+		"Open": {
+			statusType: backlog.PullRequestStatusTypeOpen,
+			want:       1,
+		},
+		"Closed": {
+			statusType: backlog.PullRequestStatusTypeClosed,
+			want:       2,
+		},
+		"Merged": {
+			statusType: backlog.PullRequestStatusTypeMerged,
+			want:       3,
+		},
+		"Draft": {
+			statusType: backlog.PullRequestStatusTypeDraft,
+			want:       4,
+		},
+	}
+
+	for n, tc := range cases {
+		t.Run(n, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.statusType.ID())
+		})
+	}
+}

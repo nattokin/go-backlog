@@ -98,6 +98,11 @@ const (
 	ActivityTypeRelatedIssueDeleted ActivityType = 51
 )
 
+// ID returns the activity type ID used by the Backlog API.
+func (t ActivityType) ID() int {
+	return int(t)
+}
+
 // CustomFieldInitialValueType defines how the initial value of a date type custom field is decided.
 type CustomFieldInitialValueType int
 
@@ -113,6 +118,11 @@ const (
 	CustomFieldInitialValueDate CustomFieldInitialValueType = 3
 )
 
+// ID returns the initial value type ID used by the Backlog API.
+func (t CustomFieldInitialValueType) ID() int {
+	return int(t)
+}
+
 // CustomFieldType represents the type identifier of a custom field.
 type CustomFieldType int
 
@@ -127,6 +137,11 @@ const (
 	CustomFieldTypeCheckbox     CustomFieldType = 7
 	CustomFieldTypeRadio        CustomFieldType = 8
 )
+
+// ID returns the custom field type ID used by the Backlog API.
+func (t CustomFieldType) ID() int {
+	return int(t)
+}
 
 // Format defines the text formatting rule for the Backlog wiki.
 type Format string
@@ -308,6 +323,11 @@ const (
 	// PullRequestStatusTypeDraft is a draft pull request.
 	PullRequestStatusTypeDraft PullRequestStatusType = 4
 )
+
+// ID returns the pull request status ID used by the Backlog API.
+func (t PullRequestStatusType) ID() int {
+	return int(t)
+}
 
 // WatchingSort defines the field to sort watching list results by.
 type WatchingSort string
