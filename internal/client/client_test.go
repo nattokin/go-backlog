@@ -39,6 +39,30 @@ func TestNewClient_validation(t *testing.T) {
 			wantError: true,
 			errMsg:    "missing API key",
 		},
+		"apiKey-with-trailing-newline": {
+			baseURL:   "https://example.com",
+			apiKey:    "apiKey\n",
+			wantError: true,
+			errMsg:    "invalid API key: must not contain control characters",
+		},
+		"apiKey-with-carriage-return": {
+			baseURL:   "https://example.com",
+			apiKey:    "apiKey\r\n",
+			wantError: true,
+			errMsg:    "invalid API key: must not contain control characters",
+		},
+		"apiKey-with-tab": {
+			baseURL:   "https://example.com",
+			apiKey:    "api\tKey",
+			wantError: true,
+			errMsg:    "invalid API key: must not contain control characters",
+		},
+		"apiKey-with-injected-header": {
+			baseURL:   "https://example.com",
+			apiKey:    "apiKey\r\nX-Injected: 1",
+			wantError: true,
+			errMsg:    "invalid API key: must not contain control characters",
+		},
 		"missing-baseURL": {
 			baseURL:   "",
 			apiKey:    "apiKey",
@@ -92,6 +116,11 @@ func TestNewClient_validation(t *testing.T) {
 			apiKey:    "apiKey",
 			wantError: false,
 		},
+		"valid-apiKey-with-surrounding-spaces": {
+			baseURL:   "https://example.com",
+			apiKey:    " apiKey ",
+			wantError: false,
+		},
 	}
 
 	for name, tc := range cases {
@@ -128,6 +157,30 @@ func TestNewOAuthClient_validation(t *testing.T) {
 			accessToken: "",
 			wantError:   true,
 			errMsg:      "missing access token",
+		},
+		"accessToken-with-trailing-newline": {
+			baseURL:     "https://example.com",
+			accessToken: "accessToken\n",
+			wantError:   true,
+			errMsg:      "invalid access token: must not contain control characters",
+		},
+		"accessToken-with-carriage-return": {
+			baseURL:     "https://example.com",
+			accessToken: "accessToken\r\n",
+			wantError:   true,
+			errMsg:      "invalid access token: must not contain control characters",
+		},
+		"accessToken-with-tab": {
+			baseURL:     "https://example.com",
+			accessToken: "access\tToken",
+			wantError:   true,
+			errMsg:      "invalid access token: must not contain control characters",
+		},
+		"accessToken-with-injected-header": {
+			baseURL:     "https://example.com",
+			accessToken: "accessToken\r\nX-Injected: 1",
+			wantError:   true,
+			errMsg:      "invalid access token: must not contain control characters",
 		},
 		"missing-baseURL": {
 			baseURL:     "",
@@ -179,6 +232,11 @@ func TestNewOAuthClient_validation(t *testing.T) {
 		"valid-http": {
 			baseURL:     "http://127.0.0.1:8080",
 			accessToken: "accessToken",
+			wantError:   false,
+		},
+		"valid-accessToken-with-surrounding-spaces": {
+			baseURL:     "https://example.com",
+			accessToken: " accessToken ",
 			wantError:   false,
 		},
 	}
