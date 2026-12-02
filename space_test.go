@@ -291,7 +291,7 @@ func TestSpaceActivityService(t *testing.T) {
 				require.NoError(t, err)
 				require.NotNil(t, got)
 				assert.Equal(t, 3153, got.ID)
-				assert.Equal(t, 2, got.Type)
+				assert.Equal(t, backlog.ActivityTypeIssueUpdated, got.Type)
 			},
 		},
 		"One/error-invalid-id": {
