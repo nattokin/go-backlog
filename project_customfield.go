@@ -26,7 +26,7 @@ import (
 // expressed in UTC, in the same way as the StartDate field of [Version].
 type CustomField struct {
 	ID                     int
-	TypeID                 int
+	Type                   CustomFieldType
 	Name                   string
 	Description            string
 	Required               bool
@@ -50,11 +50,8 @@ type CustomField struct {
 }
 
 // CustomFieldInitialDate represents how the initial value of a date type [CustomField] is decided.
-//
-// InitialValueType is 1 for today, 2 for today plus Shift days, and 3 for Date,
-// matching the value set by WithInitialValueType.
 type CustomFieldInitialDate struct {
-	InitialValueType int
+	InitialValueType CustomFieldInitialValueType
 	Shift            int
 	Date             Timestamp
 }
@@ -316,7 +313,7 @@ func customFieldFromModel(m *model.CustomField) *CustomField {
 	}
 	return &CustomField{
 		ID:                     m.ID,
-		TypeID:                 m.TypeID,
+		Type:                   CustomFieldType(m.TypeID),
 		Name:                   m.Name,
 		Description:            m.Description,
 		Required:               m.Required,
@@ -359,7 +356,7 @@ func customFieldInitialDateFromModel(m *model.CustomFieldInitialDate) *CustomFie
 		return nil
 	}
 	return &CustomFieldInitialDate{
-		InitialValueType: m.ID,
+		InitialValueType: CustomFieldInitialValueType(m.ID),
 		Shift:            m.Shift,
 		Date:             Timestamp{m.Date},
 	}
