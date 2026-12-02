@@ -104,7 +104,7 @@ func ExampleIssueService_Create() {
 		return
 	}
 
-	issue, err := c.Issue.Create(context.Background(), 10, "First issue", 2, 3)
+	issue, err := c.Issue.Create(context.Background(), 10, "First issue", 2, backlog.PriorityNormal)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
