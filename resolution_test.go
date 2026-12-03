@@ -25,6 +25,7 @@ func TestResolutionService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/resolutions", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Resolution.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

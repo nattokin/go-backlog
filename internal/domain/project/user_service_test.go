@@ -34,6 +34,7 @@ func TestProjectUserService_List(t *testing.T) {
 			projectKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/users", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 		},
@@ -41,7 +42,9 @@ func TestProjectUserService_List(t *testing.T) {
 			projectKey: "TEST2",
 			opts:       []*option.APIParamOption{opt.WithExcludeGroupMembers(true)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "true", query.Get("excludeGroupMembers"))
+				assert.Equal(t, url.Values{
+					"excludeGroupMembers": {"true"},
+				}, query)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 		},
@@ -49,7 +52,9 @@ func TestProjectUserService_List(t *testing.T) {
 			projectKey: "TEST3",
 			opts:       []*option.APIParamOption{opt.WithExcludeGroupMembers(false)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "false", query.Get("excludeGroupMembers"))
+				assert.Equal(t, url.Values{
+					"excludeGroupMembers": {"false"},
+				}, query)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 		},
@@ -161,7 +166,9 @@ func TestProjectUserService_Add(t *testing.T) {
 			userID:     1,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/users", spath)
-				assert.Equal(t, "1", form.Get("userId"))
+				assert.Equal(t, url.Values{
+					"userId": {"1"},
+				}, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 		},
@@ -245,7 +252,9 @@ func TestProjectUserService_Remove(t *testing.T) {
 			userID:     1,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/users", spath)
-				assert.Equal(t, "1", form.Get("userId"))
+				assert.Equal(t, url.Values{
+					"userId": {"1"},
+				}, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 		},
@@ -254,7 +263,9 @@ func TestProjectUserService_Remove(t *testing.T) {
 			userID:     1,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/1234/users", spath)
-				assert.Equal(t, "1", form.Get("userId"))
+				assert.Equal(t, url.Values{
+					"userId": {"1"},
+				}, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 		},
@@ -338,7 +349,9 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 			userID:     1,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/administrators", spath)
-				assert.Equal(t, "1", form.Get("userId"))
+				assert.Equal(t, url.Values{
+					"userId": {"1"},
+				}, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 		},

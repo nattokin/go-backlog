@@ -49,10 +49,12 @@ func TestWikiHistoryService_List(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/history", spath)
-				assert.Equal(t, "10", query.Get("minId"))
-				assert.Equal(t, "20", query.Get("maxId"))
-				assert.Equal(t, "5", query.Get("count"))
-				assert.Equal(t, "asc", query.Get("order"))
+				assert.Equal(t, url.Values{
+					"minId": {"10"},
+					"maxId": {"20"},
+					"count": {"5"},
+					"order": {"asc"},
+				}, query)
 				return mock.NewResponse(fixture.WikiHistory.ListJSON), nil
 			},
 		},

@@ -34,6 +34,7 @@ func TestUserActivityService_List(t *testing.T) {
 			userID: 1234,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1234/activities", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
 		},
@@ -41,7 +42,9 @@ func TestUserActivityService_List(t *testing.T) {
 			userID: 1234,
 			opts:   []*option.APIParamOption{o.WithActivityTypeIDs([]int{1})},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"1"}, query["activityTypeId[]"])
+				assert.Equal(t, url.Values{
+					"activityTypeId[]": {"1"},
+				}, query)
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
 		},
@@ -49,7 +52,9 @@ func TestUserActivityService_List(t *testing.T) {
 			userID: 1234,
 			opts:   []*option.APIParamOption{o.WithMinID(1)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "1", query.Get("minId"))
+				assert.Equal(t, url.Values{
+					"minId": {"1"},
+				}, query)
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
 		},
@@ -57,7 +62,9 @@ func TestUserActivityService_List(t *testing.T) {
 			userID: 1234,
 			opts:   []*option.APIParamOption{o.WithMaxID(1)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "1", query.Get("maxId"))
+				assert.Equal(t, url.Values{
+					"maxId": {"1"},
+				}, query)
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
 		},
@@ -65,7 +72,9 @@ func TestUserActivityService_List(t *testing.T) {
 			userID: 1234,
 			opts:   []*option.APIParamOption{o.WithCount(1)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "1", query.Get("count"))
+				assert.Equal(t, url.Values{
+					"count": {"1"},
+				}, query)
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
 		},
@@ -73,7 +82,9 @@ func TestUserActivityService_List(t *testing.T) {
 			userID: 1234,
 			opts:   []*option.APIParamOption{o.WithOrder("asc")},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "asc", query.Get("order"))
+				assert.Equal(t, url.Values{
+					"order": {"asc"},
+				}, query)
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
 		},
@@ -87,11 +98,13 @@ func TestUserActivityService_List(t *testing.T) {
 				o.WithOrder("asc"),
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"1", "2"}, query["activityTypeId[]"])
-				assert.Equal(t, "1", query.Get("minId"))
-				assert.Equal(t, "26", query.Get("maxId"))
-				assert.Equal(t, "20", query.Get("count"))
-				assert.Equal(t, "asc", query.Get("order"))
+				assert.Equal(t, url.Values{
+					"activityTypeId[]": {"1", "2"},
+					"minId":            {"1"},
+					"maxId":            {"26"},
+					"count":            {"20"},
+					"order":            {"asc"},
+				}, query)
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
 		},

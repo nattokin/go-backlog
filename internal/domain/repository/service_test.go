@@ -37,6 +37,7 @@ func TestService_List(t *testing.T) {
 			projectIDOrKey: testProject,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Repository.ListJSON), nil
 			},
 			wantIDs: []int{5, 6},
@@ -122,6 +123,7 @@ func TestService_One(t *testing.T) {
 			repositoryIDOrName: testRepo,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Repository.SingleJSON), nil
 			},
 			wantID:   5,

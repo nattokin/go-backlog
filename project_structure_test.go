@@ -27,6 +27,7 @@ func TestProjectCategoryService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/categories", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Category.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -49,7 +50,9 @@ func TestProjectCategoryService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/categories", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Bug", req.PostForm.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"Bug"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Category.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -73,7 +76,9 @@ func TestProjectCategoryService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/categories/12", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Bug Fixed", req.PostForm.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"Bug Fixed"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Category.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -95,6 +100,11 @@ func TestProjectCategoryService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/categories/12", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Category.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -136,6 +146,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/design/", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -152,6 +163,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -164,6 +176,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/%E8%B3%87%E6%96%99/a%20b/", req.URL.EscapedPath())
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -176,9 +189,11 @@ func TestProjectSharedFileService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/design/", req.URL.Path)
-				assert.Equal(t, "asc", req.URL.Query().Get("order"))
-				assert.Equal(t, "10", req.URL.Query().Get("offset"))
-				assert.Equal(t, "1000", req.URL.Query().Get("count"))
+				assert.Equal(t, url.Values{
+					"order":  {"asc"},
+					"offset": {"10"},
+					"count":  {"1000"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -204,6 +219,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewBinaryResponse("image.png", "image/png", []byte("PNG")), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -255,7 +271,7 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/users", req.URL.Path)
-				assert.Empty(t, req.URL.Query().Get("excludeGroupMembers"))
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -268,7 +284,9 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/users", req.URL.Path)
-				assert.Equal(t, "true", req.URL.Query().Get("excludeGroupMembers"))
+				assert.Equal(t, url.Values{
+					"excludeGroupMembers": {"true"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -291,7 +309,9 @@ func TestProjectUserService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/users", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "1", req.PostForm.Get("userId"))
+				assert.Equal(t, url.Values{
+					"userId": {"1"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -317,7 +337,9 @@ func TestProjectUserService(t *testing.T) {
 				require.NoError(t, err)
 				form, err := url.ParseQuery(string(body))
 				require.NoError(t, err)
-				assert.Equal(t, "1", form.Get("userId"))
+				assert.Equal(t, url.Values{
+					"userId": {"1"},
+				}, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -340,7 +362,9 @@ func TestProjectUserService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/administrators", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "1", req.PostForm.Get("userId"))
+				assert.Equal(t, url.Values{
+					"userId": {"1"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -362,6 +386,7 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/administrators", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -387,7 +412,9 @@ func TestProjectUserService(t *testing.T) {
 				require.NoError(t, err)
 				form, err := url.ParseQuery(string(body))
 				require.NoError(t, err)
-				assert.Equal(t, "1", form.Get("userId"))
+				assert.Equal(t, url.Values{
+					"userId": {"1"},
+				}, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

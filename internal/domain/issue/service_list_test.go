@@ -37,6 +37,7 @@ func TestService_List(t *testing.T) {
 		"success-no-options": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -76,36 +77,38 @@ func TestService_List(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
-				assert.Equal(t, []string{"1"}, query["projectId[]"])
-				assert.Equal(t, []string{"2"}, query["issueTypeId[]"])
-				assert.Equal(t, []string{"3"}, query["categoryId[]"])
-				assert.Equal(t, []string{"4"}, query["versionId[]"])
-				assert.Equal(t, []string{"5"}, query["milestoneId[]"])
-				assert.Equal(t, []string{"1"}, query["statusId[]"])
-				assert.Equal(t, []string{"2"}, query["priorityId[]"])
-				assert.Equal(t, []string{"10"}, query["assigneeId[]"])
-				assert.Equal(t, []string{"11"}, query["createdUserId[]"])
-				assert.Equal(t, []string{"1"}, query["resolutionId[]"])
-				assert.Equal(t, "0", query.Get("parentChild"))
-				assert.Equal(t, "true", query.Get("attachment"))
-				assert.Equal(t, "true", query.Get("sharedFile"))
-				assert.Equal(t, "2024-01-01", query.Get("createdSince"))
-				assert.Equal(t, "2024-12-31", query.Get("createdUntil"))
-				assert.Equal(t, "2024-02-01", query.Get("updatedSince"))
-				assert.Equal(t, "2024-11-30", query.Get("updatedUntil"))
-				assert.Equal(t, "2024-03-01", query.Get("startDateSince"))
-				assert.Equal(t, "2024-10-31", query.Get("startDateUntil"))
-				assert.Equal(t, "2024-04-01", query.Get("dueDateSince"))
-				assert.Equal(t, "2024-09-30", query.Get("dueDateUntil"))
-				assert.Equal(t, "false", query.Get("hasDueDate"))
-				assert.Equal(t, []string{"100"}, query["id[]"])
-				assert.Equal(t, []string{"200"}, query["parentIssueId[]"])
-				assert.Equal(t, "test", query.Get("keyword"))
-				assert.Equal(t, "created", query.Get("sort"))
-				assert.Equal(t, "asc", query.Get("order"))
-				assert.Equal(t, []string{"childIssueSummary"}, query["expand[]"])
-				assert.Equal(t, "10", query.Get("offset"))
-				assert.Equal(t, "50", query.Get("count"))
+				assert.Equal(t, url.Values{
+					"projectId[]":     {"1"},
+					"issueTypeId[]":   {"2"},
+					"categoryId[]":    {"3"},
+					"versionId[]":     {"4"},
+					"milestoneId[]":   {"5"},
+					"statusId[]":      {"1"},
+					"priorityId[]":    {"2"},
+					"assigneeId[]":    {"10"},
+					"createdUserId[]": {"11"},
+					"resolutionId[]":  {"1"},
+					"parentChild":     {"0"},
+					"attachment":      {"true"},
+					"sharedFile":      {"true"},
+					"createdSince":    {"2024-01-01"},
+					"createdUntil":    {"2024-12-31"},
+					"updatedSince":    {"2024-02-01"},
+					"updatedUntil":    {"2024-11-30"},
+					"startDateSince":  {"2024-03-01"},
+					"startDateUntil":  {"2024-10-31"},
+					"dueDateSince":    {"2024-04-01"},
+					"dueDateUntil":    {"2024-09-30"},
+					"hasDueDate":      {"false"},
+					"id[]":            {"100"},
+					"parentIssueId[]": {"200"},
+					"keyword":         {"test"},
+					"sort":            {"created"},
+					"order":           {"asc"},
+					"expand[]":        {"childIssueSummary"},
+					"offset":          {"10"},
+					"count":           {"50"},
+				}, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -114,7 +117,9 @@ func TestService_List(t *testing.T) {
 			opts: []*option.APIParamOption{o.WithProjectIDs([]int{10, 20})},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
-				assert.Equal(t, []string{"10", "20"}, query["projectId[]"])
+				assert.Equal(t, url.Values{
+					"projectId[]": {"10", "20"},
+				}, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -123,7 +128,9 @@ func TestService_List(t *testing.T) {
 			opts: []*option.APIParamOption{o.WithKeyword("bug")},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
-				assert.Equal(t, "bug", query.Get("keyword"))
+				assert.Equal(t, url.Values{
+					"keyword": {"bug"},
+				}, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -135,8 +142,10 @@ func TestService_List(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
-				assert.Equal(t, "created", query.Get("sort"))
-				assert.Equal(t, "asc", query.Get("order"))
+				assert.Equal(t, url.Values{
+					"sort":  {"created"},
+					"order": {"asc"},
+				}, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -148,8 +157,10 @@ func TestService_List(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
-				assert.Equal(t, "50", query.Get("count"))
-				assert.Equal(t, "100", query.Get("offset"))
+				assert.Equal(t, url.Values{
+					"count":  {"50"},
+					"offset": {"100"},
+				}, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -161,8 +172,10 @@ func TestService_List(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
-				assert.Equal(t, "2024-01-01", query.Get("createdSince"))
-				assert.Equal(t, "2024-12-31", query.Get("createdUntil"))
+				assert.Equal(t, url.Values{
+					"createdSince": {"2024-01-01"},
+					"createdUntil": {"2024-12-31"},
+				}, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -171,7 +184,9 @@ func TestService_List(t *testing.T) {
 			opts: []*option.APIParamOption{o.WithParentChild(1)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
-				assert.Equal(t, "1", query.Get("parentChild"))
+				assert.Equal(t, url.Values{
+					"parentChild": {"1"},
+				}, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -296,16 +311,21 @@ func TestService_All(t *testing.T) {
 		method := mock.NewMethod(t)
 		method.Get = func(_ context.Context, _ string, query url.Values) (*http.Response, error) {
 			n := callCount.Add(1)
-			assert.Equal(t, "2", query.Get("count"))
 			switch n {
 			case 1:
-				assert.Equal(t, "0", query.Get("offset"))
+				assert.Equal(t, url.Values{
+					"offset": {"0"},
+					"count":  {"2"},
+				}, query)
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Body:       io.NopCloser(bytes.NewBufferString(fixture.Issue.ListJSON)),
 				}, nil
 			case 2:
-				assert.Equal(t, "2", query.Get("offset"))
+				assert.Equal(t, url.Values{
+					"offset": {"2"},
+					"count":  {"2"},
+				}, query)
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Body:       io.NopCloser(bytes.NewBufferString(issueLastPageJSON)),
@@ -335,33 +355,37 @@ func TestService_All(t *testing.T) {
 		o := &option.OptionService{}
 		method := mock.NewMethod(t)
 		method.Get = func(_ context.Context, _ string, query url.Values) (*http.Response, error) {
-			assert.Equal(t, []string{"1"}, query["projectId[]"])
-			assert.Equal(t, []string{"2"}, query["issueTypeId[]"])
-			assert.Equal(t, []string{"3"}, query["categoryId[]"])
-			assert.Equal(t, []string{"4"}, query["versionId[]"])
-			assert.Equal(t, []string{"5"}, query["milestoneId[]"])
-			assert.Equal(t, []string{"1"}, query["statusId[]"])
-			assert.Equal(t, []string{"2"}, query["priorityId[]"])
-			assert.Equal(t, []string{"10"}, query["assigneeId[]"])
-			assert.Equal(t, []string{"11"}, query["createdUserId[]"])
-			assert.Equal(t, []string{"1"}, query["resolutionId[]"])
-			assert.Equal(t, "0", query.Get("parentChild"))
-			assert.Equal(t, "true", query.Get("attachment"))
-			assert.Equal(t, "true", query.Get("sharedFile"))
-			assert.Equal(t, "2024-01-01", query.Get("createdSince"))
-			assert.Equal(t, "2024-12-31", query.Get("createdUntil"))
-			assert.Equal(t, "2024-02-01", query.Get("updatedSince"))
-			assert.Equal(t, "2024-11-30", query.Get("updatedUntil"))
-			assert.Equal(t, "2024-03-01", query.Get("startDateSince"))
-			assert.Equal(t, "2024-10-31", query.Get("startDateUntil"))
-			assert.Equal(t, "2024-04-01", query.Get("dueDateSince"))
-			assert.Equal(t, "2024-09-30", query.Get("dueDateUntil"))
-			assert.Equal(t, "false", query.Get("hasDueDate"))
-			assert.Equal(t, []string{"100"}, query["id[]"])
-			assert.Equal(t, []string{"200"}, query["parentIssueId[]"])
-			assert.Equal(t, "test", query.Get("keyword"))
-			assert.Equal(t, "created", query.Get("sort"))
-			assert.Equal(t, "asc", query.Get("order"))
+			assert.Equal(t, url.Values{
+				"count":           {"10"},
+				"offset":          {"0"},
+				"projectId[]":     {"1"},
+				"issueTypeId[]":   {"2"},
+				"categoryId[]":    {"3"},
+				"versionId[]":     {"4"},
+				"milestoneId[]":   {"5"},
+				"statusId[]":      {"1"},
+				"priorityId[]":    {"2"},
+				"assigneeId[]":    {"10"},
+				"createdUserId[]": {"11"},
+				"resolutionId[]":  {"1"},
+				"parentChild":     {"0"},
+				"attachment":      {"true"},
+				"sharedFile":      {"true"},
+				"createdSince":    {"2024-01-01"},
+				"createdUntil":    {"2024-12-31"},
+				"updatedSince":    {"2024-02-01"},
+				"updatedUntil":    {"2024-11-30"},
+				"startDateSince":  {"2024-03-01"},
+				"startDateUntil":  {"2024-10-31"},
+				"dueDateSince":    {"2024-04-01"},
+				"dueDateUntil":    {"2024-09-30"},
+				"hasDueDate":      {"false"},
+				"id[]":            {"100"},
+				"parentIssueId[]": {"200"},
+				"keyword":         {"test"},
+				"sort":            {"created"},
+				"order":           {"asc"},
+			}, query)
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Body:       io.NopCloser(bytes.NewBufferString(issueLastPageJSON)),

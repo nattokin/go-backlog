@@ -31,6 +31,7 @@ func TestCustomFieldService_List(t *testing.T) {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.CustomField.ListJSON), nil
 			},
 			wantLen: 2,
@@ -39,6 +40,7 @@ func TestCustomFieldService_List(t *testing.T) {
 			projectIDOrKey: "6",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/6/customFields", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.CustomField.ListJSON), nil
 			},
 			wantLen: 2,
@@ -125,8 +127,10 @@ func TestCustomFieldService_Create(t *testing.T) {
 			name:           "Sprint",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields", spath)
-				assert.Equal(t, "1", form.Get("typeId"))
-				assert.Equal(t, "Sprint", form.Get("name"))
+				assert.Equal(t, url.Values{
+					"name":   {"Sprint"},
+					"typeId": {"1"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -136,8 +140,12 @@ func TestCustomFieldService_Create(t *testing.T) {
 			name:           "Sprint",
 			opts:           []*option.APIParamOption{o.WithDescription("sprint number"), o.WithRequired(true)},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "sprint number", form.Get("description"))
-				assert.Equal(t, "true", form.Get("required"))
+				assert.Equal(t, url.Values{
+					"name":        {"Sprint"},
+					"typeId":      {"1"},
+					"description": {"sprint number"},
+					"required":    {"true"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -153,11 +161,15 @@ func TestCustomFieldService_Create(t *testing.T) {
 				o.WithUnit("pt"),
 			},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"1", "2"}, form["applicableIssueTypes[]"])
-				assert.Equal(t, "1", form.Get("min"))
-				assert.Equal(t, "10", form.Get("max"))
-				assert.Equal(t, "5", form.Get("initialValue"))
-				assert.Equal(t, "pt", form.Get("unit"))
+				assert.Equal(t, url.Values{
+					"name":                   {"Points"},
+					"typeId":                 {"3"},
+					"applicableIssueTypes[]": {"1", "2"},
+					"min":                    {"1"},
+					"max":                    {"10"},
+					"initialValue":           {"5"},
+					"unit":                   {"pt"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -171,9 +183,13 @@ func TestCustomFieldService_Create(t *testing.T) {
 				o.WithInitialShift(7),
 			},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "3", form.Get("initialValueType"))
-				assert.Equal(t, "2025-01-01", form.Get("initialDate"))
-				assert.Equal(t, "7", form.Get("initialShift"))
+				assert.Equal(t, url.Values{
+					"name":             {"Deadline"},
+					"typeId":           {"4"},
+					"initialValueType": {"3"},
+					"initialDate":      {"2025-01-01"},
+					"initialShift":     {"7"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -186,8 +202,12 @@ func TestCustomFieldService_Create(t *testing.T) {
 				o.WithMaxDate("2025-12-31"),
 			},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "2025-01-01", form.Get("min"))
-				assert.Equal(t, "2025-12-31", form.Get("max"))
+				assert.Equal(t, url.Values{
+					"name":   {"Deadline"},
+					"typeId": {"4"},
+					"min":    {"2025-01-01"},
+					"max":    {"2025-12-31"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -201,9 +221,13 @@ func TestCustomFieldService_Create(t *testing.T) {
 				o.WithAllowAddItem(false),
 			},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"High", "Low"}, form["items[]"])
-				assert.Equal(t, "true", form.Get("allowInput"))
-				assert.Equal(t, "false", form.Get("allowAddItem"))
+				assert.Equal(t, url.Values{
+					"name":         {"Priority"},
+					"typeId":       {"5"},
+					"items[]":      {"High", "Low"},
+					"allowInput":   {"true"},
+					"allowAddItem": {"false"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -356,7 +380,9 @@ func TestCustomFieldService_Update(t *testing.T) {
 			option:         o.WithName("Sprint Updated"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields/1", spath)
-				assert.Equal(t, "Sprint Updated", form.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"Sprint Updated"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -366,7 +392,10 @@ func TestCustomFieldService_Update(t *testing.T) {
 			option:         o.WithName("Sprint Updated"),
 			opts:           []*option.APIParamOption{o.WithRequired(true)},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "true", form.Get("required"))
+				assert.Equal(t, url.Values{
+					"name":     {"Sprint Updated"},
+					"required": {"true"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -375,7 +404,9 @@ func TestCustomFieldService_Update(t *testing.T) {
 			customFieldID:  1,
 			option:         o.WithApplicableIssueTypeIDs([]int{1, 2}),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"1", "2"}, form["applicableIssueTypes[]"])
+				assert.Equal(t, url.Values{
+					"applicableIssueTypes[]": {"1", "2"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -389,10 +420,12 @@ func TestCustomFieldService_Update(t *testing.T) {
 				o.WithUnit("pt"),
 			},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "1", form.Get("min"))
-				assert.Equal(t, "10", form.Get("max"))
-				assert.Equal(t, "5", form.Get("initialValue"))
-				assert.Equal(t, "pt", form.Get("unit"))
+				assert.Equal(t, url.Values{
+					"min":          {"1"},
+					"max":          {"10"},
+					"initialValue": {"5"},
+					"unit":         {"pt"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -405,9 +438,11 @@ func TestCustomFieldService_Update(t *testing.T) {
 				o.WithInitialShift(7),
 			},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "3", form.Get("initialValueType"))
-				assert.Equal(t, "2025-01-01", form.Get("initialDate"))
-				assert.Equal(t, "7", form.Get("initialShift"))
+				assert.Equal(t, url.Values{
+					"initialValueType": {"3"},
+					"initialDate":      {"2025-01-01"},
+					"initialShift":     {"7"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -417,8 +452,10 @@ func TestCustomFieldService_Update(t *testing.T) {
 			option:         o.WithMinDate("2025-01-01"),
 			opts:           []*option.APIParamOption{o.WithMaxDate("2025-12-31")},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "2025-01-01", form.Get("min"))
-				assert.Equal(t, "2025-12-31", form.Get("max"))
+				assert.Equal(t, url.Values{
+					"min": {"2025-01-01"},
+					"max": {"2025-12-31"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -431,9 +468,11 @@ func TestCustomFieldService_Update(t *testing.T) {
 				o.WithAllowAddItem(false),
 			},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"High", "Low"}, form["items[]"])
-				assert.Equal(t, "true", form.Get("allowInput"))
-				assert.Equal(t, "false", form.Get("allowAddItem"))
+				assert.Equal(t, url.Values{
+					"items[]":      {"High", "Low"},
+					"allowInput":   {"true"},
+					"allowAddItem": {"false"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -571,6 +610,7 @@ func TestCustomFieldService_Delete(t *testing.T) {
 			customFieldID:  1,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields/1", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},

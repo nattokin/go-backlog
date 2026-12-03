@@ -28,6 +28,7 @@ func TestNotificationService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/notifications", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Notification.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -38,12 +39,13 @@ func TestNotificationService(t *testing.T) {
 		},
 		"List/with-options": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
-				q := req.URL.Query()
-				assert.Equal(t, "10", q.Get("minId"))
-				assert.Equal(t, "20", q.Get("maxId"))
-				assert.Equal(t, "5", q.Get("count"))
-				assert.Equal(t, "asc", q.Get("order"))
-				assert.Equal(t, "2", q.Get("senderId"))
+				assert.Equal(t, url.Values{
+					"minId":    {"10"},
+					"maxId":    {"20"},
+					"count":    {"5"},
+					"order":    {"asc"},
+					"senderId": {"2"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Notification.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -72,9 +74,10 @@ func TestNotificationService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/notifications/count", req.URL.Path)
-				q := req.URL.Query()
-				assert.Equal(t, "false", q.Get("alreadyRead"))
-				assert.Equal(t, "false", q.Get("resourceAlreadyRead"))
+				assert.Equal(t, url.Values{
+					"alreadyRead":         {"false"},
+					"resourceAlreadyRead": {"false"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Notification.CountJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -100,6 +103,8 @@ func TestNotificationService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/notifications/markAsRead", req.URL.Path)
+				require.NoError(t, req.ParseForm())
+				assert.Empty(t, req.PostForm)
 				return mock.NewResponse(fixture.Notification.ResetUnreadCountJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -121,6 +126,8 @@ func TestNotificationService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/notifications/299/markAsRead", req.URL.Path)
+				require.NoError(t, req.ParseForm())
+				assert.Empty(t, req.PostForm)
 				return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

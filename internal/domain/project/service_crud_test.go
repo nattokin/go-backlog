@@ -31,6 +31,7 @@ func TestService_One(t *testing.T) {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -38,6 +39,7 @@ func TestService_One(t *testing.T) {
 			projectIDOrKey: strconv.Itoa(6),
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/6", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -123,8 +125,10 @@ func TestService_Create(t *testing.T) {
 			name: "test",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects", spath)
-				assert.Equal(t, "TEST", form.Get("key"))
-				assert.Equal(t, "test", form.Get("name"))
+				assert.Equal(t, url.Values{
+					"key":  {"TEST"},
+					"name": {"test"},
+				}, form)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -133,11 +137,10 @@ func TestService_Create(t *testing.T) {
 			name: "test",
 			opts: []*option.APIParamOption{},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "", form.Get("chartEnabled"))
-				assert.Equal(t, "", form.Get("subtaskingEnabled"))
-				assert.Equal(t, "", form.Get("grandchildIssueEnabled"))
-				assert.Equal(t, "", form.Get("projectLeaderCanEditProjectLeader"))
-				assert.Equal(t, "", form.Get("textFormattingRule"))
+				assert.Equal(t, url.Values{
+					"key":  {"TEST"},
+					"name": {"test"},
+				}, form)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -152,11 +155,15 @@ func TestService_Create(t *testing.T) {
 				o.WithTextFormattingRule("backlog"),
 			},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "true", form.Get("chartEnabled"))
-				assert.Equal(t, "true", form.Get("subtaskingEnabled"))
-				assert.Equal(t, "true", form.Get("grandchildIssueEnabled"))
-				assert.Equal(t, "true", form.Get("projectLeaderCanEditProjectLeader"))
-				assert.Equal(t, "backlog", form.Get("textFormattingRule"))
+				assert.Equal(t, url.Values{
+					"key":                               {"TEST"},
+					"name":                              {"test"},
+					"chartEnabled":                      {"true"},
+					"subtaskingEnabled":                 {"true"},
+					"grandchildIssueEnabled":            {"true"},
+					"projectLeaderCanEditProjectLeader": {"true"},
+					"textFormattingRule":                {"backlog"},
+				}, form)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -294,6 +301,9 @@ func TestService_Update(t *testing.T) {
 			option:         o.WithName("test"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST", spath)
+				assert.Equal(t, url.Values{
+					"name": {"test"},
+				}, form)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -302,6 +312,9 @@ func TestService_Update(t *testing.T) {
 			option:         o.WithName("test"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/1234", spath)
+				assert.Equal(t, url.Values{
+					"name": {"test"},
+				}, form)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -318,14 +331,16 @@ func TestService_Update(t *testing.T) {
 				o.WithGrandchildIssueEnabled(true),
 			},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "TEST1", form.Get("key"))
-				assert.Equal(t, "test1", form.Get("name"))
-				assert.Equal(t, "true", form.Get("chartEnabled"))
-				assert.Equal(t, "true", form.Get("subtaskingEnabled"))
-				assert.Equal(t, "true", form.Get("projectLeaderCanEditProjectLeader"))
-				assert.Equal(t, "backlog", form.Get("textFormattingRule"))
-				assert.Equal(t, "true", form.Get("archived"))
-				assert.Equal(t, "true", form.Get("grandchildIssueEnabled"))
+				assert.Equal(t, url.Values{
+					"key":                               {"TEST1"},
+					"name":                              {"test1"},
+					"chartEnabled":                      {"true"},
+					"subtaskingEnabled":                 {"true"},
+					"projectLeaderCanEditProjectLeader": {"true"},
+					"textFormattingRule":                {"backlog"},
+					"archived":                          {"true"},
+					"grandchildIssueEnabled":            {"true"},
+				}, form)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -461,6 +476,7 @@ func TestService_Delete(t *testing.T) {
 			projectIDOrKey: "TEST",
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},
@@ -468,6 +484,7 @@ func TestService_Delete(t *testing.T) {
 			projectIDOrKey: "1234",
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/1234", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
 		},

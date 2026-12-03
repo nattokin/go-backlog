@@ -28,6 +28,7 @@ func TestSharedFileService_List(t *testing.T) {
 			issueIDOrKey: "TEST-1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -35,6 +36,7 @@ func TestSharedFileService_List(t *testing.T) {
 			issueIDOrKey: "1234",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1234/sharedFiles", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -123,7 +125,9 @@ func TestSharedFileService_Link(t *testing.T) {
 			sharedFileIDs: []int{454403},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles", spath)
-				assert.Equal(t, []string{"454403"}, form["fileId[]"])
+				assert.Equal(t, url.Values{
+					"fileId[]": {"454403"},
+				}, form)
 				return mock.NewResponse(fixture.SharedFile.SingleListJSON), nil
 			},
 		},
@@ -131,6 +135,9 @@ func TestSharedFileService_Link(t *testing.T) {
 			issueIDOrKey:  "TEST-1",
 			sharedFileIDs: []int{454403, 454404},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"fileId[]": {"454403", "454404"},
+				}, form)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -231,6 +238,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			sharedFileID: 454403,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles/454403", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.SharedFile.SingleJSON), nil
 			},
 		},

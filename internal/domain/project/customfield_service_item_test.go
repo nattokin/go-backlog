@@ -33,7 +33,9 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 			name:           "Item1",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields/1/items", spath)
-				assert.Equal(t, "Item1", form.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"Item1"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -137,7 +139,9 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 			name:           "Item1 Updated",
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields/1/items/10", spath)
-				assert.Equal(t, "Item1 Updated", form.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"Item1 Updated"},
+				}, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},
@@ -252,6 +256,7 @@ func TestCustomFieldService_DeleteListItem(t *testing.T) {
 			itemID:         10,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields/1/items/10", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
 		},

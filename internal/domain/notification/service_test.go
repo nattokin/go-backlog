@@ -55,17 +55,20 @@ func TestService_List(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "notifications", spath)
-				assert.Equal(t, "10", query.Get("minId"))
-				assert.Equal(t, "20", query.Get("maxId"))
-				assert.Equal(t, "5", query.Get("count"))
-				assert.Equal(t, "asc", query.Get("order"))
-				assert.Equal(t, "2", query.Get("senderId"))
+				assert.Equal(t, url.Values{
+					"minId":    {"10"},
+					"maxId":    {"20"},
+					"count":    {"5"},
+					"order":    {"asc"},
+					"senderId": {"2"},
+				}, query)
 				return mock.NewResponse(fixture.Notification.ListJSON), nil
 			},
 			wantLen: 1,
 		},
 		"success-empty": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+				assert.Empty(t, query)
 				return mock.NewResponse(`[]`), nil
 			},
 			wantLen: 0,
@@ -199,8 +202,10 @@ func TestService_Count(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "notifications/count", spath)
-				assert.Equal(t, "false", query.Get("alreadyRead"))
-				assert.Equal(t, "true", query.Get("resourceAlreadyRead"))
+				assert.Equal(t, url.Values{
+					"alreadyRead":         {"false"},
+					"resourceAlreadyRead": {"true"},
+				}, query)
 				return mock.NewResponse(fixture.Notification.CountJSON), nil
 			},
 			wantCount: 138,
