@@ -20,12 +20,8 @@ func TestActivityService_List(t *testing.T) {
 	o := &option.OptionService{}
 
 	type want struct {
-		spath          string
-		activityTypeID []string
-		minID          string
-		maxID          string
-		count          string
-		order          string
+		spath string
+		query url.Values
 	}
 
 	cases := map[string]struct {
@@ -37,12 +33,8 @@ func TestActivityService_List(t *testing.T) {
 			opts:      []*option.APIParamOption{},
 			wantError: false,
 			want: want{
-				spath:          "space/activities",
-				activityTypeID: nil,
-				minID:          "",
-				maxID:          "",
-				count:          "",
-				order:          "",
+				spath: "space/activities",
+				query: url.Values{},
 			},
 		},
 		"success-withActivityTypeIDs": {
@@ -51,12 +43,10 @@ func TestActivityService_List(t *testing.T) {
 			},
 			wantError: false,
 			want: want{
-				spath:          "space/activities",
-				activityTypeID: []string{"1"},
-				minID:          "",
-				maxID:          "",
-				count:          "",
-				order:          "",
+				spath: "space/activities",
+				query: url.Values{
+					"activityTypeId[]": {"1"},
+				},
 			},
 		},
 		"success-withMinID": {
@@ -65,12 +55,10 @@ func TestActivityService_List(t *testing.T) {
 			},
 			wantError: false,
 			want: want{
-				spath:          "space/activities",
-				activityTypeID: nil,
-				minID:          "1",
-				maxID:          "",
-				count:          "",
-				order:          "",
+				spath: "space/activities",
+				query: url.Values{
+					"minId": {"1"},
+				},
 			},
 		},
 		"success-withMaxID": {
@@ -79,12 +67,10 @@ func TestActivityService_List(t *testing.T) {
 			},
 			wantError: false,
 			want: want{
-				spath:          "space/activities",
-				activityTypeID: nil,
-				minID:          "",
-				maxID:          "1",
-				count:          "",
-				order:          "",
+				spath: "space/activities",
+				query: url.Values{
+					"maxId": {"1"},
+				},
 			},
 		},
 		"success-withCount": {
@@ -93,12 +79,10 @@ func TestActivityService_List(t *testing.T) {
 			},
 			wantError: false,
 			want: want{
-				spath:          "space/activities",
-				activityTypeID: nil,
-				minID:          "",
-				maxID:          "",
-				count:          "1",
-				order:          "",
+				spath: "space/activities",
+				query: url.Values{
+					"count": {"1"},
+				},
 			},
 		},
 		"success-withOrder": {
@@ -107,12 +91,10 @@ func TestActivityService_List(t *testing.T) {
 			},
 			wantError: false,
 			want: want{
-				spath:          "space/activities",
-				activityTypeID: nil,
-				minID:          "",
-				maxID:          "",
-				count:          "",
-				order:          "asc",
+				spath: "space/activities",
+				query: url.Values{
+					"order": {"asc"},
+				},
 			},
 		},
 		"success-multiple-options": {
@@ -125,12 +107,14 @@ func TestActivityService_List(t *testing.T) {
 			},
 			wantError: false,
 			want: want{
-				spath:          "space/activities",
-				activityTypeID: []string{"1", "2"},
-				minID:          "1",
-				maxID:          "26",
-				count:          "20",
-				order:          "asc",
+				spath: "space/activities",
+				query: url.Values{
+					"activityTypeId[]": {"1", "2"},
+					"minId":            {"1"},
+					"maxId":            {"26"},
+					"count":            {"20"},
+					"order":            {"asc"},
+				},
 			},
 		},
 		"error-request": {
@@ -138,6 +122,7 @@ func TestActivityService_List(t *testing.T) {
 			wantError: true,
 			want: want{
 				spath: "space/activities",
+				query: url.Values{},
 			},
 		},
 		"error-option-invalid-value": {
@@ -167,11 +152,7 @@ func TestActivityService_List(t *testing.T) {
 			method := mock.NewMethod(t)
 			method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, tc.want.spath, spath)
-				assert.Equal(t, tc.want.activityTypeID, query["activityTypeId[]"])
-				assert.Equal(t, tc.want.minID, query.Get("minId"))
-				assert.Equal(t, tc.want.maxID, query.Get("maxId"))
-				assert.Equal(t, tc.want.count, query.Get("count"))
-				assert.Equal(t, tc.want.order, query.Get("order"))
+				assert.Equal(t, tc.want.query, query)
 
 				if n == "error-request" {
 					return nil, errors.New("error")

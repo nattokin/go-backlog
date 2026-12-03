@@ -36,7 +36,9 @@ func TestStarService_Add(t *testing.T) {
 			option: o.WithIssueID(1),
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
-				assert.Equal(t, "1", form.Get("issueId"))
+				assert.Equal(t, url.Values{
+					"issueId": {"1"},
+				}, form)
 				return newNoContentResponse(), nil
 			},
 		},
@@ -44,7 +46,9 @@ func TestStarService_Add(t *testing.T) {
 			option: o.WithCommentID(5),
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
-				assert.Equal(t, "5", form.Get("commentId"))
+				assert.Equal(t, url.Values{
+					"commentId": {"5"},
+				}, form)
 				return newNoContentResponse(), nil
 			},
 		},
@@ -52,7 +56,9 @@ func TestStarService_Add(t *testing.T) {
 			option: o.WithWikiID(10),
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
-				assert.Equal(t, "10", form.Get("wikiId"))
+				assert.Equal(t, url.Values{
+					"wikiId": {"10"},
+				}, form)
 				return newNoContentResponse(), nil
 			},
 		},
@@ -60,7 +66,9 @@ func TestStarService_Add(t *testing.T) {
 			option: o.WithPullRequestID(3),
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
-				assert.Equal(t, "3", form.Get("pullRequestId"))
+				assert.Equal(t, url.Values{
+					"pullRequestId": {"3"},
+				}, form)
 				return newNoContentResponse(), nil
 			},
 		},
@@ -68,7 +76,9 @@ func TestStarService_Add(t *testing.T) {
 			option: o.WithPullRequestCommentID(7),
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
-				assert.Equal(t, "7", form.Get("pullRequestCommentId"))
+				assert.Equal(t, url.Values{
+					"pullRequestCommentId": {"7"},
+				}, form)
 				return newNoContentResponse(), nil
 			},
 		},

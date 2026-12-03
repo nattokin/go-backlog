@@ -35,6 +35,7 @@ func TestSharedFileService_List(t *testing.T) {
 			dirPath:        "/design/",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/design/", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -43,6 +44,7 @@ func TestSharedFileService_List(t *testing.T) {
 			dirPath:        "/design/",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/1234/files/metadata/design/", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -51,6 +53,7 @@ func TestSharedFileService_List(t *testing.T) {
 			dirPath:        "/PressRelease/20091130/",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/PressRelease/20091130/", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -59,6 +62,7 @@ func TestSharedFileService_List(t *testing.T) {
 			dirPath:        "/",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -67,6 +71,7 @@ func TestSharedFileService_List(t *testing.T) {
 			dirPath:        "/design",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/design/", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -75,6 +80,7 @@ func TestSharedFileService_List(t *testing.T) {
 			dirPath:        "//design//2024/",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/design/2024/", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -88,9 +94,11 @@ func TestSharedFileService_List(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/design/", spath)
-				assert.Equal(t, "asc", query.Get("order"))
-				assert.Equal(t, "10", query.Get("offset"))
-				assert.Equal(t, "1000", query.Get("count"))
+				assert.Equal(t, url.Values{
+					"order":  {"asc"},
+					"offset": {"10"},
+					"count":  {"1000"},
+				}, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 		},
@@ -230,6 +238,7 @@ func TestSharedFileService_Download(t *testing.T) {
 			sharedFileID:   454403,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/454403", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("01_buz.png", "image/png", []byte("PNG")), nil
 			},
 			wantFilename:    "01_buz.png",

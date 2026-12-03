@@ -30,6 +30,7 @@ func TestService_One(t *testing.T) {
 			wikiID: 112,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/112", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Wiki.MinimumJSON), nil
 			},
 		},
@@ -117,10 +118,11 @@ func TestService_Create(t *testing.T) {
 			content:   "This is a minimal wiki page.",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis", spath)
-				assert.Equal(t, "1", form.Get("projectId"))
-				assert.Equal(t, "Minimum Wiki Page", form.Get("name"))
-				assert.Equal(t, "This is a minimal wiki page.", form.Get("content"))
-				assert.Equal(t, "", form.Get("mailNotify"))
+				assert.Equal(t, url.Values{
+					"projectId": {"1"},
+					"name":      {"Minimum Wiki Page"},
+					"content":   {"This is a minimal wiki page."},
+				}, form)
 				return mock.NewResponse(fixture.Wiki.MinimumJSON), nil
 			},
 		},
@@ -131,7 +133,12 @@ func TestService_Create(t *testing.T) {
 			opts:      []*option.APIParamOption{o.WithMailNotify(true)},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis", spath)
-				assert.Equal(t, "true", form.Get("mailNotify"))
+				assert.Equal(t, url.Values{
+					"content":    {"content"},
+					"name":       {"Wiki with options"},
+					"projectId":  {"1"},
+					"mailNotify": {"true"},
+				}, form)
 				return mock.NewResponse(fixture.Wiki.MinimumJSON), nil
 			},
 		},
@@ -291,7 +298,9 @@ func TestService_Update(t *testing.T) {
 			option: o.WithName("New Page Name"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
-				assert.Equal(t, "New Page Name", form.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"New Page Name"},
+				}, form)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 		},
@@ -300,7 +309,9 @@ func TestService_Update(t *testing.T) {
 			option: o.WithContent("Updated content."),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
-				assert.Equal(t, "Updated content.", form.Get("content"))
+				assert.Equal(t, url.Values{
+					"content": {"Updated content."},
+				}, form)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 		},
@@ -312,8 +323,10 @@ func TestService_Update(t *testing.T) {
 			},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
-				assert.Equal(t, "Full Options Name", form.Get("name"))
-				assert.Equal(t, "true", form.Get("mailNotify"))
+				assert.Equal(t, url.Values{
+					"name":       {"Full Options Name"},
+					"mailNotify": {"true"},
+				}, form)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 		},
@@ -326,9 +339,11 @@ func TestService_Update(t *testing.T) {
 			},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
-				assert.Equal(t, "Full Options Name", form.Get("name"))
-				assert.Equal(t, "Full Options Content", form.Get("content"))
-				assert.Equal(t, "true", form.Get("mailNotify"))
+				assert.Equal(t, url.Values{
+					"name":       {"Full Options Name"},
+					"content":    {"Full Options Content"},
+					"mailNotify": {"true"},
+				}, form)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 		},
@@ -488,6 +503,7 @@ func TestService_Delete(t *testing.T) {
 			wikiID: 1,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 		},
@@ -496,7 +512,9 @@ func TestService_Delete(t *testing.T) {
 			opts:   []*option.APIParamOption{o.WithMailNotify(true)},
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
-				assert.Equal(t, "true", form.Get("mailNotify"))
+				assert.Equal(t, url.Values{
+					"mailNotify": {"true"},
+				}, form)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 		},

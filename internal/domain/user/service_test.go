@@ -25,6 +25,7 @@ func TestUserService_List(t *testing.T) {
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 			wantLen: 4,
@@ -80,6 +81,7 @@ func TestUserService_Me(t *testing.T) {
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/myself", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 		},
@@ -140,6 +142,7 @@ func TestUserService_Icon(t *testing.T) {
 			id: 1,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/icon", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("avatar.png", "image/png", []byte("PNG")), nil
 			},
 			wantFilename:    "avatar.png",
@@ -149,6 +152,7 @@ func TestUserService_Icon(t *testing.T) {
 			id: 100,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/100/icon", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("avatar.png", "image/png", []byte("PNG")), nil
 			},
 			wantFilename:    "avatar.png",

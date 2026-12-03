@@ -28,6 +28,7 @@ func TestUserStarService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/1/stars", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Star.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -41,11 +42,12 @@ func TestUserStarService(t *testing.T) {
 		"List/with-options": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/users/1/stars", req.URL.Path)
-				q := req.URL.Query()
-				assert.Equal(t, "5", q.Get("count"))
-				assert.Equal(t, "100", q.Get("minId"))
-				assert.Equal(t, "200", q.Get("maxId"))
-				assert.Equal(t, "asc", q.Get("order"))
+				assert.Equal(t, url.Values{
+					"count": {"5"},
+					"minId": {"100"},
+					"maxId": {"200"},
+					"order": {"asc"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Star.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -73,6 +75,7 @@ func TestUserStarService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/1/stars/count", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Star.CountJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -84,9 +87,10 @@ func TestUserStarService(t *testing.T) {
 		"Count/with-options": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/users/1/stars/count", req.URL.Path)
-				q := req.URL.Query()
-				assert.Equal(t, "2024-01-01", q.Get("since"))
-				assert.Equal(t, "2024-12-31", q.Get("until"))
+				assert.Equal(t, url.Values{
+					"since": {"2024-01-01"},
+					"until": {"2024-12-31"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Star.CountJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

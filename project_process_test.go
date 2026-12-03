@@ -28,6 +28,7 @@ func TestProjectVersionService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/versions", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Version.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -51,8 +52,10 @@ func TestProjectVersionService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/versions", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "v1.0.0", req.PostForm.Get("name"))
-				assert.Equal(t, "first release", req.PostForm.Get("description"))
+				assert.Equal(t, url.Values{
+					"name":        {"v1.0.0"},
+					"description": {"first release"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Version.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -82,7 +85,9 @@ func TestProjectVersionService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/versions/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "v1.0.1", req.PostForm.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"v1.0.1"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Version.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -114,6 +119,11 @@ func TestProjectVersionService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/versions/1", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Version.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -160,6 +170,7 @@ func TestProjectStatusService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Status.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -185,8 +196,10 @@ func TestProjectStatusService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Open", req.PostForm.Get("name"))
-				assert.Equal(t, "#ed8077", req.PostForm.Get("color"))
+				assert.Equal(t, url.Values{
+					"name":  {"Open"},
+					"color": {"#ed8077"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -211,8 +224,10 @@ func TestProjectStatusService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Closed", req.PostForm.Get("name"))
-				assert.Equal(t, "#f5ab35", req.PostForm.Get("color"))
+				assert.Equal(t, url.Values{
+					"name":  {"Closed"},
+					"color": {"#f5ab35"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -249,7 +264,9 @@ func TestProjectStatusService(t *testing.T) {
 				require.NoError(t, err)
 				form, err := url.ParseQuery(string(body))
 				require.NoError(t, err)
-				assert.Equal(t, "2", form.Get("substituteStatusId"))
+				assert.Equal(t, url.Values{
+					"substituteStatusId": {"2"},
+				}, form)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -272,7 +289,9 @@ func TestProjectStatusService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses/updateDisplayOrder", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, []string{"2", "1"}, req.PostForm["statusId[]"])
+				assert.Equal(t, url.Values{
+					"statusId[]": {"2", "1"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Status.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

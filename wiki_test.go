@@ -29,7 +29,10 @@ func TestWikiService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis", req.URL.Path)
-				assert.Equal(t, "backlog", req.URL.Query().Get("keyword"))
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"TEST"},
+					"keyword":        {"backlog"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Wiki.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -51,6 +54,9 @@ func TestWikiService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/count", req.URL.Path)
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"TEST"},
+				}, req.URL.Query())
 				return mock.NewResponse(`{"count": 34}`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -72,7 +78,9 @@ func TestWikiService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/tags", req.URL.Path)
-				assert.Equal(t, "TEST", req.URL.Query().Get("projectIdOrKey"))
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"TEST"},
+				}, req.URL.Query())
 				return mock.NewResponse(`[{"id": 1, "name": "tag1"}]`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -96,6 +104,7 @@ func TestWikiService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -118,10 +127,12 @@ func TestWikiService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/wikis", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "56", req.PostForm.Get("projectId"))
-				assert.Equal(t, "Test Wiki", req.PostForm.Get("name"))
-				assert.Equal(t, "content", req.PostForm.Get("content"))
-				assert.Equal(t, "true", req.PostForm.Get("mailNotify"))
+				assert.Equal(t, url.Values{
+					"projectId":  {"56"},
+					"name":       {"Test Wiki"},
+					"content":    {"content"},
+					"mailNotify": {"true"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Wiki.MinimumJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -144,7 +155,9 @@ func TestWikiService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "New Name", req.PostForm.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"New Name"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -170,7 +183,9 @@ func TestWikiService(t *testing.T) {
 				require.NoError(t, err)
 				form, err := url.ParseQuery(string(body))
 				require.NoError(t, err)
-				assert.Equal(t, "true", form.Get("mailNotify"))
+				assert.Equal(t, url.Values{
+					"mailNotify": {"true"},
+				}, form)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -213,7 +228,9 @@ func TestWikiAttachmentService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/attachments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, []string{"2", "5"}, req.PostForm["attachmentId[]"])
+				assert.Equal(t, url.Values{
+					"attachmentId[]": {"2", "5"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -237,6 +254,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/attachments", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -260,6 +278,11 @@ func TestWikiAttachmentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/attachments/8", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -281,6 +304,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/1/attachments/20", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewBinaryResponse("doc.pdf", "application/pdf", []byte("PDF")), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -328,6 +352,7 @@ func TestWikiHistoryService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/history", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.WikiHistory.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -343,11 +368,12 @@ func TestWikiHistoryService(t *testing.T) {
 		"List/with-options": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/wikis/34/history", req.URL.Path)
-				q := req.URL.Query()
-				assert.Equal(t, "5", q.Get("count"))
-				assert.Equal(t, "100", q.Get("minId"))
-				assert.Equal(t, "200", q.Get("maxId"))
-				assert.Equal(t, "asc", q.Get("order"))
+				assert.Equal(t, url.Values{
+					"count": {"5"},
+					"minId": {"100"},
+					"maxId": {"200"},
+					"order": {"asc"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.WikiHistory.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -468,6 +494,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -494,7 +521,9 @@ func TestWikiSharedFileService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, []string{"454403", "454404"}, req.PostForm["fileId[]"])
+				assert.Equal(t, url.Values{
+					"fileId[]": {"454403", "454404"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -518,6 +547,11 @@ func TestWikiSharedFileService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles/454403", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.SharedFile.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -561,6 +595,7 @@ func TestWikiStarService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/stars", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Star.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

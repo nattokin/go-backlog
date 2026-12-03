@@ -31,6 +31,7 @@ func TestStatusService_List(t *testing.T) {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/statuses", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Status.ListJSON), nil
 			},
 			wantLen: 2,
@@ -39,6 +40,7 @@ func TestStatusService_List(t *testing.T) {
 			projectIDOrKey: "6",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/6/statuses", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Status.ListJSON), nil
 			},
 			wantLen: 2,
@@ -121,8 +123,10 @@ func TestStatusService_Create(t *testing.T) {
 			color:          "#ed8077",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/statuses", spath)
-				assert.Equal(t, "Open", form.Get("name"))
-				assert.Equal(t, "#ed8077", form.Get("color"))
+				assert.Equal(t, url.Values{
+					"name":  {"Open"},
+					"color": {"#ed8077"},
+				}, form)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
 		},
@@ -245,8 +249,10 @@ func TestStatusService_Update(t *testing.T) {
 			opts:           []*option.APIParamOption{o.WithColor("#f5ab35")},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/statuses/1", spath)
-				assert.Equal(t, "Open Updated", form.Get("name"))
-				assert.Equal(t, "#f5ab35", form.Get("color"))
+				assert.Equal(t, url.Values{
+					"name":  {"Open Updated"},
+					"color": {"#f5ab35"},
+				}, form)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
 		},
@@ -395,7 +401,9 @@ func TestStatusService_Delete(t *testing.T) {
 			substituteStatusID: 2,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/statuses/1", spath)
-				assert.Equal(t, "2", form.Get("substituteStatusId"))
+				assert.Equal(t, url.Values{
+					"substituteStatusId": {"2"},
+				}, form)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
 		},
@@ -496,7 +504,9 @@ func TestStatusService_UpdateOrder(t *testing.T) {
 			statusIDs:      []int{2, 1},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/statuses/updateDisplayOrder", spath)
-				assert.Equal(t, []string{"2", "1"}, form["statusId[]"])
+				assert.Equal(t, url.Values{
+					"statusId[]": {"2", "1"},
+				}, form)
 				return mock.NewResponse(fixture.Status.ListJSON), nil
 			},
 			wantLen: 2,

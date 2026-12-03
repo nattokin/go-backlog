@@ -30,6 +30,7 @@ func TestCategoryService_List(t *testing.T) {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/categories", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Category.ListJSON), nil
 			},
 			wantLen: 2,
@@ -38,6 +39,7 @@ func TestCategoryService_List(t *testing.T) {
 			projectIDOrKey: "6",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/6/categories", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Category.ListJSON), nil
 			},
 			wantLen: 2,
@@ -118,7 +120,9 @@ func TestCategoryService_Create(t *testing.T) {
 			name:           "Bug",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/categories", spath)
-				assert.Equal(t, "Bug", form.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"Bug"},
+				}, form)
 				return mock.NewResponse(fixture.Category.SingleJSON), nil
 			},
 		},
@@ -217,7 +221,9 @@ func TestCategoryService_Update(t *testing.T) {
 			name:           "Bug Fixed",
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/categories/12", spath)
-				assert.Equal(t, "Bug Fixed", form.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"Bug Fixed"},
+				}, form)
 				return mock.NewResponse(fixture.Category.SingleJSON), nil
 			},
 		},
@@ -319,6 +325,7 @@ func TestCategoryService_Delete(t *testing.T) {
 			categoryID:     12,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/categories/12", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Category.SingleJSON), nil
 			},
 		},

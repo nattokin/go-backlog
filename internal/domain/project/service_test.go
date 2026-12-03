@@ -35,6 +35,7 @@ func TestService_List(t *testing.T) {
 			opts: []*option.APIParamOption{},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Project.ListJSON), nil
 			},
 			wantIDs:   []int{1, 2, 3},
@@ -43,8 +44,10 @@ func TestService_List(t *testing.T) {
 		"success-with-option": {
 			opts: []*option.APIParamOption{o.WithAll(false), o.WithArchived(true)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "false", query.Get("all"))
-				assert.Equal(t, "true", query.Get("archived"))
+				assert.Equal(t, url.Values{
+					"all":      {"false"},
+					"archived": {"true"},
+				}, query)
 				return mock.NewResponse(fixture.Project.ListJSON), nil
 			},
 			wantIDs:   []int{1, 2, 3},
@@ -160,6 +163,7 @@ func TestService_DiskUsage(t *testing.T) {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/diskUsage", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Project.DiskUsageJSON), nil
 			},
 			wantProjectID: 1,
@@ -242,6 +246,7 @@ func TestService_Icon(t *testing.T) {
 			projectIDOrKey: "TEST",
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/image", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("icon.png", "image/png", []byte("PNG")), nil
 			},
 			wantFilename:    "icon.png",
@@ -251,6 +256,7 @@ func TestService_Icon(t *testing.T) {
 			projectIDOrKey: "123",
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/123/image", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("icon.png", "image/png", []byte("PNG")), nil
 			},
 			wantFilename:    "icon.png",

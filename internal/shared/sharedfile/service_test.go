@@ -86,7 +86,9 @@ func TestService_Link(t *testing.T) {
 			sharedFileIDs: []int{454403, 54},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles", spath)
-				assert.Equal(t, []string{"454403", "54"}, form["fileId[]"])
+				assert.Equal(t, url.Values{
+					"fileId[]": {"454403", "54"},
+				}, form)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
 			wantFirstID: 454403,

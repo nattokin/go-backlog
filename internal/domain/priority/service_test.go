@@ -37,6 +37,7 @@ func TestService_List(t *testing.T) {
 		},
 		"success-empty": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+				assert.Empty(t, query)
 				return mock.NewResponse(`[]`), nil
 			},
 			want: []*model.Priority{},

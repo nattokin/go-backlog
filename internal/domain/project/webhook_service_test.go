@@ -30,6 +30,7 @@ func TestWebhookService_List(t *testing.T) {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/webhooks", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse("[" + fixture.Webhook.AllEventJSON + "," + fixture.Webhook.ActivityTypesJSON + "]"), nil
 			},
 		},
@@ -116,8 +117,12 @@ func TestWebhookService_Add(t *testing.T) {
 			opts:           []*option.APIParamOption{o.WithAllEvent(false), o.WithWebhookActivityTypeIDs([]int{1, 2})},
 			wantID:         fixture.Webhook.ActivityTypes.ID,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "false", form.Get("allEvent"))
-				assert.Equal(t, []string{"1", "2"}, form["activityTypeIds[]"])
+				assert.Equal(t, url.Values{
+					"hookUrl":           {"https://example.com/webhook"},
+					"name":              {"webhook"},
+					"allEvent":          {"false"},
+					"activityTypeIds[]": {"1", "2"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.ActivityTypesJSON), nil
 			},
 		},
@@ -128,7 +133,11 @@ func TestWebhookService_Add(t *testing.T) {
 			opts:           []*option.APIParamOption{o.WithAllEvent(true)},
 			wantID:         fixture.Webhook.AllEvent.ID,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "true", form.Get("allEvent"))
+				assert.Equal(t, url.Values{
+					"hookUrl":  {"https://example.com/webhook"},
+					"name":     {"webhook"},
+					"allEvent": {"true"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 		},
@@ -139,8 +148,11 @@ func TestWebhookService_Add(t *testing.T) {
 			opts:           []*option.APIParamOption{o.WithWebhookActivityTypeIDs([]int{1, 2})},
 			wantID:         fixture.Webhook.ActivityTypes.ID,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"1", "2"}, form["activityTypeIds[]"])
-				assert.Empty(t, form["activityTypeId[]"])
+				assert.Equal(t, url.Values{
+					"hookUrl":           {"https://example.com/webhook"},
+					"name":              {"webhook"},
+					"activityTypeIds[]": {"1", "2"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.ActivityTypesJSON), nil
 			},
 		},
@@ -151,8 +163,11 @@ func TestWebhookService_Add(t *testing.T) {
 			opts:           []*option.APIParamOption{o.WithAllEvent(false)},
 			wantID:         fixture.Webhook.AllEvent.ID,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "false", form.Get("allEvent"))
-				assert.Empty(t, form["activityTypeIds[]"])
+				assert.Equal(t, url.Values{
+					"hookUrl":  {"https://example.com/webhook"},
+					"name":     {"webhook"},
+					"allEvent": {"false"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 		},
@@ -163,8 +178,10 @@ func TestWebhookService_Add(t *testing.T) {
 			opts:           []*option.APIParamOption{},
 			wantID:         fixture.Webhook.AllEvent.ID,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Empty(t, form.Get("allEvent"))
-				assert.Empty(t, form["activityTypeIds[]"])
+				assert.Equal(t, url.Values{
+					"name":    {"webhook"},
+					"hookUrl": {"https://example.com/webhook"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 		},
@@ -330,6 +347,7 @@ func TestWebhookService_One(t *testing.T) {
 			wantID:         fixture.Webhook.AllEvent.ID,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/webhooks/1", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 		},
@@ -430,8 +448,9 @@ func TestWebhookService_Update(t *testing.T) {
 			wantID:         fixture.Webhook.ActivityTypes.ID,
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/webhooks/1", spath)
-				assert.Equal(t, []string{"1", "2"}, form["activityTypeIds[]"])
-				assert.Empty(t, form["activityTypeId[]"])
+				assert.Equal(t, url.Values{
+					"activityTypeIds[]": {"1", "2"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.ActivityTypesJSON), nil
 			},
 		},
@@ -441,7 +460,9 @@ func TestWebhookService_Update(t *testing.T) {
 			opt:            o.WithAllEvent(true),
 			wantID:         fixture.Webhook.AllEvent.ID,
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "true", form.Get("allEvent"))
+				assert.Equal(t, url.Values{
+					"allEvent": {"true"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 		},
@@ -452,8 +473,10 @@ func TestWebhookService_Update(t *testing.T) {
 			opts:           []*option.APIParamOption{o.WithWebhookActivityTypeIDs([]int{1, 2})},
 			wantID:         fixture.Webhook.AllEvent.ID,
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "true", form.Get("allEvent"))
-				assert.Equal(t, []string{"1", "2"}, form["activityTypeIds[]"])
+				assert.Equal(t, url.Values{
+					"allEvent":          {"true"},
+					"activityTypeIds[]": {"1", "2"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 		},
@@ -463,8 +486,9 @@ func TestWebhookService_Update(t *testing.T) {
 			opt:            o.WithAllEvent(false),
 			wantID:         fixture.Webhook.AllEvent.ID,
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "false", form.Get("allEvent"))
-				assert.Empty(t, form["activityTypeIds[]"])
+				assert.Equal(t, url.Values{
+					"allEvent": {"false"},
+				}, form)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 		},

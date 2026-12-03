@@ -28,6 +28,7 @@ func TestUserService_One(t *testing.T) {
 			id: 1,
 			mockGetFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 		},
@@ -35,6 +36,7 @@ func TestUserService_One(t *testing.T) {
 			id: 100,
 			mockGetFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/100", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
 			},
 		},
