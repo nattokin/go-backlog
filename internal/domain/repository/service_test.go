@@ -25,7 +25,7 @@ func TestService_List(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -33,7 +33,7 @@ func TestService_List(t *testing.T) {
 	}{
 		"success": {
 			projectIDOrKey: testProject,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Repository.ListJSON), nil
@@ -52,14 +52,14 @@ func TestService_List(t *testing.T) {
 
 		"error-client-network": {
 			projectIDOrKey: testProject,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: testProject,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -72,7 +72,9 @@ func TestService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := repository.NewService(method)
 			got, err := s.List(context.Background(), tc.projectIDOrKey)
@@ -109,7 +111,7 @@ func TestService_One(t *testing.T) {
 		projectIDOrKey     string
 		repositoryIDOrName string
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -119,7 +121,7 @@ func TestService_One(t *testing.T) {
 		"success": {
 			projectIDOrKey:     testProject,
 			repositoryIDOrName: testRepo,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Repository.SingleJSON), nil
@@ -157,7 +159,7 @@ func TestService_One(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey:     testProject,
 			repositoryIDOrName: testRepo,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -165,7 +167,7 @@ func TestService_One(t *testing.T) {
 		"error-response-invalid-json": {
 			projectIDOrKey:     testProject,
 			repositoryIDOrName: testRepo,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -178,7 +180,9 @@ func TestService_One(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := repository.NewService(method)
 			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName)
