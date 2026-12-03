@@ -34,8 +34,7 @@ func TestProjectVersionService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Version.List(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, fixture.Version.Single.ID, got[0].ID)
+				assert.Equal(t, fixture.Version.List, got)
 			},
 		},
 		"List/error": {
@@ -66,9 +65,7 @@ func TestProjectVersionService(t *testing.T) {
 					c.Project.Version.Option.WithDescription("first release"),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, fixture.Version.Single.ID, got.ID)
-				assert.Equal(t, fixture.Version.Single.StartDate, got.StartDate)
-				assert.Equal(t, fixture.Version.Single.ReleaseDueDate, got.ReleaseDueDate)
+				assert.Equal(t, fixture.Version.Single, got)
 			},
 		},
 		"Create/error": {
@@ -98,7 +95,7 @@ func TestProjectVersionService(t *testing.T) {
 					c.Project.Version.Option.WithName("v1.0.1"),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, fixture.Version.Single.ID, got.ID)
+				assert.Equal(t, fixture.Version.Single, got)
 			},
 		},
 		"Update/error": {
@@ -129,8 +126,7 @@ func TestProjectVersionService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Version.Delete(ctx, "TEST", 1)
 				require.NoError(t, err)
-				require.NotNil(t, got)
-				assert.Equal(t, fixture.Version.Single.ID, got.ID)
+				assert.Equal(t, fixture.Version.Single, got)
 			},
 		},
 		"Delete/error": {
@@ -176,10 +172,7 @@ func TestProjectStatusService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Status.List(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, fixture.Status.Single.ID, got[0].ID)
-				assert.Equal(t, fixture.Status.Single.Name, got[0].Name)
-				assert.Equal(t, fixture.Status.Single.Color, got[0].Color)
+				assert.Equal(t, fixture.Status.List, got)
 			},
 		},
 		"List/error": {
@@ -205,9 +198,7 @@ func TestProjectStatusService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Status.Create(ctx, "TEST", "Open", "#ed8077")
 				require.NoError(t, err)
-				assert.Equal(t, fixture.Status.Single.ID, got.ID)
-				assert.Equal(t, fixture.Status.Single.Name, got.Name)
-				assert.Equal(t, fixture.Status.Single.Color, got.Color)
+				assert.Equal(t, fixture.Status.Single, got)
 			},
 		},
 		"Create/error": {
@@ -239,7 +230,7 @@ func TestProjectStatusService(t *testing.T) {
 					c.Project.Status.Option.WithColor("#f5ab35"),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, fixture.Status.Single.ID, got.ID)
+				assert.Equal(t, fixture.Status.Single, got)
 			},
 		},
 		"Update/error": {
@@ -272,7 +263,7 @@ func TestProjectStatusService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Status.Delete(ctx, "TEST", 1, 2)
 				require.NoError(t, err)
-				assert.Equal(t, fixture.Status.Single.ID, got.ID)
+				assert.Equal(t, fixture.Status.Single, got)
 			},
 		},
 		"Delete/error": {
@@ -297,7 +288,7 @@ func TestProjectStatusService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Status.UpdateOrder(ctx, "TEST", []int{2, 1})
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.Status.List, got)
 			},
 		},
 		"UpdateOrder/error": {

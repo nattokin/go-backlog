@@ -21,6 +21,16 @@ type recentlyViewedFixtures struct {
 	WikiSingle     *backlog.Wiki
 }
 
+var recentlyViewedAdmin = &backlog.User{
+	ID:            1,
+	UserID:        "admin",
+	Name:          "admin",
+	RoleType:      backlog.RoleAdministrator,
+	Lang:          "ja",
+	MailAddress:   "eguchi@nulab.example",
+	LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+}
+
 // RecentlyViewed provides test fixtures for RecentlyViewed-related tests.
 var RecentlyViewed = recentlyViewedFixtures{
 	IssueListJSON: `
@@ -153,6 +163,78 @@ var RecentlyViewed = recentlyViewedFixtures{
     }
 ]
 `,
+	IssueList: []*backlog.RecentlyViewedIssue{
+		{
+			Issue: &backlog.Issue{
+				ID:        1,
+				ProjectID: 1,
+				IssueKey:  "TEST-1",
+				KeyID:     1,
+				IssueType: &backlog.IssueType{
+					ID:        2,
+					ProjectID: 1,
+					Name:      "Task",
+					Color:     "#7ea800",
+				},
+				Summary:  "first issue",
+				Priority: &backlog.Priority{ID: 3, Name: "Normal"},
+				Status: &backlog.Status{
+					ID:           1,
+					ProjectID:    1,
+					Name:         "Open",
+					Color:        "#ed8077",
+					DisplayOrder: 1000,
+				},
+				Category:     []*backlog.Category{},
+				Versions:     []*backlog.Version{},
+				Milestone:    []*backlog.Version{},
+				CreatedUser:  recentlyViewedAdmin,
+				Created:      mustTimestamp("2012-07-23T06:10:15Z"),
+				UpdatedUser:  recentlyViewedAdmin,
+				Updated:      mustTimestamp("2013-02-07T08:09:49Z"),
+				CustomFields: []*backlog.CustomField{},
+				Attachments:  []*backlog.Attachment{},
+				SharedFiles:  []*backlog.SharedFile{},
+				Stars:        []*backlog.Star{},
+			},
+			Updated: mustTimestamp("2014-07-11T06:21:07Z"),
+		},
+		{
+			Issue: &backlog.Issue{
+				ID:        2,
+				ProjectID: 1,
+				IssueKey:  "TEST-2",
+				KeyID:     2,
+				IssueType: &backlog.IssueType{
+					ID:        2,
+					ProjectID: 1,
+					Name:      "Task",
+					Color:     "#7ea800",
+				},
+				Summary:  "second issue",
+				Priority: &backlog.Priority{ID: 3, Name: "Normal"},
+				Status: &backlog.Status{
+					ID:           1,
+					ProjectID:    1,
+					Name:         "Open",
+					Color:        "#ed8077",
+					DisplayOrder: 1000,
+				},
+				Category:     []*backlog.Category{},
+				Versions:     []*backlog.Version{},
+				Milestone:    []*backlog.Version{},
+				CreatedUser:  recentlyViewedAdmin,
+				Created:      mustTimestamp("2012-07-23T06:10:15Z"),
+				UpdatedUser:  recentlyViewedAdmin,
+				Updated:      mustTimestamp("2013-02-07T08:09:49Z"),
+				CustomFields: []*backlog.CustomField{},
+				Attachments:  []*backlog.Attachment{},
+				SharedFiles:  []*backlog.SharedFile{},
+				Stars:        []*backlog.Star{},
+			},
+			Updated: mustTimestamp("2014-07-10T03:15:42Z"),
+		},
+	},
 	IssueSingleJSON: `
 {
     "id": 1,
@@ -163,6 +245,14 @@ var RecentlyViewed = recentlyViewedFixtures{
     "status": {"id": 1, "name": "Open"}
 }
 `,
+	IssueSingle: &backlog.Issue{
+		ID:        1,
+		ProjectID: 1,
+		IssueKey:  "TEST-1",
+		KeyID:     1,
+		Summary:   "first issue",
+		Status:    &backlog.Status{ID: 1, Name: "Open"},
+	},
 	ProjectListJSON: `
 [
     {
@@ -207,6 +297,38 @@ var RecentlyViewed = recentlyViewedFixtures{
     }
 ]
 `,
+	ProjectList: []*backlog.RecentlyViewedProject{
+		{
+			Project: &backlog.Project{
+				ID:                 1,
+				ProjectKey:         "TEST",
+				Name:               "Test Project",
+				TextFormattingRule: backlog.FormatMarkdown,
+				UseWiki:            true,
+				UseFileSharing:     true,
+				UseWikiTreeView:    true,
+				DisplayOrder:       2147483646,
+				UseDevAttributes:   true,
+			},
+			Updated: mustTimestamp("2014-07-11T06:21:07Z"),
+		},
+		{
+			Project: &backlog.Project{
+				ID:                 2,
+				ProjectKey:         "DEMO",
+				Name:               "Demo Project",
+				ChartEnabled:       true,
+				SubtaskingEnabled:  true,
+				TextFormattingRule: backlog.FormatBacklog,
+				UseWiki:            true,
+				UseFileSharing:     true,
+				UseWikiTreeView:    true,
+				DisplayOrder:       2147483646,
+				UseDevAttributes:   true,
+			},
+			Updated: mustTimestamp("2014-07-10T03:15:42Z"),
+		},
+	},
 	ProjectSingleJSON: `
 {
     "id": 1,
@@ -218,6 +340,12 @@ var RecentlyViewed = recentlyViewedFixtures{
     "textFormattingRule": "markdown"
 }
 `,
+	ProjectSingle: &backlog.Project{
+		ID:                 1,
+		ProjectKey:         "TEST",
+		Name:               "Test Project",
+		TextFormattingRule: backlog.FormatMarkdown,
+	},
 	WikiListJSON: `
 [
     {
@@ -290,6 +418,40 @@ var RecentlyViewed = recentlyViewedFixtures{
     }
 ]
 `,
+	WikiList: []*backlog.RecentlyViewedWiki{
+		{
+			Page: &backlog.Wiki{
+				ID:          10,
+				ProjectID:   1,
+				Name:        "Home",
+				Tags:        []*backlog.Tag{{ID: 12, Name: "proceedings"}},
+				Attachments: []*backlog.Attachment{},
+				SharedFiles: []*backlog.SharedFile{},
+				Stars:       []*backlog.Star{},
+				CreatedUser: recentlyViewedAdmin,
+				Created:     mustTimestamp("2013-05-30T09:11:36Z"),
+				UpdatedUser: recentlyViewedAdmin,
+				Updated:     mustTimestamp("2013-05-30T09:11:36Z"),
+			},
+			Updated: mustTimestamp("2014-07-11T06:21:07Z"),
+		},
+		{
+			Page: &backlog.Wiki{
+				ID:          11,
+				ProjectID:   1,
+				Name:        "Guide",
+				Tags:        []*backlog.Tag{{ID: 12, Name: "proceedings"}},
+				Attachments: []*backlog.Attachment{},
+				SharedFiles: []*backlog.SharedFile{},
+				Stars:       []*backlog.Star{},
+				CreatedUser: recentlyViewedAdmin,
+				Created:     mustTimestamp("2013-05-30T09:11:36Z"),
+				UpdatedUser: recentlyViewedAdmin,
+				Updated:     mustTimestamp("2013-05-30T09:11:36Z"),
+			},
+			Updated: mustTimestamp("2014-07-10T03:15:42Z"),
+		},
+	},
 	WikiSingleJSON: `
 {
     "id": 10,
@@ -302,4 +464,14 @@ var RecentlyViewed = recentlyViewedFixtures{
     "stars": []
 }
 `,
+	WikiSingle: &backlog.Wiki{
+		ID:          10,
+		ProjectID:   1,
+		Name:        "Home",
+		Content:     "Welcome!",
+		Tags:        []*backlog.Tag{},
+		Attachments: []*backlog.Attachment{},
+		SharedFiles: []*backlog.SharedFile{},
+		Stars:       []*backlog.Star{},
+	},
 }

@@ -33,9 +33,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Comment.List(ctx, "TEST", "repo", 1)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 1, got[0].ID)
-				assert.Equal(t, 2, got[1].ID)
+				assert.Equal(t, fixture.Comment.List, got)
 			},
 		},
 		"List/with-options": {
@@ -54,7 +52,7 @@ func TestPullRequestCommentService(t *testing.T) {
 					c.PullRequest.Comment.Option.WithOrder(backlog.OrderAsc),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.Comment.List, got)
 			},
 		},
 		"List/error": {
@@ -79,8 +77,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Comment.Add(ctx, "TEST", "repo", 1, "This is a comment.")
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
-				assert.Equal(t, "This is a comment.", got.Content)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"Add/with-options": {
@@ -99,7 +96,7 @@ func TestPullRequestCommentService(t *testing.T) {
 					c.PullRequest.Comment.Option.WithNotifiedUserIDs([]int{5, 6}),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"Add/error": {
@@ -146,7 +143,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Comment.Update(ctx, "TEST", "repo", 1, 42, "Updated content.")
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"Update/error": {

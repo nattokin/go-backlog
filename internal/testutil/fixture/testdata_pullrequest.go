@@ -25,13 +25,26 @@ var PullRequest = pullRequestFixtures{
         "id": 1,
         "name": "Open"
     },
-    "assignee": null,
-    "issue": null,
-    "baseCommit": null,
-    "branchCommit": null,
+    "assignee": {
+        "id": 2,
+        "userId": "user1",
+        "name": "User One",
+        "roleType": 2,
+        "lang": "en",
+        "mailAddress": "user1@example.com"
+    },
+    "issue": {
+        "id": 31,
+        "projectId": 3,
+        "issueKey": "TEST-1",
+        "keyId": 1,
+        "summary": "related issue"
+    },
+    "baseCommit": "0123456789abcdef",
+    "branchCommit": "fedcba9876543210",
     "mergeCommit": "abc123def456",
-    "closeAt": null,
-    "mergeAt": null,
+    "closeAt": "2024-01-12T09:00:00Z",
+    "mergeAt": "2024-01-12T09:00:00Z",
     "createdUser": {
         "id": 1,
         "userId": "admin",
@@ -64,7 +77,26 @@ var PullRequest = pullRequestFixtures{
 		Base:         "main",
 		Branch:       "feature/foo",
 		Status:       &backlog.PullRequestStatus{ID: 1, Name: "Open"},
+		Assignee: &backlog.User{
+			ID:          2,
+			UserID:      "user1",
+			Name:        "User One",
+			RoleType:    backlog.RoleNormalUser,
+			Lang:        "en",
+			MailAddress: "user1@example.com",
+		},
+		Issue: &backlog.Issue{
+			ID:        31,
+			ProjectID: 3,
+			IssueKey:  "TEST-1",
+			KeyID:     1,
+			Summary:   "related issue",
+		},
+		BaseCommit:   "0123456789abcdef",
+		BranchCommit: "fedcba9876543210",
 		MergeCommit:  "abc123def456",
+		CloseAt:      mustTimestamp("2024-01-12T09:00:00Z"),
+		MergeAt:      mustTimestamp("2024-01-12T09:00:00Z"),
 		CreatedUser: &backlog.User{
 			ID:          1,
 			UserID:      "admin",
@@ -82,7 +114,9 @@ var PullRequest = pullRequestFixtures{
 			Lang:        "ja",
 			MailAddress: "admin@example.com",
 		},
-		Updated: mustTimestamp("2024-01-10T09:00:00Z"),
+		Updated:     mustTimestamp("2024-01-10T09:00:00Z"),
+		Attachments: []*backlog.Attachment{},
+		Stars:       []*backlog.Star{},
 	},
 	ListJSON: `
 [
@@ -198,7 +232,9 @@ var PullRequest = pullRequestFixtures{
 				Lang:        "ja",
 				MailAddress: "admin@example.com",
 			},
-			Updated: mustTimestamp("2024-01-10T09:00:00Z"),
+			Updated:     mustTimestamp("2024-01-10T09:00:00Z"),
+			Attachments: []*backlog.Attachment{},
+			Stars:       []*backlog.Star{},
 		},
 		{
 			ID:           3,
@@ -226,7 +262,9 @@ var PullRequest = pullRequestFixtures{
 				Lang:        "ja",
 				MailAddress: "admin@example.com",
 			},
-			Updated: mustTimestamp("2024-01-11T10:00:00Z"),
+			Updated:     mustTimestamp("2024-01-11T10:00:00Z"),
+			Attachments: []*backlog.Attachment{},
+			Stars:       []*backlog.Star{},
 		},
 	},
 }

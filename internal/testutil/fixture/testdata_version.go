@@ -18,7 +18,7 @@ var Version = versionFixtures{
 		"description": "Initial release milestone",
 		"startDate": "2024-01-14T15:00:00Z",
 		"releaseDueDate": "2024-03-30T15:00:00Z",
-		"archived": false,
+		"archived": true,
 		"displayOrder": 1
 	}`,
 	Single: &backlog.Version{
@@ -28,7 +28,7 @@ var Version = versionFixtures{
 		Description:    "Initial release milestone",
 		StartDate:      mustTimestamp("2024-01-14T15:00:00Z"),
 		ReleaseDueDate: mustTimestamp("2024-03-30T15:00:00Z"),
-		Archived:       false,
+		Archived:       true,
 		DisplayOrder:   1,
 	},
 	ListJSON: `[

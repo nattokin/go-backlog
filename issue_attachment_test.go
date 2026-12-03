@@ -33,9 +33,7 @@ func TestIssueAttachmentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Attachment.List(ctx, "TEST-1")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 2, got[0].ID)
-				assert.Equal(t, 5, got[1].ID)
+				assert.Equal(t, fixture.Attachment.List, got)
 			},
 		},
 		"List/error": {
@@ -61,7 +59,7 @@ func TestIssueAttachmentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Attachment.Delete(ctx, "TEST-1", 8)
 				require.NoError(t, err)
-				assert.Equal(t, 8, got.ID)
+				assert.Equal(t, fixture.Attachment.Single, got)
 			},
 		},
 		"Delete/error": {

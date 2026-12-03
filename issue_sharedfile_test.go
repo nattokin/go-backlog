@@ -33,9 +33,7 @@ func TestIssueSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.SharedFile.List(ctx, "TEST-1")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 454403, got[0].ID)
-				assert.Equal(t, 454404, got[1].ID)
+				assert.Equal(t, fixture.SharedFile.List, got)
 			},
 		},
 		"List/error": {
@@ -60,8 +58,7 @@ func TestIssueSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.SharedFile.Link(ctx, "TEST-1", []int{454403})
 				require.NoError(t, err)
-				assert.Len(t, got, 1)
-				assert.Equal(t, 454403, got[0].ID)
+				assert.Equal(t, fixture.SharedFile.SingleList, got)
 			},
 		},
 		"Link/error": {
@@ -87,8 +84,6 @@ func TestIssueSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.SharedFile.Unlink(ctx, "TEST-1", 454403)
 				require.NoError(t, err)
-				assert.Equal(t, 454403, got.ID)
-				assert.Equal(t, "01_buz.png", got.Name)
 				assert.Equal(t, fixture.SharedFile.Single, got)
 			},
 		},

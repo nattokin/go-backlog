@@ -38,7 +38,7 @@ func TestWikiService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.List(ctx, "TEST", c.Wiki.Option.WithKeyword("backlog"))
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.Wiki.List, got)
 			},
 		},
 		"List/error": {
@@ -110,7 +110,7 @@ func TestWikiService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.One(ctx, 34)
 				require.NoError(t, err)
-				assert.Equal(t, 34, got.ID)
+				assert.Equal(t, &fixture.Wiki.Maximum, got)
 			},
 		},
 		"One/error": {
@@ -138,7 +138,7 @@ func TestWikiService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.Create(ctx, 56, "Test Wiki", "content", c.Wiki.Option.WithMailNotify(true))
 				require.NoError(t, err)
-				assert.Equal(t, "Minimum Wiki Page", got.Name)
+				assert.Equal(t, &fixture.Wiki.Minimum, got)
 			},
 		},
 		"Create/error": {
@@ -163,7 +163,7 @@ func TestWikiService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.Update(ctx, 34, c.Wiki.Option.WithName("New Name"))
 				require.NoError(t, err)
-				assert.Equal(t, 34, got.ID)
+				assert.Equal(t, &fixture.Wiki.Maximum, got)
 			},
 		},
 		"Update/error": {
@@ -191,7 +191,7 @@ func TestWikiService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.Delete(ctx, 34, c.Wiki.Option.WithMailNotify(true))
 				require.NoError(t, err)
-				assert.Equal(t, 34, got.ID)
+				assert.Equal(t, &fixture.Wiki.Maximum, got)
 			},
 		},
 		"Delete/error": {
@@ -236,9 +236,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.Attachment.Attach(ctx, 34, []int{2, 5})
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 2, got[0].ID)
-				assert.Equal(t, 5, got[1].ID)
+				assert.Equal(t, fixture.Attachment.List, got)
 			},
 		},
 		"Attach/error": {
@@ -260,9 +258,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.Attachment.List(ctx, 34)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 2, got[0].ID)
-				assert.Equal(t, 5, got[1].ID)
+				assert.Equal(t, fixture.Attachment.List, got)
 			},
 		},
 		"List/error": {
@@ -288,7 +284,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.Attachment.Delete(ctx, 34, 8)
 				require.NoError(t, err)
-				assert.Equal(t, 8, got.ID)
+				assert.Equal(t, fixture.Attachment.Single, got)
 			},
 		},
 		"Delete/error": {
@@ -358,11 +354,7 @@ func TestWikiHistoryService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.History.List(ctx, 34)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 34, got[0].PageID)
-				assert.Equal(t, 2, got[0].Version)
-				assert.Equal(t, "Home", got[0].Name)
-				assert.Equal(t, 1, got[1].Version)
+				assert.Equal(t, fixture.WikiHistory.List, got)
 			},
 		},
 		"List/with-options": {
@@ -385,7 +377,7 @@ func TestWikiHistoryService(t *testing.T) {
 					o.WithOrder(backlog.OrderAsc),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.WikiHistory.List, got)
 			},
 		},
 		"List/error": {
@@ -500,11 +492,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.SharedFile.List(ctx, 34)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 454403, got[0].ID)
-				assert.Equal(t, "01_buz.png", got[0].Name)
-				assert.Equal(t, 454404, got[1].ID)
-				assert.Equal(t, "readme.md", got[1].Name)
+				assert.Equal(t, fixture.SharedFile.List, got)
 			},
 		},
 		"List/error": {
@@ -529,9 +517,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.SharedFile.Link(ctx, 34, []int{454403, 454404})
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 454403, got[0].ID)
-				assert.Equal(t, 454404, got[1].ID)
+				assert.Equal(t, fixture.SharedFile.List, got)
 			},
 		},
 		"Link/error": {
@@ -557,9 +543,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.SharedFile.Unlink(ctx, 34, 454403)
 				require.NoError(t, err)
-				assert.Equal(t, 454403, got.ID)
-				assert.Equal(t, "01_buz.png", got.Name)
-				assert.Equal(t, "/icon/", got.Dir)
+				assert.Equal(t, fixture.SharedFile.Single, got)
 			},
 		},
 		"Unlink/error": {
@@ -601,9 +585,7 @@ func TestWikiStarService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Wiki.Star.List(ctx, 34)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 10, got[0].ID)
-				assert.Equal(t, 20, got[1].ID)
+				assert.Equal(t, fixture.Star.List, got)
 			},
 		},
 		"List/error": {

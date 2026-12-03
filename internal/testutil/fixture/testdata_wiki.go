@@ -350,10 +350,13 @@ var Wiki = wikiFixtures{
 `,
 	List: []*backlog.Wiki{
 		{
-			ID:        112,
-			ProjectID: 56,
-			Name:      "test1",
-			Tags:      []*backlog.Tag{{ID: 12, Name: "proceedings"}},
+			ID:          112,
+			ProjectID:   56,
+			Name:        "test1",
+			Tags:        []*backlog.Tag{{ID: 12, Name: "proceedings"}},
+			Attachments: []*backlog.Attachment{},
+			SharedFiles: []*backlog.SharedFile{},
+			Stars:       []*backlog.Star{},
 			CreatedUser: &backlog.User{
 				ID:          1,
 				UserID:      "admin",
@@ -374,10 +377,13 @@ var Wiki = wikiFixtures{
 			Updated: mustTimestamp("2013-05-30T09:11:36Z"),
 		},
 		{
-			ID:        115,
-			ProjectID: 56,
-			Name:      "test2",
-			Tags:      []*backlog.Tag{{ID: 12, Name: "proceedings"}},
+			ID:          115,
+			ProjectID:   56,
+			Name:        "test2",
+			Tags:        []*backlog.Tag{{ID: 12, Name: "proceedings"}},
+			Attachments: []*backlog.Attachment{},
+			SharedFiles: []*backlog.SharedFile{},
+			Stars:       []*backlog.Star{},
 			CreatedUser: &backlog.User{
 				ID:          1,
 				UserID:      "admin",

@@ -58,7 +58,17 @@ func TestNotificationService(t *testing.T) {
 					o.WithSenderID(2),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 1)
+				assert.Equal(t, fixture.Notification.List, got)
+			},
+		},
+		"List/pull-request": {
+			doFunc: func(req *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.Notification.PullRequestListJSON), nil
+			},
+			call: func(t *testing.T, c *backlog.Client) {
+				got, err := c.Notification.List(ctx)
+				require.NoError(t, err)
+				assert.Equal(t, fixture.Notification.PullRequestList, got)
 			},
 		},
 		"List/error": {

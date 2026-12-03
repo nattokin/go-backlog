@@ -43,20 +43,20 @@ var Space = spaceFixtures{
 {
     "capacity": 1073741824,
     "issue": 119511,
-    "wiki": 0,
-    "file": 0,
-    "subversion": 0,
-    "git": 0,
-    "gitLFS": 0,
+    "wiki": 5120,
+    "file": 10240,
+    "subversion": 20480,
+    "git": 40960,
+    "gitLFS": 81920,
     "details": [
         {
             "projectId": 1,
             "issue": 11931,
-            "wiki": 0,
-            "file": 0,
-            "subversion": 0,
-            "git": 0,
-            "gitLFS": 0
+            "wiki": 4096,
+            "file": 8192,
+            "subversion": 16384,
+            "git": 32768,
+            "gitLFS": 65536
         }
     ]
 }
@@ -64,20 +64,20 @@ var Space = spaceFixtures{
 	DiskUsage: &backlog.DiskUsageSpace{
 		Capacity:   1073741824,
 		Issue:      119511,
-		Wiki:       0,
-		File:       0,
-		Subversion: 0,
-		Git:        0,
-		GitLFS:     0,
+		Wiki:       5120,
+		File:       10240,
+		Subversion: 20480,
+		Git:        40960,
+		GitLFS:     81920,
 		Details: []*backlog.DiskUsageProject{
 			{
 				ProjectID:  1,
 				Issue:      11931,
-				Wiki:       0,
-				File:       0,
-				Subversion: 0,
-				Git:        0,
-				GitLFS:     0,
+				Wiki:       4096,
+				File:       8192,
+				Subversion: 16384,
+				Git:        32768,
+				GitLFS:     65536,
 			},
 		},
 	},

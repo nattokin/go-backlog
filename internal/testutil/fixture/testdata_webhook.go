@@ -155,6 +155,7 @@ var Webhook = webhookFixtures{
     {
         "id": 2,
         "name": "Issue Events Webhook",
+        "description": "Webhook for issue updates",
         "hookUrl": "https://example.com/issues",
         "allEvent": false,
         "activityTypeIds": [1,2,3,4],
