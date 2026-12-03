@@ -20,14 +20,14 @@ import (
 func TestWikiStarService_List(t *testing.T) {
 	cases := map[string]struct {
 		wikiID                int
-		mockGetFn             func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn             func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 		wantErr               bool
 		wantValidationTargets []string
 		wantLen               int
 	}{
 		"success": {
 			wikiID: 34,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34/stars", spath)
 				assert.Nil(t, query)
 				return mock.NewResponse(fixture.Star.ListJSON), nil
@@ -40,21 +40,21 @@ func TestWikiStarService_List(t *testing.T) {
 		},
 		"error-client-network": {
 			wikiID: 34,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, errors.New("network error")
 			},
 			wantErr: true,
 		},
 		"error-client-api-error": {
 			wikiID: 34,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			wantErr: true,
 		},
 		"error-json-decode": {
 			wikiID: 34,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			wantErr: true,
@@ -67,7 +67,9 @@ func TestWikiStarService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 
 			s := wiki.NewStarService(method)

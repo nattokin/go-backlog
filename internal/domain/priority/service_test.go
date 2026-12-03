@@ -18,13 +18,13 @@ import (
 
 func TestService_List(t *testing.T) {
 	cases := map[string]struct {
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError assert.ErrorAssertionFunc
 		want        []*model.Priority
 	}{
 		"success": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "priorities", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Priority.ListJSON), nil
@@ -36,20 +36,20 @@ func TestService_List(t *testing.T) {
 			},
 		},
 		"success-empty": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Empty(t, query)
 				return mock.NewResponse(`[]`), nil
 			},
 			want: []*model.Priority{},
 		},
 		"error-client-network": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -61,7 +61,9 @@ func TestService_List(t *testing.T) {
 			t.Parallel()
 
 			method := mock.NewMethod(t)
-			method.Get = tc.mockGetFn
+			method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+				return tc.mockGetFn(t, ctx, spath, query)
+			}
 			s := priority.NewService(method)
 			got, err := s.List(context.Background())
 

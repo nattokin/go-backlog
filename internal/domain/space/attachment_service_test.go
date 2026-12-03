@@ -22,11 +22,11 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 
 		expectError bool
 
-		mockUploadFn func(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error)
+		mockUploadFn func(t *testing.T, ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error)
 	}{
 		"success": {
 			fpath: "fpath",
-			mockUploadFn: func(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
+			mockUploadFn: func(t *testing.T, ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
 				assert.Equal(t, "space/attachment", spath)
 				assert.Equal(t, "fpath", fileName)
 				return mock.NewResponse(fixture.Attachment.UploadJSON), nil
@@ -36,7 +36,7 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 		"error-client-failure": {
 			fpath:       "fpath",
 			expectError: true,
-			mockUploadFn: func(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
+			mockUploadFn: func(t *testing.T, ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
@@ -44,7 +44,7 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 		"error-invalid-json": {
 			fpath:       "fpath",
 			expectError: true,
-			mockUploadFn: func(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
+			mockUploadFn: func(t *testing.T, ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -55,7 +55,9 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 			t.Parallel()
 
 			method := mock.NewMethod(t)
-			method.Upload = tc.mockUploadFn
+			method.Upload = func(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
+				return tc.mockUploadFn(t, ctx, spath, fileName, r)
+			}
 			s := space.NewAttachmentService(method)
 
 			f, err := os.Open("../../../testdata/testfile")

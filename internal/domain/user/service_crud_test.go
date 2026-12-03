@@ -19,14 +19,14 @@ func TestUserService_One(t *testing.T) {
 	cases := map[string]struct {
 		id int
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
 		"success-id-1": {
 			id: 1,
-			mockGetFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
@@ -34,7 +34,7 @@ func TestUserService_One(t *testing.T) {
 		},
 		"success-id-100": {
 			id: 100,
-			mockGetFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/100", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.User.SingleJSON), nil
@@ -57,7 +57,9 @@ func TestUserService_One(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := user.NewService(method)
 			got, err := s.One(context.Background(), tc.id)
