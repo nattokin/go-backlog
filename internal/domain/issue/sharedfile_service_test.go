@@ -22,11 +22,11 @@ func TestSharedFileService_List(t *testing.T) {
 		issueIDOrKey          string
 		expectError           bool
 		wantValidationTargets []string
-		mockGetFn             func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn             func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 	}{
 		"success": {
 			issueIDOrKey: "TEST-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -34,7 +34,7 @@ func TestSharedFileService_List(t *testing.T) {
 		},
 		"success-numeric-id": {
 			issueIDOrKey: "1234",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1234/sharedFiles", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -51,21 +51,21 @@ func TestSharedFileService_List(t *testing.T) {
 		"error-client": {
 			issueIDOrKey: "TEST-1",
 			expectError:  true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "TEST-1",
 			expectError:  true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 		},
 		"error-invalid-json": {
 			issueIDOrKey: "TEST-1",
 			expectError:  true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -77,7 +77,9 @@ func TestSharedFileService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := issue.NewSharedFileService(method)
 
@@ -118,12 +120,12 @@ func TestSharedFileService_Link(t *testing.T) {
 		sharedFileIDs         []int
 		expectError           bool
 		wantValidationTargets []string
-		mockPostFn            func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn            func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success-single": {
 			issueIDOrKey:  "TEST-1",
 			sharedFileIDs: []int{454403},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles", spath)
 				assert.Equal(t, url.Values{
 					"fileId[]": {"454403"},
@@ -134,7 +136,7 @@ func TestSharedFileService_Link(t *testing.T) {
 		"success-multiple": {
 			issueIDOrKey:  "TEST-1",
 			sharedFileIDs: []int{454403, 454404},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"fileId[]": {"454403", "454404"},
 				}, form)
@@ -165,7 +167,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			issueIDOrKey:  "TEST-1",
 			sharedFileIDs: []int{454403},
 			expectError:   true,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
@@ -173,7 +175,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			issueIDOrKey:  "TEST-1",
 			sharedFileIDs: []int{454403},
 			expectError:   true,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 		},
@@ -181,7 +183,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			issueIDOrKey:  "TEST-1",
 			sharedFileIDs: []int{454403},
 			expectError:   true,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -193,7 +195,9 @@ func TestSharedFileService_Link(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := issue.NewSharedFileService(method)
 
@@ -231,12 +235,12 @@ func TestSharedFileService_Unlink(t *testing.T) {
 		sharedFileID          int
 		expectError           bool
 		wantValidationTargets []string
-		mockDeleteFn          func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn          func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success": {
 			issueIDOrKey: "TEST-1",
 			sharedFileID: 454403,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/sharedFiles/454403", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.SharedFile.SingleJSON), nil
@@ -271,7 +275,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			issueIDOrKey: "TEST-1",
 			sharedFileID: 454403,
 			expectError:  true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
@@ -279,7 +283,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			issueIDOrKey: "TEST-1",
 			sharedFileID: 454403,
 			expectError:  true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 		},
@@ -287,7 +291,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			issueIDOrKey: "TEST-1",
 			sharedFileID: 454403,
 			expectError:  true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -299,7 +303,9 @@ func TestSharedFileService_Unlink(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := issue.NewSharedFileService(method)
 
