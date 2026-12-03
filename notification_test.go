@@ -21,11 +21,11 @@ func TestNotificationService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/notifications", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -38,7 +38,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"List/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"minId":    {"10"},
 					"maxId":    {"20"},
@@ -62,7 +62,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"List/pull-request": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.Notification.PullRequestListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -72,7 +72,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewInternalServerErrorDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Notification.List(ctx)
 				require.Error(t, err)
@@ -81,7 +81,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"Count": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/notifications/count", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -101,7 +101,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"Count/error": {
-			doFunc: mock.NewInternalServerErrorDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Notification.Count(ctx)
 				require.Error(t, err)
@@ -110,7 +110,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"ResetUnreadCount": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/notifications/markAsRead", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -124,7 +124,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"ResetUnreadCount/error": {
-			doFunc: mock.NewInternalServerErrorDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Notification.ResetUnreadCount(ctx)
 				require.Error(t, err)
@@ -133,7 +133,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"MarkAsRead": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/notifications/299/markAsRead", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -146,7 +146,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"MarkAsRead/error": {
-			doFunc: mock.NewInternalServerErrorDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.Notification.MarkAsRead(ctx, 299)
 				require.Error(t, err)
@@ -155,7 +155,7 @@ func TestNotificationService(t *testing.T) {
 			},
 		},
 		"MarkAsRead/validation-error": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				t.Error("request must not be sent")
 				return nil, nil
 			},
@@ -171,7 +171,9 @@ func TestNotificationService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
