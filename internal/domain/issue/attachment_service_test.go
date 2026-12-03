@@ -2,7 +2,6 @@ package issue_test
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -42,7 +41,7 @@ func TestIssueAttachmentService_List(t *testing.T) {
 			issueIDOrKey: "1234",
 			expectError:  true,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
 		},
 		"error-client-api-error": {
@@ -123,7 +122,7 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 			attachmentID: 8,
 			expectError:  true,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
 		},
 		"error-client-api-error": {
@@ -176,7 +175,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantFilename           string
 		wantContentType        string
@@ -222,9 +221,9 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 			issueIDOrKey: "TEST-1",
 			attachmentID: 10,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "TEST-1",
@@ -232,7 +231,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 	}
 
@@ -257,10 +256,10 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
