@@ -53,10 +53,7 @@ func TestSpaceService_Info(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			require.NotNil(t, got)
-			assert.Equal(t, "nulab", got.SpaceKey)
-			assert.Equal(t, "Nulab Inc.", got.Name)
-			assert.Equal(t, backlog.FormatMarkdown, got.TextFormattingRule)
+			assert.Equal(t, fixture.Space.Space, got)
 		})
 	}
 }
@@ -98,12 +95,7 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			require.NotNil(t, got)
-			assert.Equal(t, 1073741824, got.Capacity)
-			assert.Equal(t, 119511, got.Issue)
-			require.Len(t, got.Details, 1)
-			assert.Equal(t, 1, got.Details[0].ProjectID)
-			assert.Equal(t, 11931, got.Details[0].Issue)
+			assert.Equal(t, fixture.Space.DiskUsage, got)
 		})
 	}
 }
@@ -145,8 +137,7 @@ func TestSpaceService_Notification(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			require.NotNil(t, got)
-			assert.Equal(t, "Backlog is a project management tool.", got.Content)
+			assert.Equal(t, fixture.Space.Notification, got)
 		})
 	}
 }
@@ -199,8 +190,7 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			require.NotNil(t, got)
-			assert.Equal(t, "Backlog is a project management tool.", got.Content)
+			assert.Equal(t, fixture.Space.Notification, got)
 		})
 	}
 }
@@ -268,7 +258,7 @@ func TestSpaceActivityService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Space.Activity.List(ctx, c.Space.Activity.Option.WithCount(20))
 				require.NoError(t, err)
-				assert.Len(t, got, 1)
+				assert.Equal(t, fixture.Activity.List, got)
 			},
 		},
 		"List/error": {
@@ -289,9 +279,7 @@ func TestSpaceActivityService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Space.Activity.One(ctx, 3153)
 				require.NoError(t, err)
-				require.NotNil(t, got)
-				assert.Equal(t, 3153, got.ID)
-				assert.Equal(t, backlog.ActivityTypeIssueUpdated, got.Type)
+				assert.Equal(t, fixture.Activity.Single, got)
 			},
 		},
 		"One/error-invalid-id": {
@@ -347,9 +335,7 @@ func TestSpaceAttachmentService(t *testing.T) {
 
 		got, err := c.Space.Attachment.Upload(ctx, "testfile", f)
 		require.NoError(t, err)
-		assert.Equal(t, 1, got.ID)
-		assert.Equal(t, "test.txt", got.Name)
-		assert.Equal(t, 8857, got.Size)
+		assert.Equal(t, fixture.Attachment.Upload, got)
 	})
 
 	t.Run("Upload/error", func(t *testing.T) {
