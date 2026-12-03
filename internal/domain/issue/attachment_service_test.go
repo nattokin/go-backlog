@@ -30,6 +30,7 @@ func TestIssueAttachmentService_List(t *testing.T) {
 			wantIDs:      []int{2, 5},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1234/attachments", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
 			},
 		},
@@ -104,6 +105,7 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 			wantID:       8,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1234/attachments/8", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
 			},
 		},
@@ -185,6 +187,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 			attachmentID: 10,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/attachments/10", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("file.png", "image/png", []byte("PNG")), nil
 			},
 			wantFilename:    "file.png",
@@ -195,6 +198,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 			attachmentID: 5,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/123/attachments/5", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("doc.pdf", "application/pdf", []byte("PDF")), nil
 			},
 			wantFilename:    "doc.pdf",

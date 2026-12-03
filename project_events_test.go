@@ -3,7 +3,9 @@ package backlog_test
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -26,7 +28,9 @@ func TestProjectActivityService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/activities", req.URL.Path)
-				assert.Equal(t, "10", req.URL.Query().Get("count"))
+				assert.Equal(t, url.Values{
+					"count": {"10"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -68,6 +72,7 @@ func TestProjectWebhookService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/webhooks", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Webhook.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -90,9 +95,11 @@ func TestProjectWebhookService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/webhooks", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "notify", req.PostForm.Get("name"))
-				assert.Equal(t, "https://example.com/webhook", req.PostForm.Get("hookUrl"))
-				assert.Equal(t, "true", req.PostForm.Get("allEvent"))
+				assert.Equal(t, url.Values{
+					"name":     {"notify"},
+					"hookUrl":  {"https://example.com/webhook"},
+					"allEvent": {"true"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -111,8 +118,11 @@ func TestProjectWebhookService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, []string{"1", "2"}, req.PostForm["activityTypeIds[]"])
-				assert.Empty(t, req.PostForm["activityTypeId[]"])
+				assert.Equal(t, url.Values{
+					"hookUrl":           {"https://example.com/webhook"},
+					"name":              {"notify"},
+					"activityTypeIds[]": {"1", "2"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Webhook.ActivityTypesJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -146,6 +156,7 @@ func TestProjectWebhookService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/webhooks/1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -168,7 +179,9 @@ func TestProjectWebhookService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/webhooks/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "updated", req.PostForm.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"updated"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -186,8 +199,9 @@ func TestProjectWebhookService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, []string{"1", "2"}, req.PostForm["activityTypeIds[]"])
-				assert.Empty(t, req.PostForm["activityTypeId[]"])
+				assert.Equal(t, url.Values{
+					"activityTypeIds[]": {"1", "2"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Webhook.ActivityTypesJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -219,6 +233,11 @@ func TestProjectWebhookService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/webhooks/1", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

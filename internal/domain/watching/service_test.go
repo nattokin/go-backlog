@@ -67,6 +67,7 @@ func TestService_List(t *testing.T) {
 		"success-empty": {
 			userID: 1,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+				assert.Empty(t, query)
 				return mock.NewResponse(`[]`), nil
 			},
 			wantIDs: []int{},

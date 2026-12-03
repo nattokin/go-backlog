@@ -3,7 +3,9 @@ package backlog_test
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -26,6 +28,7 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -38,8 +41,10 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
-				assert.Equal(t, "20", req.URL.Query().Get("count"))
-				assert.Equal(t, "asc", req.URL.Query().Get("order"))
+				assert.Equal(t, url.Values{
+					"count": {"20"},
+					"order": {"asc"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -65,7 +70,9 @@ func TestIssueCommentService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "This is a comment.", req.PostForm.Get("content"))
+				assert.Equal(t, url.Values{
+					"content": {"This is a comment."},
+				}, req.PostForm)
 				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -79,8 +86,10 @@ func TestIssueCommentService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Notifying users.", req.PostForm.Get("content"))
-				assert.Equal(t, []string{"5", "6"}, req.PostForm["notifiedUserId[]"])
+				assert.Equal(t, url.Values{
+					"content":          {"Notifying users."},
+					"notifiedUserId[]": {"5", "6"},
+				}, req.PostForm)
 				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -104,6 +113,7 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/count", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(`{"count":7}`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -125,6 +135,7 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -156,6 +167,11 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -178,7 +194,9 @@ func TestIssueCommentService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Updated content.", req.PostForm.Get("content"))
+				assert.Equal(t, url.Values{
+					"content": {"Updated content."},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -200,6 +218,7 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42/notifications", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(`[{"id":1},{"id":2}]`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -224,7 +243,9 @@ func TestIssueCommentService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42/notifications", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, []string{"5", "6"}, req.PostForm["notifiedUserId[]"])
+				assert.Equal(t, url.Values{
+					"notifiedUserId[]": {"5", "6"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

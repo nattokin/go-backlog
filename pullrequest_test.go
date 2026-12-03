@@ -28,6 +28,7 @@ func TestPullRequestService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -40,8 +41,10 @@ func TestPullRequestService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
-				assert.Equal(t, []string{"1", "2"}, req.URL.Query()["statusId[]"])
-				assert.Equal(t, "10", req.URL.Query().Get("count"))
+				assert.Equal(t, url.Values{
+					"statusId[]": {"1", "2"},
+					"count":      {"10"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -69,8 +72,10 @@ func TestPullRequestService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
-				assert.Equal(t, "100", req.URL.Query().Get("count"))
-				assert.Equal(t, "0", req.URL.Query().Get("offset"))
+				assert.Equal(t, url.Values{
+					"count":  {"100"},
+					"offset": {"0"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -88,6 +93,10 @@ func TestPullRequestService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
+				assert.Equal(t, url.Values{
+					"count":  {"100"},
+					"offset": {"0"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -114,6 +123,7 @@ func TestPullRequestService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/count", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(`{"count":5}`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -126,7 +136,9 @@ func TestPullRequestService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/count", req.URL.Path)
-				assert.Equal(t, []string{"1"}, req.URL.Query()["statusId[]"])
+				assert.Equal(t, url.Values{
+					"statusId[]": {"1"},
+				}, req.URL.Query())
 				return mock.NewResponse(`{"count":3}`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -150,6 +162,7 @@ func TestPullRequestService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -172,10 +185,12 @@ func TestPullRequestService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "new PR", req.PostForm.Get("summary"))
-				assert.Equal(t, "details", req.PostForm.Get("description"))
-				assert.Equal(t, "main", req.PostForm.Get("base"))
-				assert.Equal(t, "feature/foo", req.PostForm.Get("branch"))
+				assert.Equal(t, url.Values{
+					"summary":     {"new PR"},
+					"description": {"details"},
+					"base":        {"main"},
+					"branch":      {"feature/foo"},
+				}, req.PostForm)
 				return mock.NewCreatedResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -189,9 +204,14 @@ func TestPullRequestService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "new PR", req.PostForm.Get("summary"))
-				assert.Equal(t, "5", req.PostForm.Get("assigneeId"))
-				assert.Equal(t, []string{"10", "20"}, req.PostForm["notifiedUserId[]"])
+				assert.Equal(t, url.Values{
+					"base":             {"main"},
+					"branch":           {"feature/foo"},
+					"description":      {""},
+					"summary":          {"new PR"},
+					"assigneeId":       {"5"},
+					"notifiedUserId[]": {"10", "20"},
+				}, req.PostForm)
 				return mock.NewCreatedResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -217,7 +237,9 @@ func TestPullRequestService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Updated summary", req.PostForm.Get("summary"))
+				assert.Equal(t, url.Values{
+					"summary": {"Updated summary"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -231,8 +253,10 @@ func TestPullRequestService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Updated summary", req.PostForm.Get("summary"))
-				assert.Equal(t, "a note", req.PostForm.Get("comment"))
+				assert.Equal(t, url.Values{
+					"summary": {"Updated summary"},
+					"comment": {"a note"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -277,6 +301,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/attachments", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -298,6 +323,11 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/attachments/8", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -319,6 +349,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo1/pullRequests/5/attachments/30", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewBinaryResponse("patch.diff", "text/plain", []byte("DIFF")), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

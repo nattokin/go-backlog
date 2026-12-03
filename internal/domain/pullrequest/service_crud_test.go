@@ -35,6 +35,7 @@ func TestService_One(t *testing.T) {
 			prNumber:           1,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests/1", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			wantNumber: 1,
@@ -148,7 +149,12 @@ func TestService_Create(t *testing.T) {
 			branch:             "feature/foo",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests", spath)
-				assert.Equal(t, "test PR", form.Get("summary"))
+				assert.Equal(t, url.Values{
+					"base":        {"main"},
+					"branch":      {"feature/foo"},
+					"description": {"test description"},
+					"summary":     {"test PR"},
+				}, form)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			wantNumber: 1,
@@ -165,8 +171,14 @@ func TestService_Create(t *testing.T) {
 				o.WithIssueID(10),
 			},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "5", form.Get("assigneeId"))
-				assert.Equal(t, "10", form.Get("issueId"))
+				assert.Equal(t, url.Values{
+					"base":        {"main"},
+					"branch":      {"feature/foo"},
+					"description": {"desc"},
+					"summary":     {"test PR"},
+					"assigneeId":  {"5"},
+					"issueId":     {"10"},
+				}, form)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			wantNumber: 1,
@@ -362,7 +374,9 @@ func TestService_Update(t *testing.T) {
 			option:             o.WithSummary("Updated PR"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests/1", spath)
-				assert.Equal(t, "Updated PR", form.Get("summary"))
+				assert.Equal(t, url.Values{
+					"summary": {"Updated PR"},
+				}, form)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			wantNumber: 1,
@@ -374,7 +388,10 @@ func TestService_Update(t *testing.T) {
 			option:             o.WithSummary("Updated PR"),
 			opts:               []*option.APIParamOption{o.WithComment("looks good")},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "looks good", form.Get("comment"))
+				assert.Equal(t, url.Values{
+					"summary": {"Updated PR"},
+					"comment": {"looks good"},
+				}, form)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			wantNumber: 1,
@@ -385,7 +402,9 @@ func TestService_Update(t *testing.T) {
 			prNumber:           1,
 			option:             o.WithIssueID(42),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "42", form.Get("issueId"))
+				assert.Equal(t, url.Values{
+					"issueId": {"42"},
+				}, form)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
 			},
 			wantNumber: 1,

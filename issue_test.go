@@ -27,6 +27,7 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -39,8 +40,10 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues", req.URL.Path)
-				assert.Equal(t, "bug", req.URL.Query().Get("keyword"))
-				assert.Equal(t, []string{"10", "20"}, req.URL.Query()["projectId[]"])
+				assert.Equal(t, url.Values{
+					"keyword":     {"bug"},
+					"projectId[]": {"10", "20"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -54,7 +57,9 @@ func TestIssueService(t *testing.T) {
 		},
 		"List/with-expand": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
-				assert.Equal(t, []string{"childIssueSummary"}, req.URL.Query()["expand[]"])
+				assert.Equal(t, url.Values{
+					"expand[]": {"childIssueSummary"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -81,8 +86,10 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues", req.URL.Path)
-				assert.Equal(t, "100", req.URL.Query().Get("count"))
-				assert.Equal(t, "0", req.URL.Query().Get("offset"))
+				assert.Equal(t, url.Values{
+					"count":  {"100"},
+					"offset": {"0"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -100,6 +107,10 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues", req.URL.Path)
+				assert.Equal(t, url.Values{
+					"count":  {"100"},
+					"offset": {"0"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -126,6 +137,7 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/count", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(`{"count":5}`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -138,8 +150,10 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/count", req.URL.Path)
-				assert.Equal(t, "bug", req.URL.Query().Get("keyword"))
-				assert.Equal(t, []string{"10", "20"}, req.URL.Query()["projectId[]"])
+				assert.Equal(t, url.Values{
+					"keyword":     {"bug"},
+					"projectId[]": {"10", "20"},
+				}, req.URL.Query())
 				return mock.NewResponse(`{"count":2}`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -164,6 +178,7 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -175,7 +190,9 @@ func TestIssueService(t *testing.T) {
 		"One/with-expand": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
-				assert.Equal(t, []string{"childIssueSummary"}, req.URL.Query()["expand[]"])
+				assert.Equal(t, url.Values{
+					"expand[]": {"childIssueSummary"},
+				}, req.URL.Query())
 				return mock.NewResponse(`{"id": 1, "childIssueSummary": {"total": 2, "closed": 2}}`), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -200,10 +217,12 @@ func TestIssueService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "10", req.PostForm.Get("projectId"))
-				assert.Equal(t, "New issue", req.PostForm.Get("summary"))
-				assert.Equal(t, "2", req.PostForm.Get("issueTypeId"))
-				assert.Equal(t, "3", req.PostForm.Get("priorityId"))
+				assert.Equal(t, url.Values{
+					"projectId":   {"10"},
+					"summary":     {"New issue"},
+					"issueTypeId": {"2"},
+					"priorityId":  {"3"},
+				}, req.PostForm)
 				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -217,12 +236,14 @@ func TestIssueService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "10", req.PostForm.Get("projectId"))
-				assert.Equal(t, "New issue", req.PostForm.Get("summary"))
-				assert.Equal(t, "2", req.PostForm.Get("issueTypeId"))
-				assert.Equal(t, "3", req.PostForm.Get("priorityId"))
-				assert.Equal(t, "details here", req.PostForm.Get("description"))
-				assert.Equal(t, "5", req.PostForm.Get("assigneeId"))
+				assert.Equal(t, url.Values{
+					"projectId":   {"10"},
+					"summary":     {"New issue"},
+					"issueTypeId": {"2"},
+					"priorityId":  {"3"},
+					"description": {"details here"},
+					"assigneeId":  {"5"},
+				}, req.PostForm)
 				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -248,7 +269,9 @@ func TestIssueService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Updated summary", req.PostForm.Get("summary"))
+				assert.Equal(t, url.Values{
+					"summary": {"Updated summary"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -262,9 +285,11 @@ func TestIssueService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Updated summary", req.PostForm.Get("summary"))
-				assert.Equal(t, "2", req.PostForm.Get("statusId"))
-				assert.Equal(t, "1", req.PostForm.Get("resolutionId"))
+				assert.Equal(t, url.Values{
+					"summary":      {"Updated summary"},
+					"statusId":     {"2"},
+					"resolutionId": {"1"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -290,6 +315,11 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -322,6 +352,7 @@ func TestIssueService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/participants", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

@@ -38,7 +38,9 @@ func TestCommentService_Add(t *testing.T) {
 			content:      "This is a comment.",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments", spath)
-				assert.Equal(t, "This is a comment.", form.Get("content"))
+				assert.Equal(t, url.Values{
+					"content": {"This is a comment."},
+				}, form)
 				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
 			},
 			wantID: 1,
@@ -48,7 +50,10 @@ func TestCommentService_Add(t *testing.T) {
 			content:      "Notifying users.",
 			opts:         []*option.APIParamOption{o.WithNotifiedUserIDs([]int{5, 6})},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"5", "6"}, form["notifiedUserId[]"])
+				assert.Equal(t, url.Values{
+					"content":          {"Notifying users."},
+					"notifiedUserId[]": {"5", "6"},
+				}, form)
 				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
 			},
 			wantID: 1,
@@ -58,7 +63,10 @@ func TestCommentService_Add(t *testing.T) {
 			content:      "With attachments.",
 			opts:         []*option.APIParamOption{o.WithAttachmentIDs([]int{7, 8})},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"7", "8"}, form["attachmentId[]"])
+				assert.Equal(t, url.Values{
+					"content":        {"With attachments."},
+					"attachmentId[]": {"7", "8"},
+				}, form)
 				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
 			},
 			wantID: 1,
@@ -190,6 +198,7 @@ func TestCommentService_One(t *testing.T) {
 			commentID:    42,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/42", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
 			wantID: 1,
@@ -288,6 +297,7 @@ func TestCommentService_Delete(t *testing.T) {
 			commentID:    42,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/42", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
 			wantID: 1,
@@ -388,7 +398,9 @@ func TestCommentService_Update(t *testing.T) {
 			content:      "Updated content.",
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/42", spath)
-				assert.Equal(t, "Updated content.", form.Get("content"))
+				assert.Equal(t, url.Values{
+					"content": {"Updated content."},
+				}, form)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
 			wantID: 1,

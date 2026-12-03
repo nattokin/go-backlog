@@ -35,6 +35,7 @@ func TestUserStarService_List(t *testing.T) {
 			userID: 1,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/stars", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(`[{"id":10},{"id":20}]`), nil
 			},
 			wantLen: 2,
@@ -43,7 +44,9 @@ func TestUserStarService_List(t *testing.T) {
 			userID: 2,
 			opts:   []*option.APIParamOption{o.WithCount(5)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "5", query.Get("count"))
+				assert.Equal(t, url.Values{
+					"count": {"5"},
+				}, query)
 				return mock.NewResponse(`[{"id":1}]`), nil
 			},
 			wantLen: 1,
@@ -174,8 +177,10 @@ func TestUserStarService_Count(t *testing.T) {
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/stars/count", spath)
-				assert.Equal(t, "2024-01-01", query.Get("since"))
-				assert.Equal(t, "2024-12-31", query.Get("until"))
+				assert.Equal(t, url.Values{
+					"since": {"2024-01-01"},
+					"until": {"2024-12-31"},
+				}, query)
 				return mock.NewResponse(`{"count":42}`), nil
 			},
 			wantCount: 42,

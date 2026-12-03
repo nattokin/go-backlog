@@ -25,6 +25,7 @@ func TestRepositoryService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Repository.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -46,6 +47,7 @@ func TestRepositoryService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/foo", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Repository.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

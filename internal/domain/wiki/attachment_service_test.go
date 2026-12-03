@@ -33,8 +33,9 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 			wantIDs:       []int{2},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/attachments", spath)
-				v := form
-				assert.Equal(t, []string{"2"}, v["attachmentId[]"])
+				assert.Equal(t, url.Values{
+					"attachmentId[]": {"2"},
+				}, form)
 				return mock.NewResponse(fixture.Attachment.SingleListJSON), nil
 			},
 		},
@@ -44,6 +45,9 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 			attachmentIDs: []int{2, 5},
 			wantIDs:       []int{2, 5},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"attachmentId[]": {"2", "5"},
+				}, form)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
 			},
 		},
@@ -143,6 +147,7 @@ func TestWikiAttachmentService_List(t *testing.T) {
 			wantIDs: []int{2, 5},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/attachments", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
 			},
 		},
@@ -230,6 +235,7 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 			wantID:       8,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/attachments/8", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
 			},
 		},

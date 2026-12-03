@@ -44,6 +44,7 @@ func TestService_One(t *testing.T) {
 			issueIDOrKey: "1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,
@@ -165,10 +166,12 @@ func TestService_Create(t *testing.T) {
 			priorityID:  3,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
-				assert.Equal(t, "10", form.Get("projectId"))
-				assert.Equal(t, "New issue", form.Get("summary"))
-				assert.Equal(t, "2", form.Get("issueTypeId"))
-				assert.Equal(t, "3", form.Get("priorityId"))
+				assert.Equal(t, url.Values{
+					"projectId":   {"10"},
+					"summary":     {"New issue"},
+					"issueTypeId": {"2"},
+					"priorityId":  {"3"},
+				}, form)
 				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,
@@ -183,8 +186,14 @@ func TestService_Create(t *testing.T) {
 				o.WithAssigneeID(5),
 			},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "some description", form.Get("description"))
-				assert.Equal(t, "5", form.Get("assigneeId"))
+				assert.Equal(t, url.Values{
+					"issueTypeId": {"2"},
+					"priorityId":  {"3"},
+					"projectId":   {"10"},
+					"summary":     {"New issue"},
+					"description": {"some description"},
+					"assigneeId":  {"5"},
+				}, form)
 				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,
@@ -203,12 +212,18 @@ func TestService_Create(t *testing.T) {
 				o.WithAttachmentIDs([]int{3, 4}),
 			},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "2025-01-01", form.Get("startDate"))
-				assert.Equal(t, "2025-01-31", form.Get("dueDate"))
-				assert.Equal(t, "1.5", form.Get("estimatedHours"))
-				assert.Equal(t, "2", form.Get("actualHours"))
-				assert.Equal(t, "7", form.Get("parentIssueId"))
-				assert.Equal(t, []string{"3", "4"}, form["attachmentId[]"])
+				assert.Equal(t, url.Values{
+					"issueTypeId":    {"2"},
+					"priorityId":     {"3"},
+					"projectId":      {"10"},
+					"summary":        {"New issue"},
+					"startDate":      {"2025-01-01"},
+					"dueDate":        {"2025-01-31"},
+					"estimatedHours": {"1.5"},
+					"actualHours":    {"2"},
+					"parentIssueId":  {"7"},
+					"attachmentId[]": {"3", "4"},
+				}, form)
 				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,
@@ -379,7 +394,9 @@ func TestService_Update(t *testing.T) {
 			option:       o.WithSummary("Updated summary"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1", spath)
-				assert.Equal(t, "Updated summary", form.Get("summary"))
+				assert.Equal(t, url.Values{
+					"summary": {"Updated summary"},
+				}, form)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,
@@ -394,11 +411,12 @@ func TestService_Update(t *testing.T) {
 			},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1", spath)
-				assert.Equal(t, "2", form.Get("statusId"))
-				assert.Equal(t, "1", form.Get("resolutionId"))
-				assert.Equal(t, "5", form.Get("assigneeId"))
-				assert.Empty(t, form["statusId[]"])
-				assert.Empty(t, form["resolutionId[]"])
+				assert.Equal(t, url.Values{
+					"summary":      {"Updated summary"},
+					"statusId":     {"2"},
+					"resolutionId": {"1"},
+					"assigneeId":   {"5"},
+				}, form)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,
@@ -408,8 +426,10 @@ func TestService_Update(t *testing.T) {
 			option:       o.WithComment("fixed"),
 			opts:         []*option.APIParamOption{o.WithAttachmentIDs([]int{3, 4})},
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				assert.Equal(t, "fixed", form.Get("comment"))
-				assert.Equal(t, []string{"3", "4"}, form["attachmentId[]"])
+				assert.Equal(t, url.Values{
+					"comment":        {"fixed"},
+					"attachmentId[]": {"3", "4"},
+				}, form)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,
@@ -419,7 +439,9 @@ func TestService_Update(t *testing.T) {
 			option:       o.WithDescription("updated desc"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1", spath)
-				assert.Equal(t, "updated desc", form.Get("description"))
+				assert.Equal(t, url.Values{
+					"description": {"updated desc"},
+				}, form)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,
@@ -550,6 +572,7 @@ func TestService_Delete(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
 			wantID: 1,

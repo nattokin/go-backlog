@@ -28,6 +28,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedIssues", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.RecentlyViewed.IssueListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -38,10 +39,11 @@ func TestRecentlyViewedService(t *testing.T) {
 		},
 		"Issues/with-options": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
-				q := req.URL.Query()
-				assert.Equal(t, "5", q.Get("count"))
-				assert.Equal(t, "10", q.Get("offset"))
-				assert.Equal(t, "asc", q.Get("order"))
+				assert.Equal(t, url.Values{
+					"count":  {"5"},
+					"offset": {"10"},
+					"order":  {"asc"},
+				}, req.URL.Query())
 				return mock.NewResponse(fixture.RecentlyViewed.IssueListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -122,6 +124,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedProjects", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.RecentlyViewed.ProjectListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -143,6 +146,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedWikis", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.RecentlyViewed.WikiListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

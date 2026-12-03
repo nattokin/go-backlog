@@ -33,6 +33,7 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 			wantIDs:            []int{2, 5},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/git/repositories/test/pullRequests/1234/attachments", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
 			},
 		},
@@ -122,6 +123,7 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 			wantID:             8,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/git/repositories/test/pullRequests/1234/attachments/8", spath)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
 			},
 		},
@@ -221,6 +223,7 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 			attachmentID:       30,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/git/repositories/repo1/pullRequests/5/attachments/30", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("patch.diff", "text/plain", []byte("DIFF")), nil
 			},
 			wantFilename:    "patch.diff",

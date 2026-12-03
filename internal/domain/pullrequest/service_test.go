@@ -37,6 +37,7 @@ func TestService_Count(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests/count", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(`{"count":5}`), nil
 			},
 			wantCount: 5,
@@ -46,7 +47,9 @@ func TestService_Count(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			opts:               []*option.APIParamOption{o.WithAssigneeIDs([]int{10, 20})},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"10", "20"}, query["assigneeId[]"])
+				assert.Equal(t, url.Values{
+					"assigneeId[]": {"10", "20"},
+				}, query)
 				return mock.NewResponse(`{"count":2}`), nil
 			},
 			wantCount: 2,

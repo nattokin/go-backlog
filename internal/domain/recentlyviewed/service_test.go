@@ -30,6 +30,7 @@ func TestService_Issues(t *testing.T) {
 		"success-no-options": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/myself/recentlyViewedIssues", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(`[{"issue":{"id":1},"updated":"2014-07-11T06:21:07Z"},{"issue":{"id":2},"updated":"2014-07-10T03:15:42Z"}]`), nil
 			},
 			wantLen: 2,
@@ -39,7 +40,9 @@ func TestService_Issues(t *testing.T) {
 			opts: []*option.APIParamOption{o.WithCount(5)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/myself/recentlyViewedIssues", spath)
-				assert.Equal(t, "5", query.Get("count"))
+				assert.Equal(t, url.Values{
+					"count": {"5"},
+				}, query)
 				return mock.NewResponse(`[{"issue":{"id":1},"updated":"2014-07-11T06:21:07Z"}]`), nil
 			},
 			wantLen: 1,
@@ -48,7 +51,9 @@ func TestService_Issues(t *testing.T) {
 		"success-with-offset": {
 			opts: []*option.APIParamOption{o.WithOffset(10)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "10", query.Get("offset"))
+				assert.Equal(t, url.Values{
+					"offset": {"10"},
+				}, query)
 				return mock.NewResponse(`[]`), nil
 			},
 			wantLen: 0,
@@ -188,6 +193,7 @@ func TestService_Projects(t *testing.T) {
 		"success-no-options": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/myself/recentlyViewedProjects", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(`[{"project":{"id":1},"updated":"2014-07-11T06:21:07Z"},{"project":{"id":2},"updated":"2014-07-10T03:15:42Z"}]`), nil
 			},
 			wantLen: 2,
@@ -196,7 +202,9 @@ func TestService_Projects(t *testing.T) {
 		"success-with-count": {
 			opts: []*option.APIParamOption{o.WithCount(3)},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "3", query.Get("count"))
+				assert.Equal(t, url.Values{
+					"count": {"3"},
+				}, query)
 				return mock.NewResponse(`[{"project":{"id":1},"updated":"2014-07-11T06:21:07Z"}]`), nil
 			},
 			wantLen: 1,
@@ -261,6 +269,7 @@ func TestService_Wikis(t *testing.T) {
 		"success-no-options": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/myself/recentlyViewedWikis", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(`[{"page":{"id":1},"updated":"2014-07-11T06:21:07Z"},{"page":{"id":2},"updated":"2014-07-10T03:15:42Z"}]`), nil
 			},
 			wantLen: 2,
@@ -269,7 +278,9 @@ func TestService_Wikis(t *testing.T) {
 		"success-with-order": {
 			opts: []*option.APIParamOption{o.WithOrder("asc")},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "asc", query.Get("order"))
+				assert.Equal(t, url.Values{
+					"order": {"asc"},
+				}, query)
 				return mock.NewResponse(`[{"page":{"id":1},"updated":"2014-07-11T06:21:07Z"}]`), nil
 			},
 			wantLen: 1,

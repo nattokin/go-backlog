@@ -3,6 +3,7 @@ package backlog_test
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"testing"
@@ -112,6 +113,7 @@ func TestWatchingService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/watchings/1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Watching.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -193,6 +195,11 @@ func TestWatchingService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/watchings/1", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Watching.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -214,6 +221,8 @@ func TestWatchingService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/watchings/1/markAsRead", req.URL.Path)
+				require.NoError(t, req.ParseForm())
+				assert.Empty(t, req.PostForm)
 				return mock.NewNoContentResponse(), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

@@ -27,6 +27,7 @@ func TestService_Info(t *testing.T) {
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "space", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Space.SpaceJSON), nil
 			},
 			wantSpaceKey: "nulab",
@@ -84,6 +85,7 @@ func TestService_DiskUsage(t *testing.T) {
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "space/diskUsage", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Space.DiskUsageJSON), nil
 			},
 			wantCapacity:  1073741824,
@@ -141,6 +143,7 @@ func TestService_Notification(t *testing.T) {
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "space/notification", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Space.NotificationJSON), nil
 			},
 			wantContent: "Backlog is a project management tool.",
@@ -198,7 +201,9 @@ func TestService_UpdateNotification(t *testing.T) {
 			content: "Backlog is a project management tool.",
 			mockPutFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "space/notification", spath)
-				assert.Equal(t, "Backlog is a project management tool.", form.Get("content"))
+				assert.Equal(t, url.Values{
+					"content": {"Backlog is a project management tool."},
+				}, form)
 				return mock.NewResponse(fixture.Space.NotificationJSON), nil
 			},
 			wantContent: "Backlog is a project management tool.",
@@ -271,6 +276,7 @@ func TestService_Icon(t *testing.T) {
 		"success": {
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "space/image", spath)
+				assert.Empty(t, query)
 				return mock.NewBinaryResponse("space.png", "image/png", []byte("PNG")), nil
 			},
 			wantFilename:    "space.png",

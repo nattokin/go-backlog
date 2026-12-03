@@ -36,6 +36,7 @@ func TestCommentService_List(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -44,6 +45,7 @@ func TestCommentService_List(t *testing.T) {
 			issueIDOrKey: "1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1/comments", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -55,8 +57,10 @@ func TestCommentService_List(t *testing.T) {
 				o.WithOrder("asc"),
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "20", query.Get("count"))
-				assert.Equal(t, "asc", query.Get("order"))
+				assert.Equal(t, url.Values{
+					"count": {"20"},
+					"order": {"asc"},
+				}, query)
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -68,8 +72,10 @@ func TestCommentService_List(t *testing.T) {
 				o.WithMaxID(100),
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "10", query.Get("minId"))
-				assert.Equal(t, "100", query.Get("maxId"))
+				assert.Equal(t, url.Values{
+					"minId": {"10"},
+					"maxId": {"100"},
+				}, query)
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
 			wantIDs: []int{1, 2},
@@ -194,6 +200,7 @@ func TestCommentService_Count(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/count", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(`{"count":7}`), nil
 			},
 			wantCount: 7,
@@ -281,6 +288,7 @@ func TestCommentService_Notifications(t *testing.T) {
 			commentID:    42,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/42/notifications", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(`[{"id":1},{"id":2}]`), nil
 			},
 			wantLen: 2,
@@ -380,7 +388,9 @@ func TestCommentService_Notify(t *testing.T) {
 			userIDs:      []int{5, 6},
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/42/notifications", spath)
-				assert.Equal(t, []string{"5", "6"}, form["notifiedUserId[]"])
+				assert.Equal(t, url.Values{
+					"notifiedUserId[]": {"5", "6"},
+				}, form)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
 			wantID: 1,

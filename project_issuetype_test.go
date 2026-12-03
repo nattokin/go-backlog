@@ -3,7 +3,9 @@ package backlog_test
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -25,6 +27,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/issueTypes", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.IssueType.ListJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -47,8 +50,10 @@ func TestProjectIssueTypeService(t *testing.T) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/issueTypes", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Bug", req.PostForm.Get("name"))
-				assert.Equal(t, "#e30000", req.PostForm.Get("color"))
+				assert.Equal(t, url.Values{
+					"name":  {"Bug"},
+					"color": {"#e30000"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.IssueType.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -60,8 +65,12 @@ func TestProjectIssueTypeService(t *testing.T) {
 		"Create/with-options": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "default summary", req.PostForm.Get("templateSummary"))
-				assert.Equal(t, "default description", req.PostForm.Get("templateDescription"))
+				assert.Equal(t, url.Values{
+					"color":               {"#e30000"},
+					"name":                {"Bug"},
+					"templateSummary":     {"default summary"},
+					"templateDescription": {"default description"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.IssueType.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -87,7 +96,9 @@ func TestProjectIssueTypeService(t *testing.T) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/issueTypes/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Bug Updated", req.PostForm.Get("name"))
+				assert.Equal(t, url.Values{
+					"name": {"Bug Updated"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.IssueType.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -101,10 +112,12 @@ func TestProjectIssueTypeService(t *testing.T) {
 		"Update/multiple-options": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Bug Updated", req.PostForm.Get("name"))
-				assert.Equal(t, "#990000", req.PostForm.Get("color"))
-				assert.Equal(t, "new summary", req.PostForm.Get("templateSummary"))
-				assert.Equal(t, "new description", req.PostForm.Get("templateDescription"))
+				assert.Equal(t, url.Values{
+					"name":                {"Bug Updated"},
+					"color":               {"#990000"},
+					"templateSummary":     {"new summary"},
+					"templateDescription": {"new description"},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.IssueType.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -133,6 +146,13 @@ func TestProjectIssueTypeService(t *testing.T) {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/issueTypes/1", req.URL.Path)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				form, err := url.ParseQuery(string(body))
+				require.NoError(t, err)
+				assert.Equal(t, url.Values{
+					"substituteIssueTypeId": {"2"},
+				}, form)
 				return mock.NewResponse(fixture.IssueType.SingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {

@@ -40,6 +40,7 @@ func TestService_List(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests", spath)
+				assert.Empty(t, query)
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			wantNumbers: []int{1, 2},
@@ -56,12 +57,14 @@ func TestService_List(t *testing.T) {
 				o.WithCount(50),
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"1", "2"}, query["statusId[]"])
-				assert.Equal(t, []string{"10"}, query["assigneeId[]"])
-				assert.Equal(t, []string{"100"}, query["issueId[]"])
-				assert.Equal(t, []string{"11"}, query["createdUserId[]"])
-				assert.Equal(t, "5", query.Get("offset"))
-				assert.Equal(t, "50", query.Get("count"))
+				assert.Equal(t, url.Values{
+					"statusId[]":      {"1", "2"},
+					"assigneeId[]":    {"10"},
+					"issueId[]":       {"100"},
+					"createdUserId[]": {"11"},
+					"offset":          {"5"},
+					"count":           {"50"},
+				}, query)
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			wantNumbers: []int{1, 2},
@@ -71,7 +74,9 @@ func TestService_List(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			opts:               []*option.APIParamOption{o.WithStatusIDs([]int{1, 2})},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, []string{"1", "2"}, query["statusId[]"])
+				assert.Equal(t, url.Values{
+					"statusId[]": {"1", "2"},
+				}, query)
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			wantNumbers: []int{1, 2},
@@ -84,8 +89,10 @@ func TestService_List(t *testing.T) {
 				o.WithOffset(10),
 			},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				assert.Equal(t, "50", query.Get("count"))
-				assert.Equal(t, "10", query.Get("offset"))
+				assert.Equal(t, url.Values{
+					"count":  {"50"},
+					"offset": {"10"},
+				}, query)
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
 			},
 			wantNumbers: []int{1, 2},
@@ -230,16 +237,21 @@ func TestService_All(t *testing.T) {
 		method := mock.NewMethod(t)
 		method.Get = func(_ context.Context, _ string, query url.Values) (*http.Response, error) {
 			n := callCount.Add(1)
-			assert.Equal(t, "2", query.Get("count"))
 			switch n {
 			case 1:
-				assert.Equal(t, "0", query.Get("offset"))
+				assert.Equal(t, url.Values{
+					"offset": {"0"},
+					"count":  {"2"},
+				}, query)
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Body:       io.NopCloser(bytes.NewBufferString(fixture.PullRequest.ListJSON)),
 				}, nil
 			case 2:
-				assert.Equal(t, "2", query.Get("offset"))
+				assert.Equal(t, url.Values{
+					"offset": {"2"},
+					"count":  {"2"},
+				}, query)
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Body:       io.NopCloser(bytes.NewBufferString(pullRequestLastPageJSON)),

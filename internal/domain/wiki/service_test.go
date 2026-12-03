@@ -34,7 +34,9 @@ func TestService_List(t *testing.T) {
 			projectIDOrKey: "103",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis", spath)
-				assert.Equal(t, "103", query.Get("projectIdOrKey"))
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"103"},
+				}, query)
 				return mock.NewResponse(fixture.Wiki.ListJSON), nil
 			},
 		},
@@ -43,8 +45,10 @@ func TestService_List(t *testing.T) {
 			opts:           []*option.APIParamOption{o.WithKeyword("test")},
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis", spath)
-				assert.Equal(t, "PRJ_KEY", query.Get("projectIdOrKey"))
-				assert.Equal(t, "test", query.Get("keyword"))
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"PRJ_KEY"},
+					"keyword":        {"test"},
+				}, query)
 				return mock.NewResponse(fixture.Wiki.ListJSON), nil
 			},
 		},
@@ -173,7 +177,9 @@ func TestService_Count(t *testing.T) {
 			projectIDOrKey: "103",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/count", spath)
-				assert.Equal(t, "103", query.Get("projectIdOrKey"))
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"103"},
+				}, query)
 				return mock.NewResponse(`{"count": 34}`), nil
 			},
 			wantCount: 34,
@@ -182,7 +188,9 @@ func TestService_Count(t *testing.T) {
 			projectIDOrKey: "PRJ_KEY",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/count", spath)
-				assert.Equal(t, "PRJ_KEY", query.Get("projectIdOrKey"))
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"PRJ_KEY"},
+				}, query)
 				return mock.NewResponse(`{"count": 10}`), nil
 			},
 			wantCount: 10,
@@ -262,7 +270,9 @@ func TestService_Tags(t *testing.T) {
 			projectIDOrKey: "103",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/tags", spath)
-				assert.Equal(t, "103", query.Get("projectIdOrKey"))
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"103"},
+				}, query)
 				return mock.NewResponse(`[{"id": 1, "name": "tag1"}, {"id": 2, "name": "tag2"}]`), nil
 			},
 			wantCount: 2,
@@ -271,7 +281,9 @@ func TestService_Tags(t *testing.T) {
 			projectIDOrKey: "PRJ_KEY",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/tags", spath)
-				assert.Equal(t, "PRJ_KEY", query.Get("projectIdOrKey"))
+				assert.Equal(t, url.Values{
+					"projectIdOrKey": {"PRJ_KEY"},
+				}, query)
 				return mock.NewResponse(`[{"id": 1, "name": "tag1"}]`), nil
 			},
 			wantCount: 1,
