@@ -135,9 +135,10 @@ type Licence struct {
 
 // Notification represents a notification delivered to a user.
 type Notification struct {
-	ID                  int
-	AlreadyRead         bool
-	Reason              int
+	ID          int
+	AlreadyRead bool
+	// Reason is the reason the notification was sent, such as [NotificationReasonIssueAssigned].
+	Reason              NotificationReason
 	ResourceAlreadyRead bool
 	Project             *Project
 	Issue               *Issue
@@ -341,7 +342,7 @@ func notificationFromModel(m *model.Notification) *Notification {
 	return &Notification{
 		ID:                  m.ID,
 		AlreadyRead:         m.AlreadyRead,
-		Reason:              m.Reason,
+		Reason:              NotificationReason(m.Reason),
 		ResourceAlreadyRead: m.ResourceAlreadyRead,
 		Project:             projectFromModel(m.Project),
 		Issue:               issueFromModel(m.Issue),
