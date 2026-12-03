@@ -21,11 +21,11 @@ func TestIssueCommentService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -38,7 +38,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"List/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -57,7 +57,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.List(ctx, "PRJ-1")
 				require.Error(t, err)
@@ -66,7 +66,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Add": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -82,7 +82,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Add/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -101,7 +101,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Add/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Add(ctx, "PRJ-1", "This is a comment.")
 				require.Error(t, err)
@@ -110,7 +110,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Count": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/count", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -123,7 +123,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Count/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Count(ctx, "PRJ-1")
 				require.Error(t, err)
@@ -132,7 +132,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"One": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -145,7 +145,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"One/issue-fields": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.Comment.IssueSingleJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
@@ -155,7 +155,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"One/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.One(ctx, "PRJ-1", 42)
 				require.Error(t, err)
@@ -164,7 +164,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -181,7 +181,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Delete(ctx, "PRJ-1", 42)
 				require.Error(t, err)
@@ -190,7 +190,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -206,7 +206,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Update(ctx, "PRJ-1", 42, "Updated content.")
 				require.Error(t, err)
@@ -215,7 +215,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Notifications": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42/notifications", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -230,7 +230,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Notifications/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Notifications(ctx, "PRJ-1", 42)
 				require.Error(t, err)
@@ -239,7 +239,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Notify": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42/notifications", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -255,7 +255,7 @@ func TestIssueCommentService(t *testing.T) {
 			},
 		},
 		"Notify/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Notify(ctx, "PRJ-1", 42, []int{5, 6})
 				require.Error(t, err)
@@ -269,7 +269,9 @@ func TestIssueCommentService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
