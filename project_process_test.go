@@ -21,11 +21,11 @@ func TestProjectVersionService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/versions", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -38,7 +38,7 @@ func TestProjectVersionService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Version.List(ctx, "TEST")
 				require.Error(t, err)
@@ -47,7 +47,7 @@ func TestProjectVersionService(t *testing.T) {
 			},
 		},
 		"Create": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/versions", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -69,7 +69,7 @@ func TestProjectVersionService(t *testing.T) {
 			},
 		},
 		"Create/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Version.Create(ctx, "TEST", "v1.0.0")
 				require.Error(t, err)
@@ -78,7 +78,7 @@ func TestProjectVersionService(t *testing.T) {
 			},
 		},
 		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/versions/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -99,7 +99,7 @@ func TestProjectVersionService(t *testing.T) {
 			},
 		},
 		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Version.Update(
 					ctx,
@@ -113,7 +113,7 @@ func TestProjectVersionService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/versions/1", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -130,7 +130,7 @@ func TestProjectVersionService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Version.Delete(ctx, "TEST", 1)
 				require.Error(t, err)
@@ -147,7 +147,9 @@ func TestProjectVersionService(t *testing.T) {
 			c, err := backlog.NewClient(
 				"https://example.backlog.com",
 				"apiKey",
-				backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}),
+				backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+					return tc.doFunc(t, req)
+				}}),
 			)
 			require.NoError(t, err)
 			tc.call(t, c)
@@ -159,11 +161,11 @@ func TestProjectStatusService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -176,7 +178,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Status.List(ctx, "TEST")
 				require.Error(t, err)
@@ -185,7 +187,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"Create": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -202,7 +204,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"Create/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Status.Create(ctx, "TEST", "Open", "#ed8077")
 				require.Error(t, err)
@@ -211,7 +213,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -234,7 +236,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Status.Update(
 					ctx,
@@ -248,7 +250,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses/1", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -267,7 +269,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Status.Delete(ctx, "TEST", 1, 2)
 				require.Error(t, err)
@@ -276,7 +278,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"UpdateOrder": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses/updateDisplayOrder", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -292,7 +294,7 @@ func TestProjectStatusService(t *testing.T) {
 			},
 		},
 		"UpdateOrder/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Status.UpdateOrder(ctx, "TEST", []int{2, 1})
 				require.Error(t, err)
@@ -306,7 +308,9 @@ func TestProjectStatusService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

@@ -21,7 +21,7 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 		wikiID        int
 		attachmentIDs []int
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -31,7 +31,7 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 			wikiID:        1234,
 			attachmentIDs: []int{2},
 			wantIDs:       []int{2},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/attachments", spath)
 				assert.Equal(t, url.Values{
 					"attachmentId[]": {"2"},
@@ -44,7 +44,7 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 			wikiID:        1,
 			attachmentIDs: []int{2, 5},
 			wantIDs:       []int{2, 5},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"attachmentId[]": {"2", "5"},
 				}, form)
@@ -76,7 +76,7 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 		"error-client-network": {
 			wikiID:        1234,
 			attachmentIDs: []int{2},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -84,7 +84,7 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 		"error-response-invalid-json": {
 			wikiID:        1234,
 			attachmentIDs: []int{2},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -97,7 +97,9 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := wiki.NewAttachmentService(method)
 
@@ -136,7 +138,7 @@ func TestWikiAttachmentService_List(t *testing.T) {
 	cases := map[string]struct {
 		wikiID int
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -145,7 +147,7 @@ func TestWikiAttachmentService_List(t *testing.T) {
 		"success": {
 			wikiID:  1234,
 			wantIDs: []int{2, 5},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/attachments", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
@@ -163,14 +165,14 @@ func TestWikiAttachmentService_List(t *testing.T) {
 
 		"error-client-network": {
 			wikiID: 1234,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			wikiID: 1234,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -183,7 +185,9 @@ func TestWikiAttachmentService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := wiki.NewAttachmentService(method)
 
@@ -223,7 +227,7 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 		wikiID       int
 		attachmentID int
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -233,7 +237,7 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 			wikiID:       1234,
 			attachmentID: 8,
 			wantID:       8,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/attachments/8", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
@@ -269,7 +273,7 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 		"error-client-network": {
 			wikiID:       1234,
 			attachmentID: 8,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -277,7 +281,7 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 		"error-response-invalid-json": {
 			wikiID:       1234,
 			attachmentID: 8,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -290,7 +294,9 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := wiki.NewAttachmentService(method)
 
@@ -326,7 +332,7 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 		wikiID       int
 		attachmentID int
 
-		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockDownloadFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -336,7 +342,7 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 		"success": {
 			wikiID:       34,
 			attachmentID: 20,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34/attachments/20", spath)
 				assert.Nil(t, query)
 				return mock.NewBinaryResponse("doc.pdf", "application/pdf", []byte("PDF")), nil
@@ -364,7 +370,7 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 		"error-client-network": {
 			wikiID:       34,
 			attachmentID: 20,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -377,7 +383,9 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDownloadFn != nil {
-				method.Download = tc.mockDownloadFn
+				method.Download = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockDownloadFn(t, ctx, spath, query)
+				}
 			}
 			s := wiki.NewAttachmentService(method)
 
