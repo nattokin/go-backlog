@@ -20,11 +20,11 @@ func TestProjectIssueTypeService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/issueTypes", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -37,7 +37,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.IssueType.List(ctx, "TEST")
 				require.Error(t, err)
@@ -46,7 +46,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"Create": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/issueTypes", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -63,7 +63,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"Create/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
 					"color":               {"#e30000"},
@@ -83,7 +83,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"Create/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.IssueType.Create(ctx, "TEST", "Bug", "#e30000")
 				require.Error(t, err)
@@ -92,7 +92,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/issueTypes/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -110,7 +110,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"Update/multiple-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
 					"name":                {"Bug Updated"},
@@ -132,7 +132,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.IssueType.Update(ctx, "TEST", 1,
 					c.Project.IssueType.Option.WithName("Bug Updated"),
@@ -143,7 +143,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/issueTypes/1", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -162,7 +162,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.IssueType.Delete(ctx, "TEST", 1, 2)
 				require.Error(t, err)
@@ -176,7 +176,9 @@ func TestProjectIssueTypeService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
