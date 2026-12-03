@@ -25,7 +25,7 @@ func TestCommentService_List(t *testing.T) {
 		issueIDOrKey string
 		opts         []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -34,7 +34,7 @@ func TestCommentService_List(t *testing.T) {
 	}{
 		"success-no-options": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
@@ -43,7 +43,7 @@ func TestCommentService_List(t *testing.T) {
 		},
 		"success-by-numeric-id": {
 			issueIDOrKey: "1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1/comments", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
@@ -56,7 +56,7 @@ func TestCommentService_List(t *testing.T) {
 				o.WithCount(20),
 				o.WithOrder("asc"),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"count": {"20"},
 					"order": {"asc"},
@@ -71,7 +71,7 @@ func TestCommentService_List(t *testing.T) {
 				o.WithMinID(10),
 				o.WithMaxID(100),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"minId": {"10"},
 					"maxId": {"100"},
@@ -119,21 +119,21 @@ func TestCommentService_List(t *testing.T) {
 
 		"error-client-network": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -146,7 +146,9 @@ func TestCommentService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := issue.NewCommentService(method)
 			got, err := s.List(context.Background(), tc.issueIDOrKey, tc.opts...)
@@ -190,7 +192,7 @@ func TestCommentService_Count(t *testing.T) {
 	cases := map[string]struct {
 		issueIDOrKey string
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -198,7 +200,7 @@ func TestCommentService_Count(t *testing.T) {
 	}{
 		"success": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/count", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(`{"count":7}`), nil
@@ -217,21 +219,21 @@ func TestCommentService_Count(t *testing.T) {
 
 		"error-client-network": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -244,7 +246,9 @@ func TestCommentService_Count(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := issue.NewCommentService(method)
 			count, err := s.Count(context.Background(), tc.issueIDOrKey)
@@ -277,7 +281,7 @@ func TestCommentService_Notifications(t *testing.T) {
 		issueIDOrKey string
 		commentID    int
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -286,7 +290,7 @@ func TestCommentService_Notifications(t *testing.T) {
 		"success": {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/42/notifications", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(`[{"id":1},{"id":2}]`), nil
@@ -313,7 +317,7 @@ func TestCommentService_Notifications(t *testing.T) {
 		"error-client-network": {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -321,7 +325,7 @@ func TestCommentService_Notifications(t *testing.T) {
 		"error-client-api-error": {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
@@ -329,7 +333,7 @@ func TestCommentService_Notifications(t *testing.T) {
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
-			mockGetFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -342,7 +346,9 @@ func TestCommentService_Notifications(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := issue.NewCommentService(method)
 			got, err := s.Notifications(context.Background(), tc.issueIDOrKey, tc.commentID)
@@ -376,7 +382,7 @@ func TestCommentService_Notify(t *testing.T) {
 		commentID    int
 		userIDs      []int
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -386,7 +392,7 @@ func TestCommentService_Notify(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
 			userIDs:      []int{5, 6},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1/comments/42/notifications", spath)
 				assert.Equal(t, url.Values{
 					"notifiedUserId[]": {"5", "6"},
@@ -425,7 +431,7 @@ func TestCommentService_Notify(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
 			userIDs:      []int{5},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -434,7 +440,7 @@ func TestCommentService_Notify(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
 			userIDs:      []int{5},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
@@ -443,7 +449,7 @@ func TestCommentService_Notify(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
 			userIDs:      []int{5},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -456,7 +462,9 @@ func TestCommentService_Notify(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := issue.NewCommentService(method)
 			got, err := s.Notify(context.Background(), tc.issueIDOrKey, tc.commentID, tc.userIDs)
