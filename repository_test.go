@@ -30,11 +30,7 @@ func TestRepositoryService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Repository.List(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 5, got[0].ID)
-				assert.Equal(t, "foo", got[0].Name)
-				assert.Equal(t, 6, got[1].ID)
-				assert.Equal(t, "bar", got[1].Name)
+				assert.Equal(t, fixture.Repository.List, got)
 			},
 		},
 		"List/error": {
@@ -55,9 +51,7 @@ func TestRepositoryService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Repository.One(ctx, "TEST", "foo")
 				require.NoError(t, err)
-				assert.Equal(t, 5, got.ID)
-				assert.Equal(t, "foo", got.Name)
-				assert.Equal(t, "test repo", got.Description)
+				assert.Equal(t, &fixture.Repository.Single, got)
 			},
 		},
 		"One/error": {

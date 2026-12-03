@@ -30,10 +30,6 @@ func TestProjectIssueTypeService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.IssueType.List(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 1, got[0].ID)
-				assert.Equal(t, "Bug", got[0].Name)
-				assert.Equal(t, "#e30000", got[0].Color)
 				assert.Equal(t, fixture.IssueType.List, got)
 			},
 		},
@@ -58,9 +54,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.IssueType.Create(ctx, "TEST", "Bug", "#e30000")
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
-				assert.Equal(t, "Bug", got.Name)
-				assert.Equal(t, "#e30000", got.Color)
+				assert.Equal(t, fixture.IssueType.Single, got)
 			},
 		},
 		"Create/with-options": {
@@ -76,9 +70,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 					c.Project.IssueType.Option.WithTemplateDescription("default description"),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
-				assert.Equal(t, "default summary", got.TemplateSummary)
-				assert.Equal(t, "default description", got.TemplateDescription)
+				assert.Equal(t, fixture.IssueType.Single, got)
 			},
 		},
 		"Create/error": {
@@ -103,7 +95,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 					c.Project.IssueType.Option.WithName("Bug Updated"),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.IssueType.Single, got)
 			},
 		},
 		"Update/multiple-options": {
@@ -123,7 +115,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 					c.Project.IssueType.Option.WithTemplateDescription("new description"),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.IssueType.Single, got)
 			},
 		},
 		"Update/error": {
@@ -146,7 +138,7 @@ func TestProjectIssueTypeService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.IssueType.Delete(ctx, "TEST", 1, 2)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.IssueType.Single, got)
 			},
 		},
 		"Delete/error": {
