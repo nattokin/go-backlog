@@ -24,8 +24,8 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -41,28 +41,28 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			customFieldID:          1,
-			name:                   "Item1",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			customFieldID:         1,
+			name:                  "Item1",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-customFieldID-zero": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          0,
-			name:                   "Item1",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         0,
+			name:                  "Item1",
+			wantValidationTargets: []string{"customFieldId"},
 		},
 		"error-validation-name-empty": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          1,
-			name:                   "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         1,
+			name:                  "",
+			wantValidationTargets: []string{"name"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			customFieldID:          0,
-			name:                   "",
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			customFieldID:         0,
+			name:                  "",
+			wantValidationTargets: []string{"name", "projectIDOrKey", "customFieldId"},
 		},
 
 		"error-client-network": {
@@ -96,12 +96,12 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 			s := project.NewCustomFieldService(method)
 			field, err := s.AddListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.name)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -129,8 +129,8 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -147,39 +147,39 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			customFieldID:          1,
-			itemID:                 10,
-			name:                   "Item1 Updated",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			customFieldID:         1,
+			itemID:                10,
+			name:                  "Item1 Updated",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-customFieldID-zero": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          0,
-			itemID:                 10,
-			name:                   "Item1 Updated",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         0,
+			itemID:                10,
+			name:                  "Item1 Updated",
+			wantValidationTargets: []string{"customFieldId"},
 		},
 		"error-validation-itemID-zero": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          1,
-			itemID:                 0,
-			name:                   "Item1 Updated",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         1,
+			itemID:                0,
+			name:                  "Item1 Updated",
+			wantValidationTargets: []string{"itemId"},
 		},
 		"error-validation-name-empty": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          1,
-			itemID:                 10,
-			name:                   "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         1,
+			itemID:                10,
+			name:                  "",
+			wantValidationTargets: []string{"name"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			customFieldID:          0,
-			itemID:                 0,
-			name:                   "",
-			wantValidationErrCount: 4,
+			projectIDOrKey:        "",
+			customFieldID:         0,
+			itemID:                0,
+			name:                  "",
+			wantValidationTargets: []string{"name", "projectIDOrKey", "customFieldId", "itemId"},
 		},
 
 		"error-client-network": {
@@ -215,12 +215,12 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 			s := project.NewCustomFieldService(method)
 			field, err := s.UpdateListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID, tc.name)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -247,8 +247,8 @@ func TestCustomFieldService_DeleteListItem(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -262,28 +262,28 @@ func TestCustomFieldService_DeleteListItem(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			customFieldID:          1,
-			itemID:                 10,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			customFieldID:         1,
+			itemID:                10,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-customFieldID-zero": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          0,
-			itemID:                 10,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         0,
+			itemID:                10,
+			wantValidationTargets: []string{"customFieldId"},
 		},
 		"error-validation-itemID-zero": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          1,
-			itemID:                 0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         1,
+			itemID:                0,
+			wantValidationTargets: []string{"itemId"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			customFieldID:          0,
-			itemID:                 0,
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			customFieldID:         0,
+			itemID:                0,
+			wantValidationTargets: []string{"projectIDOrKey", "customFieldId", "itemId"},
 		},
 
 		"error-client-network": {
@@ -317,12 +317,12 @@ func TestCustomFieldService_DeleteListItem(t *testing.T) {
 			s := project.NewCustomFieldService(method)
 			field, err := s.DeleteListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

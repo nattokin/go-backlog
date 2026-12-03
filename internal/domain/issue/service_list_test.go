@@ -30,7 +30,7 @@ func TestService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantIDs                []int
 	}{
@@ -193,28 +193,28 @@ func TestService_List(t *testing.T) {
 		},
 
 		"error-validation-opt-invalid-projectID": {
-			opts:                   []*option.APIParamOption{o.WithProjectIDs([]int{0})},
-			wantValidationErrCount: 1,
+			opts:                  []*option.APIParamOption{o.WithProjectIDs([]int{0})},
+			wantValidationTargets: []string{"projectId"},
 		},
 		"error-validation-opt-invalid-sort": {
-			opts:                   []*option.APIParamOption{o.WithIssueSort("")},
-			wantValidationErrCount: 1,
+			opts:                  []*option.APIParamOption{o.WithIssueSort("")},
+			wantValidationTargets: []string{"sort"},
 		},
 		"error-validation-opt-invalid-parentChild": {
-			opts:                   []*option.APIParamOption{o.WithParentChild(-1)},
-			wantValidationErrCount: 1,
+			opts:                  []*option.APIParamOption{o.WithParentChild(-1)},
+			wantValidationTargets: []string{"parentChild"},
 		},
 		"error-validation-opt-invalid-count": {
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 1,
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
 		},
 		"error-validation-opt-invalid-offset": {
-			opts:                   []*option.APIParamOption{o.WithOffset(-1)},
-			wantValidationErrCount: 1,
+			opts:                  []*option.APIParamOption{o.WithOffset(-1)},
+			wantValidationTargets: []string{"offset"},
 		},
 		"error-validation-opt-multiple": {
-			opts:                   []*option.APIParamOption{o.WithProjectIDs([]int{0}), o.WithCount(0)},
-			wantValidationErrCount: 2,
+			opts:                  []*option.APIParamOption{o.WithProjectIDs([]int{0}), o.WithCount(0)},
+			wantValidationTargets: []string{"projectId", "count"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -274,12 +274,12 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, issues)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -505,7 +505,9 @@ func TestService_All(t *testing.T) {
 		_, err := s.All(ctx, 0)
 		require.Error(t, err)
 		var ves validation.Errors
-		assert.ErrorAs(t, err, &ves)
+		if assert.ErrorAs(t, err, &ves) {
+			assert.Equal(t, []string{"count"}, mock.ValidationTargets(ves))
+		}
 	})
 
 	t.Run("error-validation-all", func(t *testing.T) {
@@ -517,7 +519,7 @@ func TestService_All(t *testing.T) {
 		require.Error(t, err)
 		var ves validation.Errors
 		require.ErrorAs(t, err, &ves)
-		assert.Len(t, ves, 2)
+		assert.Equal(t, []string{"count", "projectId"}, mock.ValidationTargets(ves))
 	})
 
 	t.Run("error-invalid-option", func(t *testing.T) {

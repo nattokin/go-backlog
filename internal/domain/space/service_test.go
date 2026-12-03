@@ -193,9 +193,9 @@ func TestService_UpdateNotification(t *testing.T) {
 
 		mockPutFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantContent            string
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantContent           string
 	}{
 		"success": {
 			content: "Backlog is a project management tool.",
@@ -210,8 +210,8 @@ func TestService_UpdateNotification(t *testing.T) {
 		},
 
 		"error-validation-content-empty": {
-			content:                "",
-			wantValidationErrCount: 1,
+			content:               "",
+			wantValidationTargets: []string{"content"},
 		},
 
 		"error-client-network": {
@@ -241,12 +241,12 @@ func TestService_UpdateNotification(t *testing.T) {
 			s := space.NewService(method)
 			got, err := s.UpdateNotification(context.Background(), tc.content)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

@@ -386,9 +386,9 @@ func TestMergeValidationErrors(t *testing.T) {
 		ves    validation.Errors
 		optErr error
 
-		wantNil                bool
-		wantValidationErrCount int
-		wantFailFastErr        error
+		wantNil               bool
+		wantValidationTargets []string
+		wantFailFastErr       error
 	}{
 		"no ves and no optErr": {
 			ves:     nil,
@@ -396,19 +396,19 @@ func TestMergeValidationErrors(t *testing.T) {
 			wantNil: true,
 		},
 		"ves only": {
-			ves:                    validation.Errors{fixedVe},
-			optErr:                 nil,
-			wantValidationErrCount: 1,
+			ves:                   validation.Errors{fixedVe},
+			optErr:                nil,
+			wantValidationTargets: []string{"fixed"},
 		},
 		"optErr ValidationErrors only": {
-			ves:                    nil,
-			optErr:                 validation.Errors{optVe},
-			wantValidationErrCount: 1,
+			ves:                   nil,
+			optErr:                validation.Errors{optVe},
+			wantValidationTargets: []string{"opt"},
 		},
 		"ves and optErr ValidationErrors are merged": {
-			ves:                    validation.Errors{fixedVe},
-			optErr:                 validation.Errors{optVe},
-			wantValidationErrCount: 2,
+			ves:                   validation.Errors{fixedVe},
+			optErr:                validation.Errors{optVe},
+			wantValidationTargets: []string{"fixed", "opt"},
 		},
 		"fail-fast optErr discards ves": {
 			ves:             validation.Errors{fixedVe},
@@ -443,7 +443,7 @@ func TestMergeValidationErrors(t *testing.T) {
 			require.Error(t, err)
 			var ves validation.Errors
 			require.True(t, errors.As(err, &ves))
-			assert.Len(t, ves, tc.wantValidationErrCount)
+			assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 		})
 	}
 }

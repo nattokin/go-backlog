@@ -27,7 +27,7 @@ func TestUserActivityService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-no-option": {
@@ -110,22 +110,22 @@ func TestUserActivityService_List(t *testing.T) {
 		},
 
 		"error-validation-userID-zero": {
-			userID:                 0,
-			wantValidationErrCount: 1,
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-userID-negative": {
-			userID:                 -1,
-			wantValidationErrCount: 1,
+			userID:                -1,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-opt-single": {
-			userID:                 1234,
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 1,
+			userID:                1234,
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
 		},
 		"error-validation-all": {
-			userID:                 0,
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 2,
+			userID:                0,
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"userID", "count"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -190,12 +190,12 @@ func TestUserActivityService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

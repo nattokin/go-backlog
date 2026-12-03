@@ -24,8 +24,8 @@ func TestService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
@@ -45,12 +45,12 @@ func TestService_One(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -80,12 +80,12 @@ func TestService_One(t *testing.T) {
 			s := project.NewService(method)
 			p, err := s.One(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, p)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -117,7 +117,7 @@ func TestService_Create(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-minimum": {
@@ -169,28 +169,28 @@ func TestService_Create(t *testing.T) {
 		},
 
 		"error-validation-key-empty": {
-			key:                    "",
-			name:                   "test",
-			wantValidationErrCount: 1,
+			key:                   "",
+			name:                  "test",
+			wantValidationTargets: []string{"key"},
 		},
 		"error-validation-name-empty": {
-			key:                    "TEST",
-			name:                   "",
-			wantValidationErrCount: 1,
+			key:                   "TEST",
+			name:                  "",
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-opt-single": {
-			key:                    "TEST",
-			name:                   "test",
-			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("")},
-			wantValidationErrCount: 1,
+			key:                   "TEST",
+			name:                  "test",
+			opts:                  []*option.APIParamOption{o.WithTextFormattingRule("")},
+			wantValidationTargets: []string{"textFormattingRule"},
 		},
 
 		"error-validation-all": {
-			key:                    "",
-			name:                   "",
-			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("")},
-			wantValidationErrCount: 3,
+			key:                   "",
+			name:                  "",
+			opts:                  []*option.APIParamOption{o.WithTextFormattingRule("")},
+			wantValidationTargets: []string{"key", "name", "textFormattingRule"},
 		},
 
 		// WithAll is not in Create's valid types → InvalidOptionKeyError (not InvalidOptionError)
@@ -257,12 +257,12 @@ func TestService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, p)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -293,7 +293,7 @@ func TestService_Update(t *testing.T) {
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-key": {
@@ -346,34 +346,34 @@ func TestService_Update(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			option:                 o.WithName("test"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			option:                o.WithName("test"),
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			option:                 o.WithName("test"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			option:                o.WithName("test"),
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-validation-fixed-option": {
-			projectIDOrKey:         "TEST",
-			option:                 o.WithTextFormattingRule(""),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			option:                o.WithTextFormattingRule(""),
+			wantValidationTargets: []string{"textFormattingRule"},
 		},
 
 		"error-validation-opt-single": {
-			projectIDOrKey:         "TEST",
-			option:                 o.WithName("test"),
-			opts:                   []*option.APIParamOption{o.WithTextFormattingRule("")},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			option:                o.WithName("test"),
+			opts:                  []*option.APIParamOption{o.WithTextFormattingRule("")},
+			wantValidationTargets: []string{"textFormattingRule"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			option:                 o.WithTextFormattingRule(""),
-			opts:                   []*option.APIParamOption{o.WithKey("")},
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			option:                o.WithTextFormattingRule(""),
+			opts:                  []*option.APIParamOption{o.WithKey("")},
+			wantValidationTargets: []string{"projectIDOrKey", "textFormattingRule", "key"},
 		},
 
 		// WithAll is not in Update's valid types → InvalidOptionKeyError (not InvalidOptionError)
@@ -440,12 +440,12 @@ func TestService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, p)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -469,8 +469,8 @@ func TestService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
@@ -490,12 +490,12 @@ func TestService_Delete(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -525,12 +525,12 @@ func TestService_Delete(t *testing.T) {
 			s := project.NewService(method)
 			p, err := s.Delete(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, p)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

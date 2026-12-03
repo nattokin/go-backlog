@@ -27,7 +27,7 @@ func TestProjectUserService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-no-options": {
@@ -60,22 +60,22 @@ func TestProjectUserService_List(t *testing.T) {
 		},
 
 		"error-validation-projectKey-empty": {
-			projectKey:             "",
-			wantValidationErrCount: 1,
+			projectKey:            "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectKey-zero": {
-			projectKey:             "0",
-			wantValidationErrCount: 1,
+			projectKey:            "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-opt": {
-			projectKey:             "TEST",
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamExcludeGroupMembers)},
-			wantValidationErrCount: 1,
+			projectKey:            "TEST",
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamExcludeGroupMembers)},
+			wantValidationTargets: []string{"test"},
 		},
 		"error-validation-all": {
-			projectKey:             "",
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamExcludeGroupMembers)},
-			wantValidationErrCount: 2,
+			projectKey:            "",
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamExcludeGroupMembers)},
+			wantValidationTargets: []string{"projectIDOrKey", "test"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -123,12 +123,12 @@ func TestProjectUserService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, users)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -158,8 +158,8 @@ func TestProjectUserService_Add(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectKey: "TEST",
@@ -174,19 +174,19 @@ func TestProjectUserService_Add(t *testing.T) {
 		},
 
 		"error-validation-projectKey-empty": {
-			projectKey:             "",
-			userID:                 1,
-			wantValidationErrCount: 1,
+			projectKey:            "",
+			userID:                1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-userID-zero": {
-			projectKey:             "TEST",
-			userID:                 0,
-			wantValidationErrCount: 1,
+			projectKey:            "TEST",
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-all": {
-			projectKey:             "",
-			userID:                 0,
-			wantValidationErrCount: 2,
+			projectKey:            "",
+			userID:                0,
+			wantValidationTargets: []string{"projectIDOrKey", "userID"},
 		},
 
 		"error-response-invalid-json": {
@@ -210,12 +210,12 @@ func TestProjectUserService_Add(t *testing.T) {
 			s := project.NewUserService(method)
 			u, err := s.Add(context.Background(), tc.projectKey, tc.userID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, u)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -244,8 +244,8 @@ func TestProjectUserService_Remove(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectKey: "TEST",
@@ -271,19 +271,19 @@ func TestProjectUserService_Remove(t *testing.T) {
 		},
 
 		"error-validation-projectKey-empty": {
-			projectKey:             "",
-			userID:                 1,
-			wantValidationErrCount: 1,
+			projectKey:            "",
+			userID:                1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-userID-zero": {
-			projectKey:             "TEST",
-			userID:                 0,
-			wantValidationErrCount: 1,
+			projectKey:            "TEST",
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-all": {
-			projectKey:             "",
-			userID:                 0,
-			wantValidationErrCount: 2,
+			projectKey:            "",
+			userID:                0,
+			wantValidationTargets: []string{"projectIDOrKey", "userID"},
 		},
 
 		"error-response-invalid-json": {
@@ -307,12 +307,12 @@ func TestProjectUserService_Remove(t *testing.T) {
 			s := project.NewUserService(method)
 			u, err := s.Remove(context.Background(), tc.projectKey, tc.userID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, u)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -341,8 +341,8 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectKey: "TEST",
@@ -357,19 +357,19 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 		},
 
 		"error-validation-projectKey-empty": {
-			projectKey:             "",
-			userID:                 1,
-			wantValidationErrCount: 1,
+			projectKey:            "",
+			userID:                1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-userID-zero": {
-			projectKey:             "TEST",
-			userID:                 0,
-			wantValidationErrCount: 1,
+			projectKey:            "TEST",
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-all": {
-			projectKey:             "",
-			userID:                 0,
-			wantValidationErrCount: 2,
+			projectKey:            "",
+			userID:                0,
+			wantValidationTargets: []string{"projectIDOrKey", "userID"},
 		},
 
 		"error-response-invalid-json": {
@@ -393,12 +393,12 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 			s := project.NewUserService(method)
 			u, err := s.AddAdmin(context.Background(), tc.projectKey, tc.userID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, u)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -426,8 +426,8 @@ func TestProjectUserService_Admins(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"error-client-network": {
 			projectKey: "TEST",
@@ -438,12 +438,12 @@ func TestProjectUserService_Admins(t *testing.T) {
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-validation-projectKey-empty": {
-			projectKey:             "",
-			wantValidationErrCount: 1,
+			projectKey:            "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectKey-zero": {
-			projectKey:             "0",
-			wantValidationErrCount: 1,
+			projectKey:            "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 	}
 
@@ -458,12 +458,12 @@ func TestProjectUserService_Admins(t *testing.T) {
 			s := project.NewUserService(method)
 			users, err := s.Admins(context.Background(), tc.projectKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, users)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -482,8 +482,8 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"error-client-network": {
 			projectKey: "TEST",
@@ -495,19 +495,19 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-validation-projectKey-empty": {
-			projectKey:             "",
-			userID:                 1,
-			wantValidationErrCount: 1,
+			projectKey:            "",
+			userID:                1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-userID-zero": {
-			projectKey:             "TEST",
-			userID:                 0,
-			wantValidationErrCount: 1,
+			projectKey:            "TEST",
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-all": {
-			projectKey:             "",
-			userID:                 0,
-			wantValidationErrCount: 2,
+			projectKey:            "",
+			userID:                0,
+			wantValidationTargets: []string{"projectIDOrKey", "userID"},
 		},
 	}
 
@@ -522,12 +522,12 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 			s := project.NewUserService(method)
 			u, err := s.RemoveAdmin(context.Background(), tc.projectKey, tc.userID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, u)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

@@ -23,9 +23,9 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantIDs                []int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantIDs               []int
 	}{
 		"success-single": {
 			wikiID:        1234,
@@ -53,24 +53,24 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 		},
 
 		"error-validation-wikiID-invalid": {
-			wikiID:                 0,
-			attachmentIDs:          []int{1, 2},
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			attachmentIDs:         []int{1, 2},
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-attachmentIDs-invalid": {
-			wikiID:                 1,
-			attachmentIDs:          []int{0, 1, 2},
-			wantValidationErrCount: 1,
+			wikiID:                1,
+			attachmentIDs:         []int{0, 1, 2},
+			wantValidationTargets: []string{"attachmentID"},
 		},
 		"error-validation-attachmentIDs-empty": {
-			wikiID:                 1,
-			attachmentIDs:          []int{},
-			wantValidationErrCount: 1,
+			wikiID:                1,
+			attachmentIDs:         []int{},
+			wantValidationTargets: []string{"attachmentIDs"},
 		},
 		"error-validation-all": {
-			wikiID:                 0,
-			attachmentIDs:          []int{},
-			wantValidationErrCount: 2,
+			wikiID:                0,
+			attachmentIDs:         []int{},
+			wantValidationTargets: []string{"wikiID", "attachmentIDs"},
 		},
 
 		"error-client-network": {
@@ -103,12 +103,12 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 
 			attachments, err := s.Attach(context.Background(), tc.wikiID, tc.attachmentIDs)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, attachments)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -138,9 +138,9 @@ func TestWikiAttachmentService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantIDs                []int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantIDs               []int
 	}{
 		"success": {
 			wikiID:  1234,
@@ -153,12 +153,12 @@ func TestWikiAttachmentService_List(t *testing.T) {
 		},
 
 		"error-validation-wikiID-zero": {
-			wikiID:                 0,
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-wikiID-negative": {
-			wikiID:                 -1,
-			wantValidationErrCount: 1,
+			wikiID:                -1,
+			wantValidationTargets: []string{"wikiID"},
 		},
 
 		"error-client-network": {
@@ -189,12 +189,12 @@ func TestWikiAttachmentService_List(t *testing.T) {
 
 			attachments, err := s.List(context.Background(), tc.wikiID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, attachments)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -225,9 +225,9 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantID                 int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantID                int
 	}{
 		"success": {
 			wikiID:       1234,
@@ -241,29 +241,29 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 		},
 
 		"error-validation-wikiID-zero": {
-			wikiID:                 0,
-			attachmentID:           8,
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			attachmentID:          8,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-wikiID-negative": {
-			wikiID:                 -1,
-			attachmentID:           8,
-			wantValidationErrCount: 1,
+			wikiID:                -1,
+			attachmentID:          8,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-attachmentID-zero": {
-			wikiID:                 1,
-			attachmentID:           0,
-			wantValidationErrCount: 1,
+			wikiID:                1,
+			attachmentID:          0,
+			wantValidationTargets: []string{"attachmentID"},
 		},
 		"error-validation-attachmentID-negative": {
-			wikiID:                 1,
-			attachmentID:           -1,
-			wantValidationErrCount: 1,
+			wikiID:                1,
+			attachmentID:          -1,
+			wantValidationTargets: []string{"attachmentID"},
 		},
 		"error-validation-all": {
-			wikiID:                 0,
-			attachmentID:           0,
-			wantValidationErrCount: 2,
+			wikiID:                0,
+			attachmentID:          0,
+			wantValidationTargets: []string{"wikiID", "attachmentID"},
 		},
 
 		"error-client-network": {
@@ -296,12 +296,12 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 
 			attachment, err := s.Delete(context.Background(), tc.wikiID, tc.attachmentID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, attachment)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -328,10 +328,10 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantFilename           string
-		wantContentType        string
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantFilename          string
+		wantContentType       string
 	}{
 		"success": {
 			wikiID:       34,
@@ -346,19 +346,19 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 		},
 
 		"error-validation-wikiID-zero": {
-			wikiID:                 0,
-			attachmentID:           20,
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			attachmentID:          20,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-attachmentID-zero": {
-			wikiID:                 34,
-			attachmentID:           0,
-			wantValidationErrCount: 1,
+			wikiID:                34,
+			attachmentID:          0,
+			wantValidationTargets: []string{"attachmentID"},
 		},
 		"error-validation-all": {
-			wikiID:                 0,
-			attachmentID:           0,
-			wantValidationErrCount: 2,
+			wikiID:                0,
+			attachmentID:          0,
+			wantValidationTargets: []string{"wikiID", "attachmentID"},
 		},
 
 		"error-client-network": {
@@ -383,12 +383,12 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 
 			got, err := s.Download(context.Background(), tc.wikiID, tc.attachmentID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

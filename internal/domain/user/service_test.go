@@ -133,10 +133,10 @@ func TestUserService_Icon(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantFilename           string
-		wantContentType        string
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantFilename          string
+		wantContentType       string
 	}{
 		"success-id-1": {
 			id: 1,
@@ -160,12 +160,12 @@ func TestUserService_Icon(t *testing.T) {
 		},
 
 		"error-validation-id-zero": {
-			id:                     0,
-			wantValidationErrCount: 1,
+			id:                    0,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-id-negative": {
-			id:                     -1,
-			wantValidationErrCount: 1,
+			id:                    -1,
+			wantValidationTargets: []string{"userID"},
 		},
 
 		"error-client-network": {
@@ -188,12 +188,12 @@ func TestUserService_Icon(t *testing.T) {
 			s := user.NewService(method)
 			got, err := s.Icon(context.Background(), tc.id)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

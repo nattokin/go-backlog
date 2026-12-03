@@ -27,7 +27,7 @@ func TestService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantIDs                []int
 	}{
@@ -74,22 +74,22 @@ func TestService_List(t *testing.T) {
 		},
 
 		"error-validation-userID-zero": {
-			userID:                 0,
-			wantValidationErrCount: 1,
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-userID-negative": {
-			userID:                 -1,
-			wantValidationErrCount: 1,
+			userID:                -1,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-opt-single": {
-			userID:                 1,
-			opts:                   []*option.APIParamOption{o.WithWatchingSort("")},
-			wantValidationErrCount: 1,
+			userID:                1,
+			opts:                  []*option.APIParamOption{o.WithWatchingSort("")},
+			wantValidationTargets: []string{"sort"},
 		},
 		"error-validation-all": {
-			userID:                 0,
-			opts:                   []*option.APIParamOption{o.WithCount(0), o.WithWatchingSort("")},
-			wantValidationErrCount: 3,
+			userID:                0,
+			opts:                  []*option.APIParamOption{o.WithCount(0), o.WithWatchingSort("")},
+			wantValidationTargets: []string{"userID", "count", "sort"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -144,12 +144,12 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -181,7 +181,7 @@ func TestService_Count(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantCount              int
 	}{
@@ -212,22 +212,22 @@ func TestService_Count(t *testing.T) {
 		},
 
 		"error-validation-userID-zero": {
-			userID:                 0,
-			wantValidationErrCount: 1,
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-userID-negative": {
-			userID:                 -1,
-			wantValidationErrCount: 1,
+			userID:                -1,
+			wantValidationTargets: []string{"userID"},
 		},
 		"error-validation-opt-single": {
-			userID:                 1,
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamAlreadyRead)},
-			wantValidationErrCount: 1,
+			userID:                1,
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamAlreadyRead)},
+			wantValidationTargets: []string{"test"},
 		},
 		"error-validation-all": {
-			userID:                 0,
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamAlreadyRead)},
-			wantValidationErrCount: 2,
+			userID:                0,
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamAlreadyRead)},
+			wantValidationTargets: []string{"userID", "test"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -282,12 +282,12 @@ func TestService_Count(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Equal(t, 0, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -311,8 +311,8 @@ func TestService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			watchingID: 1,
@@ -324,12 +324,12 @@ func TestService_One(t *testing.T) {
 		},
 
 		"error-validation-watchingID-zero": {
-			watchingID:             0,
-			wantValidationErrCount: 1,
+			watchingID:            0,
+			wantValidationTargets: []string{"watchingID"},
 		},
 		"error-validation-watchingID-negative": {
-			watchingID:             -1,
-			wantValidationErrCount: 1,
+			watchingID:            -1,
+			wantValidationTargets: []string{"watchingID"},
 		},
 
 		"error-client-network": {
@@ -359,12 +359,12 @@ func TestService_One(t *testing.T) {
 			s := watching.NewService(method)
 			got, err := s.One(context.Background(), tc.watchingID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -397,7 +397,7 @@ func TestService_Add(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-issue-key": {
@@ -422,18 +422,18 @@ func TestService_Add(t *testing.T) {
 		},
 
 		"error-validation-issueIDOrKey-empty": {
-			issueIDOrKey:           "",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-opt-single": {
-			issueIDOrKey:           "PRJ-1",
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamNote)},
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "PRJ-1",
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamNote)},
+			wantValidationTargets: []string{"test"},
 		},
 		"error-validation-all": {
-			issueIDOrKey:           "",
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamNote)},
-			wantValidationErrCount: 2,
+			issueIDOrKey:          "",
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamNote)},
+			wantValidationTargets: []string{"issueIDOrKey", "test"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -488,12 +488,12 @@ func TestService_Add(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -518,8 +518,8 @@ func TestService_Update(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			watchingID: 1,
@@ -541,12 +541,12 @@ func TestService_Update(t *testing.T) {
 		},
 
 		"error-validation-watchingID-zero": {
-			watchingID:             0,
-			wantValidationErrCount: 1,
+			watchingID:            0,
+			wantValidationTargets: []string{"watchingID"},
 		},
 		"error-validation-watchingID-negative": {
-			watchingID:             -1,
-			wantValidationErrCount: 1,
+			watchingID:            -1,
+			wantValidationTargets: []string{"watchingID"},
 		},
 
 		"error-client-network": {
@@ -576,12 +576,12 @@ func TestService_Update(t *testing.T) {
 			s := watching.NewService(method)
 			got, err := s.Update(context.Background(), tc.watchingID, tc.note)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -605,8 +605,8 @@ func TestService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			watchingID: 1,
@@ -618,12 +618,12 @@ func TestService_Delete(t *testing.T) {
 		},
 
 		"error-validation-watchingID-zero": {
-			watchingID:             0,
-			wantValidationErrCount: 1,
+			watchingID:            0,
+			wantValidationTargets: []string{"watchingID"},
 		},
 		"error-validation-watchingID-negative": {
-			watchingID:             -1,
-			wantValidationErrCount: 1,
+			watchingID:            -1,
+			wantValidationTargets: []string{"watchingID"},
 		},
 
 		"error-client-network": {
@@ -653,12 +653,12 @@ func TestService_Delete(t *testing.T) {
 			s := watching.NewService(method)
 			got, err := s.Delete(context.Background(), tc.watchingID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -682,8 +682,8 @@ func TestService_MarkAsRead(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			watchingID: 1,
@@ -695,12 +695,12 @@ func TestService_MarkAsRead(t *testing.T) {
 		},
 
 		"error-validation-watchingID-zero": {
-			watchingID:             0,
-			wantValidationErrCount: 1,
+			watchingID:            0,
+			wantValidationTargets: []string{"watchingID"},
 		},
 		"error-validation-watchingID-negative": {
-			watchingID:             -1,
-			wantValidationErrCount: 1,
+			watchingID:            -1,
+			wantValidationTargets: []string{"watchingID"},
 		},
 
 		"error-client-network": {
@@ -723,11 +723,11 @@ func TestService_MarkAsRead(t *testing.T) {
 			s := watching.NewService(method)
 			err := s.MarkAsRead(context.Background(), tc.watchingID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

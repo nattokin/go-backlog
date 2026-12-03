@@ -23,9 +23,9 @@ func TestIssueTypeService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantLen                int
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantLen               int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
@@ -47,12 +47,12 @@ func TestIssueTypeService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -82,12 +82,12 @@ func TestIssueTypeService_List(t *testing.T) {
 			s := project.NewIssueTypeService(method)
 			issueTypes, err := s.List(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, issueTypes)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -118,7 +118,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-minimum": {
@@ -150,36 +150,36 @@ func TestIssueTypeService_Create(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			name:                   "Bug",
-			color:                  "#e30000",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			name:                  "Bug",
+			color:                 "#e30000",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-validation-name-empty": {
-			projectIDOrKey:         "TEST",
-			name:                   "",
-			color:                  "#e30000",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			name:                  "",
+			color:                 "#e30000",
+			wantValidationTargets: []string{"name"},
 		},
 		"error-validation-color-empty": {
-			projectIDOrKey:         "TEST",
-			name:                   "Bug",
-			color:                  "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			name:                  "Bug",
+			color:                 "",
+			wantValidationTargets: []string{"color"},
 		},
 		"error-validation-name-and-color-empty": {
-			projectIDOrKey:         "TEST",
-			name:                   "",
-			color:                  "",
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "TEST",
+			name:                  "",
+			color:                 "",
+			wantValidationTargets: []string{"name", "color"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			name:                   "",
-			color:                  "",
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			name:                  "",
+			color:                 "",
+			wantValidationTargets: []string{"projectIDOrKey", "name", "color"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -251,12 +251,12 @@ func TestIssueTypeService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, issueType)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -289,7 +289,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success": {
@@ -308,39 +308,39 @@ func TestIssueTypeService_Update(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			issueTypeID:            1,
-			option:                 o.WithName("Bug Updated"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			issueTypeID:           1,
+			option:                o.WithName("Bug Updated"),
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-issueTypeID-zero": {
-			projectIDOrKey:         "TEST",
-			issueTypeID:            0,
-			option:                 o.WithName("Bug Updated"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			issueTypeID:           0,
+			option:                o.WithName("Bug Updated"),
+			wantValidationTargets: []string{"issueTypeId"},
 		},
 
 		"error-validation-fixed-option": {
-			projectIDOrKey:         "TEST",
-			issueTypeID:            1,
-			option:                 o.WithName(""),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			issueTypeID:           1,
+			option:                o.WithName(""),
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-opt-single": {
-			projectIDOrKey:         "TEST",
-			issueTypeID:            1,
-			option:                 o.WithName("Bug"),
-			opts:                   []*option.APIParamOption{o.WithColor("")},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			issueTypeID:           1,
+			option:                o.WithName("Bug"),
+			opts:                  []*option.APIParamOption{o.WithColor("")},
+			wantValidationTargets: []string{"color"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			issueTypeID:            0,
-			option:                 o.WithName(""),
-			opts:                   []*option.APIParamOption{o.WithColor("")},
-			wantValidationErrCount: 4,
+			projectIDOrKey:        "",
+			issueTypeID:           0,
+			option:                o.WithName(""),
+			opts:                  []*option.APIParamOption{o.WithColor("")},
+			wantValidationTargets: []string{"projectIDOrKey", "issueTypeId", "name", "color"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -410,12 +410,12 @@ func TestIssueTypeService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, issueType)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -442,8 +442,8 @@ func TestIssueTypeService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey:        "TEST",
@@ -459,28 +459,28 @@ func TestIssueTypeService_Delete(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			issueTypeID:            1,
-			substituteIssueTypeID:  2,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			issueTypeID:           1,
+			substituteIssueTypeID: 2,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-issueTypeID-zero": {
-			projectIDOrKey:         "TEST",
-			issueTypeID:            0,
-			substituteIssueTypeID:  2,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			issueTypeID:           0,
+			substituteIssueTypeID: 2,
+			wantValidationTargets: []string{"issueTypeId"},
 		},
 		"error-validation-substituteIssueTypeID-zero": {
-			projectIDOrKey:         "TEST",
-			issueTypeID:            1,
-			substituteIssueTypeID:  0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			issueTypeID:           1,
+			substituteIssueTypeID: 0,
+			wantValidationTargets: []string{"substituteIssueTypeId"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			issueTypeID:            0,
-			substituteIssueTypeID:  0,
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			issueTypeID:           0,
+			substituteIssueTypeID: 0,
+			wantValidationTargets: []string{"projectIDOrKey", "issueTypeId", "substituteIssueTypeId"},
 		},
 
 		"error-client-network": {
@@ -514,12 +514,12 @@ func TestIssueTypeService_Delete(t *testing.T) {
 			s := project.NewIssueTypeService(method)
 			issueType, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.issueTypeID, tc.substituteIssueTypeID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, issueType)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

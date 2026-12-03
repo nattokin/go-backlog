@@ -27,7 +27,7 @@ func TestService_Count(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantCount              int
 	}{
@@ -61,8 +61,8 @@ func TestService_Count(t *testing.T) {
 		},
 
 		"error-validation-opt-single": {
-			opts:                   []*option.APIParamOption{o.WithProjectIDs([]int{0})},
-			wantValidationErrCount: 1,
+			opts:                  []*option.APIParamOption{o.WithProjectIDs([]int{0})},
+			wantValidationTargets: []string{"projectId"},
 		},
 		// WithCount is not in the valid types for Count — results in InvalidOptionKeyError
 		"error-validation-opt-multiple": {
@@ -128,12 +128,12 @@ func TestService_Count(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Zero(t, count)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -157,9 +157,9 @@ func TestService_Participants(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantIDs                []int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantIDs               []int
 	}{
 		"success-by-key": {
 			issueIDOrKey: "PRJ-1",
@@ -190,12 +190,12 @@ func TestService_Participants(t *testing.T) {
 		},
 
 		"error-validation-issueIDOrKey-empty": {
-			issueIDOrKey:           "",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-issueIDOrKey-zero": {
-			issueIDOrKey:           "0",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "0",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -232,12 +232,12 @@ func TestService_Participants(t *testing.T) {
 			s := issue.NewService(method)
 			got, err := s.Participants(context.Background(), tc.issueIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

@@ -14,10 +14,11 @@ func TestOptionService_slice(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
-		option   *option.APIParamOption
-		key      string
-		wantVals []string
-		wantErr  bool
+		option        *option.APIParamOption
+		key           string
+		wantVals      []string
+		wantErrTarget string
+		wantErrMsg    string
 	}{
 		"WithActivityTypeIDs-valid": {
 			option:   o.WithActivityTypeIDs([]int{1, 2, 26}),
@@ -25,8 +26,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1", "2", "26"},
 		},
 		"WithActivityTypeIDs-invalid-0": {
-			option:  o.WithActivityTypeIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithActivityTypeIDs([]int{0}),
+			wantErrTarget: "activityTypeIds",
+			wantErrMsg:    "invalid activityTypeIds: 0 must not be less than 1",
 		},
 		"WithActivityTypeIDs-valid-above-26": {
 			option:   o.WithActivityTypeIDs([]int{27, 35, 48}),
@@ -39,8 +41,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1", "2", "26"},
 		},
 		"WithWebhookActivityTypeIDs-invalid-0": {
-			option:  o.WithWebhookActivityTypeIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithWebhookActivityTypeIDs([]int{0}),
+			wantErrTarget: "activityTypeIds",
+			wantErrMsg:    "invalid activityTypeIds: 0 must not be less than 1",
 		},
 		"WithWebhookActivityTypeIDs-valid-above-26": {
 			option:   o.WithWebhookActivityTypeIDs([]int{27, 35, 48}),
@@ -53,8 +56,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1", "2", "3"},
 		},
 		"WithApplicableIssueTypeIDs-invalid-0": {
-			option:  o.WithApplicableIssueTypeIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithApplicableIssueTypeIDs([]int{0}),
+			wantErrTarget: "applicableIssueTypes",
+			wantErrMsg:    "invalid applicableIssueTypes: 0 must not be less than 1",
 		},
 		"WithAttachmentIDs-valid": {
 			option:   o.WithAttachmentIDs([]int{10, 20}),
@@ -62,8 +66,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"10", "20"},
 		},
 		"WithAttachmentIDs-invalid-0": {
-			option:  o.WithAttachmentIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithAttachmentIDs([]int{0}),
+			wantErrTarget: "attachmentId",
+			wantErrMsg:    "invalid attachmentId: 0 must not be less than 1",
 		},
 		"WithItems-valid": {
 			option:   o.WithItems([]string{"High", "Medium", "Low"}),
@@ -71,12 +76,14 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"High", "Medium", "Low"},
 		},
 		"WithItems-invalid-empty-element": {
-			option:  o.WithItems([]string{"High", "", "Low"}),
-			wantErr: true,
+			option:        o.WithItems([]string{"High", "", "Low"}),
+			wantErrTarget: "items[]",
+			wantErrMsg:    "items[1] must not be empty",
 		},
 		"WithItems-invalid-all-empty": {
-			option:  o.WithItems([]string{""}),
-			wantErr: true,
+			option:        o.WithItems([]string{""}),
+			wantErrTarget: "items[]",
+			wantErrMsg:    "items[0] must not be empty",
 		},
 		"WithIssueExpand-valid": {
 			option:   o.WithIssueExpand([]string{"childIssueSummary"}),
@@ -89,8 +96,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"childIssueSummary", "unknown"},
 		},
 		"WithIssueExpand-invalid-empty-element": {
-			option:  o.WithIssueExpand([]string{"childIssueSummary", ""}),
-			wantErr: true,
+			option:        o.WithIssueExpand([]string{"childIssueSummary", ""}),
+			wantErrTarget: "expand[]",
+			wantErrMsg:    "invalid expand[]: must not be empty",
 		},
 		"WithProjectIDs-valid": {
 			option:   o.WithProjectIDs([]int{1, 2}),
@@ -98,8 +106,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1", "2"},
 		},
 		"WithProjectIDs-invalid-0": {
-			option:  o.WithProjectIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithProjectIDs([]int{0}),
+			wantErrTarget: "projectId",
+			wantErrMsg:    "invalid projectId: 0 must not be less than 1",
 		},
 		"WithIssueTypeIDs-valid": {
 			option:   o.WithIssueTypeIDs([]int{1}),
@@ -107,8 +116,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1"},
 		},
 		"WithIssueTypeIDs-invalid-0": {
-			option:  o.WithIssueTypeIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithIssueTypeIDs([]int{0}),
+			wantErrTarget: "issueTypeId",
+			wantErrMsg:    "invalid issueTypeId: 0 must not be less than 1",
 		},
 		"WithCategoryIDs-valid": {
 			option:   o.WithCategoryIDs([]int{1, 2}),
@@ -116,8 +126,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1", "2"},
 		},
 		"WithCategoryIDs-invalid-0": {
-			option:  o.WithCategoryIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithCategoryIDs([]int{0}),
+			wantErrTarget: "categoryId",
+			wantErrMsg:    "invalid categoryId: 0 must not be less than 1",
 		},
 		"WithVersionIDs-valid": {
 			option:   o.WithVersionIDs([]int{1}),
@@ -125,8 +136,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1"},
 		},
 		"WithVersionIDs-invalid-0": {
-			option:  o.WithVersionIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithVersionIDs([]int{0}),
+			wantErrTarget: "versionId",
+			wantErrMsg:    "invalid versionId: 0 must not be less than 1",
 		},
 		"WithMilestoneIDs-valid": {
 			option:   o.WithMilestoneIDs([]int{1}),
@@ -134,8 +146,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1"},
 		},
 		"WithMilestoneIDs-invalid-0": {
-			option:  o.WithMilestoneIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithMilestoneIDs([]int{0}),
+			wantErrTarget: "milestoneId",
+			wantErrMsg:    "invalid milestoneId: 0 must not be less than 1",
 		},
 		"WithIssueIDs-valid": {
 			option:   o.WithIssueIDs([]int{1, 2}),
@@ -143,8 +156,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1", "2"},
 		},
 		"WithIssueIDs-invalid-0": {
-			option:  o.WithIssueIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithIssueIDs([]int{0}),
+			wantErrTarget: "issueId",
+			wantErrMsg:    "invalid issueId: 0 must not be less than 1",
 		},
 		"WithNotifiedUserIDs-valid": {
 			option:   o.WithNotifiedUserIDs([]int{1}),
@@ -152,8 +166,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1"},
 		},
 		"WithNotifiedUserIDs-invalid-0": {
-			option:  o.WithNotifiedUserIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithNotifiedUserIDs([]int{0}),
+			wantErrTarget: "notifiedUserId",
+			wantErrMsg:    "invalid notifiedUserId: 0 must not be less than 1",
 		},
 		"WithStatusIDs-valid": {
 			option:   o.WithStatusIDs([]int{1, 2}),
@@ -161,8 +176,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1", "2"},
 		},
 		"WithStatusIDs-invalid-0": {
-			option:  o.WithStatusIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithStatusIDs([]int{0}),
+			wantErrTarget: "statusId",
+			wantErrMsg:    "invalid statusId: 0 must not be less than 1",
 		},
 		"WithPriorityIDs-valid": {
 			option:   o.WithPriorityIDs([]int{2}),
@@ -170,8 +186,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"2"},
 		},
 		"WithPriorityIDs-invalid-0": {
-			option:  o.WithPriorityIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithPriorityIDs([]int{0}),
+			wantErrTarget: "priorityId",
+			wantErrMsg:    "invalid priorityId: 0 must not be less than 1",
 		},
 		"WithAssigneeIDs-valid": {
 			option:   o.WithAssigneeIDs([]int{1}),
@@ -179,8 +196,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1"},
 		},
 		"WithAssigneeIDs-invalid-0": {
-			option:  o.WithAssigneeIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithAssigneeIDs([]int{0}),
+			wantErrTarget: "assigneeId",
+			wantErrMsg:    "invalid assigneeId: 0 must not be less than 1",
 		},
 		"WithCreatedUserIDs-valid": {
 			option:   o.WithCreatedUserIDs([]int{1}),
@@ -188,8 +206,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1"},
 		},
 		"WithCreatedUserIDs-invalid-0": {
-			option:  o.WithCreatedUserIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithCreatedUserIDs([]int{0}),
+			wantErrTarget: "createdUserId",
+			wantErrMsg:    "invalid createdUserId: 0 must not be less than 1",
 		},
 		"WithResolutionIDs-valid": {
 			option:   o.WithResolutionIDs([]int{1}),
@@ -202,8 +221,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"0", "1"},
 		},
 		"WithResolutionIDs-invalid-neg": {
-			option:  o.WithResolutionIDs([]int{0, -1}),
-			wantErr: true,
+			option:        o.WithResolutionIDs([]int{0, -1}),
+			wantErrTarget: "resolutionId",
+			wantErrMsg:    "invalid resolutionId: -1 must not be less than 0",
 		},
 		"WithIDs-valid": {
 			option:   o.WithIDs([]int{1, 2, 3}),
@@ -211,8 +231,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1", "2", "3"},
 		},
 		"WithIDs-invalid-0": {
-			option:  o.WithIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithIDs([]int{0}),
+			wantErrTarget: "id",
+			wantErrMsg:    "invalid id: 0 must not be less than 1",
 		},
 		"WithParentIssueIDs-valid": {
 			option:   o.WithParentIssueIDs([]int{1}),
@@ -220,8 +241,9 @@ func TestOptionService_slice(t *testing.T) {
 			wantVals: []string{"1"},
 		},
 		"WithParentIssueIDs-invalid-0": {
-			option:  o.WithParentIssueIDs([]int{0}),
-			wantErr: true,
+			option:        o.WithParentIssueIDs([]int{0}),
+			wantErrTarget: "parentIssueId",
+			wantErrMsg:    "invalid parentIssueId: 0 must not be less than 1",
 		},
 	}
 
@@ -231,8 +253,11 @@ func TestOptionService_slice(t *testing.T) {
 
 			form := url.Values{}
 			ve := tc.option.Check()
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, tc.wantErrTarget, ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			require.Nil(t, ve)

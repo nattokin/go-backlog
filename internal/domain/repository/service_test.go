@@ -29,9 +29,9 @@ func TestService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantIDs                []int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantIDs               []int
 	}{
 		"success": {
 			projectIDOrKey: testProject,
@@ -44,12 +44,12 @@ func TestService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -79,12 +79,12 @@ func TestService_List(t *testing.T) {
 			s := repository.NewService(method)
 			got, err := s.List(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -113,10 +113,10 @@ func TestService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantID                 int
-		wantName               string
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantID                int
+		wantName              string
 	}{
 		"success": {
 			projectIDOrKey:     testProject,
@@ -131,29 +131,29 @@ func TestService_One(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     testRepo,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    testRepo,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			repositoryIDOrName:     testRepo,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			repositoryIDOrName:    testRepo,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         testProject,
-			repositoryIDOrName:     "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        testProject,
+			repositoryIDOrName:    "",
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-repositoryIDOrName-zero": {
-			projectIDOrKey:         testProject,
-			repositoryIDOrName:     "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        testProject,
+			repositoryIDOrName:    "0",
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName"},
 		},
 
 		"error-client-network": {
@@ -185,12 +185,12 @@ func TestService_One(t *testing.T) {
 			s := repository.NewService(method)
 			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

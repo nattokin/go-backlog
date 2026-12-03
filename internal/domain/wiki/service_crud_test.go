@@ -23,8 +23,8 @@ func TestService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			wikiID: 112,
@@ -36,12 +36,12 @@ func TestService_One(t *testing.T) {
 		},
 
 		"error-validation-wikiID-zero": {
-			wikiID:                 0,
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-wikiID-negative": {
-			wikiID:                 -1,
-			wantValidationErrCount: 1,
+			wikiID:                -1,
+			wantValidationTargets: []string{"wikiID"},
 		},
 
 		"error-client-network": {
@@ -72,12 +72,12 @@ func TestService_One(t *testing.T) {
 			s := wiki.NewService(method)
 			w, err := s.One(context.Background(), tc.wikiID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, w)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -109,7 +109,7 @@ func TestService_Create(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-minimum": {
@@ -144,36 +144,36 @@ func TestService_Create(t *testing.T) {
 		},
 
 		"error-validation-name-empty": {
-			projectID:              1,
-			name:                   "",
-			content:                "content",
-			wantValidationErrCount: 1,
+			projectID:             1,
+			name:                  "",
+			content:               "content",
+			wantValidationTargets: []string{"name"},
 		},
 		"error-validation-content-empty": {
-			projectID:              1,
-			name:                   "Test",
-			content:                "",
-			wantValidationErrCount: 1,
+			projectID:             1,
+			name:                  "Test",
+			content:               "",
+			wantValidationTargets: []string{"content"},
 		},
 		"error-validation-fixed-options-both-empty": {
-			projectID:              1,
-			name:                   "",
-			content:                "",
-			wantValidationErrCount: 2,
+			projectID:             1,
+			name:                  "",
+			content:               "",
+			wantValidationTargets: []string{"name", "content"},
 		},
 
 		"error-validation-projectID-zero": {
-			projectID:              0,
-			name:                   "Test",
-			content:                "content",
-			wantValidationErrCount: 1,
+			projectID:             0,
+			name:                  "Test",
+			content:               "content",
+			wantValidationTargets: []string{"projectID"},
 		},
 
 		"error-validation-all": {
-			projectID:              0,
-			name:                   "",
-			content:                "",
-			wantValidationErrCount: 3,
+			projectID:             0,
+			name:                  "",
+			content:               "",
+			wantValidationTargets: []string{"projectID", "name", "content"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -253,12 +253,12 @@ func TestService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, w)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -290,7 +290,7 @@ func TestService_Update(t *testing.T) {
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-name-only": {
@@ -349,46 +349,46 @@ func TestService_Update(t *testing.T) {
 		},
 
 		"error-validation-wikiID-zero": {
-			wikiID:                 0,
-			option:                 o.WithName("x"),
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			option:                o.WithName("x"),
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-wikiID-negative": {
-			wikiID:                 -1,
-			option:                 o.WithName("x"),
-			wantValidationErrCount: 1,
+			wikiID:                -1,
+			option:                o.WithName("x"),
+			wantValidationTargets: []string{"wikiID"},
 		},
 
 		"error-validation-opt-single": {
-			wikiID:                 34,
-			option:                 o.WithMailNotify(true),
-			opts:                   []*option.APIParamOption{o.WithContent("")},
-			wantValidationErrCount: 1,
+			wikiID:                34,
+			option:                o.WithMailNotify(true),
+			opts:                  []*option.APIParamOption{o.WithContent("")},
+			wantValidationTargets: []string{"content"},
 		},
 		"error-validation-fixed-option-empty-name": {
-			wikiID:                 34,
-			option:                 o.WithName(""),
-			wantValidationErrCount: 1,
+			wikiID:                34,
+			option:                o.WithName(""),
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-opt-multiple": {
-			wikiID:                 34,
-			option:                 o.WithMailNotify(true),
-			opts:                   []*option.APIParamOption{o.WithName(""), o.WithContent("")},
-			wantValidationErrCount: 2,
+			wikiID:                34,
+			option:                o.WithMailNotify(true),
+			opts:                  []*option.APIParamOption{o.WithName(""), o.WithContent("")},
+			wantValidationTargets: []string{"name", "content"},
 		},
 
 		"error-validation-all": {
-			wikiID:                 0,
-			option:                 o.WithName(""),
-			opts:                   []*option.APIParamOption{o.WithContent("")},
-			wantValidationErrCount: 3,
+			wikiID:                0,
+			option:                o.WithName(""),
+			opts:                  []*option.APIParamOption{o.WithContent("")},
+			wantValidationTargets: []string{"wikiID", "name", "content"},
 		},
 
 		"error-validation-no-name-or-content": {
-			wikiID:                 34,
-			option:                 o.WithMailNotify(true),
-			wantValidationErrCount: 1,
+			wikiID:                34,
+			option:                o.WithMailNotify(true),
+			wantValidationTargets: []string{""},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -461,12 +461,12 @@ func TestService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, w)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -496,7 +496,7 @@ func TestService_Delete(t *testing.T) {
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-no-option": {
@@ -520,24 +520,24 @@ func TestService_Delete(t *testing.T) {
 		},
 
 		"error-validation-wikiID-zero": {
-			wikiID:                 0,
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-wikiID-negative": {
-			wikiID:                 -1,
-			wantValidationErrCount: 1,
+			wikiID:                -1,
+			wantValidationTargets: []string{"wikiID"},
 		},
 
 		"error-option-validation-with-valid-arg": {
-			wikiID:                 1,
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamMailNotify)},
-			wantValidationErrCount: 1,
+			wikiID:                1,
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamMailNotify)},
+			wantValidationTargets: []string{"test"},
 		},
 
 		"error-validation-all": {
-			wikiID:                 0,
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamMailNotify)},
-			wantValidationErrCount: 2,
+			wikiID:                0,
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamMailNotify)},
+			wantValidationTargets: []string{"wikiID", "test"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -603,12 +603,12 @@ func TestService_Delete(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, w)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

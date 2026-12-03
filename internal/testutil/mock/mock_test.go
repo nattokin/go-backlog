@@ -12,6 +12,7 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // recordingTB is a testing.TB that records Error calls instead of failing the test.
@@ -198,6 +199,37 @@ func TestErrorAssertions(t *testing.T) {
 				return
 			}
 			assert.Empty(t, tb.errors)
+		})
+	}
+}
+
+func TestValidationTargets(t *testing.T) {
+	cases := map[string]struct {
+		ves validation.Errors
+
+		want []string
+	}{
+		"nil": {
+			want: []string{},
+		},
+		"single": {
+			ves:  validation.Errors{validation.NewError("projectIDOrKey", "msg")},
+			want: []string{"projectIDOrKey"},
+		},
+		"multiple-in-order": {
+			ves: validation.Errors{
+				validation.NewError("projectIDOrKey", "msg"),
+				validation.NewError("count", "msg"),
+			},
+			want: []string{"projectIDOrKey", "count"},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, tc.want, mock.ValidationTargets(tc.ves))
 		})
 	}
 }

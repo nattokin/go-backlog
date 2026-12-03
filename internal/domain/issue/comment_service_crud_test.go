@@ -29,7 +29,7 @@ func TestCommentService_Add(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantID                 int
 	}{
@@ -73,24 +73,24 @@ func TestCommentService_Add(t *testing.T) {
 		},
 
 		"error-validation-issueIDOrKey-empty": {
-			issueIDOrKey:           "",
-			content:                "x",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "",
+			content:               "x",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-issueIDOrKey-zero": {
-			issueIDOrKey:           "0",
-			content:                "x",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "0",
+			content:               "x",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-content-empty": {
-			issueIDOrKey:           "PRJ-1",
-			content:                "",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "PRJ-1",
+			content:               "",
+			wantValidationTargets: []string{"content"},
 		},
 		"error-validation-all": {
-			issueIDOrKey:           "",
-			content:                "",
-			wantValidationErrCount: 2,
+			issueIDOrKey:          "",
+			content:               "",
+			wantValidationTargets: []string{"issueIDOrKey", "content"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -158,12 +158,12 @@ func TestCommentService_Add(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -189,9 +189,9 @@ func TestCommentService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantID                 int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantID                int
 	}{
 		"success": {
 			issueIDOrKey: "PRJ-1",
@@ -205,19 +205,19 @@ func TestCommentService_One(t *testing.T) {
 		},
 
 		"error-validation-issueIDOrKey-empty": {
-			issueIDOrKey:           "",
-			commentID:              1,
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "",
+			commentID:             1,
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-commentID-zero": {
-			issueIDOrKey:           "PRJ-1",
-			commentID:              0,
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "PRJ-1",
+			commentID:             0,
+			wantValidationTargets: []string{"commentID"},
 		},
 		"error-validation-all": {
-			issueIDOrKey:           "",
-			commentID:              0,
-			wantValidationErrCount: 2,
+			issueIDOrKey:          "",
+			commentID:             0,
+			wantValidationTargets: []string{"issueIDOrKey", "commentID"},
 		},
 
 		"error-client-network": {
@@ -257,12 +257,12 @@ func TestCommentService_One(t *testing.T) {
 			s := issue.NewCommentService(method)
 			got, err := s.One(context.Background(), tc.issueIDOrKey, tc.commentID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -288,9 +288,9 @@ func TestCommentService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantID                 int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantID                int
 	}{
 		"success": {
 			issueIDOrKey: "PRJ-1",
@@ -304,19 +304,19 @@ func TestCommentService_Delete(t *testing.T) {
 		},
 
 		"error-validation-issueIDOrKey-empty": {
-			issueIDOrKey:           "",
-			commentID:              1,
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "",
+			commentID:             1,
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-commentID-zero": {
-			issueIDOrKey:           "PRJ-1",
-			commentID:              0,
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "PRJ-1",
+			commentID:             0,
+			wantValidationTargets: []string{"commentID"},
 		},
 		"error-validation-all": {
-			issueIDOrKey:           "",
-			commentID:              0,
-			wantValidationErrCount: 2,
+			issueIDOrKey:          "",
+			commentID:             0,
+			wantValidationTargets: []string{"issueIDOrKey", "commentID"},
 		},
 
 		"error-client-network": {
@@ -356,12 +356,12 @@ func TestCommentService_Delete(t *testing.T) {
 			s := issue.NewCommentService(method)
 			got, err := s.Delete(context.Background(), tc.issueIDOrKey, tc.commentID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -388,9 +388,9 @@ func TestCommentService_Update(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantID                 int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantID                int
 	}{
 		"success": {
 			issueIDOrKey: "PRJ-1",
@@ -407,28 +407,28 @@ func TestCommentService_Update(t *testing.T) {
 		},
 
 		"error-validation-issueIDOrKey-empty": {
-			issueIDOrKey:           "",
-			commentID:              1,
-			content:                "x",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "",
+			commentID:             1,
+			content:               "x",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-commentID-zero": {
-			issueIDOrKey:           "PRJ-1",
-			commentID:              0,
-			content:                "x",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "PRJ-1",
+			commentID:             0,
+			content:               "x",
+			wantValidationTargets: []string{"commentID"},
 		},
 		"error-validation-content-empty": {
-			issueIDOrKey:           "PRJ-1",
-			commentID:              1,
-			content:                "",
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "PRJ-1",
+			commentID:             1,
+			content:               "",
+			wantValidationTargets: []string{"content"},
 		},
 		"error-validation-all": {
-			issueIDOrKey:           "",
-			commentID:              0,
-			content:                "",
-			wantValidationErrCount: 3,
+			issueIDOrKey:          "",
+			commentID:             0,
+			content:               "",
+			wantValidationTargets: []string{"issueIDOrKey", "commentID", "content"},
 		},
 
 		"error-client-network": {
@@ -471,12 +471,12 @@ func TestCommentService_Update(t *testing.T) {
 			s := issue.NewCommentService(method)
 			got, err := s.Update(context.Background(), tc.issueIDOrKey, tc.commentID, tc.content)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

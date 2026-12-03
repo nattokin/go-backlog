@@ -27,7 +27,7 @@ func TestService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-minimum": {
@@ -54,24 +54,24 @@ func TestService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-option-validation-with-valid-arg": {
-			projectIDOrKey:         "PRJ",
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamKeyword)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamKeyword)},
+			wantValidationTargets: []string{"test"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamKeyword)},
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamKeyword)},
+			wantValidationTargets: []string{"projectIDOrKey", "test"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -137,12 +137,12 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, wikis)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -169,9 +169,9 @@ func TestService_Count(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantCount              int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantCount             int
 	}{
 		"success-id": {
 			projectIDOrKey: "103",
@@ -197,12 +197,12 @@ func TestService_Count(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -233,12 +233,12 @@ func TestService_Count(t *testing.T) {
 			s := wiki.NewService(method)
 			count, err := s.Count(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Equal(t, 0, count)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -262,9 +262,9 @@ func TestService_Tags(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantCount              int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantCount             int
 	}{
 		"success-id": {
 			projectIDOrKey: "103",
@@ -290,12 +290,12 @@ func TestService_Tags(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -326,12 +326,12 @@ func TestService_Tags(t *testing.T) {
 			s := wiki.NewService(method)
 			tags, err := s.Tags(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, tags)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

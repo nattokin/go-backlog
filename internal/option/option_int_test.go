@@ -15,10 +15,11 @@ func TestOptionService_int(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
-		option    *option.APIParamOption
-		key       string
-		wantValue int
-		wantErr   bool
+		option        *option.APIParamOption
+		key           string
+		wantValue     int
+		wantErrTarget string
+		wantErrMsg    string
 	}{
 		"WithActualHours-valid-1": {
 			option:    o.WithActualHours(1),
@@ -26,8 +27,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithActualHours-invalid-0": {
-			option:  o.WithActualHours(0),
-			wantErr: true,
+			option:        o.WithActualHours(0),
+			wantErrTarget: "actualHours",
+			wantErrMsg:    "invalid actualHours: must be greater than 0",
 		},
 		"WithAssigneeID-valid-1": {
 			option:    o.WithAssigneeID(1),
@@ -35,8 +37,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithAssigneeID-invalid-0": {
-			option:  o.WithAssigneeID(0),
-			wantErr: true,
+			option:        o.WithAssigneeID(0),
+			wantErrTarget: "assigneeId",
+			wantErrMsg:    "invalid assigneeId: must not be less than 1",
 		},
 		"WithCommentID-valid-1": {
 			option:    o.WithCommentID(1),
@@ -44,8 +47,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithCommentID-invalid-0": {
-			option:  o.WithCommentID(0),
-			wantErr: true,
+			option:        o.WithCommentID(0),
+			wantErrTarget: "commentId",
+			wantErrMsg:    "invalid commentId: must not be less than 1",
 		},
 		"WithCount-valid-1": {
 			option:    o.WithCount(1),
@@ -58,12 +62,14 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 100,
 		},
 		"WithCount-invalid-0": {
-			option:  o.WithCount(0),
-			wantErr: true,
+			option:        o.WithCount(0),
+			wantErrTarget: "count",
+			wantErrMsg:    "invalid count: must be between 1 and 100",
 		},
 		"WithCount-invalid-101": {
-			option:  o.WithCount(101),
-			wantErr: true,
+			option:        o.WithCount(101),
+			wantErrTarget: "count",
+			wantErrMsg:    "invalid count: must be between 1 and 100",
 		},
 		"WithSharedFileCount-valid-1": {
 			option:    o.WithSharedFileCount(1),
@@ -76,12 +82,14 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1000,
 		},
 		"WithSharedFileCount-invalid-0": {
-			option:  o.WithSharedFileCount(0),
-			wantErr: true,
+			option:        o.WithSharedFileCount(0),
+			wantErrTarget: "count",
+			wantErrMsg:    "invalid count: must be between 1 and 1000",
 		},
 		"WithSharedFileCount-invalid-1001": {
-			option:  o.WithSharedFileCount(1001),
-			wantErr: true,
+			option:        o.WithSharedFileCount(1001),
+			wantErrTarget: "count",
+			wantErrMsg:    "invalid count: must be between 1 and 1000",
 		},
 		"WithEstimatedHours-valid-1": {
 			option:    o.WithEstimatedHours(1),
@@ -89,8 +97,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithEstimatedHours-invalid-0": {
-			option:  o.WithEstimatedHours(0),
-			wantErr: true,
+			option:        o.WithEstimatedHours(0),
+			wantErrTarget: "estimatedHours",
+			wantErrMsg:    "invalid estimatedHours: must be greater than 0",
 		},
 		"WithFieldType-valid-1": {
 			option:    o.WithFieldType(1),
@@ -103,8 +112,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 8,
 		},
 		"WithFieldType-invalid-0": {
-			option:  o.WithFieldType(0),
-			wantErr: true,
+			option:        o.WithFieldType(0),
+			wantErrTarget: "typeId",
+			wantErrMsg:    "invalid typeId: must not be less than 1",
 		},
 		"WithInitialShift-zero": {
 			option:    o.WithInitialShift(0),
@@ -142,8 +152,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 4,
 		},
 		"WithInitialValueType-invalid-0": {
-			option:  o.WithInitialValueType(0),
-			wantErr: true,
+			option:        o.WithInitialValueType(0),
+			wantErrTarget: "initialValueType",
+			wantErrMsg:    "invalid initialValueType: must not be less than 1",
 		},
 		"WithIssueID-valid-1": {
 			option:    o.WithIssueID(1),
@@ -151,8 +162,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithIssueID-invalid-0": {
-			option:  o.WithIssueID(0),
-			wantErr: true,
+			option:        o.WithIssueID(0),
+			wantErrTarget: "issueId",
+			wantErrMsg:    "invalid issueId: must not be less than 1",
 		},
 		"WithIssueTypeID-valid-1": {
 			option:    o.WithIssueTypeID(1),
@@ -160,8 +172,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithIssueTypeID-invalid-0": {
-			option:  o.WithIssueTypeID(0),
-			wantErr: true,
+			option:        o.WithIssueTypeID(0),
+			wantErrTarget: "issueTypeId",
+			wantErrMsg:    "invalid issueTypeId: must not be less than 1",
 		},
 		"WithMaxID-valid-1": {
 			option:    o.WithMaxID(1),
@@ -174,8 +187,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 9999,
 		},
 		"WithMaxID-invalid-0": {
-			option:  o.WithMaxID(0),
-			wantErr: true,
+			option:        o.WithMaxID(0),
+			wantErrTarget: "maxId",
+			wantErrMsg:    "invalid maxId: must not be less than 1",
 		},
 		"WithMinID-valid-1": {
 			option:    o.WithMinID(1),
@@ -188,8 +202,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 9999,
 		},
 		"WithMinID-invalid-0": {
-			option:  o.WithMinID(0),
-			wantErr: true,
+			option:        o.WithMinID(0),
+			wantErrTarget: "minId",
+			wantErrMsg:    "invalid minId: must not be less than 1",
 		},
 		"WithOffset-valid-0": {
 			option:    o.WithOffset(0),
@@ -202,8 +217,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 100,
 		},
 		"WithOffset-invalid-negative": {
-			option:  o.WithOffset(-1),
-			wantErr: true,
+			option:        o.WithOffset(-1),
+			wantErrTarget: "offset",
+			wantErrMsg:    "offset must not be negative",
 		},
 		"WithParentChild-valid-0": {
 			option:    o.WithParentChild(0),
@@ -231,8 +247,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 11,
 		},
 		"WithParentChild-invalid-negative": {
-			option:  o.WithParentChild(-1),
-			wantErr: true,
+			option:        o.WithParentChild(-1),
+			wantErrTarget: "parentChild",
+			wantErrMsg:    "invalid parentChild: must not be less than 0",
 		},
 		"WithParentIssueID-valid-1": {
 			option:    o.WithParentIssueID(1),
@@ -240,8 +257,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithParentIssueID-invalid-0": {
-			option:  o.WithParentIssueID(0),
-			wantErr: true,
+			option:        o.WithParentIssueID(0),
+			wantErrTarget: "parentIssueId",
+			wantErrMsg:    "invalid parentIssueId: must not be less than 1",
 		},
 		"WithPriorityID-valid-1": {
 			option:    o.WithPriorityID(1),
@@ -249,8 +267,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithPriorityID-invalid-0": {
-			option:  o.WithPriorityID(0),
-			wantErr: true,
+			option:        o.WithPriorityID(0),
+			wantErrTarget: "priorityId",
+			wantErrMsg:    "invalid priorityId: must not be less than 1",
 		},
 		"WithPullRequestCommentID-valid-1": {
 			option:    o.WithPullRequestCommentID(1),
@@ -258,8 +277,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithPullRequestCommentID-invalid-0": {
-			option:  o.WithPullRequestCommentID(0),
-			wantErr: true,
+			option:        o.WithPullRequestCommentID(0),
+			wantErrTarget: "pullRequestCommentId",
+			wantErrMsg:    "invalid pullRequestCommentId: must not be less than 1",
 		},
 		"WithPullRequestID-valid-1": {
 			option:    o.WithPullRequestID(1),
@@ -267,8 +287,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithPullRequestID-invalid-0": {
-			option:  o.WithPullRequestID(0),
-			wantErr: true,
+			option:        o.WithPullRequestID(0),
+			wantErrTarget: "pullRequestId",
+			wantErrMsg:    "invalid pullRequestId: must not be less than 1",
 		},
 		"WithResolutionID-valid-1": {
 			option:    o.WithResolutionID(1),
@@ -281,8 +302,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 0,
 		},
 		"WithResolutionID-invalid-neg": {
-			option:  o.WithResolutionID(-1),
-			wantErr: true,
+			option:        o.WithResolutionID(-1),
+			wantErrTarget: "resolutionId",
+			wantErrMsg:    "invalid resolutionId: must not be less than 0",
 		},
 		"WithSenderID-valid-1": {
 			option:    o.WithSenderID(1),
@@ -290,8 +312,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithSenderID-invalid-0": {
-			option:  o.WithSenderID(0),
-			wantErr: true,
+			option:        o.WithSenderID(0),
+			wantErrTarget: "senderId",
+			wantErrMsg:    "invalid senderId: must not be less than 1",
 		},
 		"WithStatusID-valid-1": {
 			option:    o.WithStatusID(1),
@@ -299,8 +322,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithStatusID-invalid-0": {
-			option:  o.WithStatusID(0),
-			wantErr: true,
+			option:        o.WithStatusID(0),
+			wantErrTarget: "statusId",
+			wantErrMsg:    "invalid statusId: must not be less than 1",
 		},
 		"WithWikiID-valid-1": {
 			option:    o.WithWikiID(1),
@@ -308,8 +332,9 @@ func TestOptionService_int(t *testing.T) {
 			wantValue: 1,
 		},
 		"WithWikiID-invalid-0": {
-			option:  o.WithWikiID(0),
-			wantErr: true,
+			option:        o.WithWikiID(0),
+			wantErrTarget: "wikiId",
+			wantErrMsg:    "invalid wikiId: must not be less than 1",
 		},
 	}
 
@@ -319,8 +344,11 @@ func TestOptionService_int(t *testing.T) {
 
 			form := url.Values{}
 			ve := tc.option.Check()
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, tc.wantErrTarget, ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			require.Nil(t, ve)
