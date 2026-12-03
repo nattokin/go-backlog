@@ -34,9 +34,7 @@ func TestPullRequestService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.List(ctx, "TEST", "repo")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 2, got[0].ID)
-				assert.Equal(t, 3, got[1].ID)
+				assert.Equal(t, fixture.PullRequest.List, got)
 			},
 		},
 		"List/with-options": {
@@ -55,7 +53,7 @@ func TestPullRequestService(t *testing.T) {
 					c.PullRequest.Option.WithCount(10),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.PullRequest.List, got)
 			},
 		},
 		"List/error": {
@@ -88,9 +86,7 @@ func TestPullRequestService(t *testing.T) {
 					require.NoError(t, err)
 					got = append(got, pr)
 				}
-				assert.Len(t, got, 2)
-				assert.Equal(t, 2, got[0].ID)
-				assert.Equal(t, 3, got[1].ID)
+				assert.Equal(t, fixture.PullRequest.List, got)
 			},
 		},
 		"All/break": {
@@ -112,8 +108,7 @@ func TestPullRequestService(t *testing.T) {
 					got = append(got, pr)
 					break
 				}
-				assert.Len(t, got, 1)
-				assert.Equal(t, 2, got[0].ID)
+				assert.Equal(t, fixture.PullRequest.List[:1], got)
 			},
 		},
 		"All/error": {
@@ -173,8 +168,7 @@ func TestPullRequestService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.One(ctx, "TEST", "repo", 1)
 				require.NoError(t, err)
-				assert.Equal(t, 2, got.ID)
-				assert.Equal(t, "test PR", got.Summary)
+				assert.Equal(t, &fixture.PullRequest.Single, got)
 			},
 		},
 		"One/error": {
@@ -202,8 +196,7 @@ func TestPullRequestService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Create(ctx, "TEST", "repo", "new PR", "details", "main", "feature/foo")
 				require.NoError(t, err)
-				assert.Equal(t, 2, got.ID)
-				assert.Equal(t, "test PR", got.Summary)
+				assert.Equal(t, &fixture.PullRequest.Single, got)
 			},
 		},
 		"Create/with-options": {
@@ -227,7 +220,7 @@ func TestPullRequestService(t *testing.T) {
 					c.PullRequest.Option.WithNotifiedUserIDs([]int{10, 20}),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 2, got.ID)
+				assert.Equal(t, &fixture.PullRequest.Single, got)
 			},
 		},
 		"Create/error": {
@@ -252,7 +245,7 @@ func TestPullRequestService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Update(ctx, "TEST", "repo", 1, c.PullRequest.Option.WithSummary("Updated summary"))
 				require.NoError(t, err)
-				assert.Equal(t, 2, got.ID)
+				assert.Equal(t, &fixture.PullRequest.Single, got)
 			},
 		},
 		"Update/with-options": {
@@ -272,7 +265,7 @@ func TestPullRequestService(t *testing.T) {
 					c.PullRequest.Option.WithComment("a note"),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 2, got.ID)
+				assert.Equal(t, &fixture.PullRequest.Single, got)
 			},
 		},
 		"Update/error": {
@@ -314,9 +307,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Attachment.List(ctx, "TEST", "repo", 1)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 2, got[0].ID)
-				assert.Equal(t, 5, got[1].ID)
+				assert.Equal(t, fixture.Attachment.List, got)
 			},
 		},
 		"List/error": {
@@ -342,7 +333,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.PullRequest.Attachment.Delete(ctx, "TEST", "repo", 1, 8)
 				require.NoError(t, err)
-				assert.Equal(t, 8, got.ID)
+				assert.Equal(t, fixture.Attachment.Single, got)
 			},
 		},
 		"Delete/error": {

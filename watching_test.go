@@ -59,7 +59,7 @@ func TestWatchingService(t *testing.T) {
 					o.WithIssueIDs([]int{3, 4}),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.Watching.List, got)
 			},
 		},
 		"List/invalid": {

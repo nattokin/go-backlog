@@ -34,9 +34,7 @@ func TestUserStarService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.User.Star.List(ctx, 1)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 10, got[0].ID)
-				assert.Equal(t, "admin", got[0].Presenter.UserID)
+				assert.Equal(t, fixture.Star.List, got)
 			},
 		},
 		"List/with-options": {
@@ -59,7 +57,7 @@ func TestUserStarService(t *testing.T) {
 					o.WithOrder(backlog.OrderAsc),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.Star.List, got)
 			},
 		},
 		"List/error": {

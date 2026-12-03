@@ -33,7 +33,7 @@ func TestUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.User.List(ctx)
 				require.NoError(t, err)
-				assert.Len(t, got, 4)
+				assert.Equal(t, fixture.User.List, got)
 			},
 		},
 		"List/error": {
@@ -55,7 +55,6 @@ func TestUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.User.One(ctx, 1)
 				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
 				assert.Equal(t, fixture.User.Single, got)
 			},
 		},
@@ -78,7 +77,7 @@ func TestUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.User.Me(ctx)
 				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
+				assert.Equal(t, fixture.User.Single, got)
 			},
 		},
 		"Me/error": {
@@ -150,7 +149,7 @@ func TestUserActivityService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.User.Activity.List(ctx, 1, c.User.Activity.Option.WithMinID(5))
 				require.NoError(t, err)
-				assert.Len(t, got, 1)
+				assert.Equal(t, fixture.Activity.List, got)
 			},
 		},
 		"List/error": {
