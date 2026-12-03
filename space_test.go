@@ -21,11 +21,11 @@ func TestSpaceService_Info(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc  func(req *http.Request) (*http.Response, error)
+		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
 		wantErr bool
 	}{
 		"success": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/space", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -33,7 +33,7 @@ func TestSpaceService_Info(t *testing.T) {
 			},
 		},
 		"error": {
-			doFunc:  mock.NewUnauthorizedDoFunc(),
+			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			wantErr: true,
 		},
 	}
@@ -42,7 +42,9 @@ func TestSpaceService_Info(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			got, err := c.Space.Info(ctx)
@@ -64,11 +66,11 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc  func(req *http.Request) (*http.Response, error)
+		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
 		wantErr bool
 	}{
 		"success": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/space/diskUsage", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -76,7 +78,7 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 			},
 		},
 		"error": {
-			doFunc:  mock.NewUnauthorizedDoFunc(),
+			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			wantErr: true,
 		},
 	}
@@ -85,7 +87,9 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			got, err := c.Space.DiskUsage(ctx)
@@ -107,11 +111,11 @@ func TestSpaceService_Notification(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc  func(req *http.Request) (*http.Response, error)
+		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
 		wantErr bool
 	}{
 		"success": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/space/notification", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -119,7 +123,7 @@ func TestSpaceService_Notification(t *testing.T) {
 			},
 		},
 		"error": {
-			doFunc:  mock.NewUnauthorizedDoFunc(),
+			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			wantErr: true,
 		},
 	}
@@ -128,7 +132,9 @@ func TestSpaceService_Notification(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			got, err := c.Space.Notification(ctx)
@@ -151,12 +157,12 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 
 	cases := map[string]struct {
 		content string
-		doFunc  func(req *http.Request) (*http.Response, error)
+		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
 		wantErr bool
 	}{
 		"success": {
 			content: "Backlog is a project management tool.",
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPut, req.Method)
 				assert.Equal(t, "/api/v2/space/notification", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -170,7 +176,7 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 		},
 		"error-api": {
 			content: "content",
-			doFunc:  mock.NewUnauthorizedDoFunc(),
+			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			wantErr: true,
 		},
 	}
@@ -179,7 +185,9 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			got, err := c.Space.UpdateNotification(ctx, tc.content)
@@ -203,11 +211,11 @@ func TestSpaceService_Icon(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc  func(req *http.Request) (*http.Response, error)
+		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
 		wantErr bool
 	}{
 		"success": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/space/image", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -215,7 +223,7 @@ func TestSpaceService_Icon(t *testing.T) {
 			},
 		},
 		"error": {
-			doFunc:  mock.NewUnauthorizedDoFunc(),
+			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			wantErr: true,
 		},
 	}
@@ -224,7 +232,9 @@ func TestSpaceService_Icon(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			got, err := c.Space.Icon(ctx)
@@ -250,11 +260,11 @@ func TestSpaceActivityService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/space/activities", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -269,7 +279,7 @@ func TestSpaceActivityService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Space.Activity.List(ctx)
 				require.Error(t, err)
@@ -278,7 +288,7 @@ func TestSpaceActivityService(t *testing.T) {
 			},
 		},
 		"One": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/activities/3153", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -297,7 +307,7 @@ func TestSpaceActivityService(t *testing.T) {
 			},
 		},
 		"One/error-api": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Space.Activity.One(ctx, 1)
 				require.Error(t, err)
@@ -313,7 +323,9 @@ func TestSpaceActivityService(t *testing.T) {
 
 			doFunc := mock.NewUnexpectedDoFunc(t)
 			if tc.doFunc != nil {
-				doFunc = tc.doFunc
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					return tc.doFunc(t, req)
+				}
 			}
 
 			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: doFunc}))
