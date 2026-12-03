@@ -19,12 +19,12 @@ func TestStarService_Add(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc  func(req *http.Request) (*http.Response, error)
+		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
 		call    func(t *testing.T, c *backlog.Client)
 		wantErr bool
 	}{
 		"success-issueId": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/stars", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -40,7 +40,7 @@ func TestStarService_Add(t *testing.T) {
 			},
 		},
 		"success-commentId": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, "5", req.FormValue("commentId"))
 				return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
@@ -51,7 +51,7 @@ func TestStarService_Add(t *testing.T) {
 			},
 		},
 		"success-wikiId": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, "10", req.FormValue("wikiId"))
 				return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
@@ -62,7 +62,7 @@ func TestStarService_Add(t *testing.T) {
 			},
 		},
 		"success-pullRequestId": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, "3", req.FormValue("pullRequestId"))
 				return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
@@ -73,7 +73,7 @@ func TestStarService_Add(t *testing.T) {
 			},
 		},
 		"success-pullRequestCommentId": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, "7", req.FormValue("pullRequestCommentId"))
 				return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
@@ -84,7 +84,7 @@ func TestStarService_Add(t *testing.T) {
 			},
 		},
 		"error-api": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.Star.Add(ctx, c.Star.Option.WithIssueID(1))
 				require.Error(t, err)
@@ -100,7 +100,9 @@ func TestStarService_Add(t *testing.T) {
 
 			var doer *mock.Doer
 			if tc.doFunc != nil {
-				doer = &mock.Doer{DoFunc: tc.doFunc}
+				doer = &mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+					return tc.doFunc(t, req)
+				}}
 			} else {
 				doer = &mock.Doer{DoFunc: mock.NewUnexpectedDoFunc(t)}
 			}
@@ -117,12 +119,12 @@ func TestStarService_Remove(t *testing.T) {
 
 	cases := map[string]struct {
 		starID  int
-		doFunc  func(req *http.Request) (*http.Response, error)
+		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
 		wantErr bool
 	}{
 		"success": {
 			starID: 42,
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/stars/42", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -139,7 +141,7 @@ func TestStarService_Remove(t *testing.T) {
 		},
 		"error-api": {
 			starID:  1,
-			doFunc:  mock.NewUnauthorizedDoFunc(),
+			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			wantErr: true,
 		},
 	}
@@ -150,7 +152,9 @@ func TestStarService_Remove(t *testing.T) {
 
 			var doer *mock.Doer
 			if tc.doFunc != nil {
-				doer = &mock.Doer{DoFunc: tc.doFunc}
+				doer = &mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+					return tc.doFunc(t, req)
+				}}
 			} else {
 				doer = &mock.Doer{DoFunc: mock.NewUnexpectedDoFunc(t)}
 			}

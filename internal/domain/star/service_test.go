@@ -28,12 +28,12 @@ func TestStarService_Add(t *testing.T) {
 
 	cases := map[string]struct {
 		option     *option.APIParamOption
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 		wantErr    bool
 	}{
 		"success-with-issueID": {
 			option: o.WithIssueID(1),
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
 				assert.Equal(t, url.Values{
 					"issueId": {"1"},
@@ -43,7 +43,7 @@ func TestStarService_Add(t *testing.T) {
 		},
 		"success-with-commentID": {
 			option: o.WithCommentID(5),
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
 				assert.Equal(t, url.Values{
 					"commentId": {"5"},
@@ -53,7 +53,7 @@ func TestStarService_Add(t *testing.T) {
 		},
 		"success-with-wikiID": {
 			option: o.WithWikiID(10),
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
 				assert.Equal(t, url.Values{
 					"wikiId": {"10"},
@@ -63,7 +63,7 @@ func TestStarService_Add(t *testing.T) {
 		},
 		"success-with-pullRequestID": {
 			option: o.WithPullRequestID(3),
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
 				assert.Equal(t, url.Values{
 					"pullRequestId": {"3"},
@@ -73,7 +73,7 @@ func TestStarService_Add(t *testing.T) {
 		},
 		"success-with-pullRequestCommentID": {
 			option: o.WithPullRequestCommentID(7),
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars", spath)
 				assert.Equal(t, url.Values{
 					"pullRequestCommentId": {"7"},
@@ -91,7 +91,7 @@ func TestStarService_Add(t *testing.T) {
 		},
 		"error-client-network": {
 			option: o.WithIssueID(1),
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("network error")
 			},
 			wantErr: true,
@@ -104,7 +104,9 @@ func TestStarService_Add(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 
 			s := star.NewService(method)
@@ -124,13 +126,13 @@ func TestStarService_Add(t *testing.T) {
 func TestStarService_Remove(t *testing.T) {
 	cases := map[string]struct {
 		id                    int
-		mockDeleteFn          func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn          func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 		wantErr               bool
 		wantValidationTargets []string
 	}{
 		"success-valid-id": {
 			id: 42,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "stars/42", spath)
 				assert.Empty(t, form)
 				return newNoContentResponse(), nil
@@ -142,7 +144,7 @@ func TestStarService_Remove(t *testing.T) {
 		},
 		"error-client-network": {
 			id: 1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("network error")
 			},
 			wantErr: true,
@@ -155,7 +157,9 @@ func TestStarService_Remove(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 
 			s := star.NewService(method)

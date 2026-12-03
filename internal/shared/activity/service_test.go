@@ -88,13 +88,13 @@ func TestService_Fetch(t *testing.T) {
 	query := url.Values{"count": {"10"}}
 
 	cases := map[string]struct {
-		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockGetFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantFirstID int
 		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
-			mockGetFn: func(ctx context.Context, spath string, q url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, q url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/activities", spath)
 				assert.Equal(t, query, q)
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
@@ -102,19 +102,19 @@ func TestService_Fetch(t *testing.T) {
 			wantFirstID: 3153,
 		},
 		"error-client-network": {
-			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockGetFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
-			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockGetFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
-			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockGetFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -126,7 +126,9 @@ func TestService_Fetch(t *testing.T) {
 			t.Parallel()
 
 			m := mock.NewMethod(t)
-			m.Get = tc.mockGetFn
+			m.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+				return tc.mockGetFn(t, ctx, spath, query)
+			}
 			s := activity.NewService(m)
 			got, err := s.Fetch(context.Background(), "projects/TEST/activities", query)
 
