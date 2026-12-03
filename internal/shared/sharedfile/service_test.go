@@ -3,7 +3,6 @@ package sharedfile_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -22,7 +21,7 @@ func TestService_List(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantFirstID int
-		wantErrType error
+		assertError mock.ErrorAssertion
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -34,21 +33,21 @@ func TestService_List(t *testing.T) {
 		},
 		"error-client-network": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -61,9 +60,9 @@ func TestService_List(t *testing.T) {
 			s := sharedfile.NewService(m)
 			got, err := s.List(context.Background(), "issues/TEST-1/sharedFiles")
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -81,7 +80,7 @@ func TestService_Link(t *testing.T) {
 		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantFirstID int
-		wantErrType error
+		assertError mock.ErrorAssertion
 	}{
 		"success": {
 			sharedFileIDs: []int{454403, 54},
@@ -95,23 +94,23 @@ func TestService_Link(t *testing.T) {
 		"error-client-network": {
 			sharedFileIDs: []int{1},
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			sharedFileIDs: []int{1},
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			sharedFileIDs: []int{1},
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -124,9 +123,9 @@ func TestService_Link(t *testing.T) {
 			s := sharedfile.NewService(m)
 			got, err := s.Link(context.Background(), "issues/TEST-1/sharedFiles", tc.sharedFileIDs)
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -142,7 +141,7 @@ func TestService_Unlink(t *testing.T) {
 		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		wantErrType error
+		assertError mock.ErrorAssertion
 	}{
 		"success": {
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
@@ -154,21 +153,21 @@ func TestService_Unlink(t *testing.T) {
 		},
 		"error-client-network": {
 			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -181,9 +180,9 @@ func TestService_Unlink(t *testing.T) {
 			s := sharedfile.NewService(m)
 			got, err := s.Unlink(context.Background(), "issues/TEST-1/sharedFiles/454403")
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
