@@ -2,6 +2,8 @@ package mock_test
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"testing"
@@ -21,8 +23,14 @@ type recordingTB struct {
 
 func (r *recordingTB) Helper() {}
 
+func (r *recordingTB) Name() string { return "" }
+
 func (r *recordingTB) Error(args ...any) {
 	r.errors = append(r.errors, fmt.Sprint(args...))
+}
+
+func (r *recordingTB) Errorf(format string, args ...any) {
+	r.errors = append(r.errors, fmt.Sprintf(format, args...))
 }
 
 func TestNewUnexpectedFns(t *testing.T) {
@@ -130,6 +138,65 @@ func TestNewMethod(t *testing.T) {
 			assert.Nil(t, resp)
 			assert.EqualError(t, err, "unexpected call")
 			assert.Equal(t, []string{tc.wantMsg}, tb.errors)
+		})
+	}
+}
+
+func TestErrorAssertions(t *testing.T) {
+	cases := map[string]struct {
+		assertError mock.ErrorAssertion
+		err         error
+
+		wantFail bool
+	}{
+		"ErrorAs-match": {
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+			err:         &json.SyntaxError{},
+		},
+		"ErrorAs-wrapped": {
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+			err:         fmt.Errorf("wrap: %w", &json.SyntaxError{}),
+		},
+		"ErrorAs-different-type": {
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+			err:         mock.ErrNetwork,
+			wantFail:    true,
+		},
+		"ErrorAs-nil": {
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+			wantFail:    true,
+		},
+		"ErrorIs-match": {
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+			err:         mock.ErrNetwork,
+		},
+		"ErrorIs-wrapped": {
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+			err:         fmt.Errorf("wrap: %w", mock.ErrNetwork),
+		},
+		"ErrorIs-same-message": {
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+			err:         errors.New(mock.ErrNetwork.Error()),
+			wantFail:    true,
+		},
+		"ErrorIs-nil": {
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+			wantFail:    true,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			tb := &recordingTB{}
+			tc.assertError(tb, tc.err)
+
+			if tc.wantFail {
+				assert.NotEmpty(t, tb.errors)
+				return
+			}
+			assert.Empty(t, tb.errors)
 		})
 	}
 }
