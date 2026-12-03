@@ -32,9 +32,7 @@ func TestIssueService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.List(ctx)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 1, got[0].ID)
-				assert.Equal(t, 2, got[1].ID)
+				assert.Equal(t, fixture.Issue.List, got)
 			},
 		},
 		"List/with-options": {
@@ -51,7 +49,7 @@ func TestIssueService(t *testing.T) {
 					c.Issue.Option.WithProjectIDs([]int{10, 20}),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.Issue.List, got)
 			},
 		},
 		"List/with-expand": {
@@ -64,9 +62,7 @@ func TestIssueService(t *testing.T) {
 					c.Issue.Option.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}),
 				)
 				require.NoError(t, err)
-				require.Len(t, got, 2)
-				assert.Equal(t, &backlog.ChildIssueSummary{Total: 3, Closed: 1}, got[0].ChildIssueSummary)
-				assert.Nil(t, got[1].ChildIssueSummary)
+				assert.Equal(t, fixture.Issue.List, got)
 			},
 		},
 		"List/error": {
@@ -97,9 +93,7 @@ func TestIssueService(t *testing.T) {
 					require.NoError(t, err)
 					got = append(got, iss)
 				}
-				assert.Len(t, got, 2)
-				assert.Equal(t, 1, got[0].ID)
-				assert.Equal(t, 2, got[1].ID)
+				assert.Equal(t, fixture.Issue.List, got)
 			},
 		},
 		"All/break": {
@@ -117,8 +111,7 @@ func TestIssueService(t *testing.T) {
 					got = append(got, iss)
 					break
 				}
-				assert.Len(t, got, 1)
-				assert.Equal(t, 1, got[0].ID)
+				assert.Equal(t, fixture.Issue.List[:1], got)
 			},
 		},
 		"All/error": {
@@ -176,12 +169,7 @@ func TestIssueService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.One(ctx, "PRJ-1")
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
-				assert.Equal(t, "PRJ-1", got.IssueKey)
-				assert.Equal(t, "First issue", got.Summary)
-				assert.Equal(t, fixture.Issue.Single.Resolution, got.Resolution)
-				assert.Equal(t, fixture.Issue.Single.StartDate, got.StartDate)
-				assert.Equal(t, fixture.Issue.Single.DueDate, got.DueDate)
+				assert.Equal(t, &fixture.Issue.Single, got)
 			},
 		},
 		"One/with-expand": {
@@ -221,8 +209,7 @@ func TestIssueService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Create(ctx, 10, "New issue", 2, 3)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
-				assert.Equal(t, "First issue", got.Summary)
+				assert.Equal(t, &fixture.Issue.Single, got)
 			},
 		},
 		"Create/with-options": {
@@ -244,7 +231,7 @@ func TestIssueService(t *testing.T) {
 					c.Issue.Option.WithAssigneeID(5),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, &fixture.Issue.Single, got)
 			},
 		},
 		"Create/error": {
@@ -267,7 +254,7 @@ func TestIssueService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Update(ctx, "PRJ-1", c.Issue.Option.WithSummary("Updated summary"))
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, &fixture.Issue.Single, got)
 			},
 		},
 		"Update/with-options": {
@@ -287,7 +274,7 @@ func TestIssueService(t *testing.T) {
 					c.Issue.Option.WithResolutionID(1),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, &fixture.Issue.Single, got)
 			},
 		},
 		"Update/error": {
@@ -308,8 +295,7 @@ func TestIssueService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Delete(ctx, "PRJ-1")
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
-				assert.Equal(t, "PRJ-1", got.IssueKey)
+				assert.Equal(t, &fixture.Issue.Single, got)
 			},
 		},
 		"Delete/no-content": {
@@ -341,9 +327,7 @@ func TestIssueService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Participants(ctx, "PRJ-1")
 				require.NoError(t, err)
-				assert.Len(t, got, 4)
-				assert.Equal(t, 1, got[0].ID)
-				assert.Equal(t, "admin", got[0].Name)
+				assert.Equal(t, fixture.User.List, got)
 			},
 		},
 		"Participants/error": {
