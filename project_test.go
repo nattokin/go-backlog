@@ -33,7 +33,7 @@ func TestProjectService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.List(ctx, c.Project.Option.WithArchived(true))
 				require.NoError(t, err)
-				assert.Len(t, got, 3)
+				assert.Equal(t, fixture.Project.List, got)
 			},
 		},
 		"List/error": {
@@ -54,7 +54,6 @@ func TestProjectService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.One(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Equal(t, "TEST", got.ProjectKey)
 				assert.Equal(t, fixture.Project.Single, got)
 			},
 		},
@@ -80,7 +79,7 @@ func TestProjectService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Create(ctx, "TEST", "test", c.Project.Option.WithChartEnabled(true))
 				require.NoError(t, err)
-				assert.Equal(t, "TEST", got.ProjectKey)
+				assert.Equal(t, fixture.Project.Single, got)
 			},
 		},
 		"Create/error": {
@@ -103,7 +102,7 @@ func TestProjectService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Update(ctx, "TEST", c.Project.Option.WithName("new-name"))
 				require.NoError(t, err)
-				assert.Equal(t, "TEST", got.ProjectKey)
+				assert.Equal(t, fixture.Project.Single, got)
 			},
 		},
 		"Update/error": {
@@ -124,7 +123,7 @@ func TestProjectService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Delete(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Equal(t, "TEST", got.ProjectKey)
+				assert.Equal(t, fixture.Project.Single, got)
 			},
 		},
 		"Delete/error": {
@@ -145,8 +144,7 @@ func TestProjectService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.DiskUsage(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ProjectID)
-				assert.Equal(t, 11931, got.Issue)
+				assert.Equal(t, fixture.Project.DiskUsage, got)
 			},
 		},
 		"DiskUsage/error": {
