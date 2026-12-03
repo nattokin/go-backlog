@@ -23,11 +23,11 @@ func TestSharedFileService_List(t *testing.T) {
 		expectError           bool
 		wantValidationTargets []string
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 	}{
 		"success": {
 			wikiID: 1234,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/sharedFiles", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -47,7 +47,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"error-client": {
 			wikiID:      1234,
 			expectError: true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
@@ -55,7 +55,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"error-invalid-json": {
 			wikiID:      1234,
 			expectError: true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -67,7 +67,9 @@ func TestSharedFileService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := wiki.NewSharedFileService(method)
 
@@ -111,12 +113,12 @@ func TestSharedFileService_Link(t *testing.T) {
 		expectError           bool
 		wantValidationTargets []string
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success-single": {
 			wikiID:        1234,
 			sharedFileIDs: []int{454403},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/sharedFiles", spath)
 				assert.Equal(t, url.Values{
 					"fileId[]": {"454403"},
@@ -128,7 +130,7 @@ func TestSharedFileService_Link(t *testing.T) {
 		"success-multiple": {
 			wikiID:        1,
 			sharedFileIDs: []int{454403, 454404},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"fileId[]": {"454403", "454404"},
 				}, form)
@@ -164,7 +166,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			wikiID:        1234,
 			sharedFileIDs: []int{454403},
 			expectError:   true,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
@@ -173,7 +175,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			wikiID:        1234,
 			sharedFileIDs: []int{454403},
 			expectError:   true,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -185,7 +187,9 @@ func TestSharedFileService_Link(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := wiki.NewSharedFileService(method)
 
@@ -226,12 +230,12 @@ func TestSharedFileService_Unlink(t *testing.T) {
 		expectError           bool
 		wantValidationTargets []string
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success": {
 			wikiID:       1234,
 			sharedFileID: 454403,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1234/sharedFiles/454403", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.SharedFile.SingleJSON), nil
@@ -272,7 +276,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			wikiID:       1234,
 			sharedFileID: 454403,
 			expectError:  true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 		},
@@ -281,7 +285,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			wikiID:       1234,
 			sharedFileID: 454403,
 			expectError:  true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -293,7 +297,9 @@ func TestSharedFileService_Unlink(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := wiki.NewSharedFileService(method)
 
