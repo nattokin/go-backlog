@@ -197,32 +197,6 @@ func ExampleRecentlyViewedOptionService() {
 	// IssueKey: TEST-1
 }
 
-// ExampleUserOptionService demonstrates updating a user's name and role type.
-func ExampleUserOptionService() {
-	c, err := backlog.NewClient(
-		"https://example.backlog.com",
-		"apiKey",
-	)
-	if err != nil {
-		fmt.Println("error:", err)
-		return
-	}
-
-	user, err := c.User.Update(
-		context.Background(),
-		1,
-		c.User.Option.WithName("admin"),
-		c.User.Option.WithRoleType(backlog.RoleAdministrator),
-	)
-	if err != nil {
-		fmt.Println("error:", err)
-		return
-	}
-	fmt.Printf("ID: %d, UserID: %s\n", user.ID, user.UserID)
-	// Output:
-	// ID: 1, UserID: admin
-}
-
 // ExampleUserStarOptionService demonstrates listing received stars with count and order.
 func ExampleUserStarOptionService() {
 	c, err := backlog.NewClient(
