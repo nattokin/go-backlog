@@ -21,7 +21,7 @@ func TestVersionService_List(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
 
-		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockGetFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantLen               int
 		assertError           assert.ErrorAssertionFunc
@@ -30,7 +30,7 @@ func TestVersionService_List(t *testing.T) {
 		"success": {
 			projectIDOrKey: "TEST",
 			wantLen:        2,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/versions", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Version.ListJSON), nil
@@ -49,14 +49,14 @@ func TestVersionService_List(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockGetFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockGetFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -67,7 +67,9 @@ func TestVersionService_List(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				m.Get = tc.mockGetFn
+				m.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewVersionService(m)
 			got, err := s.List(context.Background(), tc.projectIDOrKey)
@@ -104,7 +106,7 @@ func TestVersionService_Add(t *testing.T) {
 		name           string
 		opts           []*option.APIParamOption
 
-		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockPostFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
 		assertError            assert.ErrorAssertionFunc
@@ -116,7 +118,7 @@ func TestVersionService_Add(t *testing.T) {
 			name:           "v1",
 			opts:           []*option.APIParamOption{o.WithDescription("desc"), o.WithStartDate(date), o.WithReleaseDueDate(date)},
 			wantID:         fixture.Version.Single.ID,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/versions", spath)
 				assert.Equal(t, url.Values{
 					"name":           {"v1"},
@@ -182,13 +184,15 @@ func TestVersionService_Add(t *testing.T) {
 			projectIDOrKey: "TEST",
 			name:           "v1",
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockPostFn:     func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
+			mockPostFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			name:           "v1",
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockPostFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -199,7 +203,9 @@ func TestVersionService_Add(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				m.Post = tc.mockPostFn
+				m.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewVersionService(m)
 			got, err := s.Add(context.Background(), tc.projectIDOrKey, tc.name, tc.opts...)
@@ -245,7 +251,7 @@ func TestVersionService_Update(t *testing.T) {
 		option         *option.APIParamOption
 		opts           []*option.APIParamOption
 
-		mockPatchFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockPatchFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
 		assertError            assert.ErrorAssertionFunc
@@ -258,7 +264,7 @@ func TestVersionService_Update(t *testing.T) {
 			option:         o.WithName("name"),
 			opts:           []*option.APIParamOption{o.WithReleaseDueDate(date)},
 			wantID:         fixture.Version.Single.ID,
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/versions/1", spath)
 				assert.Equal(t, url.Values{
 					"name":           {"name"},
@@ -340,14 +346,16 @@ func TestVersionService_Update(t *testing.T) {
 			versionID:      1,
 			option:         o.WithName("name"),
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockPatchFn:    func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
+			mockPatchFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			versionID:      1,
 			option:         o.WithName("name"),
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockPatchFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockPatchFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -358,7 +366,9 @@ func TestVersionService_Update(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockPatchFn != nil {
-				m.Patch = tc.mockPatchFn
+				m.Patch = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPatchFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewVersionService(m)
 			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.versionID, tc.option, tc.opts...)
@@ -399,7 +409,7 @@ func TestVersionService_Delete(t *testing.T) {
 		projectIDOrKey string
 		versionID      int
 
-		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockDeleteFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                int
 		assertError           assert.ErrorAssertionFunc
@@ -409,7 +419,7 @@ func TestVersionService_Delete(t *testing.T) {
 			projectIDOrKey: "TEST",
 			versionID:      1,
 			wantID:         fixture.Version.Single.ID,
-			mockDeleteFn: func(ctx context.Context, spath string, _ url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, _ url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/versions/1", spath)
 				return mock.NewResponse(fixture.Version.SingleJSON), nil
 			},
@@ -440,13 +450,15 @@ func TestVersionService_Delete(t *testing.T) {
 			projectIDOrKey: "TEST",
 			versionID:      1,
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockDeleteFn:   func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
+			mockDeleteFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			versionID:      1,
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockDeleteFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -457,7 +469,9 @@ func TestVersionService_Delete(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				m.Delete = tc.mockDeleteFn
+				m.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewVersionService(m)
 			got, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.versionID)
