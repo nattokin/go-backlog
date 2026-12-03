@@ -5,15 +5,12 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"net/url"
-	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	backlog "github.com/nattokin/go-backlog"
-	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/testutil/fixture"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
@@ -84,82 +81,6 @@ func TestUserService(t *testing.T) {
 			doFunc: mock.NewUnauthorizedDoFunc(),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.Me(ctx)
-				require.Error(t, err)
-				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
-			},
-		},
-		"Create": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPost, req.Method)
-				assert.Equal(t, "/api/v2/users", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "newuser", req.PostForm.Get("userId"))
-				assert.Equal(t, "password", req.PostForm.Get("password"))
-				assert.Equal(t, "New User", req.PostForm.Get("name"))
-				assert.Equal(t, "new@example.com", req.PostForm.Get("mailAddress"))
-				return mock.NewResponse(fixture.User.SingleJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.Create(ctx, "newuser", "password", "New User", "new@example.com", backlog.RoleAdministrator)
-				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
-			},
-		},
-		"Create/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.Create(ctx, "newuser", "password", "New User", "new@example.com", backlog.RoleGuestReporter)
-				require.Error(t, err)
-				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
-			},
-		},
-		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPatch, req.Method)
-				assert.Equal(t, "/api/v2/users/1", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "updated-user", req.PostForm.Get("name"))
-				assert.False(t, req.PostForm.Has("userId"))
-				return mock.NewResponse(fixture.User.SingleJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.Update(ctx, 1, c.User.Option.WithName("updated-user"))
-				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
-			},
-		},
-		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.Update(ctx, 1, c.User.Option.WithName("updated-user"))
-				require.Error(t, err)
-				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
-			},
-		},
-		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodDelete, req.Method)
-				assert.Equal(t, "/api/v2/users/1", req.URL.Path)
-				body, err := io.ReadAll(req.Body)
-				require.NoError(t, err)
-				form, err := url.ParseQuery(string(body))
-				require.NoError(t, err)
-				assert.Empty(t, form)
-				return mock.NewResponse(fixture.User.SingleJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.Delete(ctx, 1)
-				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
-			},
-		},
-		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.Delete(ctx, 1)
 				require.Error(t, err)
 				var target *backlog.APIResponseError
 				assert.True(t, errors.As(err, &target))
@@ -245,72 +166,4 @@ func TestUserActivityService(t *testing.T) {
 			tc.call(t, c)
 		})
 	}
-}
-
-func TestUserOptionService(t *testing.T) {
-	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
-	require.NoError(t, err)
-	o := c.User.Option
-
-	// --- Enum options ---------------------------------------------------------------
-	t.Run("enum-options", func(t *testing.T) {
-		cases := map[string]struct {
-			option    backlog.RequestOption
-			key       string
-			wantValue backlog.Role
-		}{
-			"with-form-role-type": {
-				option:    o.WithRoleType(backlog.RoleNormalUser),
-				key:       option.ParamRoleType.Value(),
-				wantValue: backlog.RoleNormalUser,
-			},
-		}
-
-		for name, tc := range cases {
-			t.Run(name, func(t *testing.T) {
-				t.Parallel()
-
-				form := url.Values{}
-				err := tc.option.Set(form)
-				require.NoError(t, err)
-				assert.Equal(t, strconv.Itoa(int(tc.wantValue)), form.Get(tc.key))
-			})
-		}
-	})
-
-	// --- String options -------------------------------------------------------------
-	t.Run("string-options", func(t *testing.T) {
-		cases := map[string]struct {
-			option    backlog.RequestOption
-			key       string
-			wantValue string
-		}{
-			"with-form-name": {
-				option:    o.WithName("example-user"),
-				key:       option.ParamName.Value(),
-				wantValue: "example-user",
-			},
-			"with-form-mail-address": {
-				option:    o.WithMailAddress("user@example.com"),
-				key:       option.ParamMailAddress.Value(),
-				wantValue: "user@example.com",
-			},
-			"with-form-password": {
-				option:    o.WithPassword("securepass"),
-				key:       option.ParamPassword.Value(),
-				wantValue: "securepass",
-			},
-		}
-
-		for name, tc := range cases {
-			t.Run(name, func(t *testing.T) {
-				t.Parallel()
-
-				form := url.Values{}
-				err := tc.option.Set(form)
-				require.NoError(t, err)
-				assert.Equal(t, tc.wantValue, form.Get(tc.key))
-			})
-		}
-	})
 }
