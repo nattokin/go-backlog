@@ -3,7 +3,6 @@ package repository_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -11,7 +10,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/repository"
 	"github.com/nattokin/go-backlog/internal/testutil/fixture"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
@@ -206,42 +204,6 @@ func TestService_One(t *testing.T) {
 			require.NotNil(t, got)
 			assert.Equal(t, tc.wantID, got.ID)
 			assert.Equal(t, tc.wantName, got.Name)
-		})
-	}
-}
-
-func TestService_contextPropagation(t *testing.T) {
-	type ctxKey struct{}
-	sentinel := &struct{}{}
-	ctx := context.WithValue(context.Background(), ctxKey{}, sentinel)
-
-	makeMockFn := func(t *testing.T) func(context.Context, string, url.Values) (*http.Response, error) {
-		return func(got context.Context, _ string, _ url.Values) (*http.Response, error) {
-			assert.Same(t, sentinel, got.Value(ctxKey{}))
-			return nil, errors.New("stop")
-		}
-	}
-
-	cases := []struct {
-		name string
-		call func(t *testing.T, m *client.Method)
-	}{
-		{"List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := repository.NewService(m)
-			s.List(ctx, testProject) //nolint:errcheck
-		}},
-		{"One", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := repository.NewService(m)
-			s.One(ctx, testProject, testRepo) //nolint:errcheck
-		}},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-			tc.call(t, &client.Method{})
 		})
 	}
 }

@@ -1049,6 +1049,82 @@ func TestClient_method(t *testing.T) {
 	}
 }
 
+func TestClient_method_context(t *testing.T) {
+	cases := map[string]func(ctx context.Context, c *client.Client) (*http.Response, error){
+		"GET": func(ctx context.Context, c *client.Client) (*http.Response, error) {
+			return c.Method.Get(ctx, "path", nil)
+		},
+		"POST": func(ctx context.Context, c *client.Client) (*http.Response, error) {
+			return c.Method.Post(ctx, "path", nil)
+		},
+		"PATCH": func(ctx context.Context, c *client.Client) (*http.Response, error) {
+			return c.Method.Patch(ctx, "path", nil)
+		},
+		"PUT": func(ctx context.Context, c *client.Client) (*http.Response, error) {
+			return c.Method.Put(ctx, "path", nil)
+		},
+		"DELETE": func(ctx context.Context, c *client.Client) (*http.Response, error) {
+			return c.Method.Delete(ctx, "path", nil)
+		},
+		"UPLOAD": func(ctx context.Context, c *client.Client) (*http.Response, error) {
+			return c.Method.Upload(ctx, "path", "file.txt", strings.NewReader("data"))
+		},
+		"DOWNLOAD": func(ctx context.Context, c *client.Client) (*http.Response, error) {
+			return c.Method.Download(ctx, "path", nil)
+		},
+	}
+
+	for name, call := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			t.Run("value", func(t *testing.T) {
+				t.Parallel()
+
+				type ctxKey struct{}
+				sentinel := &struct{}{}
+				ctx := context.WithValue(context.Background(), ctxKey{}, sentinel)
+
+				called := false
+				doer := &mock.Doer{T: t,
+					DoFunc: func(req *http.Request) (*http.Response, error) {
+						called = true
+						assert.Same(t, sentinel, req.Context().Value(ctxKey{}))
+						return nil, errors.New("stop")
+					},
+				}
+				c, err := client.NewClient("https://example.com", "apiKey", client.WithDoer(doer))
+				require.NoError(t, err)
+
+				call(ctx, c) //nolint:errcheck
+				assert.True(t, called, "Doer was not called")
+			})
+
+			t.Run("canceled", func(t *testing.T) {
+				t.Parallel()
+
+				var serverCalled atomic.Bool
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+					serverCalled.Store(true)
+					w.WriteHeader(http.StatusOK)
+				}))
+				defer server.Close()
+
+				ctx, cancel := context.WithCancel(context.Background())
+				cancel()
+
+				c, err := client.NewClient(server.URL, "apiKey")
+				require.NoError(t, err)
+
+				resp, err := call(ctx, c)
+				assert.Nil(t, resp)
+				assert.ErrorIs(t, err, context.Canceled)
+				assert.False(t, serverCalled.Load(), "request must not be sent")
+			})
+		})
+	}
+}
+
 func TestClient_methodUpload_errors(t *testing.T) {
 	type testCase struct {
 		spath    string
