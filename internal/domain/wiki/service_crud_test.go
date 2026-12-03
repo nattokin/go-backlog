@@ -3,7 +3,6 @@ package wiki_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -24,7 +23,7 @@ func TestService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -47,16 +46,16 @@ func TestService_One(t *testing.T) {
 		"error-client-network": {
 			wikiID: 112,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			wikiID: 112,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -82,10 +81,10 @@ func TestService_One(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, w)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -108,7 +107,7 @@ func TestService_Create(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -190,14 +189,14 @@ func TestService_Create(t *testing.T) {
 			name:        "Test",
 			content:     "content",
 			opts:        []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			projectID:   0,
 			name:        "",
 			content:     "",
 			opts:        []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-option-set-failed": {
@@ -205,16 +204,16 @@ func TestService_Create(t *testing.T) {
 			name:        "Test",
 			content:     "content",
 			opts:        []*option.APIParamOption{mock.NewFailingSetOption(option.ParamMailNotify)},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
 		},
 		"error-client-network": {
 			projectID: 1,
 			name:      "Test",
 			content:   "content",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectID: 1,
@@ -223,7 +222,7 @@ func TestService_Create(t *testing.T) {
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -257,10 +256,10 @@ func TestService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, w)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -283,7 +282,7 @@ func TestService_Update(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -394,28 +393,28 @@ func TestService_Update(t *testing.T) {
 			wikiID:      34,
 			option:      o.WithName("x"),
 			opts:        []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			wikiID:      0,
 			option:      o.WithName(""),
 			opts:        []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-option-set-failed": {
 			wikiID:      34,
 			option:      o.WithName("x"),
 			opts:        []*option.APIParamOption{mock.NewFailingSetOption(option.ParamMailNotify)},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
 		},
 		"error-client-network": {
 			wikiID: 34,
 			option: o.WithName("Updated Name"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,
@@ -423,7 +422,7 @@ func TestService_Update(t *testing.T) {
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -457,10 +456,10 @@ func TestService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, w)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -481,7 +480,7 @@ func TestService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -537,32 +536,32 @@ func TestService_Delete(t *testing.T) {
 		"error-option-invalid-type-with-valid-values": {
 			wikiID:      1,
 			opts:        []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			wikiID:      0,
 			opts:        []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-option-set-failed": {
 			wikiID:      1,
 			opts:        []*option.APIParamOption{mock.NewFailingSetOption(option.ParamMailNotify)},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
 		},
 		"error-client-network": {
 			wikiID: 34,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -596,10 +595,10 @@ func TestService_Delete(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, w)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
