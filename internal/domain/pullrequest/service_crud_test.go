@@ -3,7 +3,6 @@ package pullrequest_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -26,7 +25,7 @@ func TestService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantNumber             int
 	}{
@@ -71,9 +70,9 @@ func TestService_One(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -82,7 +81,7 @@ func TestService_One(t *testing.T) {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -107,10 +106,10 @@ func TestService_One(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -135,7 +134,7 @@ func TestService_Create(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 		wantNumber             int
@@ -267,7 +266,7 @@ func TestService_Create(t *testing.T) {
 			base:               "main",
 			branch:             "feature/foo",
 			opts:               []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:        &option.InvalidOptionKeyError{},
+			assertError:        mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-client-network": {
@@ -278,9 +277,9 @@ func TestService_Create(t *testing.T) {
 			base:               "main",
 			branch:             "feature/foo",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -292,7 +291,7 @@ func TestService_Create(t *testing.T) {
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -325,10 +324,10 @@ func TestService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -351,7 +350,7 @@ func TestService_Update(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 		wantNumber             int
@@ -450,7 +449,7 @@ func TestService_Update(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
 			option:             mock.NewInvalidTypeOption(),
-			wantErrType:        &option.InvalidOptionKeyError{},
+			assertError:        mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-client-network": {
@@ -459,9 +458,9 @@ func TestService_Update(t *testing.T) {
 			prNumber:           1,
 			option:             o.WithSummary("x"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -471,7 +470,7 @@ func TestService_Update(t *testing.T) {
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -504,10 +503,10 @@ func TestService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
