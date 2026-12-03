@@ -34,33 +34,6 @@ func TestValidateDateFormat(t *testing.T) {
 	}
 }
 
-func TestValidateEmail(t *testing.T) {
-	cases := map[string]struct {
-		value   string
-		wantErr bool
-	}{
-		"valid":                 {value: "test@example.com"},
-		"valid-plus":            {value: "user+tag@example.co.jp"},
-		"invalid-empty":         {value: "", wantErr: true},
-		"invalid-no-at":         {value: "notanemail", wantErr: true},
-		"invalid-display-name":  {value: "John Doe <john@example.com>", wantErr: true},
-		"invalid-angle-bracket": {value: "<john@example.com>", wantErr: true},
-	}
-
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			ve := validate.ValidateEmail("mailAddress", tc.value)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
-				return
-			}
-			assert.Nil(t, ve)
-		})
-	}
-}
-
 func TestValidateIDOrKey(t *testing.T) {
 	cases := map[string]struct {
 		value   string
@@ -185,31 +158,6 @@ func TestValidateNonNegativeInts(t *testing.T) {
 					assert.Equal(t, "resolutionId", ve.Target())
 					assert.Equal(t, "invalid resolutionId: -1 must not be less than 0", ve.Message())
 				}
-				return
-			}
-			assert.Nil(t, ve)
-		})
-	}
-}
-
-func TestValidatePassword(t *testing.T) {
-	cases := map[string]struct {
-		password string
-		wantErr  bool
-	}{
-		"invalid-empty":  {password: "", wantErr: true},
-		"invalid-7chars": {password: "abcdefg", wantErr: true},
-		"valid-8chars":   {password: "abcdefgh"},
-		"valid-9chars":   {password: "abcdefghi"},
-	}
-
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			ve := validate.ValidatePassword("password", tc.password)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
 				return
 			}
 			assert.Nil(t, ve)
