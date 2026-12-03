@@ -24,7 +24,7 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -127,7 +127,7 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -243,7 +243,7 @@ func TestCustomFieldService_DeleteListItem(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {

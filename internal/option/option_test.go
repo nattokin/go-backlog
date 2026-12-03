@@ -246,7 +246,7 @@ func TestApplyOptions(t *testing.T) {
 	cases := map[string]struct {
 		opts        []*option.APIParamOption
 		wantErr     bool
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"nilOption": {
 			opts:        []*option.APIParamOption{nil},

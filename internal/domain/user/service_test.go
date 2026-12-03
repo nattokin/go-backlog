@@ -20,7 +20,7 @@ func TestUserService_List(t *testing.T) {
 	cases := map[string]struct {
 		mockGetFn   func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 		wantLen     int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -75,7 +75,7 @@ func TestUserService_List(t *testing.T) {
 func TestUserService_Me(t *testing.T) {
 	cases := map[string]struct {
 		mockGetFn   func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -131,7 +131,7 @@ func TestUserService_Icon(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantFilename           string
 		wantContentType        string

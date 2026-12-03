@@ -24,7 +24,7 @@ func TestStatusService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		wantLen                int
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success-key": {
@@ -112,7 +112,7 @@ func TestStatusService_Create(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -234,7 +234,7 @@ func TestStatusService_Update(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -386,7 +386,7 @@ func TestStatusService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -488,7 +488,7 @@ func TestStatusService_UpdateOrder(t *testing.T) {
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		wantLen                int
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {

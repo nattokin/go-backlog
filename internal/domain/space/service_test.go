@@ -20,7 +20,7 @@ func TestService_Info(t *testing.T) {
 	cases := map[string]struct {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError  mock.ErrorAssertion
+		assertError  assert.ErrorAssertionFunc
 		wantSpaceKey string
 		wantName     string
 	}{
@@ -76,7 +76,7 @@ func TestService_DiskUsage(t *testing.T) {
 	cases := map[string]struct {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError   mock.ErrorAssertion
+		assertError   assert.ErrorAssertionFunc
 		wantCapacity  int
 		wantIssue     int
 		wantDetailLen int
@@ -135,7 +135,7 @@ func TestService_Notification(t *testing.T) {
 	cases := map[string]struct {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 		wantContent string
 	}{
 		"success": {
@@ -190,7 +190,7 @@ func TestService_UpdateNotification(t *testing.T) {
 
 		mockPutFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantContent            string
 	}{
@@ -264,7 +264,7 @@ func TestService_Icon(t *testing.T) {
 	cases := map[string]struct {
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError     mock.ErrorAssertion
+		assertError     assert.ErrorAssertionFunc
 		wantFilename    string
 		wantContentType string
 	}{

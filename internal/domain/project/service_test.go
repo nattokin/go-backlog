@@ -27,7 +27,7 @@ func TestService_List(t *testing.T) {
 
 		wantIDs                []int
 		wantNames              []string
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -151,7 +151,7 @@ func TestService_DiskUsage(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantProjectID          int
 		wantIssue              int
@@ -233,7 +233,7 @@ func TestService_Icon(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantFilename           string
 		wantContentType        string

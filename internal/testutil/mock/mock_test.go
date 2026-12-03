@@ -144,7 +144,7 @@ func TestNewMethod(t *testing.T) {
 
 func TestErrorAssertions(t *testing.T) {
 	cases := map[string]struct {
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 		err         error
 
 		wantFail bool
@@ -190,8 +190,9 @@ func TestErrorAssertions(t *testing.T) {
 			t.Parallel()
 
 			tb := &recordingTB{}
-			tc.assertError(tb, tc.err)
+			ok := tc.assertError(tb, tc.err)
 
+			assert.Equal(t, !tc.wantFail, ok)
 			if tc.wantFail {
 				assert.NotEmpty(t, tb.errors)
 				return

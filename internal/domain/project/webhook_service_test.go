@@ -23,7 +23,7 @@ func TestWebhookService_List(t *testing.T) {
 
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -105,7 +105,7 @@ func TestWebhookService_Add(t *testing.T) {
 		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -321,7 +321,7 @@ func TestWebhookService_One(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -419,7 +419,7 @@ func TestWebhookService_Update(t *testing.T) {
 		mockPatchFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -619,7 +619,7 @@ func TestWebhookService_Delete(t *testing.T) {
 		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {

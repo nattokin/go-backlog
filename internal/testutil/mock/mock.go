@@ -120,24 +120,26 @@ func NewInvalidTypeOption() *option.APIParamOption {
 // Return it from a mock and check it with ErrorIs(ErrNetwork).
 var ErrNetwork = errors.New("network error")
 
-// ErrorAssertion checks the error returned in a table-driven test case.
-type ErrorAssertion func(t testing.TB, err error)
-
-// ErrorAs returns an ErrorAssertion that checks that err has an error of type
-// T in its chain.
-func ErrorAs[T error]() ErrorAssertion {
-	return func(t testing.TB, err error) {
-		t.Helper()
+// ErrorAs returns an assert.ErrorAssertionFunc that checks that err has an
+// error of type T in its chain.
+func ErrorAs[T error]() assert.ErrorAssertionFunc {
+	return func(t assert.TestingT, err error, msgAndArgs ...any) bool {
+		if h, ok := t.(interface{ Helper() }); ok {
+			h.Helper()
+		}
 		var target T
-		assert.ErrorAs(t, err, &target)
+		return assert.ErrorAs(t, err, &target, msgAndArgs...)
 	}
 }
 
-// ErrorIs returns an ErrorAssertion that checks that err has target in its chain.
-func ErrorIs(target error) ErrorAssertion {
-	return func(t testing.TB, err error) {
-		t.Helper()
-		assert.ErrorIs(t, err, target)
+// ErrorIs returns an assert.ErrorAssertionFunc that checks that err has target
+// in its chain.
+func ErrorIs(target error) assert.ErrorAssertionFunc {
+	return func(t assert.TestingT, err error, msgAndArgs ...any) bool {
+		if h, ok := t.(interface{ Helper() }); ok {
+			h.Helper()
+		}
+		return assert.ErrorIs(t, err, target, msgAndArgs...)
 	}
 }
 

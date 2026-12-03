@@ -21,7 +21,7 @@ func TestService_List(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantFirstID int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -80,7 +80,7 @@ func TestService_Link(t *testing.T) {
 		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantFirstID int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			sharedFileIDs: []int{454403, 54},
@@ -141,7 +141,7 @@ func TestService_Unlink(t *testing.T) {
 		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {

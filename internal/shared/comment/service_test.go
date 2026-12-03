@@ -25,7 +25,7 @@ func TestService_ApplyListOptions(t *testing.T) {
 		opts []*option.APIParamOption
 
 		wantQuery              url.Values
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success-no-options": {
@@ -89,7 +89,7 @@ func TestService_FetchList(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantFirstID int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, q url.Values) (*http.Response, error) {
@@ -150,7 +150,7 @@ func TestService_ApplyAddOptions(t *testing.T) {
 		opts    []*option.APIParamOption
 
 		wantForm               url.Values
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success-content-only": {
@@ -215,7 +215,7 @@ func TestService_FetchAdd(t *testing.T) {
 		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockPostFn: func(ctx context.Context, spath string, f url.Values) (*http.Response, error) {
@@ -271,7 +271,7 @@ func TestService_Count(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantCount   int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -327,7 +327,7 @@ func TestService_One(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -429,7 +429,7 @@ func TestService_FetchUpdate(t *testing.T) {
 		mockPatchFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockPatchFn: func(ctx context.Context, spath string, f url.Values) (*http.Response, error) {

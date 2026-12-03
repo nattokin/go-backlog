@@ -25,7 +25,7 @@ func TestService_ApplyOptions(t *testing.T) {
 		opts []*option.APIParamOption
 
 		wantQuery              url.Values
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success-no-options": {
@@ -91,7 +91,7 @@ func TestService_Fetch(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantFirstID int
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, q url.Values) (*http.Response, error) {

@@ -20,7 +20,7 @@ func TestService_List(t *testing.T) {
 	cases := map[string]struct {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 		want        []*model.Priority
 	}{
 		"success": {

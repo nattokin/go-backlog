@@ -32,7 +32,7 @@ func TestService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 		wantLen                int
@@ -180,7 +180,7 @@ func TestService_Count(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            mock.ErrorAssertion
+		assertError            assert.ErrorAssertionFunc
 		wantInvalidOptionError bool
 		wantCount              int
 	}{
@@ -265,7 +265,7 @@ func TestService_ResetUnreadCount(t *testing.T) {
 	cases := map[string]struct {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError mock.ErrorAssertion
+		assertError assert.ErrorAssertionFunc
 		wantCount   int
 	}{
 		"success": {
