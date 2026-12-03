@@ -284,25 +284,6 @@ func TestOptionService_int(t *testing.T) {
 			option:  o.WithResolutionID(-1),
 			wantErr: true,
 		},
-		"WithRoleType-valid-1": {
-			option:    o.WithRoleType(1),
-			key:       option.ParamRoleType.Value(),
-			wantValue: 1,
-		},
-		"WithRoleType-valid-6": {
-			option:    o.WithRoleType(6),
-			key:       option.ParamRoleType.Value(),
-			wantValue: 6,
-		},
-		"WithRoleType-invalid-0": {
-			option:  o.WithRoleType(0),
-			wantErr: true,
-		},
-		"WithRoleType-valid-7": {
-			option:    o.WithRoleType(7),
-			key:       option.ParamRoleType.Value(),
-			wantValue: 7,
-		},
 		"WithSenderID-valid-1": {
 			option:    o.WithSenderID(1),
 			key:       option.ParamSenderID.Value(),

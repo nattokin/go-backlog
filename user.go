@@ -33,9 +33,6 @@ type UserService struct {
 	Activity *UserActivityService
 	// Star provides access to user star-related API endpoints.
 	Star *UserStarService
-
-	// Option provides the options accepted by [UserService] methods.
-	Option *UserOptionService
 }
 
 // List returns all users in your space.
@@ -59,49 +56,6 @@ func (s *UserService) One(ctx context.Context, userID int) (*User, error) {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-own-user
 func (s *UserService) Me(ctx context.Context) (*User, error) {
 	v, err := s.base.Me(ctx)
-	return userFromModel(v), convertError(err)
-}
-
-// Create creates a user in your space.
-//
-// roleType specifies the role of the user. Use the [Role] constants; other positive
-// values are sent to the API as is.
-//
-// This endpoint is not listed in the Backlog API documentation, although
-// the official Backlog client libraries (backlog-js and backlog4j) still
-// implement it. Whether it is still available is unverified and may depend
-// on the space.
-func (s *UserService) Create(ctx context.Context, userID, password, name, mailAddress string, roleType Role) (*User, error) {
-	v, err := s.base.Create(ctx, userID, password, name, mailAddress, int(roleType))
-	return userFromModel(v), convertError(err)
-}
-
-// Update updates a user in your space.
-//
-// At least one option is required. This method supports options returned by
-// methods in [UserOptionService], such as:
-//   - [UserOptionService.WithMailAddress]
-//   - [UserOptionService.WithName]
-//   - [UserOptionService.WithPassword]
-//   - [UserOptionService.WithRoleType]
-//
-// This endpoint is not listed in the Backlog API documentation, although
-// the official Backlog JavaScript client library (backlog-js) still
-// implements it. Whether it is still available is unverified and may depend
-// on the space.
-func (s *UserService) Update(ctx context.Context, userID int, option RequestOption, opts ...RequestOption) (*User, error) {
-	v, err := s.base.Update(ctx, userID, toInnerOption(option), toInnerOptions(opts)...)
-	return userFromModel(v), convertError(err)
-}
-
-// Delete deletes a user from your space.
-//
-// This endpoint is not listed in the Backlog API documentation, although
-// the official Backlog client libraries (backlog-js and backlog4j) still
-// implement it. Whether it is still available is unverified and may depend
-// on the space.
-func (s *UserService) Delete(ctx context.Context, userID int) (*User, error) {
-	v, err := s.base.Delete(ctx, userID)
 	return userFromModel(v), convertError(err)
 }
 
@@ -144,37 +98,6 @@ func (s *UserActivityService) List(ctx context.Context, userID int, opts ...Requ
 }
 
 // ──────────────────────────────────────────────────────────────
-//  UserOptionService
-// ──────────────────────────────────────────────────────────────
-
-// UserOptionService provides a domain-specific set of option builders
-// for operations within the UserService.
-type UserOptionService struct {
-	base *option.OptionService
-}
-
-// WithMailAddress sets the mail address of a user.
-func (s *UserOptionService) WithMailAddress(mail string) RequestOption {
-	return &requestOption{opt: s.base.WithMailAddress(mail)}
-}
-
-// WithName sets the name of a user.
-func (s *UserOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: s.base.WithName(name)}
-}
-
-// WithPassword sets the password of a user.
-func (s *UserOptionService) WithPassword(password string) RequestOption {
-	return &requestOption{opt: s.base.WithPassword(password)}
-}
-
-// WithRoleType sets the role type of a user.
-// Use the [Role] constants; other positive values are sent to the API as is.
-func (s *UserOptionService) WithRoleType(role Role) RequestOption {
-	return &requestOption{opt: s.base.WithRoleType(int(role))}
-}
-
-// ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
@@ -184,8 +107,6 @@ func newUserService(method *client.Method, option *option.OptionService) *UserSe
 
 		Activity: newUserActivityService(method, option),
 		Star:     newUserStarService(method, option),
-
-		Option: newUserOptionService(option),
 	}
 }
 
@@ -193,12 +114,6 @@ func newUserActivityService(method *client.Method, option *option.OptionService)
 	return &UserActivityService{
 		base:   user.NewActivityService(method),
 		Option: newActivityOptionService(option),
-	}
-}
-
-func newUserOptionService(option *option.OptionService) *UserOptionService {
-	return &UserOptionService{
-		base: option,
 	}
 }
 

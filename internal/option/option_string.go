@@ -74,18 +74,6 @@ func (s *OptionService) WithIssueSort(sort string) *APIParamOption {
 	return nonEmptyStringOption(ParamSort, sort)
 }
 
-// WithMailAddress sets `mailAddress`.
-// The value must be a single, well-formed email address.
-func (s *OptionService) WithMailAddress(mailAddress string) *APIParamOption {
-	return &APIParamOption{
-		Type: ParamMailAddress,
-		CheckFunc: func() *validation.Error {
-			return validate.ValidateEmail(ParamMailAddress.Value(), mailAddress)
-		},
-		SetFunc: setStringFunc(ParamMailAddress, mailAddress),
-	}
-}
-
 // WithName sets `name`.
 // The value must not be empty or whitespace-only.
 func (s *OptionService) WithName(name string) *APIParamOption {
@@ -105,18 +93,6 @@ func (s *OptionService) WithNote(note string) *APIParamOption {
 // so that values added to the API later can be used.
 func (s *OptionService) WithOrder(order string) *APIParamOption {
 	return nonEmptyStringOption(ParamOrder, order)
-}
-
-// WithPassword sets `password`.
-// The value must be at least 8 characters long.
-func (s *OptionService) WithPassword(password string) *APIParamOption {
-	return &APIParamOption{
-		Type: ParamPassword,
-		CheckFunc: func() *validation.Error {
-			return validate.ValidatePassword(ParamPassword.Value(), password)
-		},
-		SetFunc: setStringFunc(ParamPassword, password),
-	}
 }
 
 // WithSummary sets `summary`.

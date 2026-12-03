@@ -11,7 +11,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/user"
-	"github.com/nattokin/go-backlog/internal/option"
 )
 
 func Test_contextPropagation(t *testing.T) {
@@ -25,8 +24,6 @@ func Test_contextPropagation(t *testing.T) {
 			return nil, errors.New("stop")
 		}
 	}
-
-	o := &option.OptionService{}
 
 	cases := []struct {
 		name string
@@ -46,21 +43,6 @@ func Test_contextPropagation(t *testing.T) {
 			m.Get = makeMockFn(t)
 			s := user.NewService(m)
 			s.Me(ctx) //nolint:errcheck
-		}},
-		{"Service.Create", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := user.NewService(m)
-			s.Create(ctx, "u", "p", "n", "m@m.com", 1) //nolint:errcheck
-		}},
-		{"Service.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := user.NewService(m)
-			s.Update(ctx, 1, o.WithName("n")) //nolint:errcheck
-		}},
-		{"Service.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := user.NewService(m)
-			s.Delete(ctx, 1) //nolint:errcheck
 		}},
 		{"Service.Icon", func(t *testing.T, m *client.Method) {
 			m.Download = makeMockFn(t)

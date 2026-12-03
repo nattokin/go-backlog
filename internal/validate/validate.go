@@ -3,7 +3,6 @@ package validate
 
 import (
 	"fmt"
-	"net/mail"
 	"regexp"
 	"strings"
 	"unicode"
@@ -17,15 +16,6 @@ var datePattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 func ValidateDateFormat(field, date string) *validation.Error {
 	if !datePattern.MatchString(date) {
 		return validation.NewError(field, fmt.Sprintf("invalid %s: must be formatted as yyyy-MM-dd, got %q", field, date))
-	}
-	return nil
-}
-
-// ValidateEmail validates that value is a single, well-formed email address.
-func ValidateEmail(field, value string) *validation.Error {
-	addr, err := mail.ParseAddress(value)
-	if err != nil || addr.Address != value {
-		return validation.NewError(field, fmt.Sprintf("invalid %s: not a valid email address", field))
 	}
 	return nil
 }
@@ -72,14 +62,6 @@ func ValidateNonNegativeInts(field string, values []int) *validation.Error {
 		if v < 0 {
 			return validation.NewError(field, fmt.Sprintf("invalid %s: %d must not be less than 0", field, v))
 		}
-	}
-	return nil
-}
-
-// ValidatePassword validates that password is at least 8 characters long.
-func ValidatePassword(field, password string) *validation.Error {
-	if len(password) < 8 {
-		return validation.NewError(field, fmt.Sprintf("invalid %s: must be at least 8 characters long", field))
 	}
 	return nil
 }

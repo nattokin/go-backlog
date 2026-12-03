@@ -139,36 +139,6 @@ func TestOptionService_string(t *testing.T) {
 			key:       option.ParamKeyword.Value(),
 			wantValue: "backlog",
 		},
-		"WithMailAddress-empty": {
-			option:  o.WithMailAddress(""),
-			key:     option.ParamMailAddress.Value(),
-			wantErr: true,
-		},
-		"WithMailAddress-valid": {
-			option:    o.WithMailAddress("test@example.com"),
-			key:       option.ParamMailAddress.Value(),
-			wantValue: "test@example.com",
-		},
-		"WithMailAddress-valid-plus": {
-			option:    o.WithMailAddress("user+tag@example.co.jp"),
-			key:       option.ParamMailAddress.Value(),
-			wantValue: "user+tag@example.co.jp",
-		},
-		"WithMailAddress-invalid-no-at": {
-			option:  o.WithMailAddress("notanemail"),
-			key:     option.ParamMailAddress.Value(),
-			wantErr: true,
-		},
-		"WithMailAddress-invalid-display-name": {
-			option:  o.WithMailAddress("John Doe <john@example.com>"),
-			key:     option.ParamMailAddress.Value(),
-			wantErr: true,
-		},
-		"WithMailAddress-invalid-angle-bracket": {
-			option:  o.WithMailAddress("<john@example.com>"),
-			key:     option.ParamMailAddress.Value(),
-			wantErr: true,
-		},
 		"WithName-empty": {
 			option:  o.WithName(""),
 			key:     option.ParamName.Value(),
@@ -258,26 +228,6 @@ func TestOptionService_string(t *testing.T) {
 			option:    o.WithOrder("unknown"),
 			key:       option.ParamOrder.Value(),
 			wantValue: "unknown",
-		},
-		"WithPassword-invalid-empty": {
-			option:  o.WithPassword(""),
-			key:     option.ParamPassword.Value(),
-			wantErr: true,
-		},
-		"WithPassword-valid-7chars": {
-			option:  o.WithPassword("abcdefg"),
-			key:     option.ParamPassword.Value(),
-			wantErr: true,
-		},
-		"WithPassword-valid-8chars": {
-			option:    o.WithPassword("abcdefgh"),
-			key:       option.ParamPassword.Value(),
-			wantValue: "abcdefgh",
-		},
-		"WithPassword-valid-9chars": {
-			option:    o.WithPassword("abcdefghi"),
-			key:       option.ParamPassword.Value(),
-			wantValue: "abcdefghi",
 		},
 		"WithTextFormattingRule-invalid-empty": {
 			option:  o.WithTextFormattingRule(""),
