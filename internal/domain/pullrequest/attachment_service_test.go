@@ -2,7 +2,6 @@ package pullrequest_test
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -61,7 +60,7 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 			prNumber:           10,
 			expectError:        true,
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
 		},
 		"error-invalid-json": {
@@ -161,7 +160,7 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 			attachmentID:       8,
 			expectError:        true,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
 		},
 		"error-invalid-json": {
@@ -210,7 +209,7 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantFilename           string
 		wantContentType        string
@@ -270,9 +269,9 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 			prNumber:           5,
 			attachmentID:       30,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 	}
 
@@ -297,10 +296,10 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
