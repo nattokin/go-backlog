@@ -32,7 +32,7 @@ func TestProjectCategoryService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Category.List(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.Category.List, got)
 			},
 		},
 		"List/error": {
@@ -55,7 +55,6 @@ func TestProjectCategoryService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Category.Create(ctx, "TEST", "Bug")
 				require.NoError(t, err)
-				assert.Equal(t, "Bug", got.Name)
 				assert.Equal(t, fixture.Category.Single, got)
 			},
 		},
@@ -79,7 +78,7 @@ func TestProjectCategoryService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Category.Update(ctx, "TEST", 12, "Bug Fixed")
 				require.NoError(t, err)
-				assert.Equal(t, 12, got.ID)
+				assert.Equal(t, fixture.Category.Single, got)
 			},
 		},
 		"Update/error": {
@@ -100,7 +99,7 @@ func TestProjectCategoryService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Category.Delete(ctx, "TEST", 12)
 				require.NoError(t, err)
-				assert.Equal(t, 12, got.ID)
+				assert.Equal(t, fixture.Category.Single, got)
 			},
 		},
 		"Delete/error": {
@@ -141,11 +140,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.SharedFile.List(ctx, "TEST", "/design/")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 454403, got[0].ID)
-				assert.Equal(t, "01_buz.png", got[0].Name)
-				assert.Equal(t, 454404, got[1].ID)
-				assert.Equal(t, "readme.md", got[1].Name)
+				assert.Equal(t, fixture.SharedFile.List, got)
 			},
 		},
 		"List/root": {
@@ -157,7 +152,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.SharedFile.List(ctx, "TEST", "/")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.SharedFile.List, got)
 			},
 		},
 		"List/non-ascii-dirPath": {
@@ -169,7 +164,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.SharedFile.List(ctx, "TEST", "/資料/a b/")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.SharedFile.List, got)
 			},
 		},
 		"List/with-options": {
@@ -188,7 +183,7 @@ func TestProjectSharedFileService(t *testing.T) {
 					c.Project.SharedFile.Option.WithCount(1000),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.SharedFile.List, got)
 			},
 		},
 		"List/error": {
@@ -261,7 +256,7 @@ func TestProjectUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.User.List(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Len(t, got, 4)
+				assert.Equal(t, fixture.User.List, got)
 			},
 		},
 		"List/with-option": {
@@ -274,7 +269,7 @@ func TestProjectUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.User.List(ctx, "TEST", c.Project.User.Option.WithExcludeGroupMembers(true))
 				require.NoError(t, err)
-				assert.Len(t, got, 4)
+				assert.Equal(t, fixture.User.List, got)
 			},
 		},
 		"List/error": {
@@ -297,7 +292,7 @@ func TestProjectUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.User.Add(ctx, "TEST", 1)
 				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
+				assert.Equal(t, fixture.User.Single, got)
 			},
 		},
 		"Add/error": {
@@ -323,7 +318,7 @@ func TestProjectUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.User.Remove(ctx, "TEST", 1)
 				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
+				assert.Equal(t, fixture.User.Single, got)
 			},
 		},
 		"Remove/error": {
@@ -346,7 +341,7 @@ func TestProjectUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.User.AddAdmin(ctx, "TEST", 1)
 				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
+				assert.Equal(t, fixture.User.Single, got)
 			},
 		},
 		"AddAdmin/error": {
@@ -367,7 +362,7 @@ func TestProjectUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.User.Admins(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Len(t, got, 4)
+				assert.Equal(t, fixture.User.List, got)
 			},
 		},
 		"Admins/error": {
@@ -393,7 +388,7 @@ func TestProjectUserService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.User.RemoveAdmin(ctx, "TEST", 1)
 				require.NoError(t, err)
-				assert.Equal(t, "admin", got.UserID)
+				assert.Equal(t, fixture.User.Single, got)
 			},
 		},
 		"RemoveAdmin/error": {
