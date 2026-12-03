@@ -33,7 +33,7 @@ var Activity = activityFixtures{
             "id": 4809,
             "key_id": 121,
             "summary": "Comment",
-            "description": "",
+            "description": "Comment description",
             "comment": {
                 "id": 7237,
                 "content": "test comment",
@@ -143,7 +143,7 @@ var Activity = activityFixtures{
 				ID:          4809,
 				KeyID:       121,
 				Summary:     "Comment",
-				Description: "",
+				Description: "Comment description",
 				Comment: &backlog.Comment{
 					ID:      7237,
 					Content: "test comment",

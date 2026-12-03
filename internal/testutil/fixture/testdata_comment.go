@@ -38,8 +38,9 @@ var Comment = commentFixtures{
 }
 `,
 	Single: &backlog.Comment{
-		ID:      1,
-		Content: "This is a comment.",
+		ID:         1,
+		Content:    "This is a comment.",
+		ChangeLogs: []*backlog.ChangeLog{},
 		CreatedUser: &backlog.User{
 			ID:          5686,
 			UserID:      "takada",
@@ -48,8 +49,10 @@ var Comment = commentFixtures{
 			Lang:        "ja",
 			MailAddress: "takada@nulab.example",
 		},
-		Created: mustTimestamp("2013-08-05T06:15:06Z"),
-		Updated: mustTimestamp("2013-08-05T06:15:06Z"),
+		Created:       mustTimestamp("2013-08-05T06:15:06Z"),
+		Updated:       mustTimestamp("2013-08-05T06:15:06Z"),
+		Stars:         []*backlog.Star{},
+		Notifications: []*backlog.Notification{},
 	},
 	ListJSON: `
 [
@@ -91,8 +94,9 @@ var Comment = commentFixtures{
 `,
 	List: []*backlog.Comment{
 		{
-			ID:      1,
-			Content: "This is a comment.",
+			ID:         1,
+			Content:    "This is a comment.",
+			ChangeLogs: []*backlog.ChangeLog{},
 			CreatedUser: &backlog.User{
 				ID:          5686,
 				UserID:      "takada",
@@ -101,12 +105,15 @@ var Comment = commentFixtures{
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 			},
-			Created: mustTimestamp("2013-08-05T06:15:06Z"),
-			Updated: mustTimestamp("2013-08-05T06:15:06Z"),
+			Created:       mustTimestamp("2013-08-05T06:15:06Z"),
+			Updated:       mustTimestamp("2013-08-05T06:15:06Z"),
+			Stars:         []*backlog.Star{},
+			Notifications: []*backlog.Notification{},
 		},
 		{
-			ID:      2,
-			Content: "Second comment.",
+			ID:         2,
+			Content:    "Second comment.",
+			ChangeLogs: []*backlog.ChangeLog{},
 			CreatedUser: &backlog.User{
 				ID:          5686,
 				UserID:      "takada",
@@ -115,8 +122,10 @@ var Comment = commentFixtures{
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 			},
-			Created: mustTimestamp("2013-08-06T06:15:06Z"),
-			Updated: mustTimestamp("2013-08-06T06:15:06Z"),
+			Created:       mustTimestamp("2013-08-06T06:15:06Z"),
+			Updated:       mustTimestamp("2013-08-06T06:15:06Z"),
+			Stars:         []*backlog.Star{},
+			Notifications: []*backlog.Notification{},
 		},
 	},
 	IssueSingleJSON: `
