@@ -31,9 +31,7 @@ func TestIssueCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Comment.List(ctx, "PRJ-1")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 1, got[0].ID)
-				assert.Equal(t, 2, got[1].ID)
+				assert.Equal(t, fixture.Comment.List, got)
 			},
 		},
 		"List/with-options": {
@@ -50,7 +48,7 @@ func TestIssueCommentService(t *testing.T) {
 					c.Issue.Comment.Option.WithOrder(backlog.OrderAsc),
 				)
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
+				assert.Equal(t, fixture.Comment.List, got)
 			},
 		},
 		"List/error": {
@@ -73,8 +71,7 @@ func TestIssueCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Comment.Add(ctx, "PRJ-1", "This is a comment.")
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
-				assert.Equal(t, "This is a comment.", got.Content)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"Add/with-options": {
@@ -91,7 +88,7 @@ func TestIssueCommentService(t *testing.T) {
 					c.Issue.Comment.Option.WithNotifiedUserIDs([]int{5, 6}),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"Add/error": {
@@ -133,8 +130,7 @@ func TestIssueCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Comment.One(ctx, "PRJ-1", 42)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
-				assert.Equal(t, "This is a comment.", got.Content)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"One/issue-fields": {
@@ -165,7 +161,7 @@ func TestIssueCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Comment.Delete(ctx, "PRJ-1", 42)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"Delete/error": {
@@ -188,7 +184,7 @@ func TestIssueCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Comment.Update(ctx, "PRJ-1", 42, "Updated content.")
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"Update/error": {
@@ -234,7 +230,7 @@ func TestIssueCommentService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Issue.Comment.Notify(ctx, "PRJ-1", 42, []int{5, 6})
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Comment.Single, got)
 			},
 		},
 		"Notify/error": {

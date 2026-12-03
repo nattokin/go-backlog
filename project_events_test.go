@@ -32,7 +32,7 @@ func TestProjectActivityService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Activity.List(ctx, "TEST", c.Project.Activity.Option.WithCount(10))
 				require.NoError(t, err)
-				assert.Len(t, got, 1)
+				assert.Equal(t, fixture.Activity.List, got)
 			},
 		},
 		"List/error": {
@@ -73,8 +73,7 @@ func TestProjectWebhookService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Webhook.List(ctx, "TEST")
 				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 1, got[0].ID)
+				assert.Equal(t, fixture.Webhook.List, got)
 			},
 		},
 		"List/error": {
@@ -105,7 +104,7 @@ func TestProjectWebhookService(t *testing.T) {
 					c.Project.Webhook.Option.WithAllEvent(true),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Webhook.AllEvent, got)
 			},
 		},
 		"Create/activity-type-ids": {
@@ -117,7 +116,7 @@ func TestProjectWebhookService(t *testing.T) {
 				return mock.NewResponse(fixture.Webhook.ActivityTypesJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.Webhook.Create(
+				got, err := c.Project.Webhook.Create(
 					ctx,
 					"TEST",
 					"notify",
@@ -125,6 +124,7 @@ func TestProjectWebhookService(t *testing.T) {
 					c.Project.Webhook.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
 				)
 				require.NoError(t, err)
+				assert.Equal(t, fixture.Webhook.ActivityTypes, got)
 			},
 		},
 		"Create/error": {
@@ -151,7 +151,7 @@ func TestProjectWebhookService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Webhook.One(ctx, "TEST", 1)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Webhook.AllEvent, got)
 			},
 		},
 		"One/error": {
@@ -179,7 +179,7 @@ func TestProjectWebhookService(t *testing.T) {
 					c.Project.Webhook.Option.WithName("updated"),
 				)
 				require.NoError(t, err)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Webhook.AllEvent, got)
 			},
 		},
 		"Update/activity-type-ids": {
@@ -191,13 +191,14 @@ func TestProjectWebhookService(t *testing.T) {
 				return mock.NewResponse(fixture.Webhook.ActivityTypesJSON), nil
 			},
 			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.Webhook.Update(
+				got, err := c.Project.Webhook.Update(
 					ctx,
 					"TEST",
 					1,
 					c.Project.Webhook.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
 				)
 				require.NoError(t, err)
+				assert.Equal(t, fixture.Webhook.ActivityTypes, got)
 			},
 		},
 		"Update/error": {
@@ -223,8 +224,7 @@ func TestProjectWebhookService(t *testing.T) {
 			call: func(t *testing.T, c *backlog.Client) {
 				got, err := c.Project.Webhook.Delete(ctx, "TEST", 1)
 				require.NoError(t, err)
-				require.NotNil(t, got)
-				assert.Equal(t, 1, got.ID)
+				assert.Equal(t, fixture.Webhook.AllEvent, got)
 			},
 		},
 		"Delete/error": {
