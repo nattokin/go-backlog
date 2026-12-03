@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -30,7 +29,7 @@ func TestService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 		wantIDs                []int
@@ -214,30 +213,30 @@ func TestService_List(t *testing.T) {
 
 		"error-option-invalid-type": {
 			opts:        []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-option-set-failed": {
 			opts:        []*option.APIParamOption{mock.NewFailingSetOption(option.ParamKeyword)},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
 		},
 		"error-client-network": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -270,10 +269,10 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, issues)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -442,7 +441,7 @@ func TestService_All(t *testing.T) {
 
 		method := mock.NewMethod(t)
 		method.Get = func(_ context.Context, _ string, _ url.Values) (*http.Response, error) {
-			return nil, errors.New("network error")
+			return nil, mock.ErrNetwork
 		}
 
 		s := issue.NewService(method)

@@ -3,7 +3,6 @@ package project_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -27,7 +26,7 @@ func TestActivityService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -141,32 +140,32 @@ func TestActivityService_List(t *testing.T) {
 		"error-option-invalid-type-with-valid-values": {
 			projectIDOrKey: "TEST",
 			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			projectIDOrKey: "",
 			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
 			opts:           []*option.APIParamOption{mock.NewFailingSetOption(option.ParamCount)},
-			wantErrType:    errors.New(""),
+			assertError:    mock.ErrorIs(mock.ErrSetFailed),
 		},
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -199,10 +198,10 @@ func TestActivityService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 

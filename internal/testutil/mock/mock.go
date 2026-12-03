@@ -88,13 +88,17 @@ func NewFailingCheckOption(t option.APIParamOptionType) *option.APIParamOption {
 	}
 }
 
-// NewFailingSetOption returns a RequestOption whose set function always fails.
+// ErrSetFailed is the error returned by the set function of NewFailingSetOption.
+var ErrSetFailed = errors.New("set error")
+
+// NewFailingSetOption returns a RequestOption whose set function always fails
+// with ErrSetFailed.
 func NewFailingSetOption(t option.APIParamOptionType) *option.APIParamOption {
 	return &option.APIParamOption{
 		Type:      t,
 		CheckFunc: func() *validation.Error { return nil },
 		SetFunc: func(_ url.Values) error {
-			return errors.New("set error")
+			return ErrSetFailed
 		},
 	}
 }
@@ -105,6 +109,37 @@ func NewInvalidTypeOption() *option.APIParamOption {
 		Type:      "invalid",
 		CheckFunc: func() *validation.Error { return nil },
 		SetFunc:   func(_ url.Values) error { return nil },
+	}
+}
+
+// ──────────────────────────────────────────────────────────────
+//  Error helpers
+// ──────────────────────────────────────────────────────────────
+
+// ErrNetwork is a sentinel error for mocks that simulate a transport failure.
+// Return it from a mock and check it with ErrorIs(ErrNetwork).
+var ErrNetwork = errors.New("network error")
+
+// ErrorAs returns an assert.ErrorAssertionFunc that checks that err has an
+// error of type T in its chain.
+func ErrorAs[T error]() assert.ErrorAssertionFunc {
+	return func(t assert.TestingT, err error, msgAndArgs ...any) bool {
+		if h, ok := t.(interface{ Helper() }); ok {
+			h.Helper()
+		}
+		var target T
+		return assert.ErrorAs(t, err, &target, msgAndArgs...)
+	}
+}
+
+// ErrorIs returns an assert.ErrorAssertionFunc that checks that err has target
+// in its chain.
+func ErrorIs(target error) assert.ErrorAssertionFunc {
+	return func(t assert.TestingT, err error, msgAndArgs ...any) bool {
+		if h, ok := t.(interface{ Helper() }); ok {
+			h.Helper()
+		}
+		return assert.ErrorIs(t, err, target, msgAndArgs...)
 	}
 }
 

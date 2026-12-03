@@ -3,7 +3,6 @@ package project_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -25,7 +24,7 @@ func TestIssueTypeService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		wantLen                int
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success-key": {
@@ -57,16 +56,16 @@ func TestIssueTypeService_List(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -91,9 +90,9 @@ func TestIssueTypeService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				require.Error(t, err)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				assert.Nil(t, issueTypes)
 				return
 			}
@@ -116,7 +115,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -195,14 +194,14 @@ func TestIssueTypeService_Create(t *testing.T) {
 			name:           "Bug",
 			color:          "#e30000",
 			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			projectIDOrKey: "",
 			name:           "",
 			color:          "",
 			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-client-network": {
@@ -210,9 +209,9 @@ func TestIssueTypeService_Create(t *testing.T) {
 			name:           "Bug",
 			color:          "#e30000",
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -221,7 +220,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -254,9 +253,9 @@ func TestIssueTypeService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				require.Error(t, err)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				assert.Nil(t, issueType)
 				return
 			}
@@ -281,7 +280,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -353,13 +352,13 @@ func TestIssueTypeService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			issueTypeID:    1,
 			option:         mock.NewInvalidTypeOption(),
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			projectIDOrKey: "",
 			issueTypeID:    0,
 			option:         mock.NewInvalidTypeOption(),
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-client-network": {
@@ -367,9 +366,9 @@ func TestIssueTypeService_Update(t *testing.T) {
 			issueTypeID:    1,
 			option:         o.WithName("Bug Updated"),
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -378,7 +377,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -411,9 +410,9 @@ func TestIssueTypeService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				require.Error(t, err)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				assert.Nil(t, issueType)
 				return
 			}
@@ -433,7 +432,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -477,9 +476,9 @@ func TestIssueTypeService_Delete(t *testing.T) {
 			issueTypeID:           1,
 			substituteIssueTypeID: 2,
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:        "TEST",
@@ -488,7 +487,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -513,9 +512,9 @@ func TestIssueTypeService_Delete(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				require.Error(t, err)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				assert.Nil(t, issueType)
 				return
 			}

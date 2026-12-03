@@ -3,7 +3,6 @@ package notification_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -33,7 +32,7 @@ func TestService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 		wantLen                int
@@ -86,20 +85,20 @@ func TestService_List(t *testing.T) {
 		},
 		"error-option-invalid-type": {
 			opts:        []*option.APIParamOption{o.WithAlreadyRead(true)},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-client-network": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -132,10 +131,10 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -181,7 +180,7 @@ func TestService_Count(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantInvalidOptionError bool
 		wantCount              int
 	}{
@@ -213,20 +212,20 @@ func TestService_Count(t *testing.T) {
 		},
 		"error-option-invalid-type": {
 			opts:        []*option.APIParamOption{o.WithCount(5)},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-client-network": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -249,10 +248,10 @@ func TestService_Count(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Equal(t, 0, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -266,7 +265,7 @@ func TestService_ResetUnreadCount(t *testing.T) {
 	cases := map[string]struct {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 		wantCount   int
 	}{
 		"success": {
@@ -279,15 +278,15 @@ func TestService_ResetUnreadCount(t *testing.T) {
 		},
 		"error-client-network": {
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -300,10 +299,10 @@ func TestService_ResetUnreadCount(t *testing.T) {
 			s := notification.NewService(method)
 			got, err := s.ResetUnreadCount(context.Background())
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Equal(t, 0, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -340,7 +339,7 @@ func TestService_MarkAsRead(t *testing.T) {
 		"error-client-network": {
 			id: 1,
 			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
 			wantErr: true,
 		},

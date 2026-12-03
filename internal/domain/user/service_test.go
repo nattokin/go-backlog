@@ -3,7 +3,6 @@ package user_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -21,7 +20,7 @@ func TestUserService_List(t *testing.T) {
 	cases := map[string]struct {
 		mockGetFn   func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 		wantLen     int
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -32,15 +31,15 @@ func TestUserService_List(t *testing.T) {
 		},
 		"error-client-network": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -55,10 +54,10 @@ func TestUserService_List(t *testing.T) {
 			s := user.NewService(method)
 			users, err := s.List(context.Background())
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, users)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -76,7 +75,7 @@ func TestUserService_List(t *testing.T) {
 func TestUserService_Me(t *testing.T) {
 	cases := map[string]struct {
 		mockGetFn   func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -86,15 +85,15 @@ func TestUserService_Me(t *testing.T) {
 		},
 		"error-client-network": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -109,9 +108,9 @@ func TestUserService_Me(t *testing.T) {
 			s := user.NewService(method)
 			got, err := s.Me(context.Background())
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				assert.Nil(t, got)
 				return
 			}
@@ -132,7 +131,7 @@ func TestUserService_Icon(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantFilename           string
 		wantContentType        string
@@ -168,9 +167,9 @@ func TestUserService_Icon(t *testing.T) {
 		"error-client-network": {
 			id: 1,
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 	}
 
@@ -195,10 +194,10 @@ func TestUserService_Icon(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 

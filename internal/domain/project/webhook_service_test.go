@@ -3,7 +3,6 @@ package project_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -24,7 +23,7 @@ func TestWebhookService_List(t *testing.T) {
 
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -46,14 +45,14 @@ func TestWebhookService_List(t *testing.T) {
 
 		"error-client-network": {
 			projectIDOrKey: "TEST",
-			wantErrType:    errors.New(""),
+			assertError:    mock.ErrorIs(mock.ErrNetwork),
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
-			wantErrType:    &json.SyntaxError{},
+			assertError:    mock.ErrorAs[*json.SyntaxError](),
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -80,10 +79,10 @@ func TestWebhookService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -106,7 +105,7 @@ func TestWebhookService_Add(t *testing.T) {
 		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -228,21 +227,21 @@ func TestWebhookService_Add(t *testing.T) {
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-activity-list-key-rejected": {
 			projectIDOrKey: "TEST",
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithActivityTypeIDs([]int{1, 2})},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			projectIDOrKey: "",
 			name:           "",
 			hookURL:        "",
 			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-option-set-failed": {
@@ -250,22 +249,22 @@ func TestWebhookService_Add(t *testing.T) {
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{mock.NewFailingSetOption(option.ParamAllEvent)},
-			wantErrType:    errors.New(""),
+			assertError:    mock.ErrorIs(mock.ErrSetFailed),
 		},
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithAllEvent(true)},
-			wantErrType:    errors.New(""),
-			mockPostFn:     func(context.Context, string, url.Values) (*http.Response, error) { return nil, errors.New("network") },
+			assertError:    mock.ErrorIs(mock.ErrNetwork),
+			mockPostFn:     func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithAllEvent(true)},
-			wantErrType:    &json.SyntaxError{},
+			assertError:    mock.ErrorAs[*json.SyntaxError](),
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -300,10 +299,10 @@ func TestWebhookService_Add(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -322,7 +321,7 @@ func TestWebhookService_One(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -359,15 +358,15 @@ func TestWebhookService_One(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
-			wantErrType:    errors.New(""),
+			assertError:    mock.ErrorIs(mock.ErrNetwork),
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
-			wantErrType:    &json.SyntaxError{},
+			assertError:    mock.ErrorAs[*json.SyntaxError](),
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -394,10 +393,10 @@ func TestWebhookService_One(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -420,7 +419,7 @@ func TestWebhookService_Update(t *testing.T) {
 		mockPatchFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 	}{
@@ -532,39 +531,39 @@ func TestWebhookService_Update(t *testing.T) {
 			webhookID:      1,
 			opt:            o.WithAllEvent(true),
 			opts:           []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-activity-list-key-rejected": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			opt:            o.WithActivityTypeIDs([]int{1, 2}),
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type-with-invalid-values": {
 			projectIDOrKey: "",
 			webhookID:      0,
 			opt:            mock.NewInvalidTypeOption(),
-			wantErrType:    &option.InvalidOptionKeyError{},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			opt:            mock.NewFailingSetOption(option.ParamAllEvent),
-			wantErrType:    errors.New(""),
+			assertError:    mock.ErrorIs(mock.ErrSetFailed),
 		},
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			opt:            o.WithAllEvent(true),
-			wantErrType:    errors.New(""),
-			mockPatchFn:    func(context.Context, string, url.Values) (*http.Response, error) { return nil, errors.New("network") },
+			assertError:    mock.ErrorIs(mock.ErrNetwork),
+			mockPatchFn:    func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			opt:            o.WithAllEvent(true),
-			wantErrType:    &json.SyntaxError{},
+			assertError:    mock.ErrorAs[*json.SyntaxError](),
 			mockPatchFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -599,10 +598,10 @@ func TestWebhookService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -620,7 +619,7 @@ func TestWebhookService_Delete(t *testing.T) {
 		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -657,13 +656,13 @@ func TestWebhookService_Delete(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
-			wantErrType:    errors.New(""),
-			mockDeleteFn:   func(context.Context, string, url.Values) (*http.Response, error) { return nil, errors.New("network") },
+			assertError:    mock.ErrorIs(mock.ErrNetwork),
+			mockDeleteFn:   func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
-			wantErrType:    &json.SyntaxError{},
+			assertError:    mock.ErrorAs[*json.SyntaxError](),
 			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -690,10 +689,10 @@ func TestWebhookService_Delete(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 

@@ -3,7 +3,6 @@ package attachment_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -22,7 +21,7 @@ func TestService_List(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantIDs     []int
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -34,21 +33,21 @@ func TestService_List(t *testing.T) {
 		},
 		"error-client-network": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -61,9 +60,9 @@ func TestService_List(t *testing.T) {
 			s := attachment.NewService(m)
 			got, err := s.List(context.Background(), "issues/TEST-1/attachments")
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -81,7 +80,7 @@ func TestService_Delete(t *testing.T) {
 		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
@@ -93,21 +92,21 @@ func TestService_Delete(t *testing.T) {
 		},
 		"error-client-network": {
 			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -120,9 +119,9 @@ func TestService_Delete(t *testing.T) {
 			s := attachment.NewService(m)
 			got, err := s.Delete(context.Background(), "issues/TEST-1/attachments/8")
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -138,7 +137,7 @@ func TestService_Download(t *testing.T) {
 
 		wantFilename    string
 		wantContentType string
-		wantErrType     error
+		assertError     assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -151,15 +150,15 @@ func TestService_Download(t *testing.T) {
 		},
 		"error-client-network": {
 			mockDownloadFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockDownloadFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 	}
 
@@ -172,9 +171,9 @@ func TestService_Download(t *testing.T) {
 			s := attachment.NewService(m)
 			got, err := s.Download(context.Background(), "issues/TEST-1/attachments/8")
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 

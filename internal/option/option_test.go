@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/testutil/mock"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -245,12 +246,12 @@ func TestApplyOptions(t *testing.T) {
 	cases := map[string]struct {
 		opts        []*option.APIParamOption
 		wantErr     bool
-		wantErrType any
+		assertError assert.ErrorAssertionFunc
 	}{
 		"nilOption": {
 			opts:        []*option.APIParamOption{nil},
 			wantErr:     true,
-			wantErrType: &option.InvalidOptionError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionError](),
 		},
 		"nilOption-second": {
 			opts: []*option.APIParamOption{
@@ -261,7 +262,7 @@ func TestApplyOptions(t *testing.T) {
 				nil,
 			},
 			wantErr:     true,
-			wantErrType: &option.InvalidOptionError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionError](),
 		},
 		"invalidKey": {
 			opts: []*option.APIParamOption{
@@ -271,7 +272,7 @@ func TestApplyOptions(t *testing.T) {
 				},
 			},
 			wantErr:     true,
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"checkError-single": {
 			opts: []*option.APIParamOption{
@@ -282,7 +283,7 @@ func TestApplyOptions(t *testing.T) {
 				},
 			},
 			wantErr:     true,
-			wantErrType: validation.Errors(nil),
+			assertError: mock.ErrorAs[validation.Errors](),
 		},
 		"checkError-multiple": {
 			opts: []*option.APIParamOption{
@@ -298,7 +299,7 @@ func TestApplyOptions(t *testing.T) {
 				},
 			},
 			wantErr:     true,
-			wantErrType: validation.Errors(nil),
+			assertError: mock.ErrorAs[validation.Errors](),
 		},
 		"setError": {
 			opts: []*option.APIParamOption{
@@ -333,8 +334,8 @@ func TestApplyOptions(t *testing.T) {
 
 			if tc.wantErr {
 				require.Error(t, err)
-				if tc.wantErrType != nil {
-					assert.True(t, errors.As(err, &tc.wantErrType))
+				if tc.assertError != nil {
+					tc.assertError(t, err)
 				}
 				return
 			}

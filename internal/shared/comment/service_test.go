@@ -3,7 +3,6 @@ package comment_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -26,7 +25,7 @@ func TestService_ApplyListOptions(t *testing.T) {
 		opts []*option.APIParamOption
 
 		wantQuery              url.Values
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success-no-options": {
@@ -52,7 +51,7 @@ func TestService_ApplyListOptions(t *testing.T) {
 		},
 		"error-option-not-allowed": {
 			opts:        []*option.APIParamOption{o.WithName("name")},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 	}
 
@@ -72,8 +71,8 @@ func TestService_ApplyListOptions(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				assert.ErrorAs(t, err, &tc.wantErrType)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				return
 			}
 
@@ -90,7 +89,7 @@ func TestService_FetchList(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantFirstID int
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, q url.Values) (*http.Response, error) {
@@ -102,21 +101,21 @@ func TestService_FetchList(t *testing.T) {
 		},
 		"error-client-network": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -129,9 +128,9 @@ func TestService_FetchList(t *testing.T) {
 			s := comment.NewService(m)
 			got, err := s.FetchList(context.Background(), "issues/TEST-1/comments", query)
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -151,7 +150,7 @@ func TestService_ApplyAddOptions(t *testing.T) {
 		opts    []*option.APIParamOption
 
 		wantForm               url.Values
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success-content-only": {
@@ -178,7 +177,7 @@ func TestService_ApplyAddOptions(t *testing.T) {
 		"error-option-not-allowed": {
 			content:     "comment",
 			opts:        []*option.APIParamOption{o.WithName("name")},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 	}
 
@@ -198,8 +197,8 @@ func TestService_ApplyAddOptions(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				assert.ErrorAs(t, err, &tc.wantErrType)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				return
 			}
 
@@ -216,7 +215,7 @@ func TestService_FetchAdd(t *testing.T) {
 		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockPostFn: func(ctx context.Context, spath string, f url.Values) (*http.Response, error) {
@@ -228,21 +227,21 @@ func TestService_FetchAdd(t *testing.T) {
 		},
 		"error-client-network": {
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -255,9 +254,9 @@ func TestService_FetchAdd(t *testing.T) {
 			s := comment.NewService(m)
 			got, err := s.FetchAdd(context.Background(), "issues/TEST-1/comments", form)
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -272,7 +271,7 @@ func TestService_Count(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantCount   int
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -284,21 +283,21 @@ func TestService_Count(t *testing.T) {
 		},
 		"error-client-network": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -311,9 +310,9 @@ func TestService_Count(t *testing.T) {
 			s := comment.NewService(m)
 			got, err := s.Count(context.Background(), "issues/TEST-1/comments/count")
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Zero(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -328,7 +327,7 @@ func TestService_One(t *testing.T) {
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
@@ -340,21 +339,21 @@ func TestService_One(t *testing.T) {
 		},
 		"error-client-network": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -367,9 +366,9 @@ func TestService_One(t *testing.T) {
 			s := comment.NewService(m)
 			got, err := s.One(context.Background(), "issues/TEST-1/comments/1")
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -430,7 +429,7 @@ func TestService_FetchUpdate(t *testing.T) {
 		mockPatchFn func(context.Context, string, url.Values) (*http.Response, error)
 
 		wantID      int
-		wantErrType error
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			mockPatchFn: func(ctx context.Context, spath string, f url.Values) (*http.Response, error) {
@@ -442,21 +441,21 @@ func TestService_FetchUpdate(t *testing.T) {
 		},
 		"error-client-network": {
 			mockPatchFn: func(context.Context, string, url.Values) (*http.Response, error) {
-				return nil, errors.New("network")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockPatchFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockPatchFn: func(context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -469,9 +468,9 @@ func TestService_FetchUpdate(t *testing.T) {
 			s := comment.NewService(m)
 			got, err := s.FetchUpdate(context.Background(), "issues/TEST-1/comments/1", form)
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
