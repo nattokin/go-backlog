@@ -20,14 +20,22 @@ func Test_contextPropagation(t *testing.T) {
 	ctx := context.WithValue(context.Background(), ctxKey{}, sentinel)
 
 	makeMockFn := func(t *testing.T) func(context.Context, string, url.Values) (*http.Response, error) {
+		called := false
+		t.Cleanup(func() { assert.True(t, called, "mock was not called") })
+
 		return func(got context.Context, _ string, _ url.Values) (*http.Response, error) {
+			called = true
 			assert.Same(t, sentinel, got.Value(ctxKey{}))
 			return nil, errors.New("stop")
 		}
 	}
 
 	makeMockUploadFn := func(t *testing.T) func(context.Context, string, string, io.Reader) (*http.Response, error) {
+		called := false
+		t.Cleanup(func() { assert.True(t, called, "mock was not called") })
+
 		return func(got context.Context, _, _ string, _ io.Reader) (*http.Response, error) {
+			called = true
 			assert.Same(t, sentinel, got.Value(ctxKey{}))
 			return nil, errors.New("stop")
 		}

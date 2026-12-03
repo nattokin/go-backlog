@@ -20,7 +20,11 @@ func Test_contextPropagation(t *testing.T) {
 	ctx := context.WithValue(context.Background(), ctxKey{}, sentinel)
 
 	makeMockFn := func(t *testing.T) func(context.Context, string, url.Values) (*http.Response, error) {
+		called := false
+		t.Cleanup(func() { assert.True(t, called, "mock was not called") })
+
 		return func(got context.Context, _ string, _ url.Values) (*http.Response, error) {
+			called = true
 			assert.Same(t, sentinel, got.Value(ctxKey{}))
 			return nil, errors.New("stop")
 		}
@@ -211,6 +215,51 @@ func Test_contextPropagation(t *testing.T) {
 			m.Delete = makeMockFn(t)
 			s := project.NewUserService(m)
 			s.RemoveAdmin(ctx, "TEST", 1) //nolint:errcheck
+		}},
+		{"VersionService.List", func(t *testing.T, m *client.Method) {
+			m.Get = makeMockFn(t)
+			s := project.NewVersionService(m)
+			s.List(ctx, "TEST") //nolint:errcheck
+		}},
+		{"VersionService.Add", func(t *testing.T, m *client.Method) {
+			m.Post = makeMockFn(t)
+			s := project.NewVersionService(m)
+			s.Add(ctx, "TEST", "v1.0.0") //nolint:errcheck
+		}},
+		{"VersionService.Update", func(t *testing.T, m *client.Method) {
+			m.Patch = makeMockFn(t)
+			s := project.NewVersionService(m)
+			s.Update(ctx, "TEST", 1, o.WithName("v1.0.1")) //nolint:errcheck
+		}},
+		{"VersionService.Delete", func(t *testing.T, m *client.Method) {
+			m.Delete = makeMockFn(t)
+			s := project.NewVersionService(m)
+			s.Delete(ctx, "TEST", 1) //nolint:errcheck
+		}},
+		{"WebhookService.List", func(t *testing.T, m *client.Method) {
+			m.Get = makeMockFn(t)
+			s := project.NewWebhookService(m)
+			s.List(ctx, "TEST") //nolint:errcheck
+		}},
+		{"WebhookService.One", func(t *testing.T, m *client.Method) {
+			m.Get = makeMockFn(t)
+			s := project.NewWebhookService(m)
+			s.One(ctx, "TEST", 1) //nolint:errcheck
+		}},
+		{"WebhookService.Add", func(t *testing.T, m *client.Method) {
+			m.Post = makeMockFn(t)
+			s := project.NewWebhookService(m)
+			s.Add(ctx, "TEST", "webhook", "https://example.com/hook", o.WithAllEvent(true)) //nolint:errcheck
+		}},
+		{"WebhookService.Update", func(t *testing.T, m *client.Method) {
+			m.Patch = makeMockFn(t)
+			s := project.NewWebhookService(m)
+			s.Update(ctx, "TEST", 1, o.WithName("webhook updated")) //nolint:errcheck
+		}},
+		{"WebhookService.Delete", func(t *testing.T, m *client.Method) {
+			m.Delete = makeMockFn(t)
+			s := project.NewWebhookService(m)
+			s.Delete(ctx, "TEST", 1) //nolint:errcheck
 		}},
 	}
 
