@@ -80,8 +80,8 @@ jobs:
 
       - name: Test
         run: |
-          go test ./... -race -coverpkg=./... -coverprofile=coverage.txt -covermode=atomic
-          go test ./... -coverprofile=coverage-unit.txt -covermode=atomic
+          go test ./... -race -shuffle=on -coverpkg=./... -coverprofile=coverage.txt -covermode=atomic
+          go test ./... -shuffle=on -coverprofile=coverage-unit.txt -covermode=atomic
 
       - name: Upload coverage to Codecov
         if: matrix.name == 'stable'
