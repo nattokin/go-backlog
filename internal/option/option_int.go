@@ -31,9 +31,10 @@ func (s *OptionService) WithSharedFileCount(count int) *APIParamOption {
 }
 
 // WithFieldType sets `typeId`, the custom field type ID.
-// The value must be at least 1.
+// Only values that can never be valid (less than 1) are rejected; the upper bound is
+// not checked so that custom field types added to the API later can be used.
 func (s *OptionService) WithFieldType(fieldType int) *APIParamOption {
-	return positiveIntOption(ParamTypeID, int(fieldType))
+	return positiveIntOption(ParamTypeID, fieldType)
 }
 
 // WithInitialShift sets `initialShift` for Date type custom fields.

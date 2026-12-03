@@ -5,8 +5,9 @@ import "fmt"
 // ActivityType defines the type of an activity, such as an issue being created.
 type ActivityType int
 
-// ActivityType constants for use with [ActivityOptionService.WithActivityTypeIDs]
-// and [ProjectWebhookOptionService.WithActivityTypeIDs].
+// ActivityType constants for use with [ActivityOptionService.WithActivityTypeIDs],
+// [ProjectWebhookOptionService.WithActivityTypeIDs], the Type field of [Activity]
+// and the ActivityTypeIDs field of [Webhook].
 // The Backlog API does not document the values 27 to 33.
 // 21 has no constant yet because the API docs and the official clients describe it differently.
 const (
@@ -128,14 +129,22 @@ type CustomFieldType int
 
 // CustomFieldType constants for use with [ProjectCustomFieldService.Create] and the Type field of [CustomField].
 const (
-	CustomFieldTypeText         CustomFieldType = 1
-	CustomFieldTypeSentence     CustomFieldType = 2
-	CustomFieldTypeNumber       CustomFieldType = 3
-	CustomFieldTypeDate         CustomFieldType = 4
-	CustomFieldTypeSingleList   CustomFieldType = 5
+	// CustomFieldTypeText is a single-line text field.
+	CustomFieldTypeText CustomFieldType = 1
+	// CustomFieldTypeSentence is a multi-line text field.
+	CustomFieldTypeSentence CustomFieldType = 2
+	// CustomFieldTypeNumber is a number field.
+	CustomFieldTypeNumber CustomFieldType = 3
+	// CustomFieldTypeDate is a date field.
+	CustomFieldTypeDate CustomFieldType = 4
+	// CustomFieldTypeSingleList is a list field that allows one item to be selected.
+	CustomFieldTypeSingleList CustomFieldType = 5
+	// CustomFieldTypeMultipleList is a list field that allows several items to be selected.
 	CustomFieldTypeMultipleList CustomFieldType = 6
-	CustomFieldTypeCheckbox     CustomFieldType = 7
-	CustomFieldTypeRadio        CustomFieldType = 8
+	// CustomFieldTypeCheckbox is a list field shown as checkboxes.
+	CustomFieldTypeCheckbox CustomFieldType = 7
+	// CustomFieldTypeRadio is a list field shown as radio buttons.
+	CustomFieldTypeRadio CustomFieldType = 8
 )
 
 // ID returns the custom field type ID used by the Backlog API.
