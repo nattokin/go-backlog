@@ -24,14 +24,14 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 		expectError bool
 		wantIDs     []int
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 	}{
 		"success": {
 			projectIDOrKey:     "TEST",
 			repositoryIDOrName: "test",
 			prNumber:           1234,
 			wantIDs:            []int{2, 5},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/git/repositories/test/pullRequests/1234/attachments", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
@@ -60,7 +60,7 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 			repositoryIDOrName: "test",
 			prNumber:           10,
 			expectError:        true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 		},
@@ -69,7 +69,7 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 			repositoryIDOrName: "test",
 			prNumber:           10,
 			expectError:        true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -81,7 +81,9 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := pullrequest.NewAttachmentService(method)
 
@@ -113,7 +115,7 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 		expectError bool
 		wantID      int
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success": {
 			projectIDOrKey:     "TEST",
@@ -121,7 +123,7 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 			prNumber:           1234,
 			attachmentID:       8,
 			wantID:             8,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/git/repositories/test/pullRequests/1234/attachments/8", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
@@ -161,7 +163,7 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 			prNumber:           10,
 			attachmentID:       8,
 			expectError:        true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 		},
@@ -171,7 +173,7 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 			prNumber:           10,
 			attachmentID:       8,
 			expectError:        true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -183,7 +185,9 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := pullrequest.NewAttachmentService(method)
 
@@ -209,7 +213,7 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 		prNumber           int
 		attachmentID       int
 
-		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockDownloadFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -221,7 +225,7 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           5,
 			attachmentID:       30,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/git/repositories/repo1/pullRequests/5/attachments/30", spath)
 				assert.Empty(t, query)
 				return mock.NewBinaryResponse("patch.diff", "text/plain", []byte("DIFF")), nil
@@ -271,7 +275,7 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           5,
 			attachmentID:       30,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -284,7 +288,9 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDownloadFn != nil {
-				method.Download = tc.mockDownloadFn
+				method.Download = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockDownloadFn(t, ctx, spath, query)
+				}
 			}
 			s := pullrequest.NewAttachmentService(method)
 			got, err := s.Download(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
