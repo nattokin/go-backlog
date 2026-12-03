@@ -21,7 +21,7 @@ func TestUserService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 	}{
 		"success-id-1": {
@@ -70,10 +70,10 @@ func TestUserService_One(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 

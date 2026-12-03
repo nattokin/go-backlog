@@ -3,7 +3,6 @@ package issue_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -27,7 +26,7 @@ func TestService_Count(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantInvalidOptionError bool
 		wantCount              int
@@ -63,7 +62,7 @@ func TestService_Count(t *testing.T) {
 		// WithCount is not in the valid types for Count — results in InvalidOptionKeyError
 		"error-validation-opt-multiple": {
 			opts:        []*option.APIParamOption{o.WithProjectIDs([]int{0}), o.WithCount(0)},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -78,30 +77,30 @@ func TestService_Count(t *testing.T) {
 		// Count Issue does not document expand[], so it is not in the valid types for Count
 		"error-option-expand": {
 			opts:        []*option.APIParamOption{o.WithIssueExpand([]string{"childIssueSummary"})},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 		"error-option-invalid-type": {
 			opts:        []*option.APIParamOption{mock.NewInvalidTypeOption()},
-			wantErrType: &option.InvalidOptionKeyError{},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-client-network": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -134,10 +133,10 @@ func TestService_Count(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Zero(t, count)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
@@ -153,7 +152,7 @@ func TestService_Participants(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantErrType            error
+		assertError            mock.ErrorAssertion
 		wantValidationErrCount int
 		wantIDs                []int
 	}{
@@ -194,23 +193,23 @@ func TestService_Participants(t *testing.T) {
 		"error-client-network": {
 			issueIDOrKey: "PRJ-1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-				return nil, errors.New("network error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "PRJ-1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
-			wantErrType: &client.APIResponseError{},
+			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
 			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -235,10 +234,10 @@ func TestService_Participants(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
+			if tc.assertError != nil {
 				assert.Error(t, err)
 				assert.Nil(t, got)
-				assert.ErrorAs(t, err, &tc.wantErrType)
+				tc.assertError(t, err)
 				return
 			}
 
