@@ -25,9 +25,9 @@ func TestService_One(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantNumber             int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantNumber            int
 	}{
 		"success": {
 			projectIDOrKey:     "PRJ",
@@ -42,28 +42,28 @@ func TestService_One(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo1",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo1",
+			prNumber:              1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			prNumber:              1,
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-prNumber-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			prNumber:               0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			prNumber:              0,
+			wantValidationTargets: []string{"prNumber"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			prNumber:               0,
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			prNumber:              0,
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber"},
 		},
 
 		"error-client-network": {
@@ -97,12 +97,12 @@ func TestService_One(t *testing.T) {
 			s := pullrequest.NewService(method)
 			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -136,7 +136,7 @@ func TestService_Create(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantNumber             int
 	}{
@@ -185,68 +185,68 @@ func TestService_Create(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo1",
-			summary:                "test PR",
-			description:            "desc",
-			base:                   "main",
-			branch:                 "feature/foo",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo1",
+			summary:               "test PR",
+			description:           "desc",
+			base:                  "main",
+			branch:                "feature/foo",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			summary:                "test PR",
-			description:            "desc",
-			base:                   "main",
-			branch:                 "feature/foo",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			summary:               "test PR",
+			description:           "desc",
+			base:                  "main",
+			branch:                "feature/foo",
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-summary-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			summary:                "",
-			description:            "desc",
-			base:                   "main",
-			branch:                 "feature/foo",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			summary:               "",
+			description:           "desc",
+			base:                  "main",
+			branch:                "feature/foo",
+			wantValidationTargets: []string{"summary"},
 		},
 		"error-validation-base-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			summary:                "test PR",
-			description:            "desc",
-			base:                   "",
-			branch:                 "feature/foo",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			summary:               "test PR",
+			description:           "desc",
+			base:                  "",
+			branch:                "feature/foo",
+			wantValidationTargets: []string{"base"},
 		},
 		"error-validation-branch-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			summary:                "test PR",
-			description:            "desc",
-			base:                   "main",
-			branch:                 "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			summary:               "test PR",
+			description:           "desc",
+			base:                  "main",
+			branch:                "",
+			wantValidationTargets: []string{"branch"},
 		},
 		"error-validation-opt-single": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			summary:                "test PR",
-			description:            "desc",
-			base:                   "main",
-			branch:                 "feature/foo",
-			opts:                   []*option.APIParamOption{o.WithAssigneeID(0)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			summary:               "test PR",
+			description:           "desc",
+			base:                  "main",
+			branch:                "feature/foo",
+			opts:                  []*option.APIParamOption{o.WithAssigneeID(0)},
+			wantValidationTargets: []string{"assigneeId"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			summary:                "",
-			description:            "",
-			base:                   "",
-			branch:                 "",
-			wantValidationErrCount: 5,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			summary:               "",
+			description:           "",
+			base:                  "",
+			branch:                "",
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "summary", "base", "branch"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -326,12 +326,12 @@ func TestService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -363,7 +363,7 @@ func TestService_Update(t *testing.T) {
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantNumber             int
 	}{
@@ -411,39 +411,39 @@ func TestService_Update(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo1",
-			prNumber:               1,
-			option:                 o.WithSummary("x"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo1",
+			prNumber:              1,
+			option:                o.WithSummary("x"),
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			prNumber:               1,
-			option:                 o.WithSummary("x"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			prNumber:              1,
+			option:                o.WithSummary("x"),
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-prNumber-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			prNumber:               0,
-			option:                 o.WithSummary("x"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			prNumber:              0,
+			option:                o.WithSummary("x"),
+			wantValidationTargets: []string{"prNumber"},
 		},
 		"error-validation-fixed-option": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			prNumber:               1,
-			option:                 o.WithAssigneeID(0),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			prNumber:              1,
+			option:                o.WithAssigneeID(0),
+			wantValidationTargets: []string{"assigneeId"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			prNumber:               0,
-			option:                 o.WithSummary(""),
-			wantValidationErrCount: 4,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			prNumber:              0,
+			option:                o.WithSummary(""),
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber", "summary"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -512,12 +512,12 @@ func TestService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

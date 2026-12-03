@@ -14,20 +14,23 @@ func TestOptionService_string(t *testing.T) {
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
-		option    *option.APIParamOption
-		key       string
-		wantValue string
-		wantErr   bool
+		option        *option.APIParamOption
+		key           string
+		wantValue     string
+		wantErrTarget string
+		wantErrMsg    string
 	}{
 		"WithBase-empty": {
-			option:  o.WithBase(""),
-			key:     option.ParamBase.Value(),
-			wantErr: true,
+			option:        o.WithBase(""),
+			key:           option.ParamBase.Value(),
+			wantErrTarget: "base",
+			wantErrMsg:    "invalid base: must not be empty",
 		},
 		"WithBase-whitespace": {
-			option:  o.WithBase("   "),
-			key:     option.ParamBase.Value(),
-			wantErr: true,
+			option:        o.WithBase("   "),
+			key:           option.ParamBase.Value(),
+			wantErrTarget: "base",
+			wantErrMsg:    "invalid base: must not be empty",
 		},
 		"WithBase-valid": {
 			option:    o.WithBase("main"),
@@ -35,14 +38,16 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "main",
 		},
 		"WithBranch-empty": {
-			option:  o.WithBranch(""),
-			key:     option.ParamBranch.Value(),
-			wantErr: true,
+			option:        o.WithBranch(""),
+			key:           option.ParamBranch.Value(),
+			wantErrTarget: "branch",
+			wantErrMsg:    "invalid branch: must not be empty",
 		},
 		"WithBranch-whitespace": {
-			option:  o.WithBranch("   "),
-			key:     option.ParamBranch.Value(),
-			wantErr: true,
+			option:        o.WithBranch("   "),
+			key:           option.ParamBranch.Value(),
+			wantErrTarget: "branch",
+			wantErrMsg:    "invalid branch: must not be empty",
 		},
 		"WithBranch-valid": {
 			option:    o.WithBranch("feature/foo"),
@@ -50,14 +55,16 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "feature/foo",
 		},
 		"WithColor-empty": {
-			option:  o.WithColor(""),
-			key:     option.ParamColor.Value(),
-			wantErr: true,
+			option:        o.WithColor(""),
+			key:           option.ParamColor.Value(),
+			wantErrTarget: "color",
+			wantErrMsg:    "invalid color: must not be empty",
 		},
 		"WithColor-whitespace": {
-			option:  o.WithColor("   "),
-			key:     option.ParamColor.Value(),
-			wantErr: true,
+			option:        o.WithColor("   "),
+			key:           option.ParamColor.Value(),
+			wantErrTarget: "color",
+			wantErrMsg:    "invalid color: must not be empty",
 		},
 		"WithColor-valid": {
 			option:    o.WithColor("#e30000"),
@@ -75,14 +82,16 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "looks good",
 		},
 		"WithContent-empty": {
-			option:  o.WithContent(""),
-			key:     option.ParamContent.Value(),
-			wantErr: true,
+			option:        o.WithContent(""),
+			key:           option.ParamContent.Value(),
+			wantErrTarget: "content",
+			wantErrMsg:    "invalid content: must not be empty",
 		},
 		"WithContent-whitespace": {
-			option:  o.WithContent("   "),
-			key:     option.ParamContent.Value(),
-			wantErr: true,
+			option:        o.WithContent("   "),
+			key:           option.ParamContent.Value(),
+			wantErrTarget: "content",
+			wantErrMsg:    "invalid content: must not be empty",
 		},
 		"WithContent-valid": {
 			option:    o.WithContent("Hello"),
@@ -100,14 +109,16 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "desc",
 		},
 		"WithHookURL-empty": {
-			option:  o.WithHookURL(""),
-			key:     option.ParamHookURL.Value(),
-			wantErr: true,
+			option:        o.WithHookURL(""),
+			key:           option.ParamHookURL.Value(),
+			wantErrTarget: "hookUrl",
+			wantErrMsg:    "invalid hookUrl: must not be empty",
 		},
 		"WithHookURL-whitespace": {
-			option:  o.WithHookURL("   "),
-			key:     option.ParamHookURL.Value(),
-			wantErr: true,
+			option:        o.WithHookURL("   "),
+			key:           option.ParamHookURL.Value(),
+			wantErrTarget: "hookUrl",
+			wantErrMsg:    "invalid hookUrl: must not be empty",
 		},
 		"WithHookURL-valid": {
 			option:    o.WithHookURL("https://example.com/webhook"),
@@ -115,14 +126,16 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "https://example.com/webhook",
 		},
 		"WithKey-empty": {
-			option:  o.WithKey(""),
-			key:     option.ParamKey.Value(),
-			wantErr: true,
+			option:        o.WithKey(""),
+			key:           option.ParamKey.Value(),
+			wantErrTarget: "key",
+			wantErrMsg:    "invalid key: must not be empty",
 		},
 		"WithKey-whitespace": {
-			option:  o.WithKey("   "),
-			key:     option.ParamKey.Value(),
-			wantErr: true,
+			option:        o.WithKey("   "),
+			key:           option.ParamKey.Value(),
+			wantErrTarget: "key",
+			wantErrMsg:    "invalid key: must not be empty",
 		},
 		"WithKey-valid": {
 			option:    o.WithKey("ABC"),
@@ -140,14 +153,16 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "backlog",
 		},
 		"WithName-empty": {
-			option:  o.WithName(""),
-			key:     option.ParamName.Value(),
-			wantErr: true,
+			option:        o.WithName(""),
+			key:           option.ParamName.Value(),
+			wantErrTarget: "name",
+			wantErrMsg:    "invalid name: must not be empty",
 		},
 		"WithName-whitespace": {
-			option:  o.WithName("   "),
-			key:     option.ParamName.Value(),
-			wantErr: true,
+			option:        o.WithName("   "),
+			key:           option.ParamName.Value(),
+			wantErrTarget: "name",
+			wantErrMsg:    "invalid name: must not be empty",
 		},
 		"WithName-valid": {
 			option:    o.WithName("testname"),
@@ -155,14 +170,16 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "testname",
 		},
 		"WithSummary-empty": {
-			option:  o.WithSummary(""),
-			key:     option.ParamSummary.Value(),
-			wantErr: true,
+			option:        o.WithSummary(""),
+			key:           option.ParamSummary.Value(),
+			wantErrTarget: "summary",
+			wantErrMsg:    "invalid summary: must not be empty",
 		},
 		"WithSummary-whitespace": {
-			option:  o.WithSummary("   "),
-			key:     option.ParamSummary.Value(),
-			wantErr: true,
+			option:        o.WithSummary("   "),
+			key:           option.ParamSummary.Value(),
+			wantErrTarget: "summary",
+			wantErrMsg:    "invalid summary: must not be empty",
 		},
 		"WithSummary-valid": {
 			option:    o.WithSummary("summary"),
@@ -220,9 +237,10 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "desc",
 		},
 		"WithOrder-empty": {
-			option:  o.WithOrder(""),
-			key:     option.ParamOrder.Value(),
-			wantErr: true,
+			option:        o.WithOrder(""),
+			key:           option.ParamOrder.Value(),
+			wantErrTarget: "order",
+			wantErrMsg:    "invalid order: must not be empty",
 		},
 		"WithOrder-unknown": {
 			option:    o.WithOrder("unknown"),
@@ -230,9 +248,10 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "unknown",
 		},
 		"WithTextFormattingRule-invalid-empty": {
-			option:  o.WithTextFormattingRule(""),
-			key:     option.ParamTextFormattingRule.Value(),
-			wantErr: true,
+			option:        o.WithTextFormattingRule(""),
+			key:           option.ParamTextFormattingRule.Value(),
+			wantErrTarget: "textFormattingRule",
+			wantErrMsg:    "invalid textFormattingRule: must not be empty",
 		},
 		"WithTextFormattingRule-valid-backlog": {
 			option:    o.WithTextFormattingRule("backlog"),
@@ -257,8 +276,11 @@ func TestOptionService_string(t *testing.T) {
 
 			form := url.Values{}
 			ve := tc.option.Check()
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, tc.wantErrTarget, ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			require.Nil(t, ve)
@@ -270,8 +292,8 @@ func TestOptionService_string(t *testing.T) {
 	// --- IssueSort option ---------------------------------------------------------
 	t.Run("WithIssueSort", func(t *testing.T) {
 		cases := map[string]struct {
-			sort    string
-			wantErr bool
+			sort       string
+			wantErrMsg string
 		}{
 			"actualHours":    {sort: "actualHours"},
 			"assignee":       {sort: "assignee"},
@@ -295,7 +317,7 @@ func TestOptionService_string(t *testing.T) {
 
 			"unknown": {sort: "unknown"},
 
-			"empty": {sort: "", wantErr: true},
+			"empty": {sort: "", wantErrMsg: "invalid sort: must not be empty"},
 		}
 
 		for name, tc := range cases {
@@ -305,8 +327,11 @@ func TestOptionService_string(t *testing.T) {
 				opt := o.WithIssueSort(tc.sort)
 				q := url.Values{}
 				ve := opt.Check()
-				if tc.wantErr {
-					assert.NotNil(t, ve)
+				if tc.wantErrMsg != "" {
+					if assert.NotNil(t, ve) {
+						assert.Equal(t, option.ParamSort.Value(), ve.Target())
+						assert.Equal(t, tc.wantErrMsg, ve.Message())
+					}
 					return
 				}
 				require.Nil(t, ve)
@@ -319,8 +344,8 @@ func TestOptionService_string(t *testing.T) {
 	// --- WatchingSort option ------------------------------------------------------
 	t.Run("WithWatchingSort", func(t *testing.T) {
 		cases := map[string]struct {
-			sort    string
-			wantErr bool
+			sort       string
+			wantErrMsg string
 		}{
 			"created":      {sort: "created"},
 			"issueUpdated": {sort: "issueUpdated"},
@@ -328,7 +353,7 @@ func TestOptionService_string(t *testing.T) {
 
 			"unknown": {sort: "unknown"},
 
-			"empty": {sort: "", wantErr: true},
+			"empty": {sort: "", wantErrMsg: "invalid sort: must not be empty"},
 		}
 
 		for name, tc := range cases {
@@ -338,8 +363,11 @@ func TestOptionService_string(t *testing.T) {
 				opt := o.WithWatchingSort(tc.sort)
 				q := url.Values{}
 				ve := opt.Check()
-				if tc.wantErr {
-					assert.NotNil(t, ve)
+				if tc.wantErrMsg != "" {
+					if assert.NotNil(t, ve) {
+						assert.Equal(t, option.ParamSort.Value(), ve.Target())
+						assert.Equal(t, tc.wantErrMsg, ve.Message())
+					}
 					return
 				}
 				require.Nil(t, ve)

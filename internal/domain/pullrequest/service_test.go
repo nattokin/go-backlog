@@ -28,7 +28,7 @@ func TestService_Count(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantCount              int
 	}{
@@ -56,28 +56,28 @@ func TestService_Count(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo1",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo1",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 
 		"error-option-validation-with-valid-args": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamStatusIDs)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamStatusIDs)},
+			wantValidationTargets: []string{"test"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamStatusIDs)},
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamStatusIDs)},
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "test"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -137,12 +137,12 @@ func TestService_Count(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Zero(t, count)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

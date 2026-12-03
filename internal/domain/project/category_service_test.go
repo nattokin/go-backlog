@@ -22,9 +22,9 @@ func TestCategoryService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantLen                int
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantLen               int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
@@ -46,12 +46,12 @@ func TestCategoryService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -81,12 +81,12 @@ func TestCategoryService_List(t *testing.T) {
 			s := project.NewCategoryService(method)
 			categories, err := s.List(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, categories)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -112,8 +112,8 @@ func TestCategoryService_Create(t *testing.T) {
 
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -128,26 +128,26 @@ func TestCategoryService_Create(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			name:                   "Bug",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			name:                  "Bug",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			name:                   "Bug",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			name:                  "Bug",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-validation-name-empty": {
-			projectIDOrKey:         "TEST",
-			name:                   "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			name:                  "",
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			name:                   "",
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			name:                  "",
+			wantValidationTargets: []string{"name", "projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -179,12 +179,12 @@ func TestCategoryService_Create(t *testing.T) {
 			s := project.NewCategoryService(method)
 			category, err := s.Create(context.Background(), tc.projectIDOrKey, tc.name)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, category)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -212,8 +212,8 @@ func TestCategoryService_Update(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -229,30 +229,30 @@ func TestCategoryService_Update(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			categoryID:             12,
-			name:                   "Bug Fixed",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			categoryID:            12,
+			name:                  "Bug Fixed",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-categoryID-zero": {
-			projectIDOrKey:         "TEST",
-			categoryID:             0,
-			name:                   "Bug Fixed",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			categoryID:            0,
+			name:                  "Bug Fixed",
+			wantValidationTargets: []string{"categoryId"},
 		},
 
 		"error-validation-name-empty": {
-			projectIDOrKey:         "TEST",
-			categoryID:             12,
-			name:                   "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			categoryID:            12,
+			name:                  "",
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			categoryID:             0,
-			name:                   "",
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			categoryID:            0,
+			name:                  "",
+			wantValidationTargets: []string{"name", "projectIDOrKey", "categoryId"},
 		},
 
 		"error-client-network": {
@@ -286,12 +286,12 @@ func TestCategoryService_Update(t *testing.T) {
 			s := project.NewCategoryService(method)
 			category, err := s.Update(context.Background(), tc.projectIDOrKey, tc.categoryID, tc.name)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, category)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -317,8 +317,8 @@ func TestCategoryService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -331,19 +331,19 @@ func TestCategoryService_Delete(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			categoryID:             12,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			categoryID:            12,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-categoryID-zero": {
-			projectIDOrKey:         "TEST",
-			categoryID:             0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			categoryID:            0,
+			wantValidationTargets: []string{"categoryId"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			categoryID:             0,
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			categoryID:            0,
+			wantValidationTargets: []string{"projectIDOrKey", "categoryId"},
 		},
 
 		"error-client-network": {
@@ -375,12 +375,12 @@ func TestCategoryService_Delete(t *testing.T) {
 			s := project.NewCategoryService(method)
 			category, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.categoryID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, category)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

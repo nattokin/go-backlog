@@ -211,10 +211,10 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantFilename           string
-		wantContentType        string
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantFilename          string
+		wantContentType       string
 	}{
 		"success": {
 			projectIDOrKey:     "TEST",
@@ -231,39 +231,39 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo1",
-			prNumber:               5,
-			attachmentID:           30,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo1",
+			prNumber:              5,
+			attachmentID:          30,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "TEST",
-			repositoryIDOrName:     "",
-			prNumber:               5,
-			attachmentID:           30,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			repositoryIDOrName:    "",
+			prNumber:              5,
+			attachmentID:          30,
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-prNumber-zero": {
-			projectIDOrKey:         "TEST",
-			repositoryIDOrName:     "repo1",
-			prNumber:               0,
-			attachmentID:           30,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			repositoryIDOrName:    "repo1",
+			prNumber:              0,
+			attachmentID:          30,
+			wantValidationTargets: []string{"prNumber"},
 		},
 		"error-validation-attachmentID-zero": {
-			projectIDOrKey:         "TEST",
-			repositoryIDOrName:     "repo1",
-			prNumber:               5,
-			attachmentID:           0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			repositoryIDOrName:    "repo1",
+			prNumber:              5,
+			attachmentID:          0,
+			wantValidationTargets: []string{"attachmentID"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			prNumber:               0,
-			attachmentID:           0,
-			wantValidationErrCount: 4,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			prNumber:              0,
+			attachmentID:          0,
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber", "attachmentID"},
 		},
 
 		"error-client-network": {
@@ -289,12 +289,12 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 			s := pullrequest.NewAttachmentService(method)
 			got, err := s.Download(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

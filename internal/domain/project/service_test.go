@@ -28,7 +28,7 @@ func TestService_List(t *testing.T) {
 		wantIDs                []int
 		wantNames              []string
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-without-option": {
@@ -120,12 +120,12 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, projects)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -154,10 +154,10 @@ func TestService_DiskUsage(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantProjectID          int
-		wantIssue              int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantProjectID         int
+		wantIssue             int
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -171,12 +171,12 @@ func TestService_DiskUsage(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -206,12 +206,12 @@ func TestService_DiskUsage(t *testing.T) {
 			s := project.NewService(method)
 			got, err := s.DiskUsage(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -237,10 +237,10 @@ func TestService_Icon(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantFilename           string
-		wantContentType        string
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantFilename          string
+		wantContentType       string
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
@@ -264,12 +264,12 @@ func TestService_Icon(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -292,12 +292,12 @@ func TestService_Icon(t *testing.T) {
 			s := project.NewService(method)
 			got, err := s.Icon(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

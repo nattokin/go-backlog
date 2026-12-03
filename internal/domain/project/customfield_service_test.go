@@ -23,9 +23,9 @@ func TestCustomFieldService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		wantLen                int
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantLen               int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
@@ -47,12 +47,12 @@ func TestCustomFieldService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -82,12 +82,12 @@ func TestCustomFieldService_List(t *testing.T) {
 			s := project.NewCustomFieldService(method)
 			fields, err := s.List(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, fields)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -118,7 +118,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success": {
@@ -233,36 +233,36 @@ func TestCustomFieldService_Create(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			fieldType:              1,
-			name:                   "Sprint",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			fieldType:             1,
+			name:                  "Sprint",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-validation-fieldType-zero": {
-			projectIDOrKey:         "TEST",
-			fieldType:              0,
-			name:                   "Sprint",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			fieldType:             0,
+			name:                  "Sprint",
+			wantValidationTargets: []string{"typeId"},
 		},
 		"error-validation-name-empty": {
-			projectIDOrKey:         "TEST",
-			fieldType:              1,
-			name:                   "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			fieldType:             1,
+			name:                  "",
+			wantValidationTargets: []string{"name"},
 		},
 		"error-validation-fieldType-and-name": {
-			projectIDOrKey:         "TEST",
-			fieldType:              0,
-			name:                   "",
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "TEST",
+			fieldType:             0,
+			name:                  "",
+			wantValidationTargets: []string{"typeId", "name"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			fieldType:              0,
-			name:                   "",
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			fieldType:             0,
+			name:                  "",
+			wantValidationTargets: []string{"projectIDOrKey", "typeId", "name"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -334,12 +334,12 @@ func TestCustomFieldService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -371,7 +371,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success": {
@@ -478,30 +478,30 @@ func TestCustomFieldService_Update(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			customFieldID:          1,
-			option:                 o.WithName("Sprint Updated"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			customFieldID:         1,
+			option:                o.WithName("Sprint Updated"),
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-customFieldID-zero": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          0,
-			option:                 o.WithName("Sprint Updated"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         0,
+			option:                o.WithName("Sprint Updated"),
+			wantValidationTargets: []string{"customFieldId"},
 		},
 
 		"error-validation-fixed-option": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          1,
-			option:                 o.WithName(""),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         1,
+			option:                o.WithName(""),
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			customFieldID:          0,
-			option:                 o.WithName(""),
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			customFieldID:         0,
+			option:                o.WithName(""),
+			wantValidationTargets: []string{"projectIDOrKey", "customFieldId", "name"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -571,12 +571,12 @@ func TestCustomFieldService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -602,8 +602,8 @@ func TestCustomFieldService_Delete(t *testing.T) {
 
 		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -616,19 +616,19 @@ func TestCustomFieldService_Delete(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			customFieldID:          1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			customFieldID:         1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-customFieldID-zero": {
-			projectIDOrKey:         "TEST",
-			customFieldID:          0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			customFieldID:         0,
+			wantValidationTargets: []string{"customFieldId"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			customFieldID:          0,
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			customFieldID:         0,
+			wantValidationTargets: []string{"projectIDOrKey", "customFieldId"},
 		},
 
 		"error-client-network": {
@@ -660,12 +660,12 @@ func TestCustomFieldService_Delete(t *testing.T) {
 			s := project.NewCustomFieldService(method)
 			field, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.customFieldID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

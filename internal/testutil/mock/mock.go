@@ -143,6 +143,16 @@ func ErrorIs(target error) assert.ErrorAssertionFunc {
 	}
 }
 
+// ValidationTargets returns the targets of ves in order, so that tests can
+// check which arguments and options failed validation.
+func ValidationTargets(ves validation.Errors) []string {
+	targets := make([]string, len(ves))
+	for i, ve := range ves {
+		targets[i] = ve.Target()
+	}
+	return targets
+}
+
 // ──────────────────────────────────────────────────────────────
 //  HTTP response helpers
 // ──────────────────────────────────────────────────────────────

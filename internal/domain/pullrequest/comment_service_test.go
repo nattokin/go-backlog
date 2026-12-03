@@ -29,7 +29,7 @@ func TestCommentService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantIDs                []int
 	}{
@@ -80,48 +80,48 @@ func TestCommentService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			prNumber:              1,
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-repositoryIDOrName-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "0",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "0",
+			prNumber:              1,
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-prNumber-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo",
-			prNumber:               0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo",
+			prNumber:              0,
+			wantValidationTargets: []string{"prNumber"},
 		},
 		"error-validation-opt": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamCount)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamCount)},
+			wantValidationTargets: []string{"test"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			prNumber:               0,
-			opts:                   []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamCount)},
-			wantValidationErrCount: 4,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			prNumber:              0,
+			opts:                  []*option.APIParamOption{mock.NewFailingCheckOption(option.ParamCount)},
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber", "test"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -186,12 +186,12 @@ func TestCommentService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -226,7 +226,7 @@ func TestCommentService_Add(t *testing.T) {
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantID                 int
 	}{
@@ -261,39 +261,39 @@ func TestCommentService_Add(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			content:                "x",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			content:               "x",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			prNumber:               1,
-			content:                "x",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			prNumber:              1,
+			content:               "x",
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-prNumber-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo",
-			prNumber:               0,
-			content:                "x",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo",
+			prNumber:              0,
+			content:               "x",
+			wantValidationTargets: []string{"prNumber"},
 		},
 		"error-validation-content-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			content:                "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			content:               "",
+			wantValidationTargets: []string{"content"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			prNumber:               0,
-			content:                "",
-			wantValidationErrCount: 4,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			prNumber:              0,
+			content:               "",
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber", "content"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -363,12 +363,12 @@ func TestCommentService_Add(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -395,9 +395,9 @@ func TestCommentService_Count(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantCount              int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantCount             int
 	}{
 		"success": {
 			projectIDOrKey:     "PRJ",
@@ -412,40 +412,40 @@ func TestCommentService_Count(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			prNumber:              1,
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-repositoryIDOrName-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "0",
-			prNumber:               1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "0",
+			prNumber:              1,
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-prNumber-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo",
-			prNumber:               0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo",
+			prNumber:              0,
+			wantValidationTargets: []string{"prNumber"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			prNumber:               0,
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			prNumber:              0,
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber"},
 		},
 
 		"error-client-network": {
@@ -479,12 +479,12 @@ func TestCommentService_Count(t *testing.T) {
 			s := pullrequest.NewCommentService(method)
 			count, err := s.Count(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Zero(t, count)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -512,9 +512,9 @@ func TestCommentService_Update(t *testing.T) {
 
 		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantID                 int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantID                int
 	}{
 		"success": {
 			projectIDOrKey:     "PRJ",
@@ -533,52 +533,52 @@ func TestCommentService_Update(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			commentID:              1,
-			content:                "x",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			commentID:             1,
+			content:               "x",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			prNumber:               1,
-			commentID:              1,
-			content:                "x",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			prNumber:              1,
+			commentID:             1,
+			content:               "x",
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-prNumber-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo",
-			prNumber:               0,
-			commentID:              1,
-			content:                "x",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo",
+			prNumber:              0,
+			commentID:             1,
+			content:               "x",
+			wantValidationTargets: []string{"prNumber"},
 		},
 		"error-validation-commentID-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			commentID:              0,
-			content:                "x",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			commentID:             0,
+			content:               "x",
+			wantValidationTargets: []string{"commentID"},
 		},
 		"error-validation-content-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo",
-			prNumber:               1,
-			commentID:              1,
-			content:                "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo",
+			prNumber:              1,
+			commentID:             1,
+			content:               "",
+			wantValidationTargets: []string{"content"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			prNumber:               0,
-			commentID:              0,
-			content:                "",
-			wantValidationErrCount: 5,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			prNumber:              0,
+			commentID:             0,
+			content:               "",
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber", "commentID", "content"},
 		},
 
 		"error-client-network": {
@@ -616,12 +616,12 @@ func TestCommentService_Update(t *testing.T) {
 			s := pullrequest.NewCommentService(method)
 			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.commentID, tc.content)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

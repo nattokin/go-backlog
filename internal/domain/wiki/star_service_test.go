@@ -19,11 +19,11 @@ import (
 
 func TestWikiStarService_List(t *testing.T) {
 	cases := map[string]struct {
-		wikiID                 int
-		mockGetFn              func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
-		wantErr                bool
-		wantValidationErrCount int
-		wantLen                int
+		wikiID                int
+		mockGetFn             func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		wantErr               bool
+		wantValidationTargets []string
+		wantLen               int
 	}{
 		"success": {
 			wikiID: 34,
@@ -35,8 +35,8 @@ func TestWikiStarService_List(t *testing.T) {
 			wantLen: 2,
 		},
 		"error-invalid-wikiID": {
-			wikiID:                 0,
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-client-network": {
 			wikiID: 34,
@@ -73,10 +73,10 @@ func TestWikiStarService_List(t *testing.T) {
 			s := wiki.NewStarService(method)
 			got, err := s.List(context.Background(), tc.wikiID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

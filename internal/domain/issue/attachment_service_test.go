@@ -177,10 +177,10 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantFilename           string
-		wantContentType        string
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantFilename          string
+		wantContentType       string
 	}{
 		"success": {
 			issueIDOrKey: "TEST-1",
@@ -206,19 +206,19 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 		},
 
 		"error-validation-issueIDOrKey-empty": {
-			issueIDOrKey:           "",
-			attachmentID:           10,
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "",
+			attachmentID:          10,
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-attachmentID-zero": {
-			issueIDOrKey:           "TEST-1",
-			attachmentID:           0,
-			wantValidationErrCount: 1,
+			issueIDOrKey:          "TEST-1",
+			attachmentID:          0,
+			wantValidationTargets: []string{"attachmentID"},
 		},
 		"error-validation-all": {
-			issueIDOrKey:           "",
-			attachmentID:           0,
-			wantValidationErrCount: 2,
+			issueIDOrKey:          "",
+			attachmentID:          0,
+			wantValidationTargets: []string{"issueIDOrKey", "attachmentID"},
 		},
 
 		"error-client-network": {
@@ -250,12 +250,12 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 			s := issue.NewAttachmentService(method)
 			got, err := s.Download(context.Background(), tc.issueIDOrKey, tc.attachmentID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

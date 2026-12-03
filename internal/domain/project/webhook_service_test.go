@@ -23,8 +23,8 @@ func TestWebhookService_List(t *testing.T) {
 
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -36,12 +36,12 @@ func TestWebhookService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -70,12 +70,12 @@ func TestWebhookService_List(t *testing.T) {
 			s := project.NewWebhookService(m)
 			got, err := s.List(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -107,7 +107,7 @@ func TestWebhookService_Add(t *testing.T) {
 
 		wantID                 int
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-all-event-false-with-activity-types": {
@@ -187,41 +187,41 @@ func TestWebhookService_Add(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			name:                   "webhook",
-			hookURL:                "https://example.com/webhook",
-			opts:                   []*option.APIParamOption{o.WithAllEvent(true)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			name:                  "webhook",
+			hookURL:               "https://example.com/webhook",
+			opts:                  []*option.APIParamOption{o.WithAllEvent(true)},
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-validation-name-empty": {
-			projectIDOrKey:         "TEST",
-			name:                   "",
-			hookURL:                "https://example.com/webhook",
-			opts:                   []*option.APIParamOption{o.WithAllEvent(true)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			name:                  "",
+			hookURL:               "https://example.com/webhook",
+			opts:                  []*option.APIParamOption{o.WithAllEvent(true)},
+			wantValidationTargets: []string{"name"},
 		},
 		"error-validation-hookURL-empty": {
-			projectIDOrKey:         "TEST",
-			name:                   "webhook",
-			hookURL:                "",
-			opts:                   []*option.APIParamOption{o.WithAllEvent(true)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			name:                  "webhook",
+			hookURL:               "",
+			opts:                  []*option.APIParamOption{o.WithAllEvent(true)},
+			wantValidationTargets: []string{"hookUrl"},
 		},
 		"error-validation-name-and-hookURL-empty": {
-			projectIDOrKey:         "TEST",
-			name:                   "",
-			hookURL:                "",
-			opts:                   []*option.APIParamOption{o.WithAllEvent(true)},
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "TEST",
+			name:                  "",
+			hookURL:               "",
+			opts:                  []*option.APIParamOption{o.WithAllEvent(true)},
+			wantValidationTargets: []string{"name", "hookUrl"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			name:                   "",
-			hookURL:                "",
-			opts:                   []*option.APIParamOption{o.WithAllEvent(true)},
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			name:                  "",
+			hookURL:               "",
+			opts:                  []*option.APIParamOption{o.WithAllEvent(true)},
+			wantValidationTargets: []string{"projectIDOrKey", "name", "hookUrl"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -306,12 +306,12 @@ func TestWebhookService_Add(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -337,9 +337,9 @@ func TestWebhookService_One(t *testing.T) {
 
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
-		wantID                 int
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantID                int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -353,24 +353,24 @@ func TestWebhookService_One(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			webhookID:              1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			webhookID:             1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-webhookID-zero": {
-			projectIDOrKey:         "TEST",
-			webhookID:              0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			webhookID:             0,
+			wantValidationTargets: []string{"webhookID"},
 		},
 		"error-validation-webhookID-negative": {
-			projectIDOrKey:         "TEST",
-			webhookID:              -1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			webhookID:             -1,
+			wantValidationTargets: []string{"webhookID"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			webhookID:              0,
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			webhookID:             0,
+			wantValidationTargets: []string{"projectIDOrKey", "webhookID"},
 		},
 
 		"error-client-network": {
@@ -401,12 +401,12 @@ func TestWebhookService_One(t *testing.T) {
 			s := project.NewWebhookService(m)
 			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.webhookID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -438,7 +438,7 @@ func TestWebhookService_Update(t *testing.T) {
 
 		wantID                 int
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success-activity-types-only": {
@@ -494,45 +494,45 @@ func TestWebhookService_Update(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			webhookID:              1,
-			opt:                    o.WithAllEvent(true),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			webhookID:             1,
+			opt:                   o.WithAllEvent(true),
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-webhookID-zero": {
-			projectIDOrKey:         "TEST",
-			webhookID:              0,
-			opt:                    o.WithAllEvent(true),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			webhookID:             0,
+			opt:                   o.WithAllEvent(true),
+			wantValidationTargets: []string{"webhookID"},
 		},
 		"error-validation-webhookID-negative": {
-			projectIDOrKey:         "TEST",
-			webhookID:              -1,
-			opt:                    o.WithAllEvent(true),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			webhookID:             -1,
+			opt:                   o.WithAllEvent(true),
+			wantValidationTargets: []string{"webhookID"},
 		},
 
 		"error-validation-fixed-option-hookURL-empty": {
-			projectIDOrKey:         "TEST",
-			webhookID:              1,
-			opt:                    o.WithHookURL(""),
-			opts:                   []*option.APIParamOption{o.WithAllEvent(true)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			webhookID:             1,
+			opt:                   o.WithHookURL(""),
+			opts:                  []*option.APIParamOption{o.WithAllEvent(true)},
+			wantValidationTargets: []string{"hookUrl"},
 		},
 		"error-validation-fixed-option-name-empty": {
-			projectIDOrKey:         "TEST",
-			webhookID:              1,
-			opt:                    o.WithName(""),
-			opts:                   []*option.APIParamOption{o.WithAllEvent(true)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			webhookID:             1,
+			opt:                   o.WithName(""),
+			opts:                  []*option.APIParamOption{o.WithAllEvent(true)},
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			webhookID:              0,
-			opt:                    o.WithName(""),
-			opts:                   []*option.APIParamOption{o.WithHookURL("")},
-			wantValidationErrCount: 4,
+			projectIDOrKey:        "",
+			webhookID:             0,
+			opt:                   o.WithName(""),
+			opts:                  []*option.APIParamOption{o.WithHookURL("")},
+			wantValidationTargets: []string{"projectIDOrKey", "webhookID", "name", "hookUrl"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -612,12 +612,12 @@ func TestWebhookService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -642,9 +642,9 @@ func TestWebhookService_Delete(t *testing.T) {
 
 		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
 
-		wantID                 int
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantID                int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -657,24 +657,24 @@ func TestWebhookService_Delete(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			webhookID:              1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			webhookID:             1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-webhookID-zero": {
-			projectIDOrKey:         "TEST",
-			webhookID:              0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			webhookID:             0,
+			wantValidationTargets: []string{"webhookID"},
 		},
 		"error-validation-webhookID-negative": {
-			projectIDOrKey:         "TEST",
-			webhookID:              -1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			webhookID:             -1,
+			wantValidationTargets: []string{"webhookID"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			webhookID:              0,
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			webhookID:             0,
+			wantValidationTargets: []string{"projectIDOrKey", "webhookID"},
 		},
 
 		"error-client-network": {
@@ -703,12 +703,12 @@ func TestWebhookService_Delete(t *testing.T) {
 			s := project.NewWebhookService(m)
 			got, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.webhookID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

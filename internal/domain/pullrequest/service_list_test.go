@@ -31,7 +31,7 @@ func TestService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantNumbers            []int
 	}{
@@ -99,42 +99,42 @@ func TestService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "repo1",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo1",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			repositoryIDOrName:     "repo1",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			repositoryIDOrName:    "repo1",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-repositoryIDOrName-empty": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "",
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-repositoryIDOrName-zero": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "0",
+			wantValidationTargets: []string{"repositoryIDOrName"},
 		},
 		"error-validation-opt-invalid-statusID": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			opts:                   []*option.APIParamOption{o.WithStatusIDs([]int{0})},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			opts:                  []*option.APIParamOption{o.WithStatusIDs([]int{0})},
+			wantValidationTargets: []string{"statusId"},
 		},
 		"error-validation-opt-invalid-count": {
-			projectIDOrKey:         "PRJ",
-			repositoryIDOrName:     "repo1",
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			repositoryIDOrName:     "",
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "",
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "count"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -200,12 +200,12 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, prs)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -330,7 +330,9 @@ func TestService_All(t *testing.T) {
 		_, err := s.All(ctx, "", "repo1", 10)
 		require.Error(t, err)
 		var ves validation.Errors
-		assert.ErrorAs(t, err, &ves)
+		if assert.ErrorAs(t, err, &ves) {
+			assert.Equal(t, []string{"projectIDOrKey"}, mock.ValidationTargets(ves))
+		}
 	})
 
 	t.Run("error-invalid-repo", func(t *testing.T) {
@@ -340,7 +342,9 @@ func TestService_All(t *testing.T) {
 		_, err := s.All(ctx, "PRJ", "", 10)
 		require.Error(t, err)
 		var ves validation.Errors
-		assert.ErrorAs(t, err, &ves)
+		if assert.ErrorAs(t, err, &ves) {
+			assert.Equal(t, []string{"repositoryIDOrName"}, mock.ValidationTargets(ves))
+		}
 	})
 
 	t.Run("error-invalid-count", func(t *testing.T) {
@@ -350,7 +354,9 @@ func TestService_All(t *testing.T) {
 		_, err := s.All(ctx, "PRJ", "repo1", 0)
 		require.Error(t, err)
 		var ves validation.Errors
-		assert.ErrorAs(t, err, &ves)
+		if assert.ErrorAs(t, err, &ves) {
+			assert.Equal(t, []string{"count"}, mock.ValidationTargets(ves))
+		}
 	})
 
 	t.Run("error-validation-all", func(t *testing.T) {
@@ -362,7 +368,7 @@ func TestService_All(t *testing.T) {
 		require.Error(t, err)
 		var ves validation.Errors
 		require.ErrorAs(t, err, &ves)
-		assert.Len(t, ves, 4)
+		assert.Equal(t, []string{"projectIDOrKey", "repositoryIDOrName", "count", "statusId"}, mock.ValidationTargets(ves))
 	})
 
 	t.Run("error-invalid-option", func(t *testing.T) {

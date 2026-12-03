@@ -24,9 +24,9 @@ func TestService_ApplyListOptions(t *testing.T) {
 	cases := map[string]struct {
 		opts []*option.APIParamOption
 
-		wantQuery              url.Values
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantQuery             url.Values
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success-no-options": {
 			wantQuery: url.Values{},
@@ -46,8 +46,8 @@ func TestService_ApplyListOptions(t *testing.T) {
 			},
 		},
 		"error-validation-count": {
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 1,
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
 		},
 		"error-option-not-allowed": {
 			opts:        []*option.APIParamOption{o.WithName("name")},
@@ -63,10 +63,10 @@ func TestService_ApplyListOptions(t *testing.T) {
 			query := url.Values{}
 			err := s.ApplyListOptions(query, tc.opts...)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -149,9 +149,9 @@ func TestService_ApplyAddOptions(t *testing.T) {
 		content string
 		opts    []*option.APIParamOption
 
-		wantForm               url.Values
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantForm              url.Values
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success-content-only": {
 			content:  "comment",
@@ -166,13 +166,13 @@ func TestService_ApplyAddOptions(t *testing.T) {
 			},
 		},
 		"error-validation-content-empty": {
-			content:                "",
-			wantValidationErrCount: 1,
+			content:               "",
+			wantValidationTargets: []string{"content"},
 		},
 		"error-validation-all": {
-			content:                "",
-			opts:                   []*option.APIParamOption{o.WithNotifiedUserIDs([]int{0})},
-			wantValidationErrCount: 2,
+			content:               "",
+			opts:                  []*option.APIParamOption{o.WithNotifiedUserIDs([]int{0})},
+			wantValidationTargets: []string{"content", "notifiedUserId"},
 		},
 		"error-option-not-allowed": {
 			content:     "comment",
@@ -189,10 +189,10 @@ func TestService_ApplyAddOptions(t *testing.T) {
 			form := url.Values{}
 			err := s.ApplyAddOptions(form, validTypes, tc.content, tc.opts...)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

@@ -11,13 +11,22 @@ import (
 
 func TestValidateDateFormat(t *testing.T) {
 	cases := map[string]struct {
-		date    string
-		wantErr bool
+		date       string
+		wantErrMsg string
 	}{
-		"valid":              {date: "2024-01-01"},
-		"invalid-empty":      {date: "", wantErr: true},
-		"invalid-slash":      {date: "2024/01/01", wantErr: true},
-		"invalid-no-padding": {date: "2024-1-1", wantErr: true},
+		"valid": {date: "2024-01-01"},
+		"invalid-empty": {
+			date:       "",
+			wantErrMsg: `invalid dueDate: must be formatted as yyyy-MM-dd, got ""`,
+		},
+		"invalid-slash": {
+			date:       "2024/01/01",
+			wantErrMsg: `invalid dueDate: must be formatted as yyyy-MM-dd, got "2024/01/01"`,
+		},
+		"invalid-no-padding": {
+			date:       "2024-1-1",
+			wantErrMsg: `invalid dueDate: must be formatted as yyyy-MM-dd, got "2024-1-1"`,
+		},
 	}
 
 	for name, tc := range cases {
@@ -25,8 +34,11 @@ func TestValidateDateFormat(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidateDateFormat("dueDate", tc.date)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "dueDate", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -36,15 +48,27 @@ func TestValidateDateFormat(t *testing.T) {
 
 func TestValidateIDOrKey(t *testing.T) {
 	cases := map[string]struct {
-		value   string
-		wantErr bool
+		value      string
+		wantErrMsg string
 	}{
-		"valid-key":          {value: "PRJ-1"},
-		"valid-id":           {value: "1"},
-		"invalid-empty":      {value: "", wantErr: true},
-		"invalid-whitespace": {value: " \t\n ", wantErr: true},
-		"invalid-zero":       {value: "0", wantErr: true},
-		"invalid-traversal":  {value: "../projects/PRJ", wantErr: true},
+		"valid-key": {value: "PRJ-1"},
+		"valid-id":  {value: "1"},
+		"invalid-empty": {
+			value:      "",
+			wantErrMsg: "invalid issueIDOrKey: must not be empty",
+		},
+		"invalid-whitespace": {
+			value:      " \t\n ",
+			wantErrMsg: "invalid issueIDOrKey: must not be empty",
+		},
+		"invalid-zero": {
+			value:      "0",
+			wantErrMsg: "invalid issueIDOrKey: must not be '0'",
+		},
+		"invalid-traversal": {
+			value:      "../projects/PRJ",
+			wantErrMsg: `invalid issueIDOrKey: must not contain '/' or '\'`,
+		},
 	}
 
 	for name, tc := range cases {
@@ -52,8 +76,11 @@ func TestValidateIDOrKey(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidateIDOrKey("issueIDOrKey", tc.value)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "issueIDOrKey", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -63,14 +90,20 @@ func TestValidateIDOrKey(t *testing.T) {
 
 func TestValidateIntRange(t *testing.T) {
 	cases := map[string]struct {
-		value   int
-		wantErr bool
+		value      int
+		wantErrMsg string
 	}{
-		"valid-min":     {value: 1},
-		"valid-mid":     {value: 50},
-		"valid-max":     {value: 100},
-		"invalid-below": {value: 0, wantErr: true},
-		"invalid-above": {value: 101, wantErr: true},
+		"valid-min": {value: 1},
+		"valid-mid": {value: 50},
+		"valid-max": {value: 100},
+		"invalid-below": {
+			value:      0,
+			wantErrMsg: "invalid count: must be between 1 and 100",
+		},
+		"invalid-above": {
+			value:      101,
+			wantErrMsg: "invalid count: must be between 1 and 100",
+		},
 	}
 
 	for name, tc := range cases {
@@ -78,8 +111,11 @@ func TestValidateIntRange(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidateIntRange("count", tc.value, 1, 100)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "count", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -89,12 +125,18 @@ func TestValidateIntRange(t *testing.T) {
 
 func TestValidateNonEmptyString(t *testing.T) {
 	cases := map[string]struct {
-		value   string
-		wantErr bool
+		value      string
+		wantErrMsg string
 	}{
-		"valid":              {value: "main"},
-		"invalid-empty":      {value: "", wantErr: true},
-		"invalid-whitespace": {value: "   ", wantErr: true},
+		"valid": {value: "main"},
+		"invalid-empty": {
+			value:      "",
+			wantErrMsg: "invalid branch: must not be empty",
+		},
+		"invalid-whitespace": {
+			value:      "   ",
+			wantErrMsg: "invalid branch: must not be empty",
+		},
 	}
 
 	for name, tc := range cases {
@@ -102,8 +144,11 @@ func TestValidateNonEmptyString(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidateNonEmptyString("branch", tc.value)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "branch", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -214,13 +259,19 @@ func TestValidatePathSegment(t *testing.T) {
 
 func TestValidatePositiveFloat64(t *testing.T) {
 	cases := map[string]struct {
-		value   float64
-		wantErr bool
+		value      float64
+		wantErrMsg string
 	}{
-		"valid-small":  {value: 0.1},
-		"valid-large":  {value: 100.5},
-		"invalid-zero": {value: 0, wantErr: true},
-		"invalid-neg":  {value: -1, wantErr: true},
+		"valid-small": {value: 0.1},
+		"valid-large": {value: 100.5},
+		"invalid-zero": {
+			value:      0,
+			wantErrMsg: "invalid estimatedHours: must be greater than 0",
+		},
+		"invalid-neg": {
+			value:      -1,
+			wantErrMsg: "invalid estimatedHours: must be greater than 0",
+		},
 	}
 
 	for name, tc := range cases {
@@ -228,8 +279,11 @@ func TestValidatePositiveFloat64(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidatePositiveFloat64("estimatedHours", tc.value)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "estimatedHours", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -239,13 +293,19 @@ func TestValidatePositiveFloat64(t *testing.T) {
 
 func TestValidatePositiveInt(t *testing.T) {
 	cases := map[string]struct {
-		value   int
-		wantErr bool
+		value      int
+		wantErrMsg string
 	}{
-		"valid-1":     {value: 1},
-		"valid-2":     {value: 2},
-		"invalid-0":   {value: 0, wantErr: true},
-		"invalid-neg": {value: -1, wantErr: true},
+		"valid-1": {value: 1},
+		"valid-2": {value: 2},
+		"invalid-0": {
+			value:      0,
+			wantErrMsg: "invalid userId: must not be less than 1",
+		},
+		"invalid-neg": {
+			value:      -1,
+			wantErrMsg: "invalid userId: must not be less than 1",
+		},
 	}
 
 	for name, tc := range cases {
@@ -253,9 +313,11 @@ func TestValidatePositiveInt(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidatePositiveInt("userId", tc.value)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
-				assert.Equal(t, "userId", ve.Target())
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "userId", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -265,13 +327,19 @@ func TestValidatePositiveInt(t *testing.T) {
 
 func TestValidatePositiveInts(t *testing.T) {
 	cases := map[string]struct {
-		values  []int
-		wantErr bool
+		values     []int
+		wantErrMsg string
 	}{
-		"valid-empty":     {values: []int{}},
-		"valid-all-1":     {values: []int{1, 2, 3}},
-		"invalid-has-0":   {values: []int{1, 0, 3}, wantErr: true},
-		"invalid-has-neg": {values: []int{1, -1}, wantErr: true},
+		"valid-empty": {values: []int{}},
+		"valid-all-1": {values: []int{1, 2, 3}},
+		"invalid-has-0": {
+			values:     []int{1, 0, 3},
+			wantErrMsg: "invalid userId: 0 must not be less than 1",
+		},
+		"invalid-has-neg": {
+			values:     []int{1, -1},
+			wantErrMsg: "invalid userId: -1 must not be less than 1",
+		},
 	}
 
 	for name, tc := range cases {
@@ -279,8 +347,11 @@ func TestValidatePositiveInts(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidatePositiveInts("userId", tc.values)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "userId", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -336,15 +407,30 @@ func TestValidateDirPath(t *testing.T) {
 func TestValidateIssueIDOrKey(t *testing.T) {
 	cases := map[string]struct {
 		issueIDOrKey string
-		wantErr      bool
+		wantErrMsg   string
 	}{
-		"valid-key":                         {issueIDOrKey: "PRJ-1"},
-		"valid-id":                          {issueIDOrKey: "1"},
-		"error-validation-empty":            {issueIDOrKey: "", wantErr: true},
-		"error-validation-whitespace-space": {issueIDOrKey: " ", wantErr: true},
-		"error-validation-whitespace-tab":   {issueIDOrKey: "\t", wantErr: true},
-		"error-validation-whitespace-mixed": {issueIDOrKey: " \t\n ", wantErr: true},
-		"error-validation-zero":             {issueIDOrKey: "0", wantErr: true},
+		"valid-key": {issueIDOrKey: "PRJ-1"},
+		"valid-id":  {issueIDOrKey: "1"},
+		"error-validation-empty": {
+			issueIDOrKey: "",
+			wantErrMsg:   "invalid issueIDOrKey: must not be empty",
+		},
+		"error-validation-whitespace-space": {
+			issueIDOrKey: " ",
+			wantErrMsg:   "invalid issueIDOrKey: must not be empty",
+		},
+		"error-validation-whitespace-tab": {
+			issueIDOrKey: "\t",
+			wantErrMsg:   "invalid issueIDOrKey: must not be empty",
+		},
+		"error-validation-whitespace-mixed": {
+			issueIDOrKey: " \t\n ",
+			wantErrMsg:   "invalid issueIDOrKey: must not be empty",
+		},
+		"error-validation-zero": {
+			issueIDOrKey: "0",
+			wantErrMsg:   "invalid issueIDOrKey: must not be '0'",
+		},
 	}
 
 	for name, tc := range cases {
@@ -352,8 +438,11 @@ func TestValidateIssueIDOrKey(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidateIssueIDOrKey(tc.issueIDOrKey)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "issueIDOrKey", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -364,15 +453,30 @@ func TestValidateIssueIDOrKey(t *testing.T) {
 func TestValidateProjectIDOrKey(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
-		wantErr        bool
+		wantErrMsg     string
 	}{
-		"valid-key":                         {projectIDOrKey: "PRJ"},
-		"valid-id":                          {projectIDOrKey: "1"},
-		"error-validation-empty":            {projectIDOrKey: "", wantErr: true},
-		"error-validation-whitespace-space": {projectIDOrKey: " ", wantErr: true},
-		"error-validation-whitespace-tab":   {projectIDOrKey: "\t", wantErr: true},
-		"error-validation-whitespace-mixed": {projectIDOrKey: " \t\n ", wantErr: true},
-		"error-validation-zero":             {projectIDOrKey: "0", wantErr: true},
+		"valid-key": {projectIDOrKey: "PRJ"},
+		"valid-id":  {projectIDOrKey: "1"},
+		"error-validation-empty": {
+			projectIDOrKey: "",
+			wantErrMsg:     "invalid projectIDOrKey: must not be empty",
+		},
+		"error-validation-whitespace-space": {
+			projectIDOrKey: " ",
+			wantErrMsg:     "invalid projectIDOrKey: must not be empty",
+		},
+		"error-validation-whitespace-tab": {
+			projectIDOrKey: "\t",
+			wantErrMsg:     "invalid projectIDOrKey: must not be empty",
+		},
+		"error-validation-whitespace-mixed": {
+			projectIDOrKey: " \t\n ",
+			wantErrMsg:     "invalid projectIDOrKey: must not be empty",
+		},
+		"error-validation-zero": {
+			projectIDOrKey: "0",
+			wantErrMsg:     "invalid projectIDOrKey: must not be '0'",
+		},
 	}
 
 	for name, tc := range cases {
@@ -380,8 +484,11 @@ func TestValidateProjectIDOrKey(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidateProjectIDOrKey(tc.projectIDOrKey)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "projectIDOrKey", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)
@@ -392,15 +499,30 @@ func TestValidateProjectIDOrKey(t *testing.T) {
 func TestValidateRepositoryIDOrName(t *testing.T) {
 	cases := map[string]struct {
 		repositoryIDOrName string
-		wantErr            bool
+		wantErrMsg         string
 	}{
-		"valid-name":                        {repositoryIDOrName: "my-repo"},
-		"valid-id":                          {repositoryIDOrName: "1"},
-		"error-validation-empty":            {repositoryIDOrName: "", wantErr: true},
-		"error-validation-whitespace-space": {repositoryIDOrName: " ", wantErr: true},
-		"error-validation-whitespace-tab":   {repositoryIDOrName: "\t", wantErr: true},
-		"error-validation-whitespace-mixed": {repositoryIDOrName: " \t\n ", wantErr: true},
-		"error-validation-zero":             {repositoryIDOrName: "0", wantErr: true},
+		"valid-name": {repositoryIDOrName: "my-repo"},
+		"valid-id":   {repositoryIDOrName: "1"},
+		"error-validation-empty": {
+			repositoryIDOrName: "",
+			wantErrMsg:         "invalid repositoryIDOrName: must not be empty",
+		},
+		"error-validation-whitespace-space": {
+			repositoryIDOrName: " ",
+			wantErrMsg:         "invalid repositoryIDOrName: must not be empty",
+		},
+		"error-validation-whitespace-tab": {
+			repositoryIDOrName: "\t",
+			wantErrMsg:         "invalid repositoryIDOrName: must not be empty",
+		},
+		"error-validation-whitespace-mixed": {
+			repositoryIDOrName: " \t\n ",
+			wantErrMsg:         "invalid repositoryIDOrName: must not be empty",
+		},
+		"error-validation-zero": {
+			repositoryIDOrName: "0",
+			wantErrMsg:         "invalid repositoryIDOrName: must not be '0'",
+		},
 	}
 
 	for name, tc := range cases {
@@ -408,8 +530,11 @@ func TestValidateRepositoryIDOrName(t *testing.T) {
 			t.Parallel()
 
 			ve := validate.ValidateRepositoryIDOrName(tc.repositoryIDOrName)
-			if tc.wantErr {
-				assert.NotNil(t, ve)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "repositoryIDOrName", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
 				return
 			}
 			assert.Nil(t, ve)

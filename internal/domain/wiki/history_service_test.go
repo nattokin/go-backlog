@@ -28,7 +28,7 @@ func TestWikiHistoryService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success": {
@@ -60,22 +60,22 @@ func TestWikiHistoryService_List(t *testing.T) {
 		},
 
 		"error-validation-wikiID-zero": {
-			wikiID:                 0,
-			wantValidationErrCount: 1,
+			wikiID:                0,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-wikiID-negative": {
-			wikiID:                 -1,
-			wantValidationErrCount: 1,
+			wikiID:                -1,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-opt-single": {
-			wikiID:                 1234,
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 1,
+			wikiID:                1234,
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
 		},
 		"error-validation-all": {
-			wikiID:                 0,
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 2,
+			wikiID:                0,
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"wikiID", "count"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -138,12 +138,12 @@ func TestWikiHistoryService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, entries)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

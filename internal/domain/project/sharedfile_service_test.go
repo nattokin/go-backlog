@@ -27,8 +27,8 @@ func TestSharedFileService_List(t *testing.T) {
 
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success-project-key": {
 			projectIDOrKey: "TEST",
@@ -104,37 +104,36 @@ func TestSharedFileService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			dirPath:                "/design/",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			dirPath:               "/design/",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			dirPath:                "/design/",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			dirPath:               "/design/",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-dirPath-empty": {
-			projectIDOrKey:         "TEST",
-			dirPath:                "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			dirPath:               "",
+			wantValidationTargets: []string{"dirPath"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			dirPath:                "",
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			dirPath:               "",
+			wantValidationTargets: []string{"projectIDOrKey", "dirPath"},
 		},
 		"error-validation-option": {
-			projectIDOrKey:         "TEST",
-			dirPath:                "/design/",
-			options:                []*option.APIParamOption{o.WithSharedFileCount(1001)},
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			dirPath:               "/design/",
+			options:               []*option.APIParamOption{o.WithSharedFileCount(1001)},
+			wantValidationTargets: []string{"count"},
 		},
 		"error-validation-invalid-option-type": {
-			projectIDOrKey:         "TEST",
-			dirPath:                "/design/",
-			options:                []*option.APIParamOption{o.WithKeyword("foo")},
-			assertError:            mock.ErrorAs[*option.InvalidOptionKeyError](),
-			wantValidationErrCount: 0,
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			options:        []*option.APIParamOption{o.WithKeyword("foo")},
+			assertError:    mock.ErrorAs[*option.InvalidOptionKeyError](),
 		},
 
 		"error-client-network": {
@@ -166,12 +165,12 @@ func TestSharedFileService_List(t *testing.T) {
 			s := project.NewSharedFileService(method)
 			files, err := s.List(context.Background(), tc.projectIDOrKey, tc.dirPath, tc.options...)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, files)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -228,10 +227,10 @@ func TestSharedFileService_Download(t *testing.T) {
 
 		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
-		wantFilename           string
-		wantContentType        string
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+		wantFilename          string
+		wantContentType       string
 	}{
 		"success-project-key": {
 			projectIDOrKey: "TEST",
@@ -246,24 +245,24 @@ func TestSharedFileService_Download(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			sharedFileID:           454403,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			sharedFileID:          454403,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			sharedFileID:           454403,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			sharedFileID:          454403,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-sharedFileID-zero": {
-			projectIDOrKey:         "TEST",
-			sharedFileID:           0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			sharedFileID:          0,
+			wantValidationTargets: []string{"sharedFileID"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			sharedFileID:           0,
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			sharedFileID:          0,
+			wantValidationTargets: []string{"projectIDOrKey", "sharedFileID"},
 		},
 
 		"error-client-network": {
@@ -287,12 +286,12 @@ func TestSharedFileService_Download(t *testing.T) {
 			s := project.NewSharedFileService(method)
 			got, err := s.Download(context.Background(), tc.projectIDOrKey, tc.sharedFileID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

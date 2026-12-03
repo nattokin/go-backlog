@@ -23,9 +23,9 @@ func TestVersionService_List(t *testing.T) {
 
 		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
 
-		wantLen                int
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantLen               int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -38,12 +38,12 @@ func TestVersionService_List(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-projectIDOrKey-zero": {
-			projectIDOrKey:         "0",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -72,12 +72,12 @@ func TestVersionService_List(t *testing.T) {
 			s := project.NewVersionService(m)
 			got, err := s.List(context.Background(), tc.projectIDOrKey)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -108,7 +108,7 @@ func TestVersionService_Add(t *testing.T) {
 
 		wantID                 int
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success": {
@@ -129,21 +129,21 @@ func TestVersionService_Add(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			name:                   "v1",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			name:                  "v1",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 
 		"error-validation-name-empty": {
-			projectIDOrKey:         "TEST",
-			name:                   "",
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			name:                  "",
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			name:                   "",
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			name:                  "",
+			wantValidationTargets: []string{"projectIDOrKey", "name"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -212,12 +212,12 @@ func TestVersionService_Add(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -249,7 +249,7 @@ func TestVersionService_Update(t *testing.T) {
 
 		wantID                 int
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 	}{
 		"success": {
@@ -269,36 +269,36 @@ func TestVersionService_Update(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			versionID:              1,
-			option:                 o.WithName("name"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			versionID:             1,
+			option:                o.WithName("name"),
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-versionID-zero": {
-			projectIDOrKey:         "TEST",
-			versionID:              0,
-			option:                 o.WithName("name"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			versionID:             0,
+			option:                o.WithName("name"),
+			wantValidationTargets: []string{"versionID"},
 		},
 		"error-validation-versionID-negative": {
-			projectIDOrKey:         "TEST",
-			versionID:              -1,
-			option:                 o.WithName("name"),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			versionID:             -1,
+			option:                o.WithName("name"),
+			wantValidationTargets: []string{"versionID"},
 		},
 
 		"error-validation-fixed-option": {
-			projectIDOrKey:         "TEST",
-			versionID:              1,
-			option:                 o.WithName(""),
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			versionID:             1,
+			option:                o.WithName(""),
+			wantValidationTargets: []string{"name"},
 		},
 
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			versionID:              0,
-			option:                 o.WithName(""),
-			wantValidationErrCount: 3,
+			projectIDOrKey:        "",
+			versionID:             0,
+			option:                o.WithName(""),
+			wantValidationTargets: []string{"projectIDOrKey", "versionID", "name"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -371,12 +371,12 @@ func TestVersionService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -401,9 +401,9 @@ func TestVersionService_Delete(t *testing.T) {
 
 		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
 
-		wantID                 int
-		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantID                int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
@@ -416,24 +416,24 @@ func TestVersionService_Delete(t *testing.T) {
 		},
 
 		"error-validation-projectIDOrKey-empty": {
-			projectIDOrKey:         "",
-			versionID:              1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "",
+			versionID:             1,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
 		"error-validation-versionID-zero": {
-			projectIDOrKey:         "TEST",
-			versionID:              0,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			versionID:             0,
+			wantValidationTargets: []string{"versionID"},
 		},
 		"error-validation-versionID-negative": {
-			projectIDOrKey:         "TEST",
-			versionID:              -1,
-			wantValidationErrCount: 1,
+			projectIDOrKey:        "TEST",
+			versionID:             -1,
+			wantValidationTargets: []string{"versionID"},
 		},
 		"error-validation-all": {
-			projectIDOrKey:         "",
-			versionID:              0,
-			wantValidationErrCount: 2,
+			projectIDOrKey:        "",
+			versionID:             0,
+			wantValidationTargets: []string{"projectIDOrKey", "versionID"},
 		},
 
 		"error-client-network": {
@@ -462,12 +462,12 @@ func TestVersionService_Delete(t *testing.T) {
 			s := project.NewVersionService(m)
 			got, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.versionID)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}

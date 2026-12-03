@@ -33,7 +33,7 @@ func TestService_List(t *testing.T) {
 		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
-		wantValidationErrCount int
+		wantValidationTargets  []string
 		wantInvalidOptionError bool
 		wantLen                int
 	}{
@@ -75,12 +75,12 @@ func TestService_List(t *testing.T) {
 		},
 
 		"error-validation-opt-single": {
-			opts:                   []*option.APIParamOption{o.WithCount(0)},
-			wantValidationErrCount: 1,
+			opts:                  []*option.APIParamOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
 		},
 		"error-validation-opt-all": {
-			opts:                   []*option.APIParamOption{o.WithCount(0), o.WithSenderID(0)},
-			wantValidationErrCount: 2,
+			opts:                  []*option.APIParamOption{o.WithCount(0), o.WithSenderID(0)},
+			wantValidationTargets: []string{"count", "senderId"},
 		},
 		"error-nil-option": {
 			opts:                   []*option.APIParamOption{o.WithCount(5), nil},
@@ -124,12 +124,12 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
@@ -322,8 +322,8 @@ func TestService_MarkAsRead(t *testing.T) {
 		id         int
 		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
-		wantErr                bool
-		wantValidationErrCount int
+		wantErr               bool
+		wantValidationTargets []string
 	}{
 		"success": {
 			id: 299,
@@ -334,12 +334,12 @@ func TestService_MarkAsRead(t *testing.T) {
 			},
 		},
 		"error-validation-id-zero": {
-			id:                     0,
-			wantValidationErrCount: 1,
+			id:                    0,
+			wantValidationTargets: []string{"notificationID"},
 		},
 		"error-validation-id-negative": {
-			id:                     -1,
-			wantValidationErrCount: 1,
+			id:                    -1,
+			wantValidationTargets: []string{"notificationID"},
 		},
 		"error-client-network": {
 			id: 1,
@@ -361,10 +361,10 @@ func TestService_MarkAsRead(t *testing.T) {
 			s := notification.NewService(method)
 			err := s.MarkAsRead(context.Background(), tc.id)
 
-			if tc.wantValidationErrCount > 0 {
+			if len(tc.wantValidationTargets) > 0 {
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
-					assert.Len(t, ves, tc.wantValidationErrCount)
+					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 				}
 				return
 			}
