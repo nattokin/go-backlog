@@ -85,15 +85,8 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 
 // Create creates a new custom field in the project.
 //
-// fieldType specifies the custom field type. Use the CustomFieldType constants:
-//   - [CustomFieldTypeText]
-//   - [CustomFieldTypeSentence]
-//   - [CustomFieldTypeNumber]
-//   - [CustomFieldTypeDate]
-//   - [CustomFieldTypeSingleList]
-//   - [CustomFieldTypeMultipleList]
-//   - [CustomFieldTypeCheckbox]
-//   - [CustomFieldTypeRadio]
+// fieldType specifies the custom field type.
+// Use the [CustomFieldType] constants; other positive values are sent to the API as is.
 //
 // This method supports options returned by methods in [ProjectCustomFieldOptionService],
 // such as:
