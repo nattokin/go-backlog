@@ -5,8 +5,14 @@ import (
 )
 
 type notificationFixtures struct {
-	ListJSON  string
-	List      []*backlog.Notification
+	ListJSON string
+	List     []*backlog.Notification
+
+	// PullRequestListJSON holds a notification about a pull request comment,
+	// which carries pullRequest and pullRequestComment instead of issue and comment.
+	PullRequestListJSON string
+	PullRequestList     []*backlog.Notification
+
 	CountJSON string
 
 	// ResetUnreadCountJSON is the response of Reset Unread Notification Count.
@@ -255,6 +261,102 @@ var Notification = notificationFixtures{
 				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2013-10-31T06:58:59Z"),
+		},
+	},
+	PullRequestListJSON: `
+[
+    {
+        "id": 300,
+        "alreadyRead": false,
+        "reason": 11,
+        "resourceAlreadyRead": false,
+        "pullRequest": {
+            "id": 2,
+            "projectId": 3,
+            "repositoryId": 5,
+            "number": 1,
+            "summary": "test PR"
+        },
+        "pullRequestComment": {
+            "id": 35,
+            "content": "Looks good",
+            "changeLog": [],
+            "createdUser": {
+                "id": 2,
+                "userId": "eguchi",
+                "name": "eguchi",
+                "roleType": 2,
+                "lang": null,
+                "mailAddress": "eguchi@nulab.example"
+            },
+            "created": "2014-07-11T06:21:07Z",
+            "updated": "2014-07-11T06:21:07Z",
+            "stars": [],
+            "notifications": []
+        },
+        "sender": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example"
+        },
+        "user": {
+            "id": 2,
+            "userId": "eguchi",
+            "name": "eguchi",
+            "roleType": 2,
+            "lang": null,
+            "mailAddress": "eguchi@nulab.example"
+        },
+        "created": "2014-07-11T06:21:07Z"
+    }
+]
+`,
+	PullRequestList: []*backlog.Notification{
+		{
+			ID:     300,
+			Reason: 11,
+			PullRequest: &backlog.PullRequest{
+				ID:           2,
+				ProjectID:    3,
+				RepositoryID: 5,
+				Number:       1,
+				Summary:      "test PR",
+			},
+			PullRequestComment: &backlog.Comment{
+				ID:         35,
+				Content:    "Looks good",
+				ChangeLogs: []*backlog.ChangeLog{},
+				CreatedUser: &backlog.User{
+					ID:          2,
+					UserID:      "eguchi",
+					Name:        "eguchi",
+					RoleType:    backlog.RoleNormalUser,
+					MailAddress: "eguchi@nulab.example",
+				},
+				Created:       mustTimestamp("2014-07-11T06:21:07Z"),
+				Updated:       mustTimestamp("2014-07-11T06:21:07Z"),
+				Stars:         []*backlog.Star{},
+				Notifications: []*backlog.Notification{},
+			},
+			Sender: &backlog.User{
+				ID:          1,
+				UserID:      "admin",
+				Name:        "admin",
+				RoleType:    backlog.RoleAdministrator,
+				Lang:        "ja",
+				MailAddress: "eguchi@nulab.example",
+			},
+			User: &backlog.User{
+				ID:          2,
+				UserID:      "eguchi",
+				Name:        "eguchi",
+				RoleType:    backlog.RoleNormalUser,
+				MailAddress: "eguchi@nulab.example",
+			},
+			Created: mustTimestamp("2014-07-11T06:21:07Z"),
 		},
 	},
 	CountJSON:            `{"count": 138}`,
