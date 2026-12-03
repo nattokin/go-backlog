@@ -183,6 +183,32 @@ func TestCustomFieldType_ID(t *testing.T) {
 	}
 }
 
+func TestNotificationReason_ID(t *testing.T) {
+	cases := map[string]struct {
+		reason backlog.NotificationReason
+		want   int
+	}{
+		"IssueAssigned": {
+			reason: backlog.NotificationReasonIssueAssigned,
+			want:   1,
+		},
+		"DocumentMentioned": {
+			reason: backlog.NotificationReasonDocumentMentioned,
+			want:   17,
+		},
+		"NoConstant": {
+			reason: backlog.NotificationReason(16),
+			want:   16,
+		},
+	}
+
+	for n, tc := range cases {
+		t.Run(n, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.reason.ID())
+		})
+	}
+}
+
 func TestPullRequestStatusType_ID(t *testing.T) {
 	cases := map[string]struct {
 		statusType backlog.PullRequestStatusType

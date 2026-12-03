@@ -237,6 +237,47 @@ const (
 	IssueParentChildBottomLevelSubtask IssueParentChild = 10
 )
 
+// NotificationReason defines the reason a notification was sent, such as being assigned to an issue.
+type NotificationReason int
+
+// NotificationReason constants for the Reason field of [Notification].
+// The Backlog API does not document the values 7, 8 and 16.
+const (
+	// NotificationReasonIssueAssigned is the user being assigned to an issue.
+	NotificationReasonIssueAssigned NotificationReason = 1
+	// NotificationReasonIssueCommented is a comment being added to an issue.
+	NotificationReasonIssueCommented NotificationReason = 2
+	// NotificationReasonIssueCreated is an issue being created.
+	NotificationReasonIssueCreated NotificationReason = 3
+	// NotificationReasonIssueUpdated is an issue being updated.
+	NotificationReasonIssueUpdated NotificationReason = 4
+	// NotificationReasonFileAdded is a file being added.
+	NotificationReasonFileAdded NotificationReason = 5
+	// NotificationReasonProjectUserAdded is a user being added to a project.
+	NotificationReasonProjectUserAdded NotificationReason = 6
+	// NotificationReasonOther is any other reason.
+	NotificationReasonOther NotificationReason = 9
+	// NotificationReasonPullRequestAssigned is the user being assigned to a pull request.
+	NotificationReasonPullRequestAssigned NotificationReason = 10
+	// NotificationReasonPullRequestCommented is a comment being added to a pull request.
+	NotificationReasonPullRequestCommented NotificationReason = 11
+	// NotificationReasonPullRequestAdded is a pull request being created.
+	NotificationReasonPullRequestAdded NotificationReason = 12
+	// NotificationReasonPullRequestUpdated is a pull request being updated.
+	NotificationReasonPullRequestUpdated NotificationReason = 13
+	// NotificationReasonDocumentCommented is a comment being added to a document.
+	NotificationReasonDocumentCommented NotificationReason = 14
+	// NotificationReasonDocumentCommentReplied is a reply being added to a comment on a document.
+	NotificationReasonDocumentCommentReplied NotificationReason = 15
+	// NotificationReasonDocumentMentioned is the user being mentioned in a document.
+	NotificationReasonDocumentMentioned NotificationReason = 17
+)
+
+// ID returns the notification reason ID used by the Backlog API.
+func (r NotificationReason) ID() int {
+	return int(r)
+}
+
 // Order defines the sort order (ascending or descending).
 type Order string
 
