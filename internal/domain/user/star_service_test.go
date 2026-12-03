@@ -24,7 +24,7 @@ func TestUserStarService_List(t *testing.T) {
 		userID int
 		opts   []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -33,7 +33,7 @@ func TestUserStarService_List(t *testing.T) {
 	}{
 		"success-no-options": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/stars", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(`[{"id":10},{"id":20}]`), nil
@@ -43,7 +43,7 @@ func TestUserStarService_List(t *testing.T) {
 		"success-with-count": {
 			userID: 2,
 			opts:   []*option.APIParamOption{o.WithCount(5)},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"count": {"5"},
 				}, query)
@@ -90,14 +90,14 @@ func TestUserStarService_List(t *testing.T) {
 
 		"error-client-network": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-json-decode": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -110,7 +110,9 @@ func TestUserStarService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := user.NewStarService(method)
 			got, err := s.List(context.Background(), tc.userID, tc.opts...)
@@ -153,7 +155,7 @@ func TestUserStarService_Count(t *testing.T) {
 		userID int
 		opts   []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -162,7 +164,7 @@ func TestUserStarService_Count(t *testing.T) {
 	}{
 		"success": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/stars/count", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(`{"count":42}`), nil
@@ -175,7 +177,7 @@ func TestUserStarService_Count(t *testing.T) {
 				o.WithSince("2024-01-01"),
 				o.WithUntil("2024-12-31"),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/stars/count", spath)
 				assert.Equal(t, url.Values{
 					"since": {"2024-01-01"},
@@ -224,14 +226,14 @@ func TestUserStarService_Count(t *testing.T) {
 
 		"error-client-network": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-json-decode": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -244,7 +246,9 @@ func TestUserStarService_Count(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := user.NewStarService(method)
 			got, err := s.Count(context.Background(), tc.userID, tc.opts...)
