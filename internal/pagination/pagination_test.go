@@ -46,7 +46,6 @@ func TestAll(t *testing.T) {
 			pages = pages[1:]
 			out := make([]*int, len(page))
 			for i, v := range page {
-				v := v
 				out[i] = &v
 			}
 			return out, nil
@@ -100,7 +99,6 @@ func TestAll(t *testing.T) {
 			pages = pages[1:]
 			out := make([]*int, len(page))
 			for i, v := range page {
-				v := v
 				out[i] = &v
 			}
 			return out, nil

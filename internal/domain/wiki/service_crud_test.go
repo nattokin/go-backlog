@@ -75,7 +75,6 @@ func TestService_One(t *testing.T) {
 			w, err := s.One(context.Background(), tc.wikiID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, w)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -250,7 +249,6 @@ func TestService_Create(t *testing.T) {
 			w, err := s.Create(context.Background(), tc.projectID, tc.name, tc.content, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, w)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -258,7 +256,6 @@ func TestService_Create(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, w)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -460,7 +457,6 @@ func TestService_Update(t *testing.T) {
 			w, err := s.Update(context.Background(), tc.wikiID, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, w)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -468,7 +464,6 @@ func TestService_Update(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, w)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -604,7 +599,6 @@ func TestService_Delete(t *testing.T) {
 			w, err := s.Delete(context.Background(), tc.wikiID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, w)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -612,7 +606,6 @@ func TestService_Delete(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, w)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

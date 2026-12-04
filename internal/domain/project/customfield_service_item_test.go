@@ -99,7 +99,6 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 			field, err := s.AddListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.name)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -220,7 +219,6 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 			field, err := s.UpdateListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID, tc.name)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -324,7 +322,6 @@ func TestCustomFieldService_DeleteListItem(t *testing.T) {
 			field, err := s.DeleteListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

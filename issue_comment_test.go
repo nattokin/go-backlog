@@ -2,7 +2,6 @@ package backlog_test
 
 import (
 	"context"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -60,9 +59,8 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.List(ctx, "PRJ-1")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Add": {
@@ -104,9 +102,8 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Add(ctx, "PRJ-1", "This is a comment.")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Count": {
@@ -126,9 +123,8 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Count(ctx, "PRJ-1")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"One": {
@@ -158,9 +154,8 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.One(ctx, "PRJ-1", 42)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Delete": {
@@ -184,9 +179,8 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Delete(ctx, "PRJ-1", 42)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Update": {
@@ -209,9 +203,8 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Update(ctx, "PRJ-1", 42, "Updated content.")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Notifications": {
@@ -233,9 +226,8 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Notifications(ctx, "PRJ-1", 42)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Notify": {
@@ -258,9 +250,8 @@ func TestIssueCommentService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Comment.Notify(ctx, "PRJ-1", 42, []int{5, 6})
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 	}

@@ -181,7 +181,6 @@ func TestCommentService_List(t *testing.T) {
 			got, err := s.List(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -189,7 +188,6 @@ func TestCommentService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -360,7 +358,6 @@ func TestCommentService_Add(t *testing.T) {
 			got, err := s.Add(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.content, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -368,7 +365,6 @@ func TestCommentService_Add(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -486,7 +482,6 @@ func TestCommentService_Count(t *testing.T) {
 			count, err := s.Count(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Zero(t, count)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -625,7 +620,6 @@ func TestCommentService_Update(t *testing.T) {
 			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.commentID, tc.content)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

@@ -195,7 +195,6 @@ func TestUserService_Icon(t *testing.T) {
 			got, err := s.Icon(context.Background(), tc.id)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

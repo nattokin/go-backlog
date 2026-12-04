@@ -2,7 +2,6 @@ package backlog_test
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"testing"
 
@@ -38,9 +37,8 @@ func TestPriorityService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Priority.List(ctx)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 	}

@@ -261,7 +261,7 @@ func TestOptionService_slice(t *testing.T) {
 				return
 			}
 			require.Nil(t, ve)
-			_ = tc.option.Set(form)
+			require.NoError(t, tc.option.Set(form))
 			assert.Equal(t, tc.wantVals, form[tc.key])
 		})
 	}

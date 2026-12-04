@@ -123,7 +123,6 @@ func TestService_Count(t *testing.T) {
 			count, err := s.Count(context.Background(), tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Zero(t, count)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -131,7 +130,6 @@ func TestService_Count(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Zero(t, count)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -237,7 +235,6 @@ func TestService_Participants(t *testing.T) {
 			got, err := s.Participants(context.Background(), tc.issueIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

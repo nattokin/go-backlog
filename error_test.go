@@ -30,19 +30,17 @@ func TestAPIResponseError_Error(t *testing.T) {
 
 func TestAPIResponseError_StatusCode(t *testing.T) {
 	err := callWikiAllWithStatus(t, 403)
-	require.Error(t, err)
 
 	var target *backlog.APIResponseError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.Equal(t, 403, target.StatusCode())
 }
 
 func TestAPIResponseError_Errors(t *testing.T) {
 	err := callWikiAllWithStatus(t, 404)
-	require.Error(t, err)
 
 	var target *backlog.APIResponseError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 
 	errs := target.Errors()
 	require.Len(t, errs, 1)
@@ -57,10 +55,9 @@ func TestAPIResponseError_RateLimitStatus(t *testing.T) {
 	header.Set("X-RateLimit-Reset", "1605484860")
 
 	err := callWikiListWithResponse(t, http.StatusTooManyRequests, header)
-	require.Error(t, err)
 
 	var target *backlog.APIResponseError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 
 	rl := target.RateLimitStatus()
 	require.NotNil(t, rl)
@@ -72,10 +69,9 @@ func TestAPIResponseError_RateLimitStatus(t *testing.T) {
 
 func TestAPIResponseError_RateLimitStatus_missingHeaders(t *testing.T) {
 	err := callWikiAllWithStatus(t, http.StatusTooManyRequests)
-	require.Error(t, err)
 
 	var target *backlog.APIResponseError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.Nil(t, target.RateLimitStatus())
 }
 
@@ -87,10 +83,9 @@ func TestOAuthError(t *testing.T) {
 	const expired = `Bearer error="invalid_token", error_description="The access token expired"`
 
 	err := callWikiListWithOAuthError(t, http.StatusUnauthorized, expired)
-	require.Error(t, err)
 
 	var target *backlog.OAuthError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.Equal(t, "invalid_token", target.Code())
 	assert.Equal(t, "The access token expired", target.Description())
 	assert.Equal(t, http.StatusUnauthorized, target.StatusCode())
@@ -99,10 +94,9 @@ func TestOAuthError(t *testing.T) {
 
 func TestOAuthError_unwrapsAPIResponseError(t *testing.T) {
 	err := callWikiListWithOAuthError(t, http.StatusUnauthorized, `Bearer error="invalid_token"`)
-	require.Error(t, err)
 
 	var apiErr *backlog.APIResponseError
-	require.True(t, errors.As(err, &apiErr))
+	require.ErrorAs(t, err, &apiErr)
 	assert.Equal(t, http.StatusUnauthorized, apiErr.StatusCode())
 	assert.Empty(t, apiErr.Errors())
 }
@@ -113,10 +107,10 @@ func TestOAuthError_notReturnedWithoutBearerError(t *testing.T) {
 	require.Error(t, err)
 
 	var target *backlog.OAuthError
-	assert.False(t, errors.As(err, &target))
+	assert.NotErrorAs(t, err, &target)
 
 	var apiErr *backlog.APIResponseError
-	assert.True(t, errors.As(err, &apiErr))
+	assert.ErrorAs(t, err, &apiErr)
 }
 
 func TestOAuthError_rateLimitStatusThroughUnwrap(t *testing.T) {
@@ -127,13 +121,12 @@ func TestOAuthError_rateLimitStatusThroughUnwrap(t *testing.T) {
 	header.Set("X-RateLimit-Reset", "1605484860")
 
 	err := callWikiListWithResponse(t, http.StatusUnauthorized, header)
-	require.Error(t, err)
 
 	var oauthErr *backlog.OAuthError
-	require.True(t, errors.As(err, &oauthErr))
+	require.ErrorAs(t, err, &oauthErr)
 
 	var apiErr *backlog.APIResponseError
-	require.True(t, errors.As(err, &apiErr))
+	require.ErrorAs(t, err, &apiErr)
 
 	rl := apiErr.RateLimitStatus()
 	require.NotNil(t, rl)
@@ -147,28 +140,25 @@ func TestOAuthError_rateLimitStatusThroughUnwrap(t *testing.T) {
 
 func TestInvalidOptionKeyError_Error(t *testing.T) {
 	err := callWikiAllWithInvalidOption(t)
-	require.Error(t, err)
 
 	var target *backlog.InvalidOptionKeyError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.True(t, strings.HasPrefix(target.Error(), `backlog: invalid option key "content" (allowed: `), target.Error())
 }
 
 func TestInvalidOptionKeyError_InvalidKey(t *testing.T) {
 	err := callWikiAllWithInvalidOption(t)
-	require.Error(t, err)
 
 	var target *backlog.InvalidOptionKeyError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.Equal(t, option.ParamContent.Value(), target.InvalidKey())
 }
 
 func TestInvalidOptionKeyError_AllowKeys(t *testing.T) {
 	err := callWikiAllWithInvalidOption(t)
-	require.Error(t, err)
 
 	var target *backlog.InvalidOptionKeyError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.NotEmpty(t, target.AllowKeys())
 	assert.Contains(t, target.AllowKeys(), option.ParamKeyword.Value())
 }
@@ -179,10 +169,9 @@ func TestInvalidOptionKeyError_AllowKeys(t *testing.T) {
 
 func TestInvalidOptionError_Error(t *testing.T) {
 	err := callIssueCommentListWithNilOption(t)
-	require.Error(t, err)
 
 	var target *backlog.InvalidOptionError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.Equal(t, "backlog: nil option is not allowed", target.Error())
 }
 
@@ -195,10 +184,9 @@ func TestValidationError_Error(t *testing.T) {
 	require.NoError(t, err)
 	// wikiID=0 is invalid and triggers a ValidationError in the internal layer.
 	_, err = c.Wiki.One(context.Background(), 0)
-	require.Error(t, err)
 
 	var target *backlog.ValidationError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.NotEmpty(t, target.Message())
 	assert.Equal(t, "backlog: "+target.Message(), target.Error())
 }
@@ -216,11 +204,10 @@ func TestValidationErrors_Error(t *testing.T) {
 	// issueIDOrKey="" and WithCount(0) each produce a ValidationError,
 	// so convertError receives a ValidationErrors (2 elements) and joins them.
 	_, err = c.Issue.Comment.List(context.Background(), "", c.Issue.Comment.Option.WithCount(0))
-	require.Error(t, err)
 
 	// Each element is reachable via errors.As and Unwrap() []error.
 	var ve *backlog.ValidationError
-	assert.True(t, errors.As(err, &ve))
+	assert.ErrorAs(t, err, &ve)
 
 	joined, ok := err.(interface{ Unwrap() []error })
 	require.True(t, ok, "error must implement Unwrap() []error")
@@ -230,7 +217,7 @@ func TestValidationErrors_Error(t *testing.T) {
 	msgs := make([]string, len(errs))
 	for i, e := range errs {
 		var each *backlog.ValidationError
-		require.True(t, errors.As(e, &each))
+		require.ErrorAs(t, e, &each)
 		msgs[i] = each.Message()
 	}
 
@@ -245,10 +232,9 @@ func TestValidationErrors_Error(t *testing.T) {
 func TestInternalClientError_Error(t *testing.T) {
 	// An empty baseURL triggers InternalClientError from NewClient.
 	_, err := backlog.NewClient("", "apiKey")
-	require.Error(t, err)
 
 	var target *backlog.InternalClientError
-	require.True(t, errors.As(err, &target))
+	require.ErrorAs(t, err, &target)
 	assert.Equal(t, "backlog: missing baseURL", target.Error())
 }
 
@@ -288,15 +274,14 @@ func Test_convertError_default_passthroughsUnknownError(t *testing.T) {
 	)
 	require.NoError(t, err)
 	_, err = c.Wiki.List(context.Background(), "PROJECT")
-	assert.True(t, errors.Is(err, sentinel))
+	assert.ErrorIs(t, err, sentinel)
 }
 
 func Test_convertError_InvalidOptionError(t *testing.T) {
 	err := callIssueCommentListWithNilOption(t)
-	require.Error(t, err)
 
 	var target *backlog.InvalidOptionError
-	assert.True(t, errors.As(err, &target))
+	assert.ErrorAs(t, err, &target)
 }
 
 // ──────────────────────────────────────────────────────────────

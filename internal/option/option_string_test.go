@@ -284,7 +284,7 @@ func TestOptionService_string(t *testing.T) {
 				return
 			}
 			require.Nil(t, ve)
-			_ = tc.option.Set(form)
+			require.NoError(t, tc.option.Set(form))
 			assert.Equal(t, tc.wantValue, form.Get(tc.key))
 		})
 	}
@@ -335,7 +335,7 @@ func TestOptionService_string(t *testing.T) {
 					return
 				}
 				require.Nil(t, ve)
-				_ = opt.Set(q)
+				require.NoError(t, opt.Set(q))
 				assert.Equal(t, tc.sort, q.Get(option.ParamSort.Value()))
 			})
 		}
@@ -371,7 +371,7 @@ func TestOptionService_string(t *testing.T) {
 					return
 				}
 				require.Nil(t, ve)
-				_ = opt.Set(q)
+				require.NoError(t, opt.Set(q))
 				assert.Equal(t, tc.sort, q.Get(option.ParamSort.Value()))
 			})
 		}

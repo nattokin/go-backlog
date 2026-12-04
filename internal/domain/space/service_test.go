@@ -250,7 +250,6 @@ func TestService_UpdateNotification(t *testing.T) {
 			got, err := s.UpdateNotification(context.Background(), tc.content)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
