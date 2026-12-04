@@ -19,6 +19,8 @@ import (
 )
 
 func TestWikiHistoryService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {

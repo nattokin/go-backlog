@@ -17,6 +17,8 @@ import (
 )
 
 func TestWikiAttachmentService_Attach(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID        int
 		attachmentIDs []int
@@ -134,6 +136,8 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 }
 
 func TestWikiAttachmentService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID int
 
@@ -221,6 +225,8 @@ func TestWikiAttachmentService_List(t *testing.T) {
 }
 
 func TestWikiAttachmentService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID       int
 		attachmentID int
@@ -325,6 +331,8 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 }
 
 func TestWikiAttachmentService_Download(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID       int
 		attachmentID int

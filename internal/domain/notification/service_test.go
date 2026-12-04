@@ -25,6 +25,8 @@ func newNoContentResponse() *http.Response {
 }
 
 func TestService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -176,6 +178,8 @@ func TestService_List_decode(t *testing.T) {
 }
 
 func TestService_Count(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -268,6 +272,8 @@ func TestService_Count(t *testing.T) {
 }
 
 func TestService_ResetUnreadCount(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
@@ -321,6 +327,8 @@ func TestService_ResetUnreadCount(t *testing.T) {
 }
 
 func TestService_MarkAsRead(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		id         int
 		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)

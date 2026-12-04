@@ -17,6 +17,8 @@ import (
 )
 
 func TestSpaceService_Info(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -61,6 +63,8 @@ func TestSpaceService_Info(t *testing.T) {
 }
 
 func TestSpaceService_DiskUsage(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -105,6 +109,8 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 }
 
 func TestSpaceService_Notification(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -149,6 +155,8 @@ func TestSpaceService_Notification(t *testing.T) {
 }
 
 func TestSpaceService_UpdateNotification(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -204,6 +212,8 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 }
 
 func TestSpaceService_Icon(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -252,6 +262,8 @@ func TestSpaceService_Icon(t *testing.T) {
 }
 
 func TestSpaceActivityService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {

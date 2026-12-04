@@ -19,6 +19,8 @@ import (
 )
 
 func TestService_ApplyOptions(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -85,6 +87,8 @@ func TestService_ApplyOptions(t *testing.T) {
 }
 
 func TestService_Fetch(t *testing.T) {
+	t.Parallel()
+
 	query := url.Values{"count": {"10"}}
 
 	cases := map[string]struct {

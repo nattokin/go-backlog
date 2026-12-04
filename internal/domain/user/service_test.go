@@ -17,6 +17,8 @@ import (
 )
 
 func TestUserService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn   func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 		wantLen     int
@@ -76,6 +78,8 @@ func TestUserService_List(t *testing.T) {
 }
 
 func TestUserService_Me(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn   func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 		assertError assert.ErrorAssertionFunc
@@ -132,6 +136,8 @@ func TestUserService_Me(t *testing.T) {
 }
 
 func TestUserService_Icon(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		id int
 

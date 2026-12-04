@@ -14,6 +14,8 @@ import (
 )
 
 func TestResolutionService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {

@@ -18,6 +18,8 @@ import (
 )
 
 func TestUserStarService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -147,6 +149,8 @@ func TestUserStarService_List(t *testing.T) {
 }
 
 func TestUserStarService_Count(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {

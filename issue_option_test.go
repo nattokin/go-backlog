@@ -11,6 +11,8 @@ import (
 )
 
 func TestIssueOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	s := c.Issue.Option

@@ -18,6 +18,8 @@ import (
 )
 
 func TestService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -149,6 +151,8 @@ func TestService_List(t *testing.T) {
 }
 
 func TestService_DiskUsage(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -233,6 +237,8 @@ func TestService_DiskUsage(t *testing.T) {
 }
 
 func TestService_Icon(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 

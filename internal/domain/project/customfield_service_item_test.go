@@ -17,6 +17,8 @@ import (
 )
 
 func TestCustomFieldService_AddListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		customFieldID  int
@@ -122,6 +124,8 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 }
 
 func TestCustomFieldService_UpdateListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		customFieldID  int
@@ -242,6 +246,8 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 }
 
 func TestCustomFieldService_DeleteListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		customFieldID  int

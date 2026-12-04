@@ -133,6 +133,8 @@ func TestActivityOptionService(t *testing.T) {
 }
 
 func TestRequestOption_Check(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	o := c.User.Activity.Option

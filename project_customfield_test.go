@@ -16,6 +16,8 @@ import (
 )
 
 func TestProjectCustomFieldService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey         string
 		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
@@ -85,6 +87,8 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 }
 
 func TestProjectCustomFieldService_Create(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey         string
 		fieldType              backlog.CustomFieldType
@@ -175,6 +179,8 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 }
 
 func TestProjectCustomFieldService_Update(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey         string
 		customFieldID          int
@@ -260,6 +266,8 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 // TestProjectCustomFieldService_Create_readBack verifies that the type-specific settings
 // sent through options can be read back from the decoded response.
 func TestProjectCustomFieldService_Create_readBack(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		fieldType backlog.CustomFieldType
 		opts      func(o *backlog.ProjectCustomFieldOptionService) []backlog.RequestOption
@@ -321,6 +329,8 @@ func TestProjectCustomFieldService_Create_readBack(t *testing.T) {
 }
 
 func TestProjectCustomFieldService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey         string
 		customFieldID          int
@@ -397,6 +407,8 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 }
 
 func TestProjectCustomFieldService_AddListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey         string
 		customFieldID          int
@@ -484,6 +496,8 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 }
 
 func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey         string
 		customFieldID          int
@@ -585,6 +599,8 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 }
 
 func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey         string
 		customFieldID          int
@@ -672,6 +688,8 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 }
 
 func TestProjectCustomFieldOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 

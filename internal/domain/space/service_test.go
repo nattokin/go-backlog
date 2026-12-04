@@ -17,6 +17,8 @@ import (
 )
 
 func TestService_Info(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
@@ -76,6 +78,8 @@ func TestService_Info(t *testing.T) {
 }
 
 func TestService_DiskUsage(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
@@ -138,6 +142,8 @@ func TestService_DiskUsage(t *testing.T) {
 }
 
 func TestService_Notification(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
@@ -194,6 +200,8 @@ func TestService_Notification(t *testing.T) {
 }
 
 func TestService_UpdateNotification(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		content string
 
@@ -273,6 +281,8 @@ func TestService_UpdateNotification(t *testing.T) {
 }
 
 func TestService_Icon(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockDownloadFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 

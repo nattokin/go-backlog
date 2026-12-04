@@ -18,6 +18,8 @@ import (
 )
 
 func TestWebhookService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -96,6 +98,8 @@ func TestWebhookService_List(t *testing.T) {
 }
 
 func TestWebhookService_Add(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -334,6 +338,8 @@ func TestWebhookService_Add(t *testing.T) {
 }
 
 func TestWebhookService_One(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		webhookID      int
@@ -430,6 +436,8 @@ func TestWebhookService_One(t *testing.T) {
 }
 
 func TestWebhookService_Update(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -642,6 +650,8 @@ func TestWebhookService_Update(t *testing.T) {
 }
 
 func TestWebhookService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		webhookID      int

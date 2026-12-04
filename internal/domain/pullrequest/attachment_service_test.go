@@ -16,6 +16,8 @@ import (
 )
 
 func TestPullRequestAttachmentService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey     string
 		repositoryIDOrName string
@@ -106,6 +108,8 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 }
 
 func TestPullRequestAttachmentService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey     string
 		repositoryIDOrName string
@@ -207,6 +211,8 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 }
 
 func TestPullRequestAttachmentService_Download(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey     string
 		repositoryIDOrName string

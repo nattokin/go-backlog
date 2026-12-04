@@ -22,6 +22,8 @@ const (
 )
 
 func TestService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -106,6 +108,8 @@ func TestService_List(t *testing.T) {
 }
 
 func TestService_One(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey     string
 		repositoryIDOrName string

@@ -18,6 +18,8 @@ import (
 )
 
 func TestStatusService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -108,6 +110,8 @@ func TestStatusService_List(t *testing.T) {
 }
 
 func TestStatusService_Create(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		name           string
@@ -230,6 +234,8 @@ func TestStatusService_Create(t *testing.T) {
 }
 
 func TestStatusService_Update(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -387,6 +393,8 @@ func TestStatusService_Update(t *testing.T) {
 }
 
 func TestStatusService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey     string
 		statusID           int
@@ -492,6 +500,8 @@ func TestStatusService_Delete(t *testing.T) {
 }
 
 func TestStatusService_UpdateOrder(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		statusIDs      []int
