@@ -11,6 +11,9 @@ linters:
     - misspell
     - revive
     - staticcheck
+    - testifylint
+    - thelper
+    - tparallel
     - unused
   settings:
     revive:
@@ -21,6 +24,15 @@ linters:
         - name: exported
           arguments:
             - disableStutteringCheck
+    thelper:
+      # The begin check cannot tell helpers from the check and mock
+      # closures in test tables, which must not call t.Helper() because
+      # failures should point at the line inside the closure.
+      test:
+        begin: false
+      tb:
+        begin: false
+        name: false
   exclusions:
     rules:
       - path: _test\.go

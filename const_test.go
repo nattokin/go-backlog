@@ -29,7 +29,7 @@ func TestFormat_String(t *testing.T) {
 
 	for n, tc := range cases {
 		t.Run(n, func(t *testing.T) {
-			assert.Equal(t, tc.format.String(), tc.want)
+			assert.Equal(t, tc.want, tc.format.String())
 		})
 
 	}
@@ -56,7 +56,7 @@ func TestOrder_String(t *testing.T) {
 
 	for n, tc := range cases {
 		t.Run(n, func(t *testing.T) {
-			assert.Equal(t, tc.format.String(), tc.want)
+			assert.Equal(t, tc.want, tc.format.String())
 		})
 
 	}
@@ -99,7 +99,7 @@ func TestRole_String(t *testing.T) {
 
 	for n, tc := range cases {
 		t.Run(n, func(t *testing.T) {
-			assert.Equal(t, tc.roleType.String(), tc.want)
+			assert.Equal(t, tc.want, tc.roleType.String())
 		})
 
 	}
