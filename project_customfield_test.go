@@ -3,7 +3,6 @@ package backlog_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"testing"
 
@@ -21,7 +20,7 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 		projectIDOrKey         string
 		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
 		wantLen                int
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -39,16 +38,16 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -72,9 +71,8 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				require.Error(t, err)
-				assert.IsType(t, tc.wantErrType, err)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				assert.Nil(t, fields)
 				return
 			}
@@ -93,7 +91,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 		name                   string
 		opts                   []backlog.RequestOption
 		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -129,9 +127,9 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -140,7 +138,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -162,9 +160,8 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				require.Error(t, err)
-				assert.IsType(t, tc.wantErrType, err)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				assert.Nil(t, field)
 				return
 			}
@@ -183,7 +180,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 		customFieldID          int
 		opt                    func(c *backlog.Client) backlog.RequestOption
 		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -214,9 +211,9 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			customFieldID:  1,
 			opt:            func(c *backlog.Client) backlog.RequestOption { return c.Project.CustomField.Option.WithName("x") },
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -225,7 +222,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -247,9 +244,8 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				require.Error(t, err)
-				assert.IsType(t, tc.wantErrType, err)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				assert.Nil(t, field)
 				return
 			}
@@ -329,7 +325,7 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 		projectIDOrKey         string
 		customFieldID          int
 		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -354,9 +350,9 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -364,7 +360,7 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -386,9 +382,8 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				require.Error(t, err)
-				assert.IsType(t, tc.wantErrType, err)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				assert.Nil(t, field)
 				return
 			}
@@ -407,7 +402,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 		customFieldID          int
 		name                   string
 		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -442,9 +437,9 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			customFieldID:  1,
 			name:           "Item1",
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -453,7 +448,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -475,9 +470,8 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				require.Error(t, err)
-				assert.IsType(t, tc.wantErrType, err)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				assert.Nil(t, field)
 				return
 			}
@@ -496,7 +490,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 		itemID                 int
 		name                   string
 		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -543,9 +537,9 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			itemID:         10,
 			name:           "Item1 Updated",
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -555,7 +549,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -577,9 +571,8 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				require.Error(t, err)
-				assert.IsType(t, tc.wantErrType, err)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				assert.Nil(t, field)
 				return
 			}
@@ -597,7 +590,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 		customFieldID          int
 		itemID                 int
 		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
-		wantErrType            error
+		assertError            assert.ErrorAssertionFunc
 		wantValidationErrCount int
 	}{
 		"success": {
@@ -632,9 +625,9 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			customFieldID:  1,
 			itemID:         10,
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
-				return nil, errors.New("error")
+				return nil, mock.ErrNetwork
 			},
-			wantErrType: errors.New(""),
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -643,7 +636,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			wantErrType: &json.SyntaxError{},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -665,9 +658,8 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 				return
 			}
 
-			if tc.wantErrType != nil {
-				require.Error(t, err)
-				assert.IsType(t, tc.wantErrType, err)
+			if tc.assertError != nil {
+				tc.assertError(t, err)
 				assert.Nil(t, field)
 				return
 			}
