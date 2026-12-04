@@ -21,14 +21,14 @@ func TestWebhookService_List(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
 
-		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockGetFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/webhooks", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse("[" + fixture.Webhook.AllEventJSON + "," + fixture.Webhook.ActivityTypesJSON + "]"), nil
@@ -47,14 +47,14 @@ func TestWebhookService_List(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -65,7 +65,9 @@ func TestWebhookService_List(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				m.Get = tc.mockGetFn
+				m.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewWebhookService(m)
 			got, err := s.List(context.Background(), tc.projectIDOrKey)
@@ -103,7 +105,7 @@ func TestWebhookService_Add(t *testing.T) {
 		hookURL        string
 		opts           []*option.APIParamOption
 
-		mockPostFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockPostFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
 		assertError            assert.ErrorAssertionFunc
@@ -116,7 +118,7 @@ func TestWebhookService_Add(t *testing.T) {
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithAllEvent(false), o.WithWebhookActivityTypeIDs([]int{1, 2})},
 			wantID:         fixture.Webhook.ActivityTypes.ID,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"hookUrl":           {"https://example.com/webhook"},
 					"name":              {"webhook"},
@@ -132,7 +134,7 @@ func TestWebhookService_Add(t *testing.T) {
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithAllEvent(true)},
 			wantID:         fixture.Webhook.AllEvent.ID,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"hookUrl":  {"https://example.com/webhook"},
 					"name":     {"webhook"},
@@ -147,7 +149,7 @@ func TestWebhookService_Add(t *testing.T) {
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithWebhookActivityTypeIDs([]int{1, 2})},
 			wantID:         fixture.Webhook.ActivityTypes.ID,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"hookUrl":           {"https://example.com/webhook"},
 					"name":              {"webhook"},
@@ -162,7 +164,7 @@ func TestWebhookService_Add(t *testing.T) {
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithAllEvent(false)},
 			wantID:         fixture.Webhook.AllEvent.ID,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"hookUrl":  {"https://example.com/webhook"},
 					"name":     {"webhook"},
@@ -177,7 +179,7 @@ func TestWebhookService_Add(t *testing.T) {
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{},
 			wantID:         fixture.Webhook.AllEvent.ID,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"name":    {"webhook"},
 					"hookUrl": {"https://example.com/webhook"},
@@ -274,7 +276,9 @@ func TestWebhookService_Add(t *testing.T) {
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithAllEvent(true)},
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockPostFn:     func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
+			mockPostFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -282,7 +286,7 @@ func TestWebhookService_Add(t *testing.T) {
 			hookURL:        "https://example.com/webhook",
 			opts:           []*option.APIParamOption{o.WithAllEvent(true)},
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockPostFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockPostFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -293,7 +297,9 @@ func TestWebhookService_Add(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				m.Post = tc.mockPostFn
+				m.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewWebhookService(m)
 			got, err := s.Add(context.Background(), tc.projectIDOrKey, tc.name, tc.hookURL, tc.opts...)
@@ -335,7 +341,7 @@ func TestWebhookService_One(t *testing.T) {
 		projectIDOrKey string
 		webhookID      int
 
-		mockGetFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockGetFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                int
 		assertError           assert.ErrorAssertionFunc
@@ -345,7 +351,7 @@ func TestWebhookService_One(t *testing.T) {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			wantID:         fixture.Webhook.AllEvent.ID,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/webhooks/1", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
@@ -377,7 +383,7 @@ func TestWebhookService_One(t *testing.T) {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 		},
@@ -385,7 +391,7 @@ func TestWebhookService_One(t *testing.T) {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -396,7 +402,9 @@ func TestWebhookService_One(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				m.Get = tc.mockGetFn
+				m.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewWebhookService(m)
 			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.webhookID)
@@ -434,7 +442,7 @@ func TestWebhookService_Update(t *testing.T) {
 		opt            *option.APIParamOption
 		opts           []*option.APIParamOption
 
-		mockPatchFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockPatchFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                 int
 		assertError            assert.ErrorAssertionFunc
@@ -446,7 +454,7 @@ func TestWebhookService_Update(t *testing.T) {
 			webhookID:      1,
 			opt:            o.WithWebhookActivityTypeIDs([]int{1, 2}),
 			wantID:         fixture.Webhook.ActivityTypes.ID,
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/webhooks/1", spath)
 				assert.Equal(t, url.Values{
 					"activityTypeIds[]": {"1", "2"},
@@ -459,7 +467,7 @@ func TestWebhookService_Update(t *testing.T) {
 			webhookID:      1,
 			opt:            o.WithAllEvent(true),
 			wantID:         fixture.Webhook.AllEvent.ID,
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"allEvent": {"true"},
 				}, form)
@@ -472,7 +480,7 @@ func TestWebhookService_Update(t *testing.T) {
 			opt:            o.WithAllEvent(true),
 			opts:           []*option.APIParamOption{o.WithWebhookActivityTypeIDs([]int{1, 2})},
 			wantID:         fixture.Webhook.AllEvent.ID,
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"allEvent":          {"true"},
 					"activityTypeIds[]": {"1", "2"},
@@ -485,7 +493,7 @@ func TestWebhookService_Update(t *testing.T) {
 			webhookID:      1,
 			opt:            o.WithAllEvent(false),
 			wantID:         fixture.Webhook.AllEvent.ID,
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"allEvent": {"false"},
 				}, form)
@@ -581,14 +589,16 @@ func TestWebhookService_Update(t *testing.T) {
 			webhookID:      1,
 			opt:            o.WithAllEvent(true),
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockPatchFn:    func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
+			mockPatchFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			opt:            o.WithAllEvent(true),
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockPatchFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockPatchFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -599,7 +609,9 @@ func TestWebhookService_Update(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockPatchFn != nil {
-				m.Patch = tc.mockPatchFn
+				m.Patch = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPatchFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewWebhookService(m)
 			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.webhookID, tc.opt, tc.opts...)
@@ -640,7 +652,7 @@ func TestWebhookService_Delete(t *testing.T) {
 		projectIDOrKey string
 		webhookID      int
 
-		mockDeleteFn func(context.Context, string, url.Values) (*http.Response, error)
+		mockDeleteFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
 		wantID                int
 		assertError           assert.ErrorAssertionFunc
@@ -650,7 +662,7 @@ func TestWebhookService_Delete(t *testing.T) {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			wantID:         fixture.Webhook.AllEvent.ID,
-			mockDeleteFn: func(ctx context.Context, spath string, _ url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, _ url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/webhooks/1", spath)
 				return mock.NewResponse(fixture.Webhook.AllEventJSON), nil
 			},
@@ -681,13 +693,15 @@ func TestWebhookService_Delete(t *testing.T) {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			assertError:    mock.ErrorIs(mock.ErrNetwork),
-			mockDeleteFn:   func(context.Context, string, url.Values) (*http.Response, error) { return nil, mock.ErrNetwork },
+			mockDeleteFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			assertError:    mock.ErrorAs[*json.SyntaxError](),
-			mockDeleteFn: func(context.Context, string, url.Values) (*http.Response, error) {
+			mockDeleteFn: func(*testing.T, context.Context, string, url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -698,7 +712,9 @@ func TestWebhookService_Delete(t *testing.T) {
 			t.Parallel()
 			m := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				m.Delete = tc.mockDeleteFn
+				m.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewWebhookService(m)
 			got, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.webhookID)
