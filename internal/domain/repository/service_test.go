@@ -80,7 +80,6 @@ func TestService_List(t *testing.T) {
 			got, err := s.List(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -188,7 +187,6 @@ func TestService_One(t *testing.T) {
 			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

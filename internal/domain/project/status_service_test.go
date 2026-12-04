@@ -85,7 +85,6 @@ func TestStatusService_List(t *testing.T) {
 			statuses, err := s.List(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, statuses)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -206,7 +205,6 @@ func TestStatusService_Create(t *testing.T) {
 			status, err := s.Create(context.Background(), tc.projectIDOrKey, tc.name, tc.color)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, status)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -359,7 +357,6 @@ func TestStatusService_Update(t *testing.T) {
 			status, err := s.Update(context.Background(), tc.projectIDOrKey, tc.statusID, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, status)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -367,7 +364,6 @@ func TestStatusService_Update(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, status)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -473,7 +469,6 @@ func TestStatusService_Delete(t *testing.T) {
 			status, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.statusID, tc.substituteStatusID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, status)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -578,7 +573,6 @@ func TestStatusService_UpdateOrder(t *testing.T) {
 			statuses, err := s.UpdateOrder(context.Background(), tc.projectIDOrKey, tc.statusIDs)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, statuses)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

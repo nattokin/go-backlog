@@ -73,7 +73,6 @@ func TestWebhookService_List(t *testing.T) {
 			got, err := s.List(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -305,7 +304,6 @@ func TestWebhookService_Add(t *testing.T) {
 			got, err := s.Add(context.Background(), tc.projectIDOrKey, tc.name, tc.hookURL, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -313,7 +311,6 @@ func TestWebhookService_Add(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -410,7 +407,6 @@ func TestWebhookService_One(t *testing.T) {
 			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.webhookID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -617,7 +613,6 @@ func TestWebhookService_Update(t *testing.T) {
 			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.webhookID, tc.opt, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -625,7 +620,6 @@ func TestWebhookService_Update(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -720,7 +714,6 @@ func TestWebhookService_Delete(t *testing.T) {
 			got, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.webhookID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

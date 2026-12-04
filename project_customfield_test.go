@@ -64,7 +64,6 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 			fields, err := c.Project.CustomField.List(context.Background(), tc.projectIDOrKey)
 
 			if tc.wantValidationErrCount > 0 {
-				require.Error(t, err)
 				assert.Nil(t, fields)
 				var target *backlog.ValidationError
 				if assert.ErrorAs(t, err, &target) {
@@ -157,7 +156,6 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			field, err := c.Project.CustomField.Create(context.Background(), tc.projectIDOrKey, tc.fieldType, tc.name, tc.opts...)
 
 			if tc.wantValidationErrCount > 0 {
-				require.Error(t, err)
 				assert.Nil(t, field)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
@@ -243,7 +241,6 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			field, err := c.Project.CustomField.Update(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.opt(c))
 
 			if tc.wantValidationErrCount > 0 {
-				require.Error(t, err)
 				assert.Nil(t, field)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
@@ -383,7 +380,6 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 			field, err := c.Project.CustomField.Delete(context.Background(), tc.projectIDOrKey, tc.customFieldID)
 
 			if tc.wantValidationErrCount > 0 {
-				require.Error(t, err)
 				assert.Nil(t, field)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
@@ -473,7 +469,6 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			field, err := c.Project.CustomField.AddListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.name)
 
 			if tc.wantValidationErrCount > 0 {
-				require.Error(t, err)
 				assert.Nil(t, field)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
@@ -576,7 +571,6 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			field, err := c.Project.CustomField.UpdateListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID, tc.name)
 
 			if tc.wantValidationErrCount > 0 {
-				require.Error(t, err)
 				assert.Nil(t, field)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
@@ -665,7 +659,6 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			field, err := c.Project.CustomField.DeleteListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID)
 
 			if tc.wantValidationErrCount > 0 {
-				require.Error(t, err)
 				assert.Nil(t, field)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)

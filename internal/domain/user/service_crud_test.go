@@ -65,7 +65,6 @@ func TestUserService_One(t *testing.T) {
 			got, err := s.One(context.Background(), tc.id)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

@@ -362,10 +362,9 @@ func TestApplyOptions_multipleValidationErrors(t *testing.T) {
 
 	v := url.Values{}
 	err := option.ApplyOptions(v, validTypes, opt1, opt2)
-	require.Error(t, err)
 
 	var ves validation.Errors
-	require.True(t, errors.As(err, &ves))
+	require.ErrorAs(t, err, &ves)
 	require.Len(t, ves, 2)
 	assert.Equal(t, "key", ves[0].Target())
 	assert.Equal(t, "name", ves[1].Target())
@@ -436,13 +435,12 @@ func TestMergeValidationErrors(t *testing.T) {
 			if tc.wantFailFastErr != nil {
 				assert.Equal(t, tc.wantFailFastErr, err)
 				var ves validation.Errors
-				assert.False(t, errors.As(err, &ves))
+				assert.NotErrorAs(t, err, &ves)
 				return
 			}
 
-			require.Error(t, err)
 			var ves validation.Errors
-			require.True(t, errors.As(err, &ves))
+			require.ErrorAs(t, err, &ves)
 			assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
 		})
 	}
@@ -477,7 +475,7 @@ func TestInvalidOptionKeyError_errorsAs_query(t *testing.T) {
 	wrapped := fmt.Errorf("wrap: %w", err)
 
 	var target *option.InvalidOptionKeyError
-	assert.True(t, errors.As(wrapped, &target))
+	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, option.ParamActivityTypeIDs.Value(), target.Invalid)
 }
 
@@ -486,7 +484,7 @@ func TestInvalidOptionKeyError_errorsAs_form(t *testing.T) {
 	wrapped := fmt.Errorf("wrap: %w", err)
 
 	var target *option.InvalidOptionKeyError
-	assert.True(t, errors.As(wrapped, &target))
+	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, option.ParamKey.Value(), target.Invalid)
 }
 
@@ -495,6 +493,6 @@ func TestInvalidOptionError_errorsAs(t *testing.T) {
 	wrapped := fmt.Errorf("wrap: %w", err)
 
 	var target *option.InvalidOptionError
-	assert.True(t, errors.As(wrapped, &target))
+	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, "nil option is not allowed", target.Error())
 }

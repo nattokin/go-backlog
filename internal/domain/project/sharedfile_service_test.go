@@ -168,7 +168,6 @@ func TestSharedFileService_List(t *testing.T) {
 			files, err := s.List(context.Background(), tc.projectIDOrKey, tc.dirPath, tc.options...)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, files)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -291,7 +290,6 @@ func TestSharedFileService_Download(t *testing.T) {
 			got, err := s.Download(context.Background(), tc.projectIDOrKey, tc.sharedFileID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

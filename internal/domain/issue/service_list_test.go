@@ -269,7 +269,6 @@ func TestService_List(t *testing.T) {
 			issues, err := s.List(context.Background(), tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, issues)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -277,7 +276,6 @@ func TestService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, issues)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -493,7 +491,6 @@ func TestService_All(t *testing.T) {
 		require.NoError(t, err)
 		for iss, err := range seq {
 			assert.Nil(t, iss)
-			require.Error(t, err)
 			var target *client.APIResponseError
 			assert.ErrorAs(t, err, &target)
 			break
@@ -505,7 +502,6 @@ func TestService_All(t *testing.T) {
 
 		s := issue.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, 0)
-		require.Error(t, err)
 		var ves validation.Errors
 		if assert.ErrorAs(t, err, &ves) {
 			assert.Equal(t, []string{"count"}, mock.ValidationTargets(ves))
@@ -518,7 +514,6 @@ func TestService_All(t *testing.T) {
 		o := &option.OptionService{}
 		s := issue.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, 0, o.WithProjectIDs([]int{0}))
-		require.Error(t, err)
 		var ves validation.Errors
 		require.ErrorAs(t, err, &ves)
 		assert.Equal(t, []string{"count", "projectId"}, mock.ValidationTargets(ves))
@@ -529,7 +524,6 @@ func TestService_All(t *testing.T) {
 
 		s := issue.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, 10, mock.NewInvalidTypeOption())
-		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
 	})
@@ -540,7 +534,6 @@ func TestService_All(t *testing.T) {
 		o := &option.OptionService{}
 		s := issue.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, 10, o.WithOffset(5))
-		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
 	})
@@ -551,7 +544,6 @@ func TestService_All(t *testing.T) {
 		o := &option.OptionService{}
 		s := issue.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, 10, o.WithCount(50))
-		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
 	})

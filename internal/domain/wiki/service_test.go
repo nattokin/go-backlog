@@ -132,7 +132,6 @@ func TestService_List(t *testing.T) {
 			wikis, err := s.List(context.Background(), tc.projectIDOrKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, wikis)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -140,7 +139,6 @@ func TestService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, wikis)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -238,7 +236,6 @@ func TestService_Count(t *testing.T) {
 			count, err := s.Count(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Equal(t, 0, count)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -333,7 +330,6 @@ func TestService_Tags(t *testing.T) {
 			tags, err := s.Tags(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, tags)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

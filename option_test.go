@@ -179,9 +179,8 @@ func Test_toInnerOption_CheckFunc(t *testing.T) {
 	opt := &failingCheckOption{key: option.ParamCount.Value()}
 	_, err = c.Issue.Comment.List(context.Background(), "PRJ-1", opt)
 
-	require.Error(t, err)
 	var ve *backlog.ValidationError
-	assert.ErrorAs(t, err, &ve)
+	require.ErrorAs(t, err, &ve)
 	assert.Equal(t, option.ParamCount.Value(), ve.Target())
 	assert.Equal(t, "always fails", ve.Message())
 }

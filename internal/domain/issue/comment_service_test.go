@@ -154,7 +154,6 @@ func TestCommentService_List(t *testing.T) {
 			got, err := s.List(context.Background(), tc.issueIDOrKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -162,7 +161,6 @@ func TestCommentService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -254,7 +252,6 @@ func TestCommentService_Count(t *testing.T) {
 			count, err := s.Count(context.Background(), tc.issueIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Zero(t, count)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -354,7 +351,6 @@ func TestCommentService_Notifications(t *testing.T) {
 			got, err := s.Notifications(context.Background(), tc.issueIDOrKey, tc.commentID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -470,7 +466,6 @@ func TestCommentService_Notify(t *testing.T) {
 			got, err := s.Notify(context.Background(), tc.issueIDOrKey, tc.commentID, tc.userIDs)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

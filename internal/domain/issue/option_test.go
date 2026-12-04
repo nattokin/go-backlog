@@ -81,7 +81,7 @@ func TestWithCustomField(t *testing.T) {
 			}
 			require.Nil(t, ve)
 
-			_ = tc.option.Set(form)
+			require.NoError(t, tc.option.Set(form))
 			_, exists := form[tc.key]
 			assert.True(t, exists)
 			assert.Equal(t, tc.wantValue, form.Get(tc.key))

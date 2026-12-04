@@ -84,7 +84,6 @@ func TestCategoryService_List(t *testing.T) {
 			categories, err := s.List(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, categories)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -184,7 +183,6 @@ func TestCategoryService_Create(t *testing.T) {
 			category, err := s.Create(context.Background(), tc.projectIDOrKey, tc.name)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, category)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -293,7 +291,6 @@ func TestCategoryService_Update(t *testing.T) {
 			category, err := s.Update(context.Background(), tc.projectIDOrKey, tc.categoryID, tc.name)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, category)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -384,7 +381,6 @@ func TestCategoryService_Delete(t *testing.T) {
 			category, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.categoryID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, category)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

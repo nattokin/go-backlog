@@ -139,7 +139,6 @@ func TestService_List(t *testing.T) {
 			got, err := s.List(context.Background(), tc.userID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -147,7 +146,6 @@ func TestService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -279,7 +277,6 @@ func TestService_Count(t *testing.T) {
 			got, err := s.Count(context.Background(), tc.userID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Equal(t, 0, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -287,7 +284,6 @@ func TestService_Count(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Equal(t, 0, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -366,7 +362,6 @@ func TestService_One(t *testing.T) {
 			got, err := s.One(context.Background(), tc.watchingID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -489,7 +484,6 @@ func TestService_Add(t *testing.T) {
 			got, err := s.Add(context.Background(), tc.issueIDOrKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -497,7 +491,6 @@ func TestService_Add(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -587,7 +580,6 @@ func TestService_Update(t *testing.T) {
 			got, err := s.Update(context.Background(), tc.watchingID, tc.note)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -666,7 +658,6 @@ func TestService_Delete(t *testing.T) {
 			got, err := s.Delete(context.Background(), tc.watchingID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -738,7 +729,6 @@ func TestService_MarkAsRead(t *testing.T) {
 			err := s.MarkAsRead(context.Background(), tc.watchingID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
 					assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))

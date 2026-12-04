@@ -153,7 +153,6 @@ func TestCommentService_Add(t *testing.T) {
 			got, err := s.Add(context.Background(), tc.issueIDOrKey, tc.content, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -161,7 +160,6 @@ func TestCommentService_Add(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -262,7 +260,6 @@ func TestCommentService_One(t *testing.T) {
 			got, err := s.One(context.Background(), tc.issueIDOrKey, tc.commentID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -363,7 +360,6 @@ func TestCommentService_Delete(t *testing.T) {
 			got, err := s.Delete(context.Background(), tc.issueIDOrKey, tc.commentID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -480,7 +476,6 @@ func TestCommentService_Update(t *testing.T) {
 			got, err := s.Update(context.Background(), tc.issueIDOrKey, tc.commentID, tc.content)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

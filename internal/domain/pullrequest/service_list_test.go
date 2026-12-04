@@ -195,7 +195,6 @@ func TestService_List(t *testing.T) {
 			prs, err := s.List(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, prs)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -203,7 +202,6 @@ func TestService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, prs)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -330,7 +328,6 @@ func TestService_All(t *testing.T) {
 
 		s := pullrequest.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, "", "repo1", 10)
-		require.Error(t, err)
 		var ves validation.Errors
 		if assert.ErrorAs(t, err, &ves) {
 			assert.Equal(t, []string{"projectIDOrKey"}, mock.ValidationTargets(ves))
@@ -342,7 +339,6 @@ func TestService_All(t *testing.T) {
 
 		s := pullrequest.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, "PRJ", "", 10)
-		require.Error(t, err)
 		var ves validation.Errors
 		if assert.ErrorAs(t, err, &ves) {
 			assert.Equal(t, []string{"repositoryIDOrName"}, mock.ValidationTargets(ves))
@@ -354,7 +350,6 @@ func TestService_All(t *testing.T) {
 
 		s := pullrequest.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, "PRJ", "repo1", 0)
-		require.Error(t, err)
 		var ves validation.Errors
 		if assert.ErrorAs(t, err, &ves) {
 			assert.Equal(t, []string{"count"}, mock.ValidationTargets(ves))
@@ -367,7 +362,6 @@ func TestService_All(t *testing.T) {
 		o := &option.OptionService{}
 		s := pullrequest.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, "", "", 0, o.WithStatusIDs([]int{0}))
-		require.Error(t, err)
 		var ves validation.Errors
 		require.ErrorAs(t, err, &ves)
 		assert.Equal(t, []string{"projectIDOrKey", "repositoryIDOrName", "count", "statusId"}, mock.ValidationTargets(ves))
@@ -378,7 +372,6 @@ func TestService_All(t *testing.T) {
 
 		s := pullrequest.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, "PRJ", "repo1", 10, mock.NewInvalidTypeOption())
-		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
 	})
@@ -389,7 +382,6 @@ func TestService_All(t *testing.T) {
 		o := &option.OptionService{}
 		s := pullrequest.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, "PRJ", "repo1", 10, o.WithOffset(5))
-		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
 	})
@@ -400,7 +392,6 @@ func TestService_All(t *testing.T) {
 		o := &option.OptionService{}
 		s := pullrequest.NewService(mock.NewMethod(t))
 		_, err := s.All(ctx, "PRJ", "repo1", 10, o.WithCount(50))
-		require.Error(t, err)
 		var target *option.InvalidOptionKeyError
 		assert.ErrorAs(t, err, &target)
 	})
