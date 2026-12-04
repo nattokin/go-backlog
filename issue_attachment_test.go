@@ -20,11 +20,11 @@ func TestIssueAttachmentService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/TEST-1/attachments", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -37,7 +37,7 @@ func TestIssueAttachmentService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Attachment.List(ctx, "TEST-1")
 				require.Error(t, err)
@@ -46,7 +46,7 @@ func TestIssueAttachmentService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/issues/TEST-1/attachments/8", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -63,7 +63,7 @@ func TestIssueAttachmentService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Attachment.Delete(ctx, "TEST-1", 8)
 				require.Error(t, err)
@@ -72,7 +72,7 @@ func TestIssueAttachmentService(t *testing.T) {
 			},
 		},
 		"Download": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/TEST-1/attachments/10", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -91,7 +91,7 @@ func TestIssueAttachmentService(t *testing.T) {
 			},
 		},
 		"Download/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Issue.Attachment.Download(ctx, "TEST-1", 10)
 				require.Error(t, err)
@@ -105,7 +105,9 @@ func TestIssueAttachmentService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

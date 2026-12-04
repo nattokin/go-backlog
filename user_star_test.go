@@ -21,11 +21,11 @@ func TestUserStarService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/1/stars", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -38,7 +38,7 @@ func TestUserStarService(t *testing.T) {
 			},
 		},
 		"List/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/users/1/stars", req.URL.Path)
 				assert.Equal(t, url.Values{
 					"count": {"5"},
@@ -61,7 +61,7 @@ func TestUserStarService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.Star.List(ctx, 1)
 				require.Error(t, err)
@@ -70,7 +70,7 @@ func TestUserStarService(t *testing.T) {
 			},
 		},
 		"Count": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/1/stars/count", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -83,7 +83,7 @@ func TestUserStarService(t *testing.T) {
 			},
 		},
 		"Count/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/users/1/stars/count", req.URL.Path)
 				assert.Equal(t, url.Values{
 					"since": {"2024-01-01"},
@@ -102,7 +102,7 @@ func TestUserStarService(t *testing.T) {
 			},
 		},
 		"Count/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.Star.Count(ctx, 1)
 				require.Error(t, err)
@@ -116,7 +116,9 @@ func TestUserStarService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

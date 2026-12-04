@@ -20,11 +20,11 @@ func TestUserService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -37,7 +37,7 @@ func TestUserService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.List(ctx)
 				require.Error(t, err)
@@ -46,7 +46,7 @@ func TestUserService(t *testing.T) {
 			},
 		},
 		"One": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/1", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -59,7 +59,7 @@ func TestUserService(t *testing.T) {
 			},
 		},
 		"One/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.One(ctx, 1)
 				require.Error(t, err)
@@ -68,7 +68,7 @@ func TestUserService(t *testing.T) {
 			},
 		},
 		"Me": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -81,7 +81,7 @@ func TestUserService(t *testing.T) {
 			},
 		},
 		"Me/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.Me(ctx)
 				require.Error(t, err)
@@ -90,7 +90,7 @@ func TestUserService(t *testing.T) {
 			},
 		},
 		"Icon": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/1/icon", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -109,7 +109,7 @@ func TestUserService(t *testing.T) {
 			},
 		},
 		"Icon/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.Icon(ctx, 1)
 				require.Error(t, err)
@@ -123,7 +123,9 @@ func TestUserService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -134,11 +136,11 @@ func TestUserActivityService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/1/activities", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -153,7 +155,7 @@ func TestUserActivityService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.Activity.List(ctx, 1)
 				require.Error(t, err)
@@ -167,7 +169,9 @@ func TestUserActivityService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

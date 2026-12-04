@@ -23,7 +23,7 @@ func TestService_List(t *testing.T) {
 	cases := map[string]struct {
 		opts []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		wantIDs                []int
 		wantNames              []string
@@ -33,7 +33,7 @@ func TestService_List(t *testing.T) {
 	}{
 		"success-without-option": {
 			opts: []*option.APIParamOption{},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Project.ListJSON), nil
@@ -43,7 +43,7 @@ func TestService_List(t *testing.T) {
 		},
 		"success-with-option": {
 			opts: []*option.APIParamOption{o.WithAll(false), o.WithArchived(true)},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"all":      {"false"},
 					"archived": {"true"},
@@ -87,14 +87,14 @@ func TestService_List(t *testing.T) {
 		},
 		"error-client-network": {
 			opts: []*option.APIParamOption{},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			opts: []*option.APIParamOption{},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -107,7 +107,9 @@ func TestService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewService(method)
 			projects, err := s.List(context.Background(), tc.opts...)
@@ -152,7 +154,7 @@ func TestService_DiskUsage(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -161,7 +163,7 @@ func TestService_DiskUsage(t *testing.T) {
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/diskUsage", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Project.DiskUsageJSON), nil
@@ -181,14 +183,14 @@ func TestService_DiskUsage(t *testing.T) {
 
 		"error-client-network": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -201,7 +203,9 @@ func TestService_DiskUsage(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewService(method)
 			got, err := s.DiskUsage(context.Background(), tc.projectIDOrKey)
@@ -235,7 +239,7 @@ func TestService_Icon(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
 
-		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockDownloadFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -244,7 +248,7 @@ func TestService_Icon(t *testing.T) {
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/image", spath)
 				assert.Empty(t, query)
 				return mock.NewBinaryResponse("icon.png", "image/png", []byte("PNG")), nil
@@ -254,7 +258,7 @@ func TestService_Icon(t *testing.T) {
 		},
 		"success-id": {
 			projectIDOrKey: "123",
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/123/image", spath)
 				assert.Empty(t, query)
 				return mock.NewBinaryResponse("icon.png", "image/png", []byte("PNG")), nil
@@ -274,7 +278,7 @@ func TestService_Icon(t *testing.T) {
 
 		"error-client-network": {
 			projectIDOrKey: "TEST",
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -287,7 +291,9 @@ func TestService_Icon(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDownloadFn != nil {
-				method.Download = tc.mockDownloadFn
+				method.Download = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockDownloadFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewService(method)
 			got, err := s.Icon(context.Background(), tc.projectIDOrKey)

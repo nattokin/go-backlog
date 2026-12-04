@@ -21,14 +21,14 @@ func TestService_One(t *testing.T) {
 	cases := map[string]struct {
 		wikiID int
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
 		"success": {
 			wikiID: 112,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/112", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Wiki.MinimumJSON), nil
@@ -46,14 +46,14 @@ func TestService_One(t *testing.T) {
 
 		"error-client-network": {
 			wikiID: 112,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			wikiID: 112,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -66,7 +66,9 @@ func TestService_One(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 
 			s := wiki.NewService(method)
@@ -106,7 +108,7 @@ func TestService_Create(t *testing.T) {
 		content   string
 		opts      []*option.APIParamOption
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -116,7 +118,7 @@ func TestService_Create(t *testing.T) {
 			projectID: 1,
 			name:      "Minimum Wiki Page",
 			content:   "This is a minimal wiki page.",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis", spath)
 				assert.Equal(t, url.Values{
 					"projectId": {"1"},
@@ -131,7 +133,7 @@ func TestService_Create(t *testing.T) {
 			name:      "Wiki with options",
 			content:   "content",
 			opts:      []*option.APIParamOption{o.WithMailNotify(true)},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis", spath)
 				assert.Equal(t, url.Values{
 					"content":    {"content"},
@@ -217,7 +219,7 @@ func TestService_Create(t *testing.T) {
 			projectID: 1,
 			name:      "Test",
 			content:   "content",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -226,7 +228,7 @@ func TestService_Create(t *testing.T) {
 			projectID: 1,
 			name:      "Test",
 			content:   "content",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -239,7 +241,9 @@ func TestService_Create(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 
 			s := wiki.NewService(method)
@@ -287,7 +291,7 @@ func TestService_Update(t *testing.T) {
 		option *option.APIParamOption
 		opts   []*option.APIParamOption
 
-		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPatchFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -296,7 +300,7 @@ func TestService_Update(t *testing.T) {
 		"success-name-only": {
 			wikiID: 34,
 			option: o.WithName("New Page Name"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
 				assert.Equal(t, url.Values{
 					"name": {"New Page Name"},
@@ -307,7 +311,7 @@ func TestService_Update(t *testing.T) {
 		"success-content-only": {
 			wikiID: 34,
 			option: o.WithContent("Updated content."),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
 				assert.Equal(t, url.Values{
 					"content": {"Updated content."},
@@ -321,7 +325,7 @@ func TestService_Update(t *testing.T) {
 			opts: []*option.APIParamOption{
 				o.WithName("Full Options Name"),
 			},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
 				assert.Equal(t, url.Values{
 					"name":       {"Full Options Name"},
@@ -337,7 +341,7 @@ func TestService_Update(t *testing.T) {
 				o.WithContent("Full Options Content"),
 				o.WithMailNotify(true),
 			},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
 				assert.Equal(t, url.Values{
 					"name":       {"Full Options Name"},
@@ -426,7 +430,7 @@ func TestService_Update(t *testing.T) {
 		"error-client-network": {
 			wikiID: 34,
 			option: o.WithName("Updated Name"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -434,7 +438,7 @@ func TestService_Update(t *testing.T) {
 		"error-response-invalid-json": {
 			wikiID: 34,
 			option: o.WithName("Updated Name"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -447,7 +451,9 @@ func TestService_Update(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPatchFn != nil {
-				method.Patch = tc.mockPatchFn
+				method.Patch = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPatchFn(t, ctx, spath, form)
+				}
 			}
 
 			s := wiki.NewService(method)
@@ -493,7 +499,7 @@ func TestService_Delete(t *testing.T) {
 		wikiID int
 		opts   []*option.APIParamOption
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -501,7 +507,7 @@ func TestService_Delete(t *testing.T) {
 	}{
 		"success-no-option": {
 			wikiID: 1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/1", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Wiki.MaximumJSON), nil
@@ -510,7 +516,7 @@ func TestService_Delete(t *testing.T) {
 		"success-with-option": {
 			wikiID: 34,
 			opts:   []*option.APIParamOption{o.WithMailNotify(true)},
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "wikis/34", spath)
 				assert.Equal(t, url.Values{
 					"mailNotify": {"true"},
@@ -569,14 +575,14 @@ func TestService_Delete(t *testing.T) {
 		},
 		"error-client-network": {
 			wikiID: 34,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -589,7 +595,9 @@ func TestService_Delete(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 
 			s := wiki.NewService(method)

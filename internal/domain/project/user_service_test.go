@@ -24,7 +24,7 @@ func TestProjectUserService_List(t *testing.T) {
 		projectKey string
 		opts       []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -32,7 +32,7 @@ func TestProjectUserService_List(t *testing.T) {
 	}{
 		"success-no-options": {
 			projectKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/users", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.User.ListJSON), nil
@@ -41,7 +41,7 @@ func TestProjectUserService_List(t *testing.T) {
 		"success-excludeGroupMembers-true": {
 			projectKey: "TEST2",
 			opts:       []*option.APIParamOption{opt.WithExcludeGroupMembers(true)},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"excludeGroupMembers": {"true"},
 				}, query)
@@ -51,7 +51,7 @@ func TestProjectUserService_List(t *testing.T) {
 		"success-excludeGroupMembers-false": {
 			projectKey: "TEST3",
 			opts:       []*option.APIParamOption{opt.WithExcludeGroupMembers(false)},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"excludeGroupMembers": {"false"},
 				}, query)
@@ -97,7 +97,7 @@ func TestProjectUserService_List(t *testing.T) {
 
 		"error-response-invalid-json": {
 			projectKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -110,7 +110,9 @@ func TestProjectUserService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewUserService(method)
 			users, err := s.List(context.Background(), tc.projectKey, tc.opts...)
@@ -156,7 +158,7 @@ func TestProjectUserService_Add(t *testing.T) {
 		projectKey string
 		userID     int
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -164,7 +166,7 @@ func TestProjectUserService_Add(t *testing.T) {
 		"success": {
 			projectKey: "TEST",
 			userID:     1,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/users", spath)
 				assert.Equal(t, url.Values{
 					"userId": {"1"},
@@ -192,7 +194,7 @@ func TestProjectUserService_Add(t *testing.T) {
 		"error-response-invalid-json": {
 			projectKey: "TEST",
 			userID:     1,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -205,7 +207,9 @@ func TestProjectUserService_Add(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewUserService(method)
 			u, err := s.Add(context.Background(), tc.projectKey, tc.userID)
@@ -242,7 +246,7 @@ func TestProjectUserService_Remove(t *testing.T) {
 		projectKey string
 		userID     int
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -250,7 +254,7 @@ func TestProjectUserService_Remove(t *testing.T) {
 		"success": {
 			projectKey: "TEST",
 			userID:     1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/users", spath)
 				assert.Equal(t, url.Values{
 					"userId": {"1"},
@@ -261,7 +265,7 @@ func TestProjectUserService_Remove(t *testing.T) {
 		"success-projectIDOrKey-number": {
 			projectKey: "1234",
 			userID:     1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/1234/users", spath)
 				assert.Equal(t, url.Values{
 					"userId": {"1"},
@@ -289,7 +293,7 @@ func TestProjectUserService_Remove(t *testing.T) {
 		"error-response-invalid-json": {
 			projectKey: "TEST",
 			userID:     1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -302,7 +306,9 @@ func TestProjectUserService_Remove(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewUserService(method)
 			u, err := s.Remove(context.Background(), tc.projectKey, tc.userID)
@@ -339,7 +345,7 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 		projectKey string
 		userID     int
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -347,7 +353,7 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 		"success": {
 			projectKey: "TEST",
 			userID:     1,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/administrators", spath)
 				assert.Equal(t, url.Values{
 					"userId": {"1"},
@@ -375,7 +381,7 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 		"error-response-invalid-json": {
 			projectKey: "TEST",
 			userID:     1,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -388,7 +394,9 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewUserService(method)
 			u, err := s.AddAdmin(context.Background(), tc.projectKey, tc.userID)
@@ -424,14 +432,14 @@ func TestProjectUserService_Admins(t *testing.T) {
 	cases := map[string]struct {
 		projectKey string
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
 		"error-client-network": {
 			projectKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/administrators", spath)
 				return nil, mock.ErrNetwork
 			},
@@ -453,7 +461,9 @@ func TestProjectUserService_Admins(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewUserService(method)
 			users, err := s.Admins(context.Background(), tc.projectKey)
@@ -480,7 +490,7 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 		projectKey string
 		userID     int
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -488,7 +498,7 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 		"error-client-network": {
 			projectKey: "TEST",
 			userID:     1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/administrators", spath)
 				return nil, mock.ErrNetwork
 			},
@@ -517,7 +527,9 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewUserService(method)
 			u, err := s.RemoveAdmin(context.Background(), tc.projectKey, tc.userID)

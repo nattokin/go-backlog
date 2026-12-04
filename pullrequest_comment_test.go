@@ -20,11 +20,11 @@ func TestPullRequestCommentService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/comments", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -37,7 +37,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"List/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/comments", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -56,7 +56,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Comment.List(ctx, "TEST", "repo", 1)
 				require.Error(t, err)
@@ -65,7 +65,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"Add": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/comments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -81,7 +81,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"Add/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/comments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -100,7 +100,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"Add/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Comment.Add(ctx, "TEST", "repo", 1, "x")
 				require.Error(t, err)
@@ -109,7 +109,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"Count": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/comments/count", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -122,7 +122,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"Count/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Comment.Count(ctx, "TEST", "repo", 1)
 				require.Error(t, err)
@@ -131,7 +131,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/comments/42", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -147,7 +147,7 @@ func TestPullRequestCommentService(t *testing.T) {
 			},
 		},
 		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Comment.Update(ctx, "TEST", "repo", 1, 42, "Updated content.")
 				require.Error(t, err)
@@ -161,7 +161,9 @@ func TestPullRequestCommentService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

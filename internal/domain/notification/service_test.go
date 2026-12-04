@@ -30,7 +30,7 @@ func TestService_List(t *testing.T) {
 	cases := map[string]struct {
 		opts []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -38,7 +38,7 @@ func TestService_List(t *testing.T) {
 		wantLen                int
 	}{
 		"success-no-options": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "notifications", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Notification.ListJSON), nil
@@ -53,7 +53,7 @@ func TestService_List(t *testing.T) {
 				o.WithOrder("asc"),
 				o.WithSenderID(2),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "notifications", spath)
 				assert.Equal(t, url.Values{
 					"minId":    {"10"},
@@ -67,7 +67,7 @@ func TestService_List(t *testing.T) {
 			wantLen: 1,
 		},
 		"success-empty": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Empty(t, query)
 				return mock.NewResponse(`[]`), nil
 			},
@@ -92,13 +92,13 @@ func TestService_List(t *testing.T) {
 		},
 
 		"error-client-network": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -111,7 +111,9 @@ func TestService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := notification.NewService(method)
 			got, err := s.List(context.Background(), tc.opts...)
@@ -181,14 +183,14 @@ func TestService_Count(t *testing.T) {
 	cases := map[string]struct {
 		opts []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantInvalidOptionError bool
 		wantCount              int
 	}{
 		"success-no-options": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "notifications/count", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Notification.CountJSON), nil
@@ -200,7 +202,7 @@ func TestService_Count(t *testing.T) {
 				o.WithAlreadyRead(false),
 				o.WithResourceAlreadyRead(true),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "notifications/count", spath)
 				assert.Equal(t, url.Values{
 					"alreadyRead":         {"false"},
@@ -221,13 +223,13 @@ func TestService_Count(t *testing.T) {
 		},
 
 		"error-client-network": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -240,7 +242,9 @@ func TestService_Count(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := notification.NewService(method)
 			got, err := s.Count(context.Background(), tc.opts...)
@@ -268,13 +272,13 @@ func TestService_Count(t *testing.T) {
 
 func TestService_ResetUnreadCount(t *testing.T) {
 	cases := map[string]struct {
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError assert.ErrorAssertionFunc
 		wantCount   int
 	}{
 		"success": {
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "notifications/markAsRead", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Notification.ResetUnreadCountJSON), nil
@@ -282,13 +286,13 @@ func TestService_ResetUnreadCount(t *testing.T) {
 			wantCount: 4,
 		},
 		"error-client-network": {
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -300,7 +304,9 @@ func TestService_ResetUnreadCount(t *testing.T) {
 			t.Parallel()
 
 			method := mock.NewMethod(t)
-			method.Post = tc.mockPostFn
+			method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+				return tc.mockPostFn(t, ctx, spath, form)
+			}
 			s := notification.NewService(method)
 			got, err := s.ResetUnreadCount(context.Background())
 
@@ -320,14 +326,14 @@ func TestService_ResetUnreadCount(t *testing.T) {
 func TestService_MarkAsRead(t *testing.T) {
 	cases := map[string]struct {
 		id         int
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		wantErr               bool
 		wantValidationTargets []string
 	}{
 		"success": {
 			id: 299,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "notifications/299/markAsRead", spath)
 				assert.Empty(t, form)
 				return newNoContentResponse(), nil
@@ -343,7 +349,7 @@ func TestService_MarkAsRead(t *testing.T) {
 		},
 		"error-client-network": {
 			id: 1,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			wantErr: true,
@@ -356,7 +362,9 @@ func TestService_MarkAsRead(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := notification.NewService(method)
 			err := s.MarkAsRead(context.Background(), tc.id)

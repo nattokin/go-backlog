@@ -27,7 +27,7 @@ func TestService_List(t *testing.T) {
 	cases := map[string]struct {
 		opts []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -35,7 +35,7 @@ func TestService_List(t *testing.T) {
 		wantIDs                []int
 	}{
 		"success-no-options": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
@@ -75,7 +75,7 @@ func TestService_List(t *testing.T) {
 				o.WithOffset(10),
 				o.WithCount(50),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Equal(t, url.Values{
 					"projectId[]":     {"1"},
@@ -115,7 +115,7 @@ func TestService_List(t *testing.T) {
 		},
 		"success-with-projectIDs": {
 			opts: []*option.APIParamOption{o.WithProjectIDs([]int{10, 20})},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Equal(t, url.Values{
 					"projectId[]": {"10", "20"},
@@ -126,7 +126,7 @@ func TestService_List(t *testing.T) {
 		},
 		"success-with-keyword": {
 			opts: []*option.APIParamOption{o.WithKeyword("bug")},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Equal(t, url.Values{
 					"keyword": {"bug"},
@@ -140,7 +140,7 @@ func TestService_List(t *testing.T) {
 				o.WithIssueSort("created"),
 				o.WithOrder("asc"),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Equal(t, url.Values{
 					"sort":  {"created"},
@@ -155,7 +155,7 @@ func TestService_List(t *testing.T) {
 				o.WithCount(50),
 				o.WithOffset(100),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Equal(t, url.Values{
 					"count":  {"50"},
@@ -170,7 +170,7 @@ func TestService_List(t *testing.T) {
 				o.WithCreatedSince("2024-01-01"),
 				o.WithCreatedUntil("2024-12-31"),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Equal(t, url.Values{
 					"createdSince": {"2024-01-01"},
@@ -182,7 +182,7 @@ func TestService_List(t *testing.T) {
 		},
 		"success-with-parentChild": {
 			opts: []*option.APIParamOption{o.WithParentChild(1)},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Equal(t, url.Values{
 					"parentChild": {"1"},
@@ -236,19 +236,19 @@ func TestService_List(t *testing.T) {
 			assertError: mock.ErrorIs(mock.ErrSetFailed),
 		},
 		"error-client-network": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -261,7 +261,9 @@ func TestService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := issue.NewService(method)
 			issues, err := s.List(context.Background(), tc.opts...)

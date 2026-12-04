@@ -22,11 +22,11 @@ func TestWikiService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -42,7 +42,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.List(ctx, "TEST")
 				require.Error(t, err)
@@ -51,7 +51,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Count": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/count", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -66,7 +66,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Count/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Count(ctx, "TEST")
 				require.Error(t, err)
@@ -75,7 +75,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Tags": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/tags", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -92,7 +92,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Tags/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Tags(ctx, "TEST")
 				require.Error(t, err)
@@ -101,7 +101,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"One": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -114,7 +114,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"One/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.One(ctx, 34)
 				require.Error(t, err)
@@ -123,7 +123,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Create": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/wikis", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -142,7 +142,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Create/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Create(ctx, 56, "Test Wiki", "content")
 				require.Error(t, err)
@@ -151,7 +151,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -167,7 +167,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Update(ctx, 34, c.Wiki.Option.WithName("New Name"))
 				require.Error(t, err)
@@ -176,7 +176,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -195,7 +195,7 @@ func TestWikiService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Delete(ctx, 34)
 				require.Error(t, err)
@@ -209,7 +209,9 @@ func TestWikiService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -220,11 +222,11 @@ func TestWikiAttachmentService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"Attach": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/attachments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -240,7 +242,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			},
 		},
 		"Attach/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Attachment.Attach(ctx, 34, []int{2, 5})
 				require.Error(t, err)
@@ -249,7 +251,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			},
 		},
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/attachments", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -262,7 +264,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Attachment.List(ctx, 34)
 				require.Error(t, err)
@@ -271,7 +273,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/attachments/8", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -288,7 +290,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Attachment.Delete(ctx, 34, 8)
 				require.Error(t, err)
@@ -297,7 +299,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			},
 		},
 		"Download": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/1/attachments/20", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -316,7 +318,7 @@ func TestWikiAttachmentService(t *testing.T) {
 			},
 		},
 		"Download/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Attachment.Download(ctx, 1, 20)
 				require.Error(t, err)
@@ -330,7 +332,9 @@ func TestWikiAttachmentService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -341,11 +345,11 @@ func TestWikiHistoryService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/history", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -358,7 +362,7 @@ func TestWikiHistoryService(t *testing.T) {
 			},
 		},
 		"List/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/wikis/34/history", req.URL.Path)
 				assert.Equal(t, url.Values{
 					"count": {"5"},
@@ -381,7 +385,7 @@ func TestWikiHistoryService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.History.List(ctx, 34)
 				require.Error(t, err)
@@ -395,7 +399,9 @@ func TestWikiHistoryService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -479,11 +485,11 @@ func TestWikiSharedFileService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -496,7 +502,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.SharedFile.List(ctx, 34)
 				require.Error(t, err)
@@ -505,7 +511,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			},
 		},
 		"Link": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -521,7 +527,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			},
 		},
 		"Link/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.SharedFile.Link(ctx, 34, []int{454403})
 				require.Error(t, err)
@@ -530,7 +536,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			},
 		},
 		"Unlink": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles/454403", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -547,7 +553,7 @@ func TestWikiSharedFileService(t *testing.T) {
 			},
 		},
 		"Unlink/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.SharedFile.Unlink(ctx, 34, 454403)
 				require.Error(t, err)
@@ -561,7 +567,9 @@ func TestWikiSharedFileService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -572,11 +580,11 @@ func TestWikiStarService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/stars", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -589,7 +597,7 @@ func TestWikiStarService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Wiki.Star.List(ctx, 34)
 				require.Error(t, err)
@@ -598,7 +606,7 @@ func TestWikiStarService(t *testing.T) {
 			},
 		},
 		"Add": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/stars", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -611,7 +619,7 @@ func TestWikiStarService(t *testing.T) {
 			},
 		},
 		"Add/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.Wiki.Star.Add(ctx, 34)
 				require.Error(t, err)
@@ -620,7 +628,7 @@ func TestWikiStarService(t *testing.T) {
 			},
 		},
 		"Remove": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/stars/42", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -636,7 +644,7 @@ func TestWikiStarService(t *testing.T) {
 			},
 		},
 		"Remove/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.Wiki.Star.Remove(ctx, 42)
 				require.Error(t, err)
@@ -650,7 +658,9 @@ func TestWikiStarService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

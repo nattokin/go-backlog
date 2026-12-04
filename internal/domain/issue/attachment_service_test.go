@@ -23,12 +23,12 @@ func TestIssueAttachmentService_List(t *testing.T) {
 		expectError bool
 		wantIDs     []int
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 	}{
 		"success": {
 			issueIDOrKey: "1234",
 			wantIDs:      []int{2, 5},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1234/attachments", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Attachment.ListJSON), nil
@@ -41,21 +41,21 @@ func TestIssueAttachmentService_List(t *testing.T) {
 		"error-client": {
 			issueIDOrKey: "1234",
 			expectError:  true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "1234",
 			expectError:  true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 		},
 		"error-invalid-json": {
 			issueIDOrKey: "1234",
 			expectError:  true,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -67,7 +67,9 @@ func TestIssueAttachmentService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := issue.NewAttachmentService(method)
 
@@ -97,13 +99,13 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 		expectError bool
 		wantID      int
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 	}{
 		"success": {
 			issueIDOrKey: "1234",
 			attachmentID: 8,
 			wantID:       8,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1234/attachments/8", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Attachment.SingleJSON), nil
@@ -123,7 +125,7 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 			issueIDOrKey: "1234",
 			attachmentID: 8,
 			expectError:  true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 		},
@@ -131,7 +133,7 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 			issueIDOrKey: "1234",
 			attachmentID: 8,
 			expectError:  true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 		},
@@ -139,7 +141,7 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 			issueIDOrKey: "1234",
 			attachmentID: 8,
 			expectError:  true,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 		},
@@ -151,7 +153,9 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := issue.NewAttachmentService(method)
 
@@ -175,7 +179,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 		issueIDOrKey string
 		attachmentID int
 
-		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockDownloadFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -185,7 +189,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 		"success": {
 			issueIDOrKey: "TEST-1",
 			attachmentID: 10,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/TEST-1/attachments/10", spath)
 				assert.Empty(t, query)
 				return mock.NewBinaryResponse("file.png", "image/png", []byte("PNG")), nil
@@ -196,7 +200,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 		"success-issue-id": {
 			issueIDOrKey: "123",
 			attachmentID: 5,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/123/attachments/5", spath)
 				assert.Empty(t, query)
 				return mock.NewBinaryResponse("doc.pdf", "application/pdf", []byte("PDF")), nil
@@ -224,7 +228,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 		"error-client-network": {
 			issueIDOrKey: "TEST-1",
 			attachmentID: 10,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -232,7 +236,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 		"error-client-api-error": {
 			issueIDOrKey: "TEST-1",
 			attachmentID: 10,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
@@ -245,7 +249,9 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDownloadFn != nil {
-				method.Download = tc.mockDownloadFn
+				method.Download = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockDownloadFn(t, ctx, spath, query)
+				}
 			}
 			s := issue.NewAttachmentService(method)
 			got, err := s.Download(context.Background(), tc.issueIDOrKey, tc.attachmentID)

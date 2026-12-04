@@ -18,11 +18,11 @@ func TestResolutionService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/resolutions", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -35,7 +35,7 @@ func TestResolutionService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewInternalServerErrorDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Resolution.List(ctx)
 				require.Error(t, err)
@@ -49,7 +49,9 @@ func TestResolutionService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

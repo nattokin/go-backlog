@@ -25,7 +25,7 @@ func TestSharedFileService_List(t *testing.T) {
 		dirPath        string
 		options        []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -33,7 +33,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"success-project-key": {
 			projectIDOrKey: "TEST",
 			dirPath:        "/design/",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/design/", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -42,7 +42,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"success-project-id": {
 			projectIDOrKey: "1234",
 			dirPath:        "/design/",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/1234/files/metadata/design/", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -51,7 +51,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"success-nested-dirPath": {
 			projectIDOrKey: "TEST",
 			dirPath:        "/PressRelease/20091130/",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/PressRelease/20091130/", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -60,7 +60,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"success-root-dirPath": {
 			projectIDOrKey: "TEST",
 			dirPath:        "/",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -69,7 +69,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"success-dirPath-without-trailing-slash": {
 			projectIDOrKey: "TEST",
 			dirPath:        "/design",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/design/", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -78,7 +78,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"success-dirPath-repeated-slashes": {
 			projectIDOrKey: "TEST",
 			dirPath:        "//design//2024/",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/design/2024/", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
@@ -92,7 +92,7 @@ func TestSharedFileService_List(t *testing.T) {
 				o.WithOffset(10),
 				o.WithSharedFileCount(1000),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/metadata/design/", spath)
 				assert.Equal(t, url.Values{
 					"order":  {"asc"},
@@ -139,7 +139,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			dirPath:        "/design/",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -147,7 +147,7 @@ func TestSharedFileService_List(t *testing.T) {
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			dirPath:        "/design/",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -160,7 +160,9 @@ func TestSharedFileService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewSharedFileService(method)
 			files, err := s.List(context.Background(), tc.projectIDOrKey, tc.dirPath, tc.options...)
@@ -225,7 +227,7 @@ func TestSharedFileService_Download(t *testing.T) {
 		projectIDOrKey string
 		sharedFileID   int
 
-		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockDownloadFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -235,7 +237,7 @@ func TestSharedFileService_Download(t *testing.T) {
 		"success-project-key": {
 			projectIDOrKey: "TEST",
 			sharedFileID:   454403,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/files/454403", spath)
 				assert.Empty(t, query)
 				return mock.NewBinaryResponse("01_buz.png", "image/png", []byte("PNG")), nil
@@ -268,7 +270,7 @@ func TestSharedFileService_Download(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			sharedFileID:   454403,
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -281,7 +283,9 @@ func TestSharedFileService_Download(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDownloadFn != nil {
-				method.Download = tc.mockDownloadFn
+				method.Download = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockDownloadFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewSharedFileService(method)
 			got, err := s.Download(context.Background(), tc.projectIDOrKey, tc.sharedFileID)

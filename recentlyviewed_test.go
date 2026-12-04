@@ -21,11 +21,11 @@ func TestRecentlyViewedService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"Issues": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedIssues", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -38,7 +38,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"Issues/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"count":  {"5"},
 					"offset": {"10"},
@@ -58,7 +58,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"Issues/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.Issues(ctx)
 				require.Error(t, err)
@@ -67,7 +67,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"AddIssue": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedIssues", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -83,7 +83,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"AddIssue/key": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedIssues", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -100,7 +100,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"AddIssue/invalid": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				t.Error("invalid identifier reached the HTTP transport")
 				return nil, errors.New("unexpected request")
 			},
@@ -112,7 +112,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"AddIssue/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.AddIssue(ctx, "1")
 				require.Error(t, err)
@@ -121,7 +121,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"Projects": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedProjects", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -134,7 +134,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"Projects/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.Projects(ctx)
 				require.Error(t, err)
@@ -143,7 +143,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"Wikis": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedWikis", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -156,7 +156,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"Wikis/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.Wikis(ctx)
 				require.Error(t, err)
@@ -165,7 +165,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"AddWiki": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/users/myself/recentlyViewedWikis", req.URL.Path)
 				assert.Equal(t, "application/x-www-form-urlencoded", req.Header.Get("Content-Type"))
@@ -180,7 +180,7 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 		},
 		"AddWiki/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.AddWiki(ctx, 10)
 				require.Error(t, err)
@@ -194,7 +194,9 @@ func TestRecentlyViewedService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

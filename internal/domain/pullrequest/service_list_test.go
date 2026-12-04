@@ -28,7 +28,7 @@ func TestService_List(t *testing.T) {
 		repositoryIDOrName string
 		opts               []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -38,7 +38,7 @@ func TestService_List(t *testing.T) {
 		"success-no-options": {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.PullRequest.ListJSON), nil
@@ -56,7 +56,7 @@ func TestService_List(t *testing.T) {
 				o.WithOffset(5),
 				o.WithCount(50),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"statusId[]":      {"1", "2"},
 					"assigneeId[]":    {"10"},
@@ -73,7 +73,7 @@ func TestService_List(t *testing.T) {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			opts:               []*option.APIParamOption{o.WithStatusIDs([]int{1, 2})},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"statusId[]": {"1", "2"},
 				}, query)
@@ -88,7 +88,7 @@ func TestService_List(t *testing.T) {
 				o.WithCount(50),
 				o.WithOffset(10),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"count":  {"50"},
 					"offset": {"10"},
@@ -166,7 +166,7 @@ func TestService_List(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -174,7 +174,7 @@ func TestService_List(t *testing.T) {
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -187,7 +187,9 @@ func TestService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := pullrequest.NewService(method)
 			prs, err := s.List(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.opts...)

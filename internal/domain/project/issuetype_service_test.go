@@ -21,7 +21,7 @@ func TestIssueTypeService_List(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		wantLen               int
 		assertError           assert.ErrorAssertionFunc
@@ -29,7 +29,7 @@ func TestIssueTypeService_List(t *testing.T) {
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/issueTypes", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.IssueType.ListJSON), nil
@@ -38,7 +38,7 @@ func TestIssueTypeService_List(t *testing.T) {
 		},
 		"success-id": {
 			projectIDOrKey: "6",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/6/issueTypes", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.IssueType.ListJSON), nil
@@ -57,14 +57,14 @@ func TestIssueTypeService_List(t *testing.T) {
 
 		"error-client-network": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -77,7 +77,9 @@ func TestIssueTypeService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewIssueTypeService(method)
 			issueTypes, err := s.List(context.Background(), tc.projectIDOrKey)
@@ -115,7 +117,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 		color          string
 		opts           []*option.APIParamOption
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -125,7 +127,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			name:           "Bug",
 			color:          "#e30000",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/issueTypes", spath)
 				assert.Equal(t, url.Values{
 					"name":  {"Bug"},
@@ -139,7 +141,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 			name:           "Bug",
 			color:          "#e30000",
 			opts:           []*option.APIParamOption{o.WithTemplateSummary("summary")},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"color":           {"#e30000"},
 					"name":            {"Bug"},
@@ -216,7 +218,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			name:           "Bug",
 			color:          "#e30000",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -225,7 +227,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			name:           "Bug",
 			color:          "#e30000",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -238,7 +240,9 @@ func TestIssueTypeService_Create(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewIssueTypeService(method)
 			issueType, err := s.Create(context.Background(), tc.projectIDOrKey, tc.name, tc.color, tc.opts...)
@@ -286,7 +290,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 		option         *option.APIParamOption
 		opts           []*option.APIParamOption
 
-		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPatchFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -297,7 +301,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 			issueTypeID:    1,
 			option:         o.WithName("Bug Updated"),
 			opts:           []*option.APIParamOption{o.WithColor("#990000")},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/issueTypes/1", spath)
 				assert.Equal(t, url.Values{
 					"name":  {"Bug Updated"},
@@ -375,7 +379,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			issueTypeID:    1,
 			option:         o.WithName("Bug Updated"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -384,7 +388,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			issueTypeID:    1,
 			option:         o.WithName("Bug Updated"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -397,7 +401,9 @@ func TestIssueTypeService_Update(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPatchFn != nil {
-				method.Patch = tc.mockPatchFn
+				method.Patch = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPatchFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewIssueTypeService(method)
 			issueType, err := s.Update(context.Background(), tc.projectIDOrKey, tc.issueTypeID, tc.option, tc.opts...)
@@ -440,7 +446,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 		issueTypeID           int
 		substituteIssueTypeID int
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -449,7 +455,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			issueTypeID:           1,
 			substituteIssueTypeID: 2,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/issueTypes/1", spath)
 				assert.Equal(t, url.Values{
 					"substituteIssueTypeId": {"2"},
@@ -487,7 +493,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			issueTypeID:           1,
 			substituteIssueTypeID: 2,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -496,7 +502,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			issueTypeID:           1,
 			substituteIssueTypeID: 2,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -509,7 +515,9 @@ func TestIssueTypeService_Delete(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewIssueTypeService(method)
 			issueType, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.issueTypeID, tc.substituteIssueTypeID)

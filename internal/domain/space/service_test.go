@@ -18,14 +18,14 @@ import (
 
 func TestService_Info(t *testing.T) {
 	cases := map[string]struct {
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError  assert.ErrorAssertionFunc
 		wantSpaceKey string
 		wantName     string
 	}{
 		"success": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "space", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Space.SpaceJSON), nil
@@ -34,13 +34,13 @@ func TestService_Info(t *testing.T) {
 			wantName:     "Nulab Inc.",
 		},
 		"error-client-network": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -53,7 +53,9 @@ func TestService_Info(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := space.NewService(method)
 			got, err := s.Info(context.Background())
@@ -75,7 +77,7 @@ func TestService_Info(t *testing.T) {
 
 func TestService_DiskUsage(t *testing.T) {
 	cases := map[string]struct {
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError   assert.ErrorAssertionFunc
 		wantCapacity  int
@@ -83,7 +85,7 @@ func TestService_DiskUsage(t *testing.T) {
 		wantDetailLen int
 	}{
 		"success": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "space/diskUsage", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Space.DiskUsageJSON), nil
@@ -93,13 +95,13 @@ func TestService_DiskUsage(t *testing.T) {
 			wantDetailLen: 1,
 		},
 		"error-client-network": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -112,7 +114,9 @@ func TestService_DiskUsage(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := space.NewService(method)
 			got, err := s.DiskUsage(context.Background())
@@ -135,13 +139,13 @@ func TestService_DiskUsage(t *testing.T) {
 
 func TestService_Notification(t *testing.T) {
 	cases := map[string]struct {
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError assert.ErrorAssertionFunc
 		wantContent string
 	}{
 		"success": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "space/notification", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Space.NotificationJSON), nil
@@ -149,13 +153,13 @@ func TestService_Notification(t *testing.T) {
 			wantContent: "Backlog is a project management tool.",
 		},
 		"error-client-network": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -168,7 +172,9 @@ func TestService_Notification(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := space.NewService(method)
 			got, err := s.Notification(context.Background())
@@ -191,7 +197,7 @@ func TestService_UpdateNotification(t *testing.T) {
 	cases := map[string]struct {
 		content string
 
-		mockPutFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPutFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -199,7 +205,7 @@ func TestService_UpdateNotification(t *testing.T) {
 	}{
 		"success": {
 			content: "Backlog is a project management tool.",
-			mockPutFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPutFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "space/notification", spath)
 				assert.Equal(t, url.Values{
 					"content": {"Backlog is a project management tool."},
@@ -216,14 +222,14 @@ func TestService_UpdateNotification(t *testing.T) {
 
 		"error-client-network": {
 			content: "some content",
-			mockPutFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPutFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			content: "some content",
-			mockPutFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPutFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -236,7 +242,9 @@ func TestService_UpdateNotification(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPutFn != nil {
-				method.Put = tc.mockPutFn
+				method.Put = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPutFn(t, ctx, spath, form)
+				}
 			}
 			s := space.NewService(method)
 			got, err := s.UpdateNotification(context.Background(), tc.content)
@@ -267,14 +275,14 @@ func TestService_UpdateNotification(t *testing.T) {
 
 func TestService_Icon(t *testing.T) {
 	cases := map[string]struct {
-		mockDownloadFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockDownloadFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError     assert.ErrorAssertionFunc
 		wantFilename    string
 		wantContentType string
 	}{
 		"success": {
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "space/image", spath)
 				assert.Empty(t, query)
 				return mock.NewBinaryResponse("space.png", "image/png", []byte("PNG")), nil
@@ -283,7 +291,7 @@ func TestService_Icon(t *testing.T) {
 			wantContentType: "image/png",
 		},
 		"error-client-network": {
-			mockDownloadFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockDownloadFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -296,7 +304,9 @@ func TestService_Icon(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDownloadFn != nil {
-				method.Download = tc.mockDownloadFn
+				method.Download = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockDownloadFn(t, ctx, spath, query)
+				}
 			}
 			s := space.NewService(method)
 			got, err := s.Icon(context.Background())
