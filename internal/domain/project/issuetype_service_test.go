@@ -100,7 +100,7 @@ func TestIssueTypeService_List(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, issueTypes)
 			assert.Len(t, issueTypes, tc.wantLen)
 		})
@@ -269,7 +269,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, issueType)
 			assert.Equal(t, 1, issueType.ID)
 			assert.Equal(t, "Bug", issueType.Name)
@@ -428,7 +428,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, issueType)
 			assert.Equal(t, 1, issueType.ID)
 		})
@@ -533,7 +533,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, issueType)
 			assert.Equal(t, 1, issueType.ID)
 		})

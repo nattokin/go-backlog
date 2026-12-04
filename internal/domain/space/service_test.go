@@ -61,7 +61,7 @@ func TestService_Info(t *testing.T) {
 			got, err := s.Info(context.Background())
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -122,7 +122,7 @@ func TestService_DiskUsage(t *testing.T) {
 			got, err := s.DiskUsage(context.Background())
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -180,7 +180,7 @@ func TestService_Notification(t *testing.T) {
 			got, err := s.Notification(context.Background())
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -259,7 +259,7 @@ func TestService_UpdateNotification(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -311,7 +311,7 @@ func TestService_Icon(t *testing.T) {
 			got, err := s.Icon(context.Background())
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				tc.assertError(t, err)
 				assert.Nil(t, got)
 				return

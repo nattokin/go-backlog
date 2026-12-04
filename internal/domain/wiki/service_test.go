@@ -148,7 +148,7 @@ func TestService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, wikis)
 				tc.assertError(t, err)
 				return
@@ -245,13 +245,13 @@ func TestService_Count(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Equal(t, 0, count)
 				tc.assertError(t, err)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.Equal(t, tc.wantCount, count)
 		})
 	}
@@ -339,13 +339,13 @@ func TestService_Tags(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, tags)
 				tc.assertError(t, err)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.Len(t, tags, tc.wantCount)
 			assert.Equal(t, 1, tags[0].ID)
 			assert.Equal(t, "tag1", tags[0].Name)

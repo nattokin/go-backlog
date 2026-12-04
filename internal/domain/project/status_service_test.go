@@ -100,7 +100,7 @@ func TestStatusService_List(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, statuses)
 			assert.Len(t, statuses, tc.wantLen)
 		})
@@ -220,7 +220,7 @@ func TestStatusService_Create(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, status)
 			assert.Equal(t, 1, status.ID)
 			assert.Equal(t, "Open", status.Name)
@@ -379,7 +379,7 @@ func TestStatusService_Update(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, status)
 			assert.Equal(t, 1, status.ID)
 		})
@@ -484,7 +484,7 @@ func TestStatusService_Delete(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, status)
 			assert.Equal(t, 1, status.ID)
 		})
@@ -588,7 +588,7 @@ func TestStatusService_UpdateOrder(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, statuses)
 			assert.Len(t, statuses, tc.wantLen)
 		})

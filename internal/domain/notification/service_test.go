@@ -135,7 +135,7 @@ func TestService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -255,7 +255,7 @@ func TestService_Count(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Equal(t, 0, got)
 				tc.assertError(t, err)
 				return
@@ -308,7 +308,7 @@ func TestService_ResetUnreadCount(t *testing.T) {
 			got, err := s.ResetUnreadCount(context.Background())
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Equal(t, 0, got)
 				tc.assertError(t, err)
 				return

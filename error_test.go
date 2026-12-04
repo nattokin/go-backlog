@@ -207,7 +207,7 @@ func TestValidationErrors_Error(t *testing.T) {
 
 	// Each element is reachable via errors.As and Unwrap() []error.
 	var ve *backlog.ValidationError
-	assert.ErrorAs(t, err, &ve)
+	require.ErrorAs(t, err, &ve)
 
 	joined, ok := err.(interface{ Unwrap() []error })
 	require.True(t, ok, "error must implement Unwrap() []error")

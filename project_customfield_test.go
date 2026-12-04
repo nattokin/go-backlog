@@ -79,7 +79,7 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, fields)
 			assert.Len(t, fields, tc.wantLen)
 		})
@@ -169,7 +169,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 			assert.Equal(t, "Sprint", field.Name)
@@ -254,7 +254,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 		})
@@ -393,7 +393,7 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 			assert.Equal(t, "Sprint", field.Name)
@@ -482,7 +482,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 		})
@@ -584,7 +584,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 		})
@@ -672,7 +672,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 		})

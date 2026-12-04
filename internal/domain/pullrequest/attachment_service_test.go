@@ -90,12 +90,12 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 			attachments, err := s.List(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, attachments)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, attachments)
 			assert.Len(t, attachments, len(tc.wantIDs))
 			for i, id := range tc.wantIDs {
@@ -194,12 +194,12 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 			attachment, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, attachment)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, attachment)
 			assert.Equal(t, tc.wantID, attachment.ID)
 		})
@@ -305,7 +305,7 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return

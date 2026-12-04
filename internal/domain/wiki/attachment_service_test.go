@@ -115,13 +115,13 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, attachments)
 				tc.assertError(t, err)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, attachments)
 
 			assert.Len(t, attachments, len(tc.wantIDs))
@@ -202,13 +202,13 @@ func TestWikiAttachmentService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, attachments)
 				tc.assertError(t, err)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, attachments)
 
 			assert.Len(t, attachments, len(tc.wantIDs))
@@ -310,13 +310,13 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, attachment)
 				tc.assertError(t, err)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, attachment)
 
 			assert.Equal(t, tc.wantID, attachment.ID)
@@ -398,7 +398,7 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return

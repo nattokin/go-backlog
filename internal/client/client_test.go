@@ -129,7 +129,7 @@ func TestNewClient_validation(t *testing.T) {
 
 			if tc.wantError {
 				var target *client.InternalClientError
-				assert.ErrorAs(t, err, &target)
+				require.ErrorAs(t, err, &target)
 				assert.Nil(t, c)
 				if tc.errMsg != "" {
 					assert.Contains(t, err.Error(), tc.errMsg)
@@ -137,7 +137,7 @@ func TestNewClient_validation(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.NotNil(t, c)
 			assert.Equal(t, tc.baseURL, c.BaseURL.String())
 			assert.Equal(t, client.Credential{Type: client.CredentialAPIKey, Value: tc.apiKey}, c.Credential)
@@ -247,7 +247,7 @@ func TestNewOAuthClient_validation(t *testing.T) {
 
 			if tc.wantError {
 				var target *client.InternalClientError
-				assert.ErrorAs(t, err, &target)
+				require.ErrorAs(t, err, &target)
 				assert.Nil(t, c)
 				if tc.errMsg != "" {
 					assert.Contains(t, err.Error(), tc.errMsg)
@@ -255,7 +255,7 @@ func TestNewOAuthClient_validation(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.NotNil(t, c)
 			assert.Equal(t, tc.baseURL, c.BaseURL.String())
 			assert.Equal(t, client.Credential{Type: client.CredentialAccessToken, Value: tc.accessToken}, c.Credential)
@@ -435,7 +435,7 @@ func TestClient_Do(t *testing.T) {
 			)
 
 			if tc.wantErr {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, res)
 				return
 			}
@@ -567,10 +567,10 @@ func TestClient_NewRequest(t *testing.T) {
 			)
 
 			if tc.wantError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, request)
 			} else {
-				assert.NoError(t, err)
+				require.NoError(t, err)
 				assert.NotNil(t, request)
 			}
 		})
@@ -1034,7 +1034,7 @@ func TestClient_method(t *testing.T) {
 			resp, err := tc.call(c)
 
 			if tc.wantErr {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, resp)
 				return
 			}
@@ -1118,7 +1118,7 @@ func TestClient_method_context(t *testing.T) {
 
 				resp, err := call(ctx, c)
 				assert.Nil(t, resp)
-				assert.ErrorIs(t, err, context.Canceled)
+				require.ErrorIs(t, err, context.Canceled)
 				assert.False(t, serverCalled.Load(), "request must not be sent")
 			})
 		})
@@ -1188,7 +1188,7 @@ func TestClient_methodUpload_errors(t *testing.T) {
 
 			resp, err := c.Method.Upload(context.Background(), tc.spath, tc.fileName, f)
 
-			assert.Error(t, err)
+			require.Error(t, err)
 			assert.Nil(t, resp)
 		})
 	}
@@ -1283,7 +1283,7 @@ func TestCheckResponse(t *testing.T) {
 
 			// 2. Validate error
 			if tc.wantError {
-				assert.Error(t, err)
+				require.Error(t, err)
 
 				apiErr, ok := err.(*client.APIResponseError)
 				if assert.True(t, ok, "Error should be *APIResponseError") {
@@ -1746,9 +1746,9 @@ func TestDecodeResponse_drainsBody(t *testing.T) {
 			err := client.DecodeResponse(&http.Response{StatusCode: http.StatusOK, Body: body}, &v)
 
 			if tc.wantErr {
-				assert.Error(t, err)
+				require.Error(t, err)
 			} else {
-				assert.NoError(t, err)
+				require.NoError(t, err)
 			}
 			assert.Equal(t, tc.wantEOF, body.eof, "body read to EOF")
 			assert.True(t, body.closed, "body closed")

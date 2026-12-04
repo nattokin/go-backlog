@@ -137,7 +137,7 @@ func TestService_List(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, projects)
 			assert.Equal(t, len(tc.wantIDs), len(projects))
 			for i := range projects {
@@ -218,7 +218,7 @@ func TestService_DiskUsage(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -305,7 +305,7 @@ func TestService_Icon(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
