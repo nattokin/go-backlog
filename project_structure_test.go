@@ -16,6 +16,8 @@ import (
 )
 
 func TestProjectCategoryService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -132,6 +134,8 @@ func TestProjectCategoryService(t *testing.T) {
 }
 
 func TestProjectSharedFileService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -253,6 +257,8 @@ func TestProjectSharedFileService(t *testing.T) {
 }
 
 func TestProjectUserService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {

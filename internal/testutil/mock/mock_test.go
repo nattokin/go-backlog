@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
@@ -35,6 +36,8 @@ func (r *recordingTB) Errorf(format string, args ...any) {
 }
 
 func TestNewUnexpectedFns(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -83,13 +86,15 @@ func TestNewUnexpectedFns(t *testing.T) {
 			resp, err := tc.call(tb)
 
 			assert.Nil(t, resp)
-			assert.EqualError(t, err, "unexpected call")
+			require.EqualError(t, err, "unexpected call")
 			assert.Equal(t, []string{tc.wantMsg}, tb.errors)
 		})
 	}
 }
 
 func TestNewMethod(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -137,13 +142,15 @@ func TestNewMethod(t *testing.T) {
 			resp, err := tc.call(m)
 
 			assert.Nil(t, resp)
-			assert.EqualError(t, err, "unexpected call")
+			require.EqualError(t, err, "unexpected call")
 			assert.Equal(t, []string{tc.wantMsg}, tb.errors)
 		})
 	}
 }
 
 func TestErrorAssertions(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		assertError assert.ErrorAssertionFunc
 		err         error
@@ -204,6 +211,8 @@ func TestErrorAssertions(t *testing.T) {
 }
 
 func TestValidationTargets(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		ves validation.Errors
 

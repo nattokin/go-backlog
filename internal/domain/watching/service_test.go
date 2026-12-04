@@ -18,6 +18,8 @@ import (
 )
 
 func TestService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -155,7 +157,7 @@ func TestService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -172,6 +174,8 @@ func TestService_List(t *testing.T) {
 }
 
 func TestService_Count(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -293,7 +297,7 @@ func TestService_Count(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Equal(t, 0, got)
 				tc.assertError(t, err)
 				return
@@ -306,6 +310,8 @@ func TestService_Count(t *testing.T) {
 }
 
 func TestService_One(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		watchingID int
 
@@ -371,7 +377,7 @@ func TestService_One(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -389,6 +395,8 @@ func TestService_One(t *testing.T) {
 }
 
 func TestService_Add(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -500,7 +508,7 @@ func TestService_Add(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -513,6 +521,8 @@ func TestService_Add(t *testing.T) {
 }
 
 func TestService_Update(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		watchingID int
 		note       string
@@ -589,7 +599,7 @@ func TestService_Update(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -602,6 +612,8 @@ func TestService_Update(t *testing.T) {
 }
 
 func TestService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		watchingID int
 
@@ -667,7 +679,7 @@ func TestService_Delete(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -680,6 +692,8 @@ func TestService_Delete(t *testing.T) {
 }
 
 func TestService_MarkAsRead(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		watchingID int
 
@@ -737,7 +751,7 @@ func TestService_MarkAsRead(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				tc.assertError(t, err)
 				return
 			}

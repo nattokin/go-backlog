@@ -18,6 +18,8 @@ import (
 )
 
 func TestSharedFileService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey          string
 		expectError           bool
@@ -95,12 +97,12 @@ func TestSharedFileService_List(t *testing.T) {
 			}
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, files)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, files)
 			assert.Len(t, files, len(fixture.SharedFile.List))
 			for i, w := range fixture.SharedFile.List {
@@ -115,6 +117,8 @@ func TestSharedFileService_List(t *testing.T) {
 }
 
 func TestSharedFileService_Link(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey          string
 		sharedFileIDs         []int
@@ -213,12 +217,12 @@ func TestSharedFileService_Link(t *testing.T) {
 			}
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, files)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, files)
 			assert.NotEmpty(t, files)
 			for _, f := range files {
@@ -230,6 +234,8 @@ func TestSharedFileService_Link(t *testing.T) {
 }
 
 func TestSharedFileService_Unlink(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey          string
 		sharedFileID          int
@@ -321,12 +327,12 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			}
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, file)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, file)
 			assert.Equal(t, fixture.SharedFile.Single.ID, file.ID)
 			assert.Equal(t, fixture.SharedFile.Single.Name, file.Name)

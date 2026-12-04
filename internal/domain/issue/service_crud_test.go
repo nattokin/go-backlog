@@ -19,6 +19,8 @@ import (
 )
 
 func TestService_One(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -130,7 +132,7 @@ func TestService_One(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -144,6 +146,8 @@ func TestService_One(t *testing.T) {
 }
 
 func TestService_Create(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -362,7 +366,7 @@ func TestService_Create(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -376,6 +380,8 @@ func TestService_Create(t *testing.T) {
 }
 
 func TestService_Update(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -546,7 +552,7 @@ func TestService_Update(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -560,6 +566,8 @@ func TestService_Update(t *testing.T) {
 }
 
 func TestService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 
@@ -634,7 +642,7 @@ func TestService_Delete(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -648,6 +656,8 @@ func TestService_Delete(t *testing.T) {
 }
 
 func TestService_Delete_pathTraversal(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 	}{

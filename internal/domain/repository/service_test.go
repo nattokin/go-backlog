@@ -22,6 +22,8 @@ const (
 )
 
 func TestService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -89,7 +91,7 @@ func TestService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -106,6 +108,8 @@ func TestService_List(t *testing.T) {
 }
 
 func TestService_One(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey     string
 		repositoryIDOrName string
@@ -196,7 +200,7 @@ func TestService_One(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return

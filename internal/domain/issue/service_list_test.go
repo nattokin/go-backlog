@@ -22,6 +22,8 @@ import (
 )
 
 func TestService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -285,7 +287,7 @@ func TestService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, issues)
 				tc.assertError(t, err)
 				return
@@ -302,6 +304,8 @@ func TestService_List(t *testing.T) {
 }
 
 func TestService_All(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	t.Run("multi-page", func(t *testing.T) {

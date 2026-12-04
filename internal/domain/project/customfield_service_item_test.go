@@ -17,6 +17,8 @@ import (
 )
 
 func TestCustomFieldService_AddListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		customFieldID  int
@@ -114,7 +116,7 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 		})
@@ -122,6 +124,8 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 }
 
 func TestCustomFieldService_UpdateListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		customFieldID  int
@@ -234,7 +238,7 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 		})
@@ -242,6 +246,8 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 }
 
 func TestCustomFieldService_DeleteListItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		customFieldID  int
@@ -337,7 +343,7 @@ func TestCustomFieldService_DeleteListItem(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, field)
 			assert.Equal(t, 1, field.ID)
 		})

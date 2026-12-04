@@ -18,6 +18,8 @@ import (
 )
 
 func TestIssueTypeService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -100,7 +102,7 @@ func TestIssueTypeService_List(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, issueTypes)
 			assert.Len(t, issueTypes, tc.wantLen)
 		})
@@ -108,6 +110,8 @@ func TestIssueTypeService_List(t *testing.T) {
 }
 
 func TestIssueTypeService_Create(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -269,7 +273,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, issueType)
 			assert.Equal(t, 1, issueType.ID)
 			assert.Equal(t, "Bug", issueType.Name)
@@ -279,6 +283,8 @@ func TestIssueTypeService_Create(t *testing.T) {
 }
 
 func TestIssueTypeService_Update(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -428,7 +434,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, issueType)
 			assert.Equal(t, 1, issueType.ID)
 		})
@@ -436,6 +442,8 @@ func TestIssueTypeService_Update(t *testing.T) {
 }
 
 func TestIssueTypeService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey        string
 		issueTypeID           int
@@ -533,7 +541,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, issueType)
 			assert.Equal(t, 1, issueType.ID)
 		})

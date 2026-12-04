@@ -18,6 +18,8 @@ import (
 )
 
 func TestVersionService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -84,7 +86,7 @@ func TestVersionService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -97,6 +99,8 @@ func TestVersionService_List(t *testing.T) {
 }
 
 func TestVersionService_Add(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 	date := "2025-01-01"
 
@@ -226,7 +230,7 @@ func TestVersionService_Add(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -239,6 +243,8 @@ func TestVersionService_Add(t *testing.T) {
 }
 
 func TestVersionService_Update(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 	date := "2025-01-01"
 
@@ -387,7 +393,7 @@ func TestVersionService_Update(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -400,6 +406,8 @@ func TestVersionService_Update(t *testing.T) {
 }
 
 func TestVersionService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		versionID      int
@@ -481,7 +489,7 @@ func TestVersionService_Delete(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return

@@ -17,6 +17,8 @@ import (
 )
 
 func TestSpaceAttachmentService_Upload(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		fpath string
 
@@ -67,12 +69,12 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 			attachment, err := s.Upload(context.Background(), tc.fpath, f)
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, attachment)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, attachment)
 
 			assert.Equal(t, 1, attachment.ID)

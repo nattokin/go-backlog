@@ -10,6 +10,8 @@ import (
 )
 
 func TestValidateDateFormat(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		date       string
 		wantErrMsg string
@@ -47,6 +49,8 @@ func TestValidateDateFormat(t *testing.T) {
 }
 
 func TestValidateIDOrKey(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		value      string
 		wantErrMsg string
@@ -89,6 +93,8 @@ func TestValidateIDOrKey(t *testing.T) {
 }
 
 func TestValidateIntRange(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		value      int
 		wantErrMsg string
@@ -124,6 +130,8 @@ func TestValidateIntRange(t *testing.T) {
 }
 
 func TestValidateNonEmptyString(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		value      string
 		wantErrMsg string
@@ -157,6 +165,8 @@ func TestValidateNonEmptyString(t *testing.T) {
 }
 
 func TestValidateNonNegativeInt(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		value   int
 		wantErr bool
@@ -184,6 +194,8 @@ func TestValidateNonNegativeInt(t *testing.T) {
 }
 
 func TestValidateNonNegativeInts(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		values  []int
 		wantErr bool
@@ -211,6 +223,8 @@ func TestValidateNonNegativeInts(t *testing.T) {
 }
 
 func TestValidatePathSegment(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		value      string
 		wantErrMsg string
@@ -258,6 +272,8 @@ func TestValidatePathSegment(t *testing.T) {
 }
 
 func TestValidatePositiveFloat64(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		value      float64
 		wantErrMsg string
@@ -292,6 +308,8 @@ func TestValidatePositiveFloat64(t *testing.T) {
 }
 
 func TestValidatePositiveInt(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		value      int
 		wantErrMsg string
@@ -326,6 +344,8 @@ func TestValidatePositiveInt(t *testing.T) {
 }
 
 func TestValidatePositiveInts(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		values     []int
 		wantErrMsg string
@@ -360,6 +380,8 @@ func TestValidatePositiveInts(t *testing.T) {
 }
 
 func TestValidateDirPath(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		dirPath    string
 		wantErrMsg string
@@ -405,6 +427,8 @@ func TestValidateDirPath(t *testing.T) {
 }
 
 func TestValidateIssueIDOrKey(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 		wantErrMsg   string
@@ -451,6 +475,8 @@ func TestValidateIssueIDOrKey(t *testing.T) {
 }
 
 func TestValidateProjectIDOrKey(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		wantErrMsg     string
@@ -497,6 +523,8 @@ func TestValidateProjectIDOrKey(t *testing.T) {
 }
 
 func TestValidateRepositoryIDOrName(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		repositoryIDOrName string
 		wantErrMsg         string
@@ -543,6 +571,8 @@ func TestValidateRepositoryIDOrName(t *testing.T) {
 }
 
 func TestValidateIntIDs(t *testing.T) {
+	t.Parallel()
+
 	validators := map[string]struct {
 		fn     func(int) *validation.Error
 		target string

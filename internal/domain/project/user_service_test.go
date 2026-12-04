@@ -18,6 +18,8 @@ import (
 )
 
 func TestProjectUserService_List(t *testing.T) {
+	t.Parallel()
+
 	opt := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -134,13 +136,13 @@ func TestProjectUserService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				tc.assertError(t, err)
 				assert.Nil(t, users)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.Len(t, users, 4)
 			require.NotNil(t, users[0])
 			assert.Equal(t, "admin", users[0].UserID)
@@ -152,6 +154,8 @@ func TestProjectUserService_List(t *testing.T) {
 }
 
 func TestProjectUserService_Add(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -222,13 +226,13 @@ func TestProjectUserService_Add(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				tc.assertError(t, err)
 				assert.Nil(t, u)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, u)
 			assert.Equal(t, "admin", u.UserID)
 			assert.Equal(t, "admin", u.Name)
@@ -239,6 +243,8 @@ func TestProjectUserService_Add(t *testing.T) {
 }
 
 func TestProjectUserService_Remove(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -320,13 +326,13 @@ func TestProjectUserService_Remove(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				tc.assertError(t, err)
 				assert.Nil(t, u)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, u)
 			assert.Equal(t, "admin", u.UserID)
 			assert.Equal(t, "admin", u.Name)
@@ -337,6 +343,8 @@ func TestProjectUserService_Remove(t *testing.T) {
 }
 
 func TestProjectUserService_AddAdmin(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -407,13 +415,13 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				tc.assertError(t, err)
 				assert.Nil(t, u)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, u)
 			assert.Equal(t, "admin", u.UserID)
 			assert.Equal(t, "admin", u.Name)
@@ -424,6 +432,8 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 }
 
 func TestProjectUserService_Admins(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 
@@ -472,7 +482,7 @@ func TestProjectUserService_Admins(t *testing.T) {
 				return
 			}
 
-			assert.Error(t, err)
+			require.Error(t, err)
 			tc.assertError(t, err)
 			assert.Nil(t, users)
 		})
@@ -480,6 +490,8 @@ func TestProjectUserService_Admins(t *testing.T) {
 }
 
 func TestProjectUserService_RemoveAdmin(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -537,7 +549,7 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 				return
 			}
 
-			assert.Error(t, err)
+			require.Error(t, err)
 			tc.assertError(t, err)
 			assert.Nil(t, u)
 		})

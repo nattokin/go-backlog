@@ -17,6 +17,8 @@ import (
 )
 
 func TestPullRequestService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -286,6 +288,8 @@ func TestPullRequestService(t *testing.T) {
 }
 
 func TestPullRequestAttachmentService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -381,6 +385,8 @@ func TestPullRequestAttachmentService(t *testing.T) {
 }
 
 func TestPullRequestStarService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -448,6 +454,8 @@ func TestPullRequestStarService(t *testing.T) {
 }
 
 func TestPullRequestOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	s := c.PullRequest.Option

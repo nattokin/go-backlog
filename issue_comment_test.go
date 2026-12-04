@@ -17,6 +17,8 @@ import (
 )
 
 func TestIssueCommentService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -270,6 +272,8 @@ func TestIssueCommentService(t *testing.T) {
 }
 
 func TestIssueCommentOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	s := c.Issue.Comment.Option

@@ -22,6 +22,8 @@ import (
 // against option.ParamXxx.Value(), which cannot catch a constant whose value
 // is wrong; this table is the single place where the literal values are checked.
 func TestAPIParamOptionType_Value(t *testing.T) {
+	t.Parallel()
+
 	want := map[option.APIParamOptionType]string{
 		option.ParamActivityTypeIDs:                   "activityTypeId[]",
 		option.ParamActualHours:                       "actualHours",
@@ -168,6 +170,8 @@ func declaredParamConstants(t *testing.T) []string {
 }
 
 func TestAPIParamOption_Key(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		option  *option.APIParamOption
 		wantKey string
@@ -197,6 +201,8 @@ func TestAPIParamOption_Key(t *testing.T) {
 }
 
 func TestAPIParamOption(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		option      *option.APIParamOption
 		expectPanic bool
@@ -241,6 +247,8 @@ func TestAPIParamOption(t *testing.T) {
 }
 
 func TestApplyOptions(t *testing.T) {
+	t.Parallel()
+
 	validTypes := []option.APIParamOptionType{option.ParamKey, option.ParamName}
 
 	cases := map[string]struct {
@@ -377,6 +385,8 @@ func TestApplyOptions_multipleValidationErrors(t *testing.T) {
 // optErr in practice, so the fail-fast branch is only reachable through
 // this direct test.
 func TestMergeValidationErrors(t *testing.T) {
+	t.Parallel()
+
 	fixedVe := validation.NewError("fixed", "fixed arg is invalid")
 	optVe := validation.NewError("opt", "opt is invalid")
 	failFastErr := option.NewInvalidOptionError("nil option is not allowed")

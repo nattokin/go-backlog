@@ -17,6 +17,8 @@ import (
 )
 
 func TestService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
@@ -76,6 +78,8 @@ func TestService_List(t *testing.T) {
 }
 
 func TestService_Link(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		sharedFileIDs []int
 
@@ -143,6 +147,8 @@ func TestService_Link(t *testing.T) {
 }
 
 func TestService_Unlink(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockDeleteFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 

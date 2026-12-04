@@ -18,6 +18,8 @@ import (
 )
 
 func TestWikiStarService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID                int
 		mockGetFn             func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)

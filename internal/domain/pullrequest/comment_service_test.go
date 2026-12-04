@@ -18,6 +18,8 @@ import (
 )
 
 func TestCommentService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -197,7 +199,7 @@ func TestCommentService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -214,6 +216,8 @@ func TestCommentService_List(t *testing.T) {
 }
 
 func TestCommentService_Add(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -374,7 +378,7 @@ func TestCommentService_Add(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -388,6 +392,8 @@ func TestCommentService_Add(t *testing.T) {
 }
 
 func TestCommentService_Count(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey     string
 		repositoryIDOrName string
@@ -491,7 +497,7 @@ func TestCommentService_Count(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Zero(t, count)
 				tc.assertError(t, err)
 				return
@@ -504,6 +510,8 @@ func TestCommentService_Count(t *testing.T) {
 }
 
 func TestCommentService_Update(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey     string
 		repositoryIDOrName string
@@ -629,7 +637,7 @@ func TestCommentService_Update(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return

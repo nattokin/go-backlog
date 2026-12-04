@@ -129,7 +129,7 @@ func TestNewClient_validation(t *testing.T) {
 
 			if tc.wantError {
 				var target *client.InternalClientError
-				assert.ErrorAs(t, err, &target)
+				require.ErrorAs(t, err, &target)
 				assert.Nil(t, c)
 				if tc.errMsg != "" {
 					assert.Contains(t, err.Error(), tc.errMsg)
@@ -137,7 +137,7 @@ func TestNewClient_validation(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.NotNil(t, c)
 			assert.Equal(t, tc.baseURL, c.BaseURL.String())
 			assert.Equal(t, client.Credential{Type: client.CredentialAPIKey, Value: tc.apiKey}, c.Credential)
@@ -247,7 +247,7 @@ func TestNewOAuthClient_validation(t *testing.T) {
 
 			if tc.wantError {
 				var target *client.InternalClientError
-				assert.ErrorAs(t, err, &target)
+				require.ErrorAs(t, err, &target)
 				assert.Nil(t, c)
 				if tc.errMsg != "" {
 					assert.Contains(t, err.Error(), tc.errMsg)
@@ -255,7 +255,7 @@ func TestNewOAuthClient_validation(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.NotNil(t, c)
 			assert.Equal(t, tc.baseURL, c.BaseURL.String())
 			assert.Equal(t, client.Credential{Type: client.CredentialAccessToken, Value: tc.accessToken}, c.Credential)
@@ -264,6 +264,8 @@ func TestNewOAuthClient_validation(t *testing.T) {
 }
 
 func TestNewClient_initialization(t *testing.T) {
+	t.Parallel()
+
 	baseURL := "https://example.com"
 	apiKey := "apiKey"
 
@@ -302,6 +304,8 @@ func TestNewClient_initialization(t *testing.T) {
 }
 
 func TestDefaultDoer_redirect(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		method string
 		send   func(c *client.Client) (*http.Response, error)
@@ -351,6 +355,8 @@ func TestDefaultDoer_redirect(t *testing.T) {
 }
 
 func TestClient_Do(t *testing.T) {
+	t.Parallel()
+
 	user := &model.User{
 		ID:          1,
 		UserID:      "admin",
@@ -435,7 +441,7 @@ func TestClient_Do(t *testing.T) {
 			)
 
 			if tc.wantErr {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, res)
 				return
 			}
@@ -454,6 +460,8 @@ func TestClient_Do(t *testing.T) {
 }
 
 func TestClient_NewRequest(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		method    string
 		spath     string
@@ -567,10 +575,10 @@ func TestClient_NewRequest(t *testing.T) {
 			)
 
 			if tc.wantError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, request)
 			} else {
-				assert.NoError(t, err)
+				require.NoError(t, err)
 				assert.NotNil(t, request)
 			}
 		})
@@ -580,6 +588,8 @@ func TestClient_NewRequest(t *testing.T) {
 }
 
 func TestClient_NewRequest_path(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		spath           string
 		wantEscapedPath string
@@ -616,6 +626,8 @@ func TestClient_NewRequest_path(t *testing.T) {
 }
 
 func TestClient_NewRequest_invalidPathSegment(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		spath      string
 		wantErrMsg string
@@ -656,6 +668,8 @@ func TestClient_NewRequest_invalidPathSegment(t *testing.T) {
 }
 
 func TestClient_NewRequest_credential(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		newClient     func() (*client.Client, error)
 		wantAPIKey    string
@@ -689,6 +703,8 @@ func TestClient_NewRequest_credential(t *testing.T) {
 }
 
 func TestClient_NewRequest_userAgent(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		header http.Header
 	}{
@@ -714,6 +730,8 @@ func TestClient_NewRequest_userAgent(t *testing.T) {
 }
 
 func TestNewClient_userAgent(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		opts       []*client.ClientOption
 		want       string
@@ -778,6 +796,8 @@ func TestNewClient_userAgent(t *testing.T) {
 }
 
 func TestNewUserAgent(t *testing.T) {
+	t.Parallel()
+
 	const modulePath = "github.com/nattokin/go-backlog"
 
 	cases := map[string]struct {
@@ -837,6 +857,8 @@ func TestNewUserAgent(t *testing.T) {
 }
 
 func TestClient_method(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		call    func(c *client.Client) (*http.Response, error)
 		check   func(t *testing.T, captured *mock.Capture)
@@ -1034,7 +1056,7 @@ func TestClient_method(t *testing.T) {
 			resp, err := tc.call(c)
 
 			if tc.wantErr {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, resp)
 				return
 			}
@@ -1050,6 +1072,8 @@ func TestClient_method(t *testing.T) {
 }
 
 func TestClient_method_context(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]func(ctx context.Context, c *client.Client) (*http.Response, error){
 		"GET": func(ctx context.Context, c *client.Client) (*http.Response, error) {
 			return c.Method.Get(ctx, "path", nil)
@@ -1118,7 +1142,7 @@ func TestClient_method_context(t *testing.T) {
 
 				resp, err := call(ctx, c)
 				assert.Nil(t, resp)
-				assert.ErrorIs(t, err, context.Canceled)
+				require.ErrorIs(t, err, context.Canceled)
 				assert.False(t, serverCalled.Load(), "request must not be sent")
 			})
 		})
@@ -1126,6 +1150,8 @@ func TestClient_method_context(t *testing.T) {
 }
 
 func TestClient_methodUpload_errors(t *testing.T) {
+	t.Parallel()
+
 	type testCase struct {
 		spath    string
 		fileName string
@@ -1188,13 +1214,15 @@ func TestClient_methodUpload_errors(t *testing.T) {
 
 			resp, err := c.Method.Upload(context.Background(), tc.spath, tc.fileName, f)
 
-			assert.Error(t, err)
+			require.Error(t, err)
 			assert.Nil(t, resp)
 		})
 	}
 }
 
 func TestCheckResponse(t *testing.T) {
+	t.Parallel()
+
 	const apiErrorBody = `{"errors":[{"message": "No project.", "code": 6, "moreInfo": ""}]}`
 	const wantErrorStringFormat = "%d %s: No project. (code 6)"
 
@@ -1283,7 +1311,7 @@ func TestCheckResponse(t *testing.T) {
 
 			// 2. Validate error
 			if tc.wantError {
-				assert.Error(t, err)
+				require.Error(t, err)
 
 				apiErr, ok := err.(*client.APIResponseError)
 				if assert.True(t, ok, "Error should be *APIResponseError") {
@@ -1305,6 +1333,8 @@ func TestCheckResponse(t *testing.T) {
 }
 
 func TestCheckResponse_oauthError(t *testing.T) {
+	t.Parallel()
+
 	const expired = `Bearer error="invalid_token", error_description="The access token expired"`
 
 	cases := map[string]struct {
@@ -1437,6 +1467,8 @@ func TestCheckResponse_oauthError(t *testing.T) {
 }
 
 func TestCheckResponse_rateLimitStatus(t *testing.T) {
+	t.Parallel()
+
 	documented := map[string]string{
 		"X-RateLimit-Limit":     "150",
 		"X-RateLimit-Remaining": "142",
@@ -1536,6 +1568,8 @@ func TestCheckResponse_rateLimitStatus(t *testing.T) {
 }
 
 func TestOAuthError_Error(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		err  *client.OAuthError
 		want string
@@ -1567,6 +1601,8 @@ func TestOAuthError_Error(t *testing.T) {
 }
 
 func TestDecodeResponse(t *testing.T) {
+	t.Parallel()
+
 	type target struct {
 		Name string `json:"name"`
 	}
@@ -1609,6 +1645,8 @@ func TestDecodeResponse(t *testing.T) {
 }
 
 func TestDecodeResponse_noContent(t *testing.T) {
+	t.Parallel()
+
 	type target struct {
 		Name string `json:"name"`
 	}
@@ -1669,6 +1707,8 @@ func (b *trackingBody) Close() error {
 }
 
 func TestCheckResponse_drainsBody(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		statusCode int
 		body       string
@@ -1712,6 +1752,8 @@ func TestCheckResponse_drainsBody(t *testing.T) {
 }
 
 func TestDecodeResponse_drainsBody(t *testing.T) {
+	t.Parallel()
+
 	type target struct {
 		Name string `json:"name"`
 	}
@@ -1746,9 +1788,9 @@ func TestDecodeResponse_drainsBody(t *testing.T) {
 			err := client.DecodeResponse(&http.Response{StatusCode: http.StatusOK, Body: body}, &v)
 
 			if tc.wantErr {
-				assert.Error(t, err)
+				require.Error(t, err)
 			} else {
-				assert.NoError(t, err)
+				require.NoError(t, err)
 			}
 			assert.Equal(t, tc.wantEOF, body.eof, "body read to EOF")
 			assert.True(t, body.closed, "body closed")
@@ -1757,6 +1799,8 @@ func TestDecodeResponse_drainsBody(t *testing.T) {
 }
 
 func TestDownloadResponse(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		header http.Header
 
@@ -1884,6 +1928,8 @@ func TestDownloadResponse(t *testing.T) {
 }
 
 func TestDownloadResponse_noContent(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		resp *http.Response
 	}{
@@ -1917,6 +1963,8 @@ func TestDownloadResponse_noContent(t *testing.T) {
 }
 
 func TestError_Error(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		err  *client.Error
 		want string
@@ -1941,6 +1989,8 @@ func TestError_Error(t *testing.T) {
 }
 
 func TestAPIResponseError_Error(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		err  *client.APIResponseError
 		want string

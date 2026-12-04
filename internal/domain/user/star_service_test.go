@@ -18,6 +18,8 @@ import (
 )
 
 func TestUserStarService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -134,7 +136,7 @@ func TestUserStarService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
@@ -147,6 +149,8 @@ func TestUserStarService_List(t *testing.T) {
 }
 
 func TestUserStarService_Count(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -268,7 +272,7 @@ func TestUserStarService_Count(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Equal(t, 0, got)
 				tc.assertError(t, err)
 				return

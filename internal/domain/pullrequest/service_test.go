@@ -18,6 +18,8 @@ import (
 )
 
 func TestService_Count(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -148,7 +150,7 @@ func TestService_Count(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Zero(t, count)
 				tc.assertError(t, err)
 				return

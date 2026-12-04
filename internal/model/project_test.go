@@ -10,6 +10,8 @@ import (
 )
 
 func TestCustomFieldBound_UnmarshalJSON(t *testing.T) {
+	t.Parallel()
+
 	number := 1.5
 	date := time.Date(2024, 1, 14, 15, 0, 0, 0, time.UTC)
 

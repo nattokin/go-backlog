@@ -17,6 +17,8 @@ import (
 )
 
 func TestService_Issues(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -106,6 +108,8 @@ func TestService_Issues(t *testing.T) {
 }
 
 func TestService_AddIssue(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 		mockPostFn   func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
@@ -184,6 +188,8 @@ func TestService_AddIssue(t *testing.T) {
 }
 
 func TestService_Projects(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -262,6 +268,8 @@ func TestService_Projects(t *testing.T) {
 }
 
 func TestService_Wikis(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -340,6 +348,8 @@ func TestService_Wikis(t *testing.T) {
 }
 
 func TestService_AddWiki(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID     int
 		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)

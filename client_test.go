@@ -13,6 +13,8 @@ import (
 )
 
 func TestNewClient(t *testing.T) {
+	t.Parallel()
+
 	baseURL := "https://example.com"
 	apiKey := "apiKey"
 
@@ -82,8 +84,8 @@ func TestNewClient(t *testing.T) {
 
 	t.Run("error-client.NewClient", func(t *testing.T) {
 		c, err := NewClient("", "")
-		require.Error(t, err)
-		assert.IsType(t, &InternalClientError{}, err)
+		var target *InternalClientError
+		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
 
@@ -96,6 +98,8 @@ func TestNewClient(t *testing.T) {
 }
 
 func TestNewOAuthClient(t *testing.T) {
+	t.Parallel()
+
 	baseURL := "https://example.com"
 	accessToken := "accessToken"
 
@@ -165,8 +169,8 @@ func TestNewOAuthClient(t *testing.T) {
 
 	t.Run("error-client.NewOAuthClient", func(t *testing.T) {
 		c, err := NewOAuthClient("", "")
-		require.Error(t, err)
-		assert.IsType(t, &InternalClientError{}, err)
+		var target *InternalClientError
+		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
 

@@ -17,6 +17,8 @@ import (
 )
 
 func TestSpaceService_Info(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -61,6 +63,8 @@ func TestSpaceService_Info(t *testing.T) {
 }
 
 func TestSpaceService_DiskUsage(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -105,6 +109,8 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 }
 
 func TestSpaceService_Notification(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -149,6 +155,8 @@ func TestSpaceService_Notification(t *testing.T) {
 }
 
 func TestSpaceService_UpdateNotification(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -192,7 +200,7 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 				require.Error(t, err)
 				var apiErr *backlog.APIResponseError
 				if tc.doFunc != nil {
-					assert.ErrorAs(t, err, &apiErr)
+					require.ErrorAs(t, err, &apiErr)
 				}
 				return
 			}
@@ -204,6 +212,8 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 }
 
 func TestSpaceService_Icon(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -237,7 +247,7 @@ func TestSpaceService_Icon(t *testing.T) {
 
 			if tc.wantErr {
 				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+				require.ErrorAs(t, err, &target)
 				assert.Nil(t, got)
 				return
 			}
@@ -252,6 +262,8 @@ func TestSpaceService_Icon(t *testing.T) {
 }
 
 func TestSpaceActivityService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {

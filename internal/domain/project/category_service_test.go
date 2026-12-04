@@ -17,6 +17,8 @@ import (
 )
 
 func TestCategoryService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -99,7 +101,7 @@ func TestCategoryService_List(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, categories)
 			assert.Len(t, categories, tc.wantLen)
 		})
@@ -107,6 +109,8 @@ func TestCategoryService_List(t *testing.T) {
 }
 
 func TestCategoryService_Create(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		name           string
@@ -198,7 +202,7 @@ func TestCategoryService_Create(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, category)
 			assert.Equal(t, 12, category.ID)
 			assert.Equal(t, "Bug", category.Name)
@@ -207,6 +211,8 @@ func TestCategoryService_Create(t *testing.T) {
 }
 
 func TestCategoryService_Update(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		categoryID     int
@@ -306,7 +312,7 @@ func TestCategoryService_Update(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, category)
 			assert.Equal(t, 12, category.ID)
 		})
@@ -314,6 +320,8 @@ func TestCategoryService_Update(t *testing.T) {
 }
 
 func TestCategoryService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		categoryID     int
@@ -396,7 +404,7 @@ func TestCategoryService_Delete(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, category)
 			assert.Equal(t, 12, category.ID)
 			assert.Equal(t, "Bug", category.Name)

@@ -17,6 +17,8 @@ import (
 )
 
 func TestUserService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn   func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 		wantLen     int
@@ -58,7 +60,7 @@ func TestUserService_List(t *testing.T) {
 			users, err := s.List(context.Background())
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, users)
 				tc.assertError(t, err)
 				return
@@ -76,6 +78,8 @@ func TestUserService_List(t *testing.T) {
 }
 
 func TestUserService_Me(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn   func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 		assertError assert.ErrorAssertionFunc
@@ -115,13 +119,13 @@ func TestUserService_Me(t *testing.T) {
 			got, err := s.Me(context.Background())
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				tc.assertError(t, err)
 				assert.Nil(t, got)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, got)
 			assert.Equal(t, "admin", got.UserID)
 			assert.Equal(t, "admin", got.Name)
@@ -132,6 +136,8 @@ func TestUserService_Me(t *testing.T) {
 }
 
 func TestUserService_Icon(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		id int
 
@@ -204,7 +210,7 @@ func TestUserService_Icon(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return

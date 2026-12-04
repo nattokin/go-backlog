@@ -19,6 +19,8 @@ import (
 )
 
 func TestService_ApplyListOptions(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -83,6 +85,8 @@ func TestService_ApplyListOptions(t *testing.T) {
 }
 
 func TestService_FetchList(t *testing.T) {
+	t.Parallel()
+
 	query := url.Values{"count": {"10"}}
 
 	cases := map[string]struct {
@@ -144,6 +148,8 @@ func TestService_FetchList(t *testing.T) {
 }
 
 func TestService_ApplyAddOptions(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 	validTypes := []option.APIParamOptionType{option.ParamContent, option.ParamNotifiedUserIDs}
 
@@ -211,6 +217,8 @@ func TestService_ApplyAddOptions(t *testing.T) {
 }
 
 func TestService_FetchAdd(t *testing.T) {
+	t.Parallel()
+
 	form := url.Values{"content": {"comment"}}
 
 	cases := map[string]struct {
@@ -271,6 +279,8 @@ func TestService_FetchAdd(t *testing.T) {
 }
 
 func TestService_Count(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
@@ -329,6 +339,8 @@ func TestService_Count(t *testing.T) {
 }
 
 func TestService_One(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
@@ -387,6 +399,8 @@ func TestService_One(t *testing.T) {
 }
 
 func TestService_ApplyUpdateOptions(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		content string
 
@@ -431,6 +445,8 @@ func TestService_ApplyUpdateOptions(t *testing.T) {
 }
 
 func TestService_FetchUpdate(t *testing.T) {
+	t.Parallel()
+
 	form := url.Values{"content": {"updated"}}
 
 	cases := map[string]struct {
