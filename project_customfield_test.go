@@ -19,14 +19,14 @@ import (
 func TestProjectCustomFieldService_List(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey         string
-		doFunc                 func(*http.Request) (*http.Response, error)
+		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
 		wantLen                int
 		wantErrType            error
 		wantValidationErrCount int
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/customFields", r.URL.Path)
 				return mock.NewResponse(fixture.CustomField.ListJSON), nil
 			},
@@ -38,14 +38,14 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 		},
 		"error-client-network": {
 			projectIDOrKey: "TEST",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 			wantErrType: errors.New(""),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			wantErrType: &json.SyntaxError{},
@@ -56,7 +56,9 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			fields, err := c.Project.CustomField.List(context.Background(), tc.projectIDOrKey)
@@ -91,7 +93,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 		fieldType              backlog.CustomFieldType
 		name                   string
 		opts                   []backlog.RequestOption
-		doFunc                 func(*http.Request) (*http.Response, error)
+		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
 		wantErrType            error
 		wantValidationErrCount int
 	}{
@@ -99,7 +101,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/customFields", r.URL.Path)
 				assert.Equal(t, http.MethodPost, r.Method)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
@@ -127,7 +129,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 			wantErrType: errors.New(""),
@@ -136,7 +138,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			wantErrType: &json.SyntaxError{},
@@ -147,7 +149,9 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			field, err := c.Project.CustomField.Create(context.Background(), tc.projectIDOrKey, tc.fieldType, tc.name, tc.opts...)
@@ -180,7 +184,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 		projectIDOrKey         string
 		customFieldID          int
 		opt                    func(c *backlog.Client) backlog.RequestOption
-		doFunc                 func(*http.Request) (*http.Response, error)
+		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
 		wantErrType            error
 		wantValidationErrCount int
 	}{
@@ -190,7 +194,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			opt: func(c *backlog.Client) backlog.RequestOption {
 				return c.Project.CustomField.Option.WithName("Sprint Updated")
 			},
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/customFields/1", r.URL.Path)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
@@ -211,7 +215,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			opt:            func(c *backlog.Client) backlog.RequestOption { return c.Project.CustomField.Option.WithName("x") },
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 			wantErrType: errors.New(""),
@@ -220,7 +224,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			opt:            func(c *backlog.Client) backlog.RequestOption { return c.Project.CustomField.Option.WithName("x") },
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			wantErrType: &json.SyntaxError{},
@@ -231,7 +235,9 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			field, err := c.Project.CustomField.Update(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.opt(c))
@@ -325,14 +331,14 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey         string
 		customFieldID          int
-		doFunc                 func(*http.Request) (*http.Response, error)
+		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
 		wantErrType            error
 		wantValidationErrCount int
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/customFields/1", r.URL.Path)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
@@ -350,7 +356,7 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 			wantErrType: errors.New(""),
@@ -358,7 +364,7 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			wantErrType: &json.SyntaxError{},
@@ -369,7 +375,9 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			field, err := c.Project.CustomField.Delete(context.Background(), tc.projectIDOrKey, tc.customFieldID)
@@ -402,7 +410,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 		projectIDOrKey         string
 		customFieldID          int
 		name                   string
-		doFunc                 func(*http.Request) (*http.Response, error)
+		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
 		wantErrType            error
 		wantValidationErrCount int
 	}{
@@ -410,7 +418,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			name:           "Item1",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/customFields/1/items", r.URL.Path)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
@@ -437,7 +445,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			name:           "Item1",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 			wantErrType: errors.New(""),
@@ -446,7 +454,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			name:           "Item1",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			wantErrType: &json.SyntaxError{},
@@ -457,7 +465,9 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			field, err := c.Project.CustomField.AddListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.name)
@@ -490,7 +500,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 		customFieldID          int
 		itemID                 int
 		name                   string
-		doFunc                 func(*http.Request) (*http.Response, error)
+		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
 		wantErrType            error
 		wantValidationErrCount int
 	}{
@@ -499,7 +509,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			customFieldID:  1,
 			itemID:         10,
 			name:           "Item1 Updated",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/customFields/1/items/10", r.URL.Path)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
@@ -537,7 +547,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			customFieldID:  1,
 			itemID:         10,
 			name:           "Item1 Updated",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 			wantErrType: errors.New(""),
@@ -547,7 +557,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			customFieldID:  1,
 			itemID:         10,
 			name:           "Item1 Updated",
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			wantErrType: &json.SyntaxError{},
@@ -558,7 +568,9 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			field, err := c.Project.CustomField.UpdateListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID, tc.name)
@@ -590,7 +602,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 		projectIDOrKey         string
 		customFieldID          int
 		itemID                 int
-		doFunc                 func(*http.Request) (*http.Response, error)
+		doFunc                 func(*testing.T, *http.Request) (*http.Response, error)
 		wantErrType            error
 		wantValidationErrCount int
 	}{
@@ -598,7 +610,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			itemID:         10,
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/customFields/1/items/10", r.URL.Path)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
 			},
@@ -625,7 +637,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			itemID:         10,
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return nil, errors.New("error")
 			},
 			wantErrType: errors.New(""),
@@ -634,7 +646,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			itemID:         10,
-			doFunc: func(r *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, r *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			wantErrType: &json.SyntaxError{},
@@ -645,7 +657,9 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 
 			field, err := c.Project.CustomField.DeleteListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID)
