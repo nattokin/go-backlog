@@ -21,7 +21,7 @@ func TestCustomFieldService_List(t *testing.T) {
 	cases := map[string]struct {
 		projectIDOrKey string
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		wantLen               int
 		assertError           assert.ErrorAssertionFunc
@@ -29,7 +29,7 @@ func TestCustomFieldService_List(t *testing.T) {
 	}{
 		"success-key": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.CustomField.ListJSON), nil
@@ -38,7 +38,7 @@ func TestCustomFieldService_List(t *testing.T) {
 		},
 		"success-id": {
 			projectIDOrKey: "6",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/6/customFields", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.CustomField.ListJSON), nil
@@ -57,14 +57,14 @@ func TestCustomFieldService_List(t *testing.T) {
 
 		"error-client-network": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -77,7 +77,9 @@ func TestCustomFieldService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := project.NewCustomFieldService(method)
 			fields, err := s.List(context.Background(), tc.projectIDOrKey)
@@ -115,7 +117,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 		name           string
 		opts           []*option.APIParamOption
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -125,7 +127,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			fieldType:      1,
 			name:           "Sprint",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields", spath)
 				assert.Equal(t, url.Values{
 					"name":   {"Sprint"},
@@ -139,7 +141,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 			fieldType:      1,
 			name:           "Sprint",
 			opts:           []*option.APIParamOption{o.WithDescription("sprint number"), o.WithRequired(true)},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"name":        {"Sprint"},
 					"typeId":      {"1"},
@@ -160,7 +162,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 				o.WithInitialValue(5),
 				o.WithUnit("pt"),
 			},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"name":                   {"Points"},
 					"typeId":                 {"3"},
@@ -182,7 +184,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 				o.WithInitialDate("2025-01-01"),
 				o.WithInitialShift(7),
 			},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"name":             {"Deadline"},
 					"typeId":           {"4"},
@@ -201,7 +203,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 				o.WithMinDate("2025-01-01"),
 				o.WithMaxDate("2025-12-31"),
 			},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"name":   {"Deadline"},
 					"typeId": {"4"},
@@ -220,7 +222,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 				o.WithAllowInput(true),
 				o.WithAllowAddItem(false),
 			},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"name":         {"Priority"},
 					"typeId":       {"5"},
@@ -299,7 +301,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			fieldType:      1,
 			name:           "Sprint",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -308,7 +310,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			fieldType:      1,
 			name:           "Sprint",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -321,7 +323,9 @@ func TestCustomFieldService_Create(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewCustomFieldService(method)
 			field, err := s.Create(context.Background(), tc.projectIDOrKey, tc.fieldType, tc.name, tc.opts...)
@@ -368,7 +372,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 		option         *option.APIParamOption
 		opts           []*option.APIParamOption
 
-		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPatchFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -378,7 +382,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			option:         o.WithName("Sprint Updated"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields/1", spath)
 				assert.Equal(t, url.Values{
 					"name": {"Sprint Updated"},
@@ -391,7 +395,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 			customFieldID:  1,
 			option:         o.WithName("Sprint Updated"),
 			opts:           []*option.APIParamOption{o.WithRequired(true)},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"name":     {"Sprint Updated"},
 					"required": {"true"},
@@ -403,7 +407,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			option:         o.WithApplicableIssueTypeIDs([]int{1, 2}),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"applicableIssueTypes[]": {"1", "2"},
 				}, form)
@@ -419,7 +423,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 				o.WithInitialValue(5),
 				o.WithUnit("pt"),
 			},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"min":          {"1"},
 					"max":          {"10"},
@@ -437,7 +441,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 				o.WithInitialDate("2025-01-01"),
 				o.WithInitialShift(7),
 			},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"initialValueType": {"3"},
 					"initialDate":      {"2025-01-01"},
@@ -451,7 +455,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 			customFieldID:  1,
 			option:         o.WithMinDate("2025-01-01"),
 			opts:           []*option.APIParamOption{o.WithMaxDate("2025-12-31")},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"min": {"2025-01-01"},
 					"max": {"2025-12-31"},
@@ -467,7 +471,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 				o.WithAllowInput(true),
 				o.WithAllowAddItem(false),
 			},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"items[]":      {"High", "Low"},
 					"allowInput":   {"true"},
@@ -536,7 +540,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			option:         o.WithName("Sprint Updated"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -545,7 +549,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			option:         o.WithName("Sprint Updated"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -558,7 +562,9 @@ func TestCustomFieldService_Update(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPatchFn != nil {
-				method.Patch = tc.mockPatchFn
+				method.Patch = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPatchFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewCustomFieldService(method)
 			field, err := s.Update(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.option, tc.opts...)
@@ -600,7 +606,7 @@ func TestCustomFieldService_Delete(t *testing.T) {
 		projectIDOrKey string
 		customFieldID  int
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -608,7 +614,7 @@ func TestCustomFieldService_Delete(t *testing.T) {
 		"success": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/TEST/customFields/1", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
@@ -634,7 +640,7 @@ func TestCustomFieldService_Delete(t *testing.T) {
 		"error-client-network": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -642,7 +648,7 @@ func TestCustomFieldService_Delete(t *testing.T) {
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -655,7 +661,9 @@ func TestCustomFieldService_Delete(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := project.NewCustomFieldService(method)
 			field, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.customFieldID)
