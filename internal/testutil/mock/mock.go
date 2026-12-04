@@ -303,6 +303,14 @@ func NewUnexpectedDoFunc(t testing.TB) func(*http.Request) (*http.Response, erro
 	}
 }
 
+// IgnoreT adapts doFunc, which makes no assertions, to a test table field that
+// receives the subtest's t as its first parameter.
+func IgnoreT(doFunc func(*http.Request) (*http.Response, error)) func(*testing.T, *http.Request) (*http.Response, error) {
+	return func(_ *testing.T, req *http.Request) (*http.Response, error) {
+		return doFunc(req)
+	}
+}
+
 // ──────────────────────────────────────────────────────────────
 //  Client helpers
 // ──────────────────────────────────────────────────────────────
