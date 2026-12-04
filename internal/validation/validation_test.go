@@ -1,11 +1,11 @@
 package validation_test
 
 import (
-	"errors"
 	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/nattokin/go-backlog/internal/validation"
 )
@@ -44,7 +44,7 @@ func TestValidationError_errorsAs(t *testing.T) {
 	wrapped := fmt.Errorf("wrap: %w", err)
 
 	var target *validation.Error
-	assert.True(t, errors.As(wrapped, &target))
+	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, "invalid argument", target.Error())
 	assert.Equal(t, "key", target.Target())
 }

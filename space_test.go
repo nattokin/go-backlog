@@ -2,7 +2,6 @@ package backlog_test
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"net/url"
 	"os"
@@ -50,9 +49,8 @@ func TestSpaceService_Info(t *testing.T) {
 			got, err := c.Space.Info(ctx)
 
 			if tc.wantErr {
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 				return
 			}
 
@@ -95,9 +93,8 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 			got, err := c.Space.DiskUsage(ctx)
 
 			if tc.wantErr {
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 				return
 			}
 
@@ -140,9 +137,8 @@ func TestSpaceService_Notification(t *testing.T) {
 			got, err := c.Space.Notification(ctx)
 
 			if tc.wantErr {
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 				return
 			}
 
@@ -196,7 +192,7 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 				require.Error(t, err)
 				var apiErr *backlog.APIResponseError
 				if tc.doFunc != nil {
-					assert.True(t, errors.As(err, &apiErr))
+					assert.ErrorAs(t, err, &apiErr)
 				}
 				return
 			}
@@ -240,9 +236,8 @@ func TestSpaceService_Icon(t *testing.T) {
 			got, err := c.Space.Icon(ctx)
 
 			if tc.wantErr {
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 				assert.Nil(t, got)
 				return
 			}
@@ -282,9 +277,8 @@ func TestSpaceActivityService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Space.Activity.List(ctx)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"One": {
@@ -310,9 +304,8 @@ func TestSpaceActivityService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Space.Activity.One(ctx, 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 	}
@@ -367,8 +360,7 @@ func TestSpaceAttachmentService(t *testing.T) {
 		require.NoError(t, err)
 
 		_, err = c.Space.Attachment.Upload(ctx, "testfile", strings.NewReader("data"))
-		require.Error(t, err)
 		var target *backlog.APIResponseError
-		assert.True(t, errors.As(err, &target))
+		assert.ErrorAs(t, err, &target)
 	})
 }

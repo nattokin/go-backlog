@@ -2,7 +2,6 @@ package backlog_test
 
 import (
 	"context"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -40,9 +39,8 @@ func TestProjectCategoryService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Category.List(ctx, "TEST")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Create": {
@@ -65,9 +63,8 @@ func TestProjectCategoryService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Category.Create(ctx, "TEST", "Bug")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Update": {
@@ -90,9 +87,8 @@ func TestProjectCategoryService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Category.Update(ctx, "TEST", 12, "Bug Fixed")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Delete": {
@@ -116,9 +112,8 @@ func TestProjectCategoryService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Category.Delete(ctx, "TEST", 12)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 	}
@@ -207,9 +202,8 @@ func TestProjectSharedFileService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.SharedFile.List(ctx, "TEST", "/design/")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Download": {
@@ -235,9 +229,8 @@ func TestProjectSharedFileService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.Icon(ctx, 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 	}
@@ -298,9 +291,8 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.List(ctx, "TEST")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Add": {
@@ -323,9 +315,8 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.Add(ctx, "TEST", 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Remove": {
@@ -351,9 +342,8 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.Remove(ctx, "TEST", 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"AddAdmin": {
@@ -376,9 +366,8 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.AddAdmin(ctx, "TEST", 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Admins": {
@@ -398,9 +387,8 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.Admins(ctx, "TEST")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"RemoveAdmin": {
@@ -426,9 +414,8 @@ func TestProjectUserService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.RemoveAdmin(ctx, "TEST", 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 	}

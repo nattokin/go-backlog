@@ -61,9 +61,8 @@ func TestRecentlyViewedService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.Issues(ctx)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"AddIssue": {
@@ -106,7 +105,6 @@ func TestRecentlyViewedService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.AddIssue(ctx, "")
-				require.Error(t, err)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
 			},
@@ -115,9 +113,8 @@ func TestRecentlyViewedService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.AddIssue(ctx, "1")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Projects": {
@@ -137,9 +134,8 @@ func TestRecentlyViewedService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.Projects(ctx)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Wikis": {
@@ -159,9 +155,8 @@ func TestRecentlyViewedService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.Wikis(ctx)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"AddWiki": {
@@ -183,9 +178,8 @@ func TestRecentlyViewedService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.RecentlyViewed.AddWiki(ctx, 10)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 	}

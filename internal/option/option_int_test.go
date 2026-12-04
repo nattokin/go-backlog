@@ -352,7 +352,7 @@ func TestOptionService_int(t *testing.T) {
 				return
 			}
 			require.Nil(t, ve)
-			_ = tc.option.Set(form)
+			require.NoError(t, tc.option.Set(form))
 			assert.Equal(t, strconv.Itoa(tc.wantValue), form.Get(tc.key))
 		})
 	}

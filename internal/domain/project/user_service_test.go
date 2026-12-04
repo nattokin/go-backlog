@@ -118,7 +118,6 @@ func TestProjectUserService_List(t *testing.T) {
 			users, err := s.List(context.Background(), tc.projectKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, users)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -126,7 +125,6 @@ func TestProjectUserService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, users)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -215,7 +213,6 @@ func TestProjectUserService_Add(t *testing.T) {
 			u, err := s.Add(context.Background(), tc.projectKey, tc.userID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, u)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -314,7 +311,6 @@ func TestProjectUserService_Remove(t *testing.T) {
 			u, err := s.Remove(context.Background(), tc.projectKey, tc.userID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, u)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -402,7 +398,6 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 			u, err := s.AddAdmin(context.Background(), tc.projectKey, tc.userID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, u)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -469,7 +464,6 @@ func TestProjectUserService_Admins(t *testing.T) {
 			users, err := s.Admins(context.Background(), tc.projectKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, users)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -535,7 +529,6 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 			u, err := s.RemoveAdmin(context.Background(), tc.projectKey, tc.userID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, u)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

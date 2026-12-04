@@ -197,7 +197,7 @@ func TestOptionService_bool(t *testing.T) {
 
 			form := url.Values{}
 			require.Nil(t, tc.option.Check())
-			_ = tc.option.Set(form)
+			require.NoError(t, tc.option.Set(form))
 			assert.Equal(t, strconv.FormatBool(tc.wantValue), form.Get(tc.key))
 		})
 	}

@@ -115,7 +115,6 @@ func TestService_List(t *testing.T) {
 			projects, err := s.List(context.Background(), tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, projects)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -123,7 +122,6 @@ func TestService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, projects)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -211,7 +209,6 @@ func TestService_DiskUsage(t *testing.T) {
 			got, err := s.DiskUsage(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -299,7 +296,6 @@ func TestService_Icon(t *testing.T) {
 			got, err := s.Icon(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

@@ -85,7 +85,6 @@ func TestCustomFieldService_List(t *testing.T) {
 			fields, err := s.List(context.Background(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, fields)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -331,7 +330,6 @@ func TestCustomFieldService_Create(t *testing.T) {
 			field, err := s.Create(context.Background(), tc.projectIDOrKey, tc.fieldType, tc.name, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, field)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -339,7 +337,6 @@ func TestCustomFieldService_Create(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -570,7 +567,6 @@ func TestCustomFieldService_Update(t *testing.T) {
 			field, err := s.Update(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, field)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -578,7 +574,6 @@ func TestCustomFieldService_Update(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -669,7 +664,6 @@ func TestCustomFieldService_Delete(t *testing.T) {
 			field, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.customFieldID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, field)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

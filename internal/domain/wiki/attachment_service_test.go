@@ -106,7 +106,6 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 			attachments, err := s.Attach(context.Background(), tc.wikiID, tc.attachmentIDs)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, attachments)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -194,7 +193,6 @@ func TestWikiAttachmentService_List(t *testing.T) {
 			attachments, err := s.List(context.Background(), tc.wikiID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, attachments)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -303,7 +301,6 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 			attachment, err := s.Delete(context.Background(), tc.wikiID, tc.attachmentID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, attachment)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {
@@ -392,7 +389,6 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 			got, err := s.Download(context.Background(), tc.wikiID, tc.attachmentID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

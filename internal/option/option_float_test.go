@@ -72,7 +72,7 @@ func TestOptionService_float(t *testing.T) {
 
 			form := url.Values{}
 			require.Nil(t, tc.option.Check())
-			_ = tc.option.Set(form)
+			require.NoError(t, tc.option.Set(form))
 			assert.Equal(t, strconv.FormatFloat(tc.wantValue, 'f', -1, 64), form.Get(tc.key))
 		})
 	}

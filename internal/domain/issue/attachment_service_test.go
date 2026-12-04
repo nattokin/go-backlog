@@ -257,7 +257,6 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 			got, err := s.Download(context.Background(), tc.issueIDOrKey, tc.attachmentID)
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, got)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

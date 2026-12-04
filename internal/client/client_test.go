@@ -1416,20 +1416,19 @@ func TestCheckResponse_oauthError(t *testing.T) {
 
 			r, err := client.CheckResponse(resp)
 			assert.Nil(t, r)
-			require.Error(t, err)
 
 			var apiErr *client.APIResponseError
-			require.True(t, errors.As(err, &apiErr), "errors.As must find *APIResponseError")
+			require.ErrorAs(t, err, &apiErr, "errors.As must find *APIResponseError")
 			assert.Equal(t, tc.statusCode, apiErr.StatusCode)
 			assert.Len(t, apiErr.Errors, tc.wantErrorsLen)
 
 			var oauthErr *client.OAuthError
 			if !tc.wantOAuth {
-				assert.False(t, errors.As(err, &oauthErr))
+				assert.NotErrorAs(t, err, &oauthErr)
 				return
 			}
 
-			require.True(t, errors.As(err, &oauthErr))
+			require.ErrorAs(t, err, &oauthErr)
 			assert.Equal(t, tc.wantCode, oauthErr.Code)
 			assert.Equal(t, tc.wantDescription, oauthErr.Description)
 			assert.Same(t, apiErr, oauthErr.Response)
@@ -1528,10 +1527,9 @@ func TestCheckResponse_rateLimitStatus(t *testing.T) {
 			}
 
 			_, err := client.CheckResponse(resp)
-			require.Error(t, err)
 
 			var apiErr *client.APIResponseError
-			require.True(t, errors.As(err, &apiErr))
+			require.ErrorAs(t, err, &apiErr)
 			assert.Equal(t, tc.want, apiErr.RateLimitStatus)
 		})
 	}
@@ -2002,7 +2000,7 @@ func TestAPIResponseError_errorsAs(t *testing.T) {
 	wrapped := fmt.Errorf("wrap: %w", err)
 
 	var target *client.APIResponseError
-	assert.True(t, errors.As(wrapped, &target))
+	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, 404, target.StatusCode)
 }
 
@@ -2011,6 +2009,6 @@ func TestInternalClientError_errorsAs(t *testing.T) {
 	wrapped := fmt.Errorf("wrap: %w", err)
 
 	var target *client.InternalClientError
-	assert.True(t, errors.As(wrapped, &target))
+	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, "missing API key", target.Error())
 }

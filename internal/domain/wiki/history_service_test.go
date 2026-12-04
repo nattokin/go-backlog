@@ -133,7 +133,6 @@ func TestWikiHistoryService_List(t *testing.T) {
 			entries, err := s.List(context.Background(), tc.wikiID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
-				assert.Error(t, err)
 				assert.Nil(t, entries)
 				var target *option.InvalidOptionError
 				assert.ErrorAs(t, err, &target)
@@ -141,7 +140,6 @@ func TestWikiHistoryService_List(t *testing.T) {
 			}
 
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Error(t, err)
 				assert.Nil(t, entries)
 				var ves validation.Errors
 				if assert.ErrorAs(t, err, &ves) {

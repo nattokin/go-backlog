@@ -2,7 +2,6 @@ package backlog_test
 
 import (
 	"context"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -68,7 +67,6 @@ func TestWatchingService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Watching.List(ctx, 0, c.Watching.Option.WithSort("summary"))
-				require.Error(t, err)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
 			},
@@ -77,9 +75,8 @@ func TestWatchingService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Watching.List(ctx, 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Count": {
@@ -106,9 +103,8 @@ func TestWatchingService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Watching.Count(ctx, 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"One": {
@@ -128,9 +124,8 @@ func TestWatchingService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Watching.One(ctx, 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Add": {
@@ -158,7 +153,6 @@ func TestWatchingService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Watching.Add(ctx, "")
-				require.Error(t, err)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
 			},
@@ -167,9 +161,8 @@ func TestWatchingService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Watching.Add(ctx, "PRJ-1")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Update": {
@@ -190,9 +183,8 @@ func TestWatchingService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Watching.Update(ctx, 1, "note")
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"Delete": {
@@ -216,9 +208,8 @@ func TestWatchingService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Watching.Delete(ctx, 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 		"MarkAsRead": {
@@ -240,7 +231,6 @@ func TestWatchingService(t *testing.T) {
 			},
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.Watching.MarkAsRead(ctx, 0)
-				require.Error(t, err)
 				var target *backlog.ValidationError
 				assert.ErrorAs(t, err, &target)
 			},
@@ -249,9 +239,8 @@ func TestWatchingService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.Watching.MarkAsRead(ctx, 1)
-				require.Error(t, err)
 				var target *backlog.APIResponseError
-				assert.True(t, errors.As(err, &target))
+				assert.ErrorAs(t, err, &target)
 			},
 		},
 	}
