@@ -141,7 +141,7 @@ func TestService_List(t *testing.T) {
 
 			assert.NoError(t, err)
 			require.NotNil(t, projects)
-			assert.Equal(t, len(tc.wantIDs), len(projects))
+			assert.Len(t, projects, len(tc.wantIDs))
 			for i := range projects {
 				assert.Equal(t, tc.wantIDs[i], projects[i].ID)
 				assert.Equal(t, tc.wantNames[i], projects[i].Name)
