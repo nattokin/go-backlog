@@ -21,11 +21,11 @@ func TestPullRequestService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -38,7 +38,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"List/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -57,7 +57,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewInternalServerErrorDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.List(ctx, "TEST", "repo")
 				require.Error(t, err)
@@ -69,7 +69,7 @@ func TestPullRequestService(t *testing.T) {
 		// Call-time validation error propagation is verified in All/error.
 		// Pagination logic and HTTP-error cases are covered in internal/domain/pullrequest tests.
 		"All": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -90,7 +90,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"All/break": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -120,7 +120,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Count": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/count", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -133,7 +133,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Count/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/count", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -150,7 +150,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Count/error": {
-			doFunc: mock.NewInternalServerErrorDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Count(ctx, "TEST", "repo")
 				require.Error(t, err)
@@ -159,7 +159,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"One": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -172,7 +172,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"One/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.One(ctx, "TEST", "repo", 1)
 				require.Error(t, err)
@@ -181,7 +181,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Create": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -200,7 +200,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Create/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -224,7 +224,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Create/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Create(ctx, "TEST", "repo", "new PR", "", "main", "feature/foo")
 				require.Error(t, err)
@@ -233,7 +233,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -249,7 +249,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Update/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -269,7 +269,7 @@ func TestPullRequestService(t *testing.T) {
 			},
 		},
 		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Update(ctx, "TEST", "repo", 1, c.PullRequest.Option.WithSummary("Updated summary"))
 				require.Error(t, err)
@@ -283,7 +283,9 @@ func TestPullRequestService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -294,11 +296,11 @@ func TestPullRequestAttachmentService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/attachments", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -311,7 +313,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Attachment.List(ctx, "TEST", "repo", 1)
 				require.Error(t, err)
@@ -320,7 +322,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/attachments/8", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -337,7 +339,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Attachment.Delete(ctx, "TEST", "repo", 1, 8)
 				require.Error(t, err)
@@ -346,7 +348,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			},
 		},
 		"Download": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo1/pullRequests/5/attachments/30", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -365,7 +367,7 @@ func TestPullRequestAttachmentService(t *testing.T) {
 			},
 		},
 		"Download/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.PullRequest.Attachment.Download(ctx, "TEST", "repo1", 5, 30)
 				require.Error(t, err)
@@ -379,7 +381,9 @@ func TestPullRequestAttachmentService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -390,11 +394,11 @@ func TestPullRequestStarService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"Add": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/stars", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -407,7 +411,7 @@ func TestPullRequestStarService(t *testing.T) {
 			},
 		},
 		"Add/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.PullRequest.Star.Add(ctx, 2)
 				require.Error(t, err)
@@ -416,7 +420,7 @@ func TestPullRequestStarService(t *testing.T) {
 			},
 		},
 		"Remove": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/stars/42", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -432,7 +436,7 @@ func TestPullRequestStarService(t *testing.T) {
 			},
 		},
 		"Remove/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.PullRequest.Star.Remove(ctx, 42)
 				require.Error(t, err)
@@ -446,7 +450,9 @@ func TestPullRequestStarService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
