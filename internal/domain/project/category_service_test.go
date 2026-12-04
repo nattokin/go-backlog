@@ -17,6 +17,8 @@ import (
 )
 
 func TestCategoryService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -107,6 +109,8 @@ func TestCategoryService_List(t *testing.T) {
 }
 
 func TestCategoryService_Create(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		name           string
@@ -207,6 +211,8 @@ func TestCategoryService_Create(t *testing.T) {
 }
 
 func TestCategoryService_Update(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		categoryID     int
@@ -314,6 +320,8 @@ func TestCategoryService_Update(t *testing.T) {
 }
 
 func TestCategoryService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		categoryID     int

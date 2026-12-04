@@ -18,6 +18,8 @@ import (
 )
 
 func TestWikiService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -211,6 +213,8 @@ func TestWikiService(t *testing.T) {
 }
 
 func TestWikiAttachmentService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -330,6 +334,8 @@ func TestWikiAttachmentService(t *testing.T) {
 }
 
 func TestWikiHistoryService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -469,6 +475,8 @@ func TestWikiHistoryOptionService(t *testing.T) {
 }
 
 func TestWikiSharedFileService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -561,6 +569,8 @@ func TestWikiSharedFileService(t *testing.T) {
 }
 
 func TestWikiStarService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -649,6 +659,8 @@ func TestWikiStarService(t *testing.T) {
 }
 
 func TestWikiOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	s := c.Wiki.Option

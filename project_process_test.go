@@ -17,6 +17,8 @@ import (
 )
 
 func TestProjectVersionService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -153,6 +155,8 @@ func TestProjectVersionService(t *testing.T) {
 }
 
 func TestProjectStatusService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -308,6 +312,8 @@ func TestProjectStatusService(t *testing.T) {
 }
 
 func TestProjectStatusOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 
@@ -336,6 +342,8 @@ func TestProjectStatusOptionService(t *testing.T) {
 }
 
 func TestProjectVersionOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 

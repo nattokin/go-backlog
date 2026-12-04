@@ -16,6 +16,8 @@ import (
 )
 
 func TestUserService_One(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		id int
 

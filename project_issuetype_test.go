@@ -16,6 +16,8 @@ import (
 )
 
 func TestProjectIssueTypeService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {

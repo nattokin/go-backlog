@@ -94,6 +94,8 @@ func Test_changeLogFromModel(t *testing.T) {
 }
 
 func Test_customFieldFromModel(t *testing.T) {
+	t.Parallel()
+
 	minNumber, maxNumber, initialValue := 0.0, 100.0, 8.0
 	minDate := time.Date(2024, 1, 14, 15, 0, 0, 0, time.UTC)
 	maxDate := time.Date(2024, 12, 30, 15, 0, 0, 0, time.UTC)
@@ -238,6 +240,8 @@ func Test_diskUsageProjectFromModel(t *testing.T) {
 }
 
 func Test_diskUsageSpaceFromModel(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		input *model.DiskUsageSpace
 		want  *DiskUsageSpace
@@ -295,6 +299,8 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 }
 
 func Test_issueFromModel(t *testing.T) {
+	t.Parallel()
+
 	created := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
 	updated := time.Date(2024, 6, 1, 0, 0, 0, 0, time.UTC)
 	startDate := time.Date(2023, 12, 31, 15, 0, 0, 0, time.UTC)
@@ -614,6 +620,8 @@ func Test_versionFromModel(t *testing.T) {
 }
 
 func Test_versionsFromModel(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		input []*model.Version
 		want  []*Version
@@ -643,6 +651,8 @@ func Test_versionsFromModel(t *testing.T) {
 }
 
 func Test_tagsFromModel(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		input []*model.Tag
 		want  []*Tag
@@ -672,6 +682,8 @@ func Test_tagsFromModel(t *testing.T) {
 }
 
 func Test_prioritiesFromModel(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		input []*model.Priority
 		want  []*Priority
@@ -701,6 +713,8 @@ func Test_prioritiesFromModel(t *testing.T) {
 }
 
 func Test_resolutionsFromModel(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		input []*model.Resolution
 		want  []*Resolution
@@ -730,6 +744,8 @@ func Test_resolutionsFromModel(t *testing.T) {
 }
 
 func Test_watchingsFromModel(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		input []*model.Watching
 		want  []*Watching
@@ -759,6 +775,8 @@ func Test_watchingsFromModel(t *testing.T) {
 }
 
 func Test_fromModel_nil(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		call func() any
 	}{

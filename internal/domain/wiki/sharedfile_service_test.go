@@ -17,6 +17,8 @@ import (
 )
 
 func TestSharedFileService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID int
 
@@ -106,6 +108,8 @@ func TestSharedFileService_List(t *testing.T) {
 }
 
 func TestSharedFileService_Link(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID        int
 		sharedFileIDs []int
@@ -223,6 +227,8 @@ func TestSharedFileService_Link(t *testing.T) {
 }
 
 func TestSharedFileService_Unlink(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		wikiID       int
 		sharedFileID int

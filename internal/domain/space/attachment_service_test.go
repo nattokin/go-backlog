@@ -17,6 +17,8 @@ import (
 )
 
 func TestSpaceAttachmentService_Upload(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		fpath string
 

@@ -12,6 +12,8 @@ import (
 )
 
 func TestAll(t *testing.T) {
+	t.Parallel()
+
 	t.Run("single-short-page", func(t *testing.T) {
 		t.Parallel()
 

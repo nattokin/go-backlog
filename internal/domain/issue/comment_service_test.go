@@ -19,6 +19,8 @@ import (
 )
 
 func TestCommentService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -187,6 +189,8 @@ func TestCommentService_List(t *testing.T) {
 }
 
 func TestCommentService_Count(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 
@@ -274,6 +278,8 @@ func TestCommentService_Count(t *testing.T) {
 }
 
 func TestCommentService_Notifications(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 		commentID    int
@@ -373,6 +379,8 @@ func TestCommentService_Notifications(t *testing.T) {
 }
 
 func TestCommentService_Notify(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 		commentID    int

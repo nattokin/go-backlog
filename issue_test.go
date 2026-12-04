@@ -16,6 +16,8 @@ import (
 )
 
 func TestIssueService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -377,6 +379,8 @@ func TestIssueService(t *testing.T) {
 }
 
 func TestIssueStarService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {

@@ -18,6 +18,8 @@ import (
 )
 
 func TestProjectUserService_List(t *testing.T) {
+	t.Parallel()
+
 	opt := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -152,6 +154,8 @@ func TestProjectUserService_List(t *testing.T) {
 }
 
 func TestProjectUserService_Add(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -239,6 +243,8 @@ func TestProjectUserService_Add(t *testing.T) {
 }
 
 func TestProjectUserService_Remove(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -337,6 +343,8 @@ func TestProjectUserService_Remove(t *testing.T) {
 }
 
 func TestProjectUserService_AddAdmin(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 		userID     int
@@ -424,6 +432,8 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 }
 
 func TestProjectUserService_Admins(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 
@@ -480,6 +490,8 @@ func TestProjectUserService_Admins(t *testing.T) {
 }
 
 func TestProjectUserService_RemoveAdmin(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectKey string
 		userID     int

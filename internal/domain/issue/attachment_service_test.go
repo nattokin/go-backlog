@@ -17,6 +17,8 @@ import (
 )
 
 func TestIssueAttachmentService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 
@@ -92,6 +94,8 @@ func TestIssueAttachmentService_List(t *testing.T) {
 }
 
 func TestIssueAttachmentService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 		attachmentID int
@@ -175,6 +179,8 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 }
 
 func TestIssueAttachmentService_Download(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey string
 		attachmentID int

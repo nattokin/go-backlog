@@ -18,6 +18,8 @@ import (
 )
 
 func TestUserActivityService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {

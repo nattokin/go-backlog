@@ -24,6 +24,8 @@ func newNoContentResponse() *http.Response {
 }
 
 func TestStarService_Add(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -124,6 +126,8 @@ func TestStarService_Add(t *testing.T) {
 }
 
 func TestStarService_Remove(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		id                    int
 		mockDeleteFn          func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)

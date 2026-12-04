@@ -13,6 +13,8 @@ import (
 )
 
 func TestNewClient(t *testing.T) {
+	t.Parallel()
+
 	baseURL := "https://example.com"
 	apiKey := "apiKey"
 
@@ -96,6 +98,8 @@ func TestNewClient(t *testing.T) {
 }
 
 func TestNewOAuthClient(t *testing.T) {
+	t.Parallel()
+
 	baseURL := "https://example.com"
 	accessToken := "accessToken"
 

@@ -9,6 +9,8 @@ import (
 )
 
 func TestPathJoin(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		segments []string
 		want     string

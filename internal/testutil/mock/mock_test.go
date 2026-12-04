@@ -36,6 +36,8 @@ func (r *recordingTB) Errorf(format string, args ...any) {
 }
 
 func TestNewUnexpectedFns(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -91,6 +93,8 @@ func TestNewUnexpectedFns(t *testing.T) {
 }
 
 func TestNewMethod(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -145,6 +149,8 @@ func TestNewMethod(t *testing.T) {
 }
 
 func TestErrorAssertions(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		assertError assert.ErrorAssertionFunc
 		err         error
@@ -205,6 +211,8 @@ func TestErrorAssertions(t *testing.T) {
 }
 
 func TestValidationTargets(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		ves validation.Errors
 

@@ -18,6 +18,8 @@ import (
 )
 
 func TestSharedFileService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -191,6 +193,8 @@ func TestSharedFileService_List(t *testing.T) {
 }
 
 func TestSharedFileService_List_pathTraversal(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		dirPath        string
@@ -222,6 +226,8 @@ func TestSharedFileService_List_pathTraversal(t *testing.T) {
 }
 
 func TestSharedFileService_Download(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		sharedFileID   int

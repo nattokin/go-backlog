@@ -15,6 +15,8 @@ import (
 )
 
 func TestStarService_Add(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -113,6 +115,8 @@ func TestStarService_Add(t *testing.T) {
 }
 
 func TestStarService_Remove(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {

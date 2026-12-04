@@ -17,6 +17,8 @@ import (
 )
 
 func TestService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockGetFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
@@ -78,6 +80,8 @@ func TestService_List(t *testing.T) {
 }
 
 func TestService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockDeleteFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 
@@ -136,6 +140,8 @@ func TestService_Delete(t *testing.T) {
 }
 
 func TestService_Download(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		mockDownloadFn func(*testing.T, context.Context, string, url.Values) (*http.Response, error)
 

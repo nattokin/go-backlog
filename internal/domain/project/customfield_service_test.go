@@ -18,6 +18,8 @@ import (
 )
 
 func TestCustomFieldService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 
@@ -108,6 +110,8 @@ func TestCustomFieldService_List(t *testing.T) {
 }
 
 func TestCustomFieldService_Create(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -361,6 +365,8 @@ func TestCustomFieldService_Create(t *testing.T) {
 }
 
 func TestCustomFieldService_Update(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
@@ -597,6 +603,8 @@ func TestCustomFieldService_Update(t *testing.T) {
 }
 
 func TestCustomFieldService_Delete(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		projectIDOrKey string
 		customFieldID  int

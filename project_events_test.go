@@ -17,6 +17,8 @@ import (
 )
 
 func TestProjectActivityService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -62,6 +64,8 @@ func TestProjectActivityService(t *testing.T) {
 }
 
 func TestProjectWebhookService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -270,6 +274,8 @@ func TestProjectWebhookService(t *testing.T) {
 }
 
 func TestProjectWebhookOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 

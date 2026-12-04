@@ -17,6 +17,8 @@ import (
 )
 
 func TestProjectService(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 
 	cases := map[string]struct {
@@ -206,6 +208,8 @@ func TestProjectService(t *testing.T) {
 }
 
 func TestProjectOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	s := c.Project.Option

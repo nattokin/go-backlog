@@ -17,6 +17,8 @@ import (
 )
 
 func TestActivityService_List(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	type want struct {
@@ -174,6 +176,8 @@ func TestActivityService_List(t *testing.T) {
 }
 
 func TestActivityService_One(t *testing.T) {
+	t.Parallel()
+
 	type want struct {
 		spath string
 	}

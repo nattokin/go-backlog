@@ -14,6 +14,8 @@ import (
 )
 
 func TestWithCustomField(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		option    *option.APIParamOption
 		key       string
@@ -90,6 +92,8 @@ func TestWithCustomField(t *testing.T) {
 }
 
 func TestWithCustomFieldDate(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		id        int
 		date      string
@@ -146,6 +150,8 @@ func TestWithCustomFieldDate(t *testing.T) {
 }
 
 func TestWithCustomFieldItems(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		id        int
 		itemIDs   []int

@@ -15,6 +15,8 @@ import (
 )
 
 func Test_contextPropagation(t *testing.T) {
+	t.Parallel()
+
 	type ctxKey struct{}
 	sentinel := &struct{}{}
 	ctx := context.WithValue(context.Background(), ctxKey{}, sentinel)

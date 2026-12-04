@@ -12,6 +12,8 @@ import (
 )
 
 func TestOptionService_float(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {

@@ -18,6 +18,8 @@ import (
 )
 
 func TestSharedFileService_List(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey          string
 		expectError           bool
@@ -115,6 +117,8 @@ func TestSharedFileService_List(t *testing.T) {
 }
 
 func TestSharedFileService_Link(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey          string
 		sharedFileIDs         []int
@@ -230,6 +234,8 @@ func TestSharedFileService_Link(t *testing.T) {
 }
 
 func TestSharedFileService_Unlink(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		issueIDOrKey          string
 		sharedFileID          int

@@ -11,6 +11,8 @@ import (
 )
 
 func TestOptionService_date(t *testing.T) {
+	t.Parallel()
+
 	o := &option.OptionService{}
 
 	cases := map[string]struct {
