@@ -192,7 +192,7 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 				require.Error(t, err)
 				var apiErr *backlog.APIResponseError
 				if tc.doFunc != nil {
-					assert.ErrorAs(t, err, &apiErr)
+					require.ErrorAs(t, err, &apiErr)
 				}
 				return
 			}
@@ -237,7 +237,7 @@ func TestSpaceService_Icon(t *testing.T) {
 
 			if tc.wantErr {
 				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+				require.ErrorAs(t, err, &target)
 				assert.Nil(t, got)
 				return
 			}

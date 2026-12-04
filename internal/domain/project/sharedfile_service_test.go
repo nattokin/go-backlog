@@ -177,7 +177,7 @@ func TestSharedFileService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, files)
 				tc.assertError(t, err)
 				return
@@ -299,7 +299,7 @@ func TestSharedFileService_Download(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return

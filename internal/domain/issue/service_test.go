@@ -139,7 +139,7 @@ func TestService_Count(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Zero(t, count)
 				tc.assertError(t, err)
 				return
@@ -244,7 +244,7 @@ func TestService_Participants(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return

@@ -85,12 +85,12 @@ func TestSharedFileService_List(t *testing.T) {
 			}
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, files)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, files)
 			assert.Len(t, files, len(fixture.SharedFile.List))
 
@@ -205,12 +205,12 @@ func TestSharedFileService_Link(t *testing.T) {
 			}
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, files)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, files)
 			assert.NotEmpty(t, files)
 
@@ -315,12 +315,12 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			}
 
 			if tc.expectError {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Nil(t, file)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, file)
 
 			assert.Equal(t, fixture.SharedFile.Single.ID, file.ID)

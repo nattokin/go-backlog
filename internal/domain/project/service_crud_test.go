@@ -98,7 +98,7 @@ func TestService_One(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, p)
 			assert.Equal(t, 6, p.ID)
 			assert.Equal(t, "TEST", p.ProjectKey)
@@ -275,7 +275,7 @@ func TestService_Create(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, p)
 			assert.Equal(t, tc.key, p.ProjectKey)
 			assert.Equal(t, tc.name, p.Name)
@@ -458,7 +458,7 @@ func TestService_Update(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, p)
 		})
 	}
@@ -544,7 +544,7 @@ func TestService_Delete(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			require.NotNil(t, p)
 			assert.Equal(t, "TEST", p.ProjectKey)
 		})
