@@ -20,11 +20,11 @@ func TestProjectCategoryService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/categories", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -37,7 +37,7 @@ func TestProjectCategoryService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Category.List(ctx, "TEST")
 				require.Error(t, err)
@@ -46,7 +46,7 @@ func TestProjectCategoryService(t *testing.T) {
 			},
 		},
 		"Create": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/categories", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -62,7 +62,7 @@ func TestProjectCategoryService(t *testing.T) {
 			},
 		},
 		"Create/error": {
-			doFunc: mock.NewUnauthorizedDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Category.Create(ctx, "TEST", "Bug")
 				require.Error(t, err)
@@ -71,7 +71,7 @@ func TestProjectCategoryService(t *testing.T) {
 			},
 		},
 		"Update": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/categories/12", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -87,7 +87,7 @@ func TestProjectCategoryService(t *testing.T) {
 			},
 		},
 		"Update/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Category.Update(ctx, "TEST", 12, "Bug Fixed")
 				require.Error(t, err)
@@ -96,7 +96,7 @@ func TestProjectCategoryService(t *testing.T) {
 			},
 		},
 		"Delete": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/categories/12", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -113,7 +113,7 @@ func TestProjectCategoryService(t *testing.T) {
 			},
 		},
 		"Delete/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.Category.Delete(ctx, "TEST", 12)
 				require.Error(t, err)
@@ -127,7 +127,9 @@ func TestProjectCategoryService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -138,11 +140,11 @@ func TestProjectSharedFileService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/design/", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -155,7 +157,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			},
 		},
 		"List/root": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -168,7 +170,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			},
 		},
 		"List/non-ascii-dirPath": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/%E8%B3%87%E6%96%99/a%20b/", req.URL.EscapedPath())
 				assert.Empty(t, req.URL.RawQuery)
@@ -181,7 +183,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			},
 		},
 		"List/with-options": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/design/", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -202,7 +204,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.SharedFile.List(ctx, "TEST", "/design/")
 				require.Error(t, err)
@@ -211,7 +213,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			},
 		},
 		"Download": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/1", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -230,7 +232,7 @@ func TestProjectSharedFileService(t *testing.T) {
 			},
 		},
 		"Download/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.User.Icon(ctx, 1)
 				require.Error(t, err)
@@ -247,7 +249,9 @@ func TestProjectSharedFileService(t *testing.T) {
 			c, err := backlog.NewClient(
 				"https://example.backlog.com",
 				"apiKey",
-				backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}),
+				backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+					return tc.doFunc(t, req)
+				}}),
 			)
 			require.NoError(t, err)
 			tc.call(t, c)
@@ -259,11 +263,11 @@ func TestProjectUserService(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]struct {
-		doFunc func(req *http.Request) (*http.Response, error)
+		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
 		call   func(t *testing.T, c *backlog.Client)
 	}{
 		"List": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/users", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -276,7 +280,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"List/with-option": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/users", req.URL.Path)
 				assert.Equal(t, url.Values{
@@ -291,7 +295,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"List/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.List(ctx, "TEST")
 				require.Error(t, err)
@@ -300,7 +304,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"Add": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/users", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -316,7 +320,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"Add/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.Add(ctx, "TEST", 1)
 				require.Error(t, err)
@@ -325,7 +329,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"Remove": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/users", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -344,7 +348,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"Remove/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.Remove(ctx, "TEST", 1)
 				require.Error(t, err)
@@ -353,7 +357,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"AddAdmin": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/administrators", req.URL.Path)
 				require.NoError(t, req.ParseForm())
@@ -369,7 +373,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"AddAdmin/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.AddAdmin(ctx, "TEST", 1)
 				require.Error(t, err)
@@ -378,7 +382,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"Admins": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/administrators", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
@@ -391,7 +395,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"Admins/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.Admins(ctx, "TEST")
 				require.Error(t, err)
@@ -400,7 +404,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"RemoveAdmin": {
-			doFunc: func(req *http.Request) (*http.Response, error) {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/administrators", req.URL.Path)
 				body, err := io.ReadAll(req.Body)
@@ -419,7 +423,7 @@ func TestProjectUserService(t *testing.T) {
 			},
 		},
 		"RemoveAdmin/error": {
-			doFunc: mock.NewNotFoundDoFunc(),
+			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				_, err := c.Project.User.RemoveAdmin(ctx, "TEST", 1)
 				require.Error(t, err)
@@ -433,7 +437,9 @@ func TestProjectUserService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: tc.doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				return tc.doFunc(t, req)
+			}}))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
