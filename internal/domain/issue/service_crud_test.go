@@ -25,7 +25,7 @@ func TestService_One(t *testing.T) {
 		issueIDOrKey string
 		opts         []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -33,7 +33,7 @@ func TestService_One(t *testing.T) {
 	}{
 		"success-by-key": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
@@ -42,7 +42,7 @@ func TestService_One(t *testing.T) {
 		},
 		"success-by-id": {
 			issueIDOrKey: "1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
@@ -52,7 +52,7 @@ func TestService_One(t *testing.T) {
 		"success-with-expand": {
 			issueIDOrKey: "PRJ-1",
 			opts:         []*option.APIParamOption{o.WithIssueExpand([]string{"childIssueSummary"})},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1", spath)
 				assert.Equal(t, []string{"childIssueSummary"}, query[option.ParamExpand.Value()])
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
@@ -86,21 +86,21 @@ func TestService_One(t *testing.T) {
 
 		"error-client-network": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -113,7 +113,9 @@ func TestService_One(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := issue.NewService(method)
 			got, err := s.One(context.Background(), tc.issueIDOrKey, tc.opts...)
@@ -152,7 +154,7 @@ func TestService_Create(t *testing.T) {
 		priorityID  int
 		opts        []*option.APIParamOption
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -164,7 +166,7 @@ func TestService_Create(t *testing.T) {
 			summary:     "New issue",
 			issueTypeID: 2,
 			priorityID:  3,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues", spath)
 				assert.Equal(t, url.Values{
 					"projectId":   {"10"},
@@ -185,7 +187,7 @@ func TestService_Create(t *testing.T) {
 				o.WithDescription("some description"),
 				o.WithAssigneeID(5),
 			},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"issueTypeId": {"2"},
 					"priorityId":  {"3"},
@@ -211,7 +213,7 @@ func TestService_Create(t *testing.T) {
 				o.WithParentIssueID(7),
 				o.WithAttachmentIDs([]int{3, 4}),
 			},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"issueTypeId":    {"2"},
 					"priorityId":     {"3"},
@@ -304,7 +306,7 @@ func TestService_Create(t *testing.T) {
 			summary:     "New issue",
 			issueTypeID: 2,
 			priorityID:  3,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -314,7 +316,7 @@ func TestService_Create(t *testing.T) {
 			summary:     "New issue",
 			issueTypeID: 2,
 			priorityID:  3,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
@@ -324,7 +326,7 @@ func TestService_Create(t *testing.T) {
 			summary:     "New issue",
 			issueTypeID: 2,
 			priorityID:  3,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -337,7 +339,9 @@ func TestService_Create(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := issue.NewService(method)
 			got, err := s.Create(context.Background(), tc.projectID, tc.summary, tc.issueTypeID, tc.priorityID, tc.opts...)
@@ -382,7 +386,7 @@ func TestService_Update(t *testing.T) {
 		option       *option.APIParamOption
 		opts         []*option.APIParamOption
 
-		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPatchFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -392,7 +396,7 @@ func TestService_Update(t *testing.T) {
 		"success-summary": {
 			issueIDOrKey: "PRJ-1",
 			option:       o.WithSummary("Updated summary"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1", spath)
 				assert.Equal(t, url.Values{
 					"summary": {"Updated summary"},
@@ -409,7 +413,7 @@ func TestService_Update(t *testing.T) {
 				o.WithResolutionID(1),
 				o.WithAssigneeID(5),
 			},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1", spath)
 				assert.Equal(t, url.Values{
 					"summary":      {"Updated summary"},
@@ -425,7 +429,7 @@ func TestService_Update(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			option:       o.WithComment("fixed"),
 			opts:         []*option.APIParamOption{o.WithAttachmentIDs([]int{3, 4})},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"comment":        {"fixed"},
 					"attachmentId[]": {"3", "4"},
@@ -437,7 +441,7 @@ func TestService_Update(t *testing.T) {
 		"success-by-numeric-id": {
 			issueIDOrKey: "1",
 			option:       o.WithDescription("updated desc"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/1", spath)
 				assert.Equal(t, url.Values{
 					"description": {"updated desc"},
@@ -492,7 +496,7 @@ func TestService_Update(t *testing.T) {
 		"error-client-network": {
 			issueIDOrKey: "PRJ-1",
 			option:       o.WithSummary("x"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -500,7 +504,7 @@ func TestService_Update(t *testing.T) {
 		"error-client-api-error": {
 			issueIDOrKey: "PRJ-1",
 			option:       o.WithSummary("x"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
@@ -508,7 +512,7 @@ func TestService_Update(t *testing.T) {
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
 			option:       o.WithSummary("x"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -521,7 +525,9 @@ func TestService_Update(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPatchFn != nil {
-				method.Patch = tc.mockPatchFn
+				method.Patch = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPatchFn(t, ctx, spath, form)
+				}
 			}
 			s := issue.NewService(method)
 			got, err := s.Update(context.Background(), tc.issueIDOrKey, tc.option, tc.opts...)
@@ -562,7 +568,7 @@ func TestService_Delete(t *testing.T) {
 	cases := map[string]struct {
 		issueIDOrKey string
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -570,7 +576,7 @@ func TestService_Delete(t *testing.T) {
 	}{
 		"success-by-key": {
 			issueIDOrKey: "PRJ-1",
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "issues/PRJ-1", spath)
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
@@ -589,21 +595,21 @@ func TestService_Delete(t *testing.T) {
 
 		"error-client-network": {
 			issueIDOrKey: "PRJ-1",
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-client-api-error": {
 			issueIDOrKey: "PRJ-1",
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, &client.APIResponseError{}
 			},
 			assertError: mock.ErrorAs[*client.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -616,7 +622,9 @@ func TestService_Delete(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := issue.NewService(method)
 			got, err := s.Delete(context.Background(), tc.issueIDOrKey)
