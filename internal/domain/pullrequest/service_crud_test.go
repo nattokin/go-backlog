@@ -23,7 +23,7 @@ func TestService_One(t *testing.T) {
 		repositoryIDOrName string
 		prNumber           int
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -33,7 +33,7 @@ func TestService_One(t *testing.T) {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests/1", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
@@ -70,7 +70,7 @@ func TestService_One(t *testing.T) {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -79,7 +79,7 @@ func TestService_One(t *testing.T) {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -92,7 +92,9 @@ func TestService_One(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := pullrequest.NewService(method)
 			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
@@ -133,7 +135,7 @@ func TestService_Create(t *testing.T) {
 		branch             string
 		opts               []*option.APIParamOption
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -147,7 +149,7 @@ func TestService_Create(t *testing.T) {
 			description:        "test description",
 			base:               "main",
 			branch:             "feature/foo",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests", spath)
 				assert.Equal(t, url.Values{
 					"base":        {"main"},
@@ -170,7 +172,7 @@ func TestService_Create(t *testing.T) {
 				o.WithAssigneeID(5),
 				o.WithIssueID(10),
 			},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"base":        {"main"},
 					"branch":      {"feature/foo"},
@@ -288,7 +290,7 @@ func TestService_Create(t *testing.T) {
 			description:        "desc",
 			base:               "main",
 			branch:             "feature/foo",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -300,7 +302,7 @@ func TestService_Create(t *testing.T) {
 			description:        "desc",
 			base:               "main",
 			branch:             "feature/foo",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -313,7 +315,9 @@ func TestService_Create(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := pullrequest.NewService(method)
 			got, err := s.Create(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.summary, tc.description, tc.base, tc.branch, tc.opts...)
@@ -360,7 +364,7 @@ func TestService_Update(t *testing.T) {
 		option             *option.APIParamOption
 		opts               []*option.APIParamOption
 
-		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPatchFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -372,7 +376,7 @@ func TestService_Update(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
 			option:             o.WithSummary("Updated PR"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "projects/PRJ/git/repositories/repo1/pullRequests/1", spath)
 				assert.Equal(t, url.Values{
 					"summary": {"Updated PR"},
@@ -387,7 +391,7 @@ func TestService_Update(t *testing.T) {
 			prNumber:           1,
 			option:             o.WithSummary("Updated PR"),
 			opts:               []*option.APIParamOption{o.WithComment("looks good")},
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"summary": {"Updated PR"},
 					"comment": {"looks good"},
@@ -401,7 +405,7 @@ func TestService_Update(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
 			option:             o.WithIssueID(42),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"issueId": {"42"},
 				}, form)
@@ -476,7 +480,7 @@ func TestService_Update(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
 			option:             o.WithSummary("x"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -486,7 +490,7 @@ func TestService_Update(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
 			option:             o.WithSummary("x"),
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -499,7 +503,9 @@ func TestService_Update(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPatchFn != nil {
-				method.Patch = tc.mockPatchFn
+				method.Patch = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPatchFn(t, ctx, spath, form)
+				}
 			}
 			s := pullrequest.NewService(method)
 			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.option, tc.opts...)
