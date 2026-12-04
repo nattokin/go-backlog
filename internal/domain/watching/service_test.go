@@ -24,7 +24,7 @@ func TestService_List(t *testing.T) {
 		userID int
 		opts   []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -33,7 +33,7 @@ func TestService_List(t *testing.T) {
 	}{
 		"success-no-options": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/watchings", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Watching.ListJSON), nil
@@ -50,7 +50,7 @@ func TestService_List(t *testing.T) {
 				o.WithResourceAlreadyRead(false),
 				o.WithIssueIDs([]int{3, 4}),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/2/watchings", spath)
 				assert.Equal(t, url.Values{
 					"order":               {"asc"},
@@ -66,7 +66,7 @@ func TestService_List(t *testing.T) {
 		},
 		"success-empty": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Empty(t, query)
 				return mock.NewResponse(`[]`), nil
 			},
@@ -111,14 +111,14 @@ func TestService_List(t *testing.T) {
 
 		"error-client-network": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-json-decode": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -131,7 +131,9 @@ func TestService_List(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := watching.NewService(method)
 			got, err := s.List(context.Background(), tc.userID, tc.opts...)
@@ -178,7 +180,7 @@ func TestService_Count(t *testing.T) {
 		userID int
 		opts   []*option.APIParamOption
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -187,7 +189,7 @@ func TestService_Count(t *testing.T) {
 	}{
 		"success": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/watchings/count", spath)
 				assert.Empty(t, query)
 				return mock.NewResponse(fixture.Watching.CountJSON), nil
@@ -200,7 +202,7 @@ func TestService_Count(t *testing.T) {
 				o.WithResourceAlreadyRead(true),
 				o.WithAlreadyRead(false),
 			},
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "users/1/watchings/count", spath)
 				assert.Equal(t, url.Values{
 					"resourceAlreadyRead": {"true"},
@@ -249,14 +251,14 @@ func TestService_Count(t *testing.T) {
 
 		"error-client-network": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-json-decode": {
 			userID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -269,7 +271,9 @@ func TestService_Count(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := watching.NewService(method)
 			got, err := s.Count(context.Background(), tc.userID, tc.opts...)
@@ -309,14 +313,14 @@ func TestService_One(t *testing.T) {
 	cases := map[string]struct {
 		watchingID int
 
-		mockGetFn func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+		mockGetFn func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
 		"success": {
 			watchingID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				assert.Equal(t, "watchings/1", spath)
 				assert.Nil(t, query)
 				return mock.NewResponse(fixture.Watching.SingleJSON), nil
@@ -334,14 +338,14 @@ func TestService_One(t *testing.T) {
 
 		"error-client-network": {
 			watchingID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-json-decode": {
 			watchingID: 1,
-			mockGetFn: func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+			mockGetFn: func(t *testing.T, ctx context.Context, spath string, query url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -354,7 +358,9 @@ func TestService_One(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockGetFn != nil {
-				method.Get = tc.mockGetFn
+				method.Get = func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+					return tc.mockGetFn(t, ctx, spath, query)
+				}
 			}
 			s := watching.NewService(method)
 			got, err := s.One(context.Background(), tc.watchingID)
@@ -394,7 +400,7 @@ func TestService_Add(t *testing.T) {
 		issueIDOrKey string
 		opts         []*option.APIParamOption
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError            assert.ErrorAssertionFunc
 		wantValidationTargets  []string
@@ -402,7 +408,7 @@ func TestService_Add(t *testing.T) {
 	}{
 		"success-issue-key": {
 			issueIDOrKey: "PRJ-1",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "watchings", spath)
 				assert.Equal(t, url.Values{"issueIdOrKey": {"PRJ-1"}}, form)
 				return mock.NewCreatedResponse(fixture.Watching.SingleJSON), nil
@@ -411,7 +417,7 @@ func TestService_Add(t *testing.T) {
 		"success-issue-id-with-note": {
 			issueIDOrKey: "1",
 			opts:         []*option.APIParamOption{o.WithNote("Check before release")},
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "watchings", spath)
 				assert.Equal(t, url.Values{
 					"issueIdOrKey": {"1"},
@@ -455,14 +461,14 @@ func TestService_Add(t *testing.T) {
 
 		"error-client-network": {
 			issueIDOrKey: "PRJ-1",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-json-decode": {
 			issueIDOrKey: "PRJ-1",
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -475,7 +481,9 @@ func TestService_Add(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := watching.NewService(method)
 			got, err := s.Add(context.Background(), tc.issueIDOrKey, tc.opts...)
@@ -516,7 +524,7 @@ func TestService_Update(t *testing.T) {
 		watchingID int
 		note       string
 
-		mockPatchFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPatchFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
@@ -524,7 +532,7 @@ func TestService_Update(t *testing.T) {
 		"success": {
 			watchingID: 1,
 			note:       "Check before release",
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "watchings/1", spath)
 				assert.Equal(t, url.Values{"note": {"Check before release"}}, form)
 				return mock.NewResponse(fixture.Watching.SingleJSON), nil
@@ -533,7 +541,7 @@ func TestService_Update(t *testing.T) {
 		"success-empty-note": {
 			watchingID: 1,
 			note:       "",
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "watchings/1", spath)
 				assert.Equal(t, url.Values{"note": {""}}, form)
 				return mock.NewResponse(fixture.Watching.SingleJSON), nil
@@ -551,14 +559,14 @@ func TestService_Update(t *testing.T) {
 
 		"error-client-network": {
 			watchingID: 1,
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-json-decode": {
 			watchingID: 1,
-			mockPatchFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPatchFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -571,7 +579,9 @@ func TestService_Update(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPatchFn != nil {
-				method.Patch = tc.mockPatchFn
+				method.Patch = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPatchFn(t, ctx, spath, form)
+				}
 			}
 			s := watching.NewService(method)
 			got, err := s.Update(context.Background(), tc.watchingID, tc.note)
@@ -603,14 +613,14 @@ func TestService_Delete(t *testing.T) {
 	cases := map[string]struct {
 		watchingID int
 
-		mockDeleteFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockDeleteFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
 		"success": {
 			watchingID: 1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "watchings/1", spath)
 				assert.Nil(t, form)
 				return mock.NewResponse(fixture.Watching.SingleJSON), nil
@@ -628,14 +638,14 @@ func TestService_Delete(t *testing.T) {
 
 		"error-client-network": {
 			watchingID: 1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-json-decode": {
 			watchingID: 1,
-			mockDeleteFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockDeleteFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertError: mock.ErrorAs[*json.SyntaxError](),
@@ -648,7 +658,9 @@ func TestService_Delete(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockDeleteFn != nil {
-				method.Delete = tc.mockDeleteFn
+				method.Delete = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockDeleteFn(t, ctx, spath, form)
+				}
 			}
 			s := watching.NewService(method)
 			got, err := s.Delete(context.Background(), tc.watchingID)
@@ -680,14 +692,14 @@ func TestService_MarkAsRead(t *testing.T) {
 	cases := map[string]struct {
 		watchingID int
 
-		mockPostFn func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
+		mockPostFn func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error)
 
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
 		"success": {
 			watchingID: 1,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				assert.Equal(t, "watchings/1/markAsRead", spath)
 				assert.Nil(t, form)
 				return mock.NewNoContentResponse(), nil
@@ -705,7 +717,7 @@ func TestService_MarkAsRead(t *testing.T) {
 
 		"error-client-network": {
 			watchingID: 1,
-			mockPostFn: func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+			mockPostFn: func(t *testing.T, ctx context.Context, spath string, form url.Values) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
@@ -718,7 +730,9 @@ func TestService_MarkAsRead(t *testing.T) {
 
 			method := mock.NewMethod(t)
 			if tc.mockPostFn != nil {
-				method.Post = tc.mockPostFn
+				method.Post = func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+					return tc.mockPostFn(t, ctx, spath, form)
+				}
 			}
 			s := watching.NewService(method)
 			err := s.MarkAsRead(context.Background(), tc.watchingID)
