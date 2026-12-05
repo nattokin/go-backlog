@@ -1,3 +1,4 @@
+// Package project implements the Backlog Project API service.
 package project
 
 import (

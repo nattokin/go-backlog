@@ -822,6 +822,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"star":                     {call: func() any { return starFromModel(nil) }},
 		"stars":                    {call: func() any { return starsFromModel(nil) }},
 		"status":                   {call: func() any { return statusFromModel(nil) }},
+		"statuses":                 {call: func() any { return statusesFromModel(nil) }},
 		"tag":                      {call: func() any { return tagFromModel(nil) }},
 		"tags":                     {call: func() any { return tagsFromModel(nil) }},
 		"user":                     {call: func() any { return userFromModel(nil) }},

@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
@@ -15,40 +17,138 @@ import (
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestProjectStatusService(t *testing.T) {
+func TestProjectStatusService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		projectIDOrKey string
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.Status
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
-		"List": {
+		"success-key": {
+			projectIDOrKey: "TEST",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Status.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.Status.List(ctx, "TEST")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Status.List, got)
-			},
+			want: fixture.Status.List,
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.Status.List(ctx, "TEST")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"success-id": {
+			projectIDOrKey: "6",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/projects/6/statuses", req.URL.Path)
+				return mock.NewResponse(fixture.Status.ListJSON), nil
 			},
+			want: fixture.Status.List,
 		},
-		"Create": {
+		"success-empty": {
+			projectIDOrKey: "TEST",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`[]`), nil
+			},
+			want: []*backlog.Status{},
+		},
+
+		"error-validation-projectIDOrKey-empty": {
+			projectIDOrKey:        "",
+			wantValidationTargets: []string{"projectIDOrKey"},
+		},
+		"error-validation-projectIDOrKey-zero": {
+			projectIDOrKey:        "0",
+			wantValidationTargets: []string{"projectIDOrKey"},
+		},
+
+		"error-client-network": {
+			projectIDOrKey: "TEST",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			projectIDOrKey: "TEST",
+			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			projectIDOrKey: "TEST",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Project.Status.List(ctx, tc.projectIDOrKey)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestProjectStatusService_Create(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		projectIDOrKey string
+		name           string
+		color          string
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Status
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			projectIDOrKey: "TEST",
+			name:           "Open",
+			color:          "#ed8077",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
 					"name":  {"Open"},
@@ -56,60 +156,306 @@ func TestProjectStatusService(t *testing.T) {
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.Status.Create(ctx, "TEST", "Open", "#ed8077")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Status.Single, got)
-			},
+			want: fixture.Status.Single,
 		},
-		"Create/error": {
-			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.Status.Create(ctx, "TEST", "Open", "#ed8077")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-projectIDOrKey-empty": {
+			projectIDOrKey:        "",
+			name:                  "Open",
+			color:                 "#ed8077",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
-		"Update": {
+		"error-validation-projectIDOrKey-zero": {
+			projectIDOrKey:        "0",
+			name:                  "Open",
+			color:                 "#ed8077",
+			wantValidationTargets: []string{"projectIDOrKey"},
+		},
+		"error-validation-name-empty": {
+			projectIDOrKey:        "TEST",
+			name:                  "",
+			color:                 "#ed8077",
+			wantValidationTargets: []string{"name"},
+		},
+		"error-validation-color-empty": {
+			projectIDOrKey:        "TEST",
+			name:                  "Open",
+			color:                 "",
+			wantValidationTargets: []string{"color"},
+		},
+		"error-validation-name-and-color-empty": {
+			projectIDOrKey:        "TEST",
+			name:                  "",
+			color:                 "",
+			wantValidationTargets: []string{"name", "color"},
+		},
+		"error-validation-all": {
+			projectIDOrKey:        "",
+			name:                  "",
+			color:                 "",
+			wantValidationTargets: []string{"name", "color", "projectIDOrKey"},
+		},
+
+		"error-client-network": {
+			projectIDOrKey: "TEST",
+			name:           "Open",
+			color:          "#ed8077",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			projectIDOrKey: "TEST",
+			name:           "Open",
+			color:          "#ed8077",
+			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			projectIDOrKey: "TEST",
+			name:           "Open",
+			color:          "#ed8077",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Project.Status.Create(ctx, tc.projectIDOrKey, tc.name, tc.color)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestProjectStatusService_Update(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Project.Status.Option
+
+	cases := map[string]struct {
+		projectIDOrKey string
+		statusID       int
+		opt            backlog.RequestOption
+		opts           []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Status
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			projectIDOrKey: "TEST",
+			statusID:       1,
+			opt:            o.WithName("Open Updated"),
+			opts:           []backlog.RequestOption{o.WithColor("#f5ab35")},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses/1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
-					"name":  {"Closed"},
+					"name":  {"Open Updated"},
 					"color": {"#f5ab35"},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.Status.Update(
-					ctx,
-					"TEST",
-					1,
-					c.Project.Status.Option.WithName("Closed"),
-					c.Project.Status.Option.WithColor("#f5ab35"),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Status.Single, got)
-			},
+			want: fixture.Status.Single,
 		},
-		"Update/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.Status.Update(
-					ctx,
-					"TEST",
-					1,
-					c.Project.Status.Option.WithName("Closed"),
-				)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-projectIDOrKey-empty": {
+			projectIDOrKey:        "",
+			statusID:              1,
+			opt:                   o.WithName("Open"),
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
-		"Delete": {
+		"error-validation-statusID-zero": {
+			projectIDOrKey:        "TEST",
+			statusID:              0,
+			opt:                   o.WithName("Open"),
+			wantValidationTargets: []string{"statusId"},
+		},
+		"error-validation-fixed-option": {
+			projectIDOrKey:        "TEST",
+			statusID:              1,
+			opt:                   o.WithName(""),
+			wantValidationTargets: []string{"name"},
+		},
+		"error-validation-opt-single": {
+			projectIDOrKey:        "TEST",
+			statusID:              1,
+			opt:                   o.WithName("Open"),
+			opts:                  []backlog.RequestOption{o.WithColor("")},
+			wantValidationTargets: []string{"color"},
+		},
+		"error-validation-all": {
+			projectIDOrKey:        "",
+			statusID:              0,
+			opt:                   o.WithName(""),
+			opts:                  []backlog.RequestOption{o.WithColor("")},
+			wantValidationTargets: []string{"projectIDOrKey", "statusId", "name", "color"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			projectIDOrKey: "TEST",
+			statusID:       1,
+			opt:            o.WithName("Open"),
+			opts:           []backlog.RequestOption{nil},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			projectIDOrKey: "",
+			statusID:       0,
+			opt:            o.WithName(""),
+			opts:           []backlog.RequestOption{nil},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed-with-valid-values": {
+			projectIDOrKey: "TEST",
+			statusID:       1,
+			opt:            &failingSetOption{key: "invalid"},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-with-invalid-values": {
+			projectIDOrKey: "",
+			statusID:       0,
+			opt:            &failingSetOption{key: "invalid"},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			projectIDOrKey: "TEST",
+			statusID:       1,
+			opt:            &failingSetOption{key: option.ParamName.Value()},
+			assertError:    mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			projectIDOrKey: "TEST",
+			statusID:       1,
+			opt:            o.WithName("Open"),
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			projectIDOrKey: "TEST",
+			statusID:       1,
+			opt:            o.WithName("Open"),
+			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			projectIDOrKey: "TEST",
+			statusID:       1,
+			opt:            o.WithName("Open"),
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Project.Status.Update(ctx, tc.projectIDOrKey, tc.statusID, tc.opt, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestProjectStatusService_Delete(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		projectIDOrKey     string
+		statusID           int
+		substituteStatusID int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Status
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			projectIDOrKey:     "TEST",
+			statusID:           1,
+			substituteStatusID: 2,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses/1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				body, err := io.ReadAll(req.Body)
 				require.NoError(t, err)
 				form, err := url.ParseQuery(string(body))
@@ -119,43 +465,58 @@ func TestProjectStatusService(t *testing.T) {
 				}, form)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.Status.Delete(ctx, "TEST", 1, 2)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Status.Single, got)
-			},
+			want: fixture.Status.Single,
 		},
-		"Delete/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.Status.Delete(ctx, "TEST", 1, 2)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-projectIDOrKey-empty": {
+			projectIDOrKey:        "",
+			statusID:              1,
+			substituteStatusID:    2,
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
-		"UpdateOrder": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPatch, req.Method)
-				assert.Equal(t, "/api/v2/projects/TEST/statuses/updateDisplayOrder", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Equal(t, url.Values{
-					"statusId[]": {"2", "1"},
-				}, req.PostForm)
-				return mock.NewResponse(fixture.Status.ListJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.Status.UpdateOrder(ctx, "TEST", []int{2, 1})
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Status.List, got)
-			},
+		"error-validation-statusID-zero": {
+			projectIDOrKey:        "TEST",
+			statusID:              0,
+			substituteStatusID:    2,
+			wantValidationTargets: []string{"statusId"},
 		},
-		"UpdateOrder/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.Status.UpdateOrder(ctx, "TEST", []int{2, 1})
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"error-validation-substituteStatusID-zero": {
+			projectIDOrKey:        "TEST",
+			statusID:              1,
+			substituteStatusID:    0,
+			wantValidationTargets: []string{"substituteStatusId"},
+		},
+		"error-validation-all": {
+			projectIDOrKey:        "",
+			statusID:              0,
+			substituteStatusID:    0,
+			wantValidationTargets: []string{"projectIDOrKey", "statusId", "substituteStatusId"},
+		},
+
+		"error-client-network": {
+			projectIDOrKey:     "TEST",
+			statusID:           1,
+			substituteStatusID: 2,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
 			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			projectIDOrKey:     "TEST",
+			statusID:           1,
+			substituteStatusID: 2,
+			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			projectIDOrKey:     "TEST",
+			statusID:           1,
+			substituteStatusID: 2,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -163,11 +524,155 @@ func TestProjectStatusService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.Project.Status.Delete(ctx, tc.projectIDOrKey, tc.statusID, tc.substituteStatusID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestProjectStatusService_UpdateOrder(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		projectIDOrKey string
+		statusIDs      []int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.Status
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			projectIDOrKey: "TEST",
+			statusIDs:      []int{2, 1},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodPatch, req.Method)
+				assert.Equal(t, "/api/v2/projects/TEST/statuses/updateDisplayOrder", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"statusId[]": {"2", "1"},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.Status.ListJSON), nil
+			},
+			want: fixture.Status.List,
+		},
+
+		"error-validation-projectIDOrKey-empty": {
+			projectIDOrKey:        "",
+			statusIDs:             []int{1, 2},
+			wantValidationTargets: []string{"projectIDOrKey"},
+		},
+		"error-validation-projectIDOrKey-zero": {
+			projectIDOrKey:        "0",
+			statusIDs:             []int{1, 2},
+			wantValidationTargets: []string{"projectIDOrKey"},
+		},
+		"error-validation-statusIDs-empty": {
+			projectIDOrKey:        "TEST",
+			statusIDs:             []int{},
+			wantValidationTargets: []string{"statusIDs"},
+		},
+		"error-validation-statusID-zero": {
+			projectIDOrKey:        "TEST",
+			statusIDs:             []int{1, 0},
+			wantValidationTargets: []string{"statusId"},
+		},
+		"error-validation-all": {
+			projectIDOrKey:        "",
+			statusIDs:             []int{0},
+			wantValidationTargets: []string{"projectIDOrKey", "statusId"},
+		},
+
+		"error-client-network": {
+			projectIDOrKey: "TEST",
+			statusIDs:      []int{2, 1},
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			projectIDOrKey: "TEST",
+			statusIDs:      []int{2, 1},
+			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			projectIDOrKey: "TEST",
+			statusIDs:      []int{2, 1},
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Project.Status.UpdateOrder(ctx, tc.projectIDOrKey, tc.statusIDs)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }

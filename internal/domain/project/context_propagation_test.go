@@ -38,31 +38,6 @@ func Test_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"StatusService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewStatusService(m)
-			s.List(ctx, "TEST") //nolint:errcheck
-		}},
-		{"StatusService.Create", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewStatusService(m)
-			s.Create(ctx, "TEST", "Open", "#ed8077") //nolint:errcheck
-		}},
-		{"StatusService.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := project.NewStatusService(m)
-			s.Update(ctx, "TEST", 1, o.WithName("Open")) //nolint:errcheck
-		}},
-		{"StatusService.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewStatusService(m)
-			s.Delete(ctx, "TEST", 1, 2) //nolint:errcheck
-		}},
-		{"StatusService.UpdateOrder", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := project.NewStatusService(m)
-			s.UpdateOrder(ctx, "TEST", []int{1, 2}) //nolint:errcheck
-		}},
 		{"UserService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewUserService(m)
