@@ -796,6 +796,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"disk_usage_project":       {call: func() any { return diskUsageProjectFromModel(nil) }},
 		"disk_usage_space":         {call: func() any { return diskUsageSpaceFromModel(nil) }},
 		"issue":                    {call: func() any { return issueFromModel(nil) }},
+		"issue_type":               {call: func() any { return issueTypeFromModel(nil) }},
+		"issue_types":              {call: func() any { return issueTypesFromModel(nil) }},
 		"notification":             {call: func() any { return notificationFromModel(nil) }},
 		"notifications":            {call: func() any { return notificationsFromModel(nil) }},
 		"priorities":               {call: func() any { return prioritiesFromModel(nil) }},
