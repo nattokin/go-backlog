@@ -9,8 +9,8 @@ This release contains no changes affecting library behavior.
 {% if breaking_commits %}
 ### ⚠️ Breaking Changes
 {% for commit in breaking_commits %}\
-- {{ commit.breaking_description | default(value=commit.message) | upper_first }}
-{% endfor %}
+- {{ commit.breaking_description | default(value=commit.message) | replace(from="\n", to=" ") | upper_first }}
+{% endfor %}\
 {% endif %}\
 {% for group, commits in commits | group_by(attribute="group") %}\
 {% if group != "⚠️ Breaking Changes" %}
@@ -18,8 +18,7 @@ This release contains no changes affecting library behavior.
 {% for commit in commits %}\
 - {{ commit.message | upper_first }}\
 {% if commit.breaking %} **(BREAKING)**{% endif %}
-
-{% endfor %}
+{% endfor %}\
 {% endif %}\
 {% endfor %}\
 {% endif %}
