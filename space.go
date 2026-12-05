@@ -2,9 +2,10 @@ package backlog
 
 import (
 	"context"
+	"net/url"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/space"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -59,9 +60,13 @@ type SpaceNotification struct {
 //  SpaceService
 // ──────────────────────────────────────────────────────────────
 
+var spaceUpdateNotificationValidTypes = []option.APIParamOptionType{
+	option.ParamContent,
+}
+
 // SpaceService handles communication with the space-related methods of the Backlog API.
 type SpaceService struct {
-	base *space.Service
+	method *client.Method
 
 	// Activity provides access to space activity-related API endpoints.
 	Activity *SpaceActivityService
@@ -73,24 +78,51 @@ type SpaceService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space
 func (s *SpaceService) Info(ctx context.Context) (*Space, error) {
-	v, err := s.base.Info(ctx)
-	return spaceFromModel(v), convertError(err)
+	resp, err := s.method.Get(ctx, "space", nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Space{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return spaceFromModel(&v), nil
 }
 
 // DiskUsage returns information about the disk usage of your space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage
 func (s *SpaceService) DiskUsage(ctx context.Context) (*DiskUsageSpace, error) {
-	v, err := s.base.DiskUsage(ctx)
-	return diskUsageSpaceFromModel(v), convertError(err)
+	resp, err := s.method.Get(ctx, "space/diskUsage", nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.DiskUsageSpace{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return diskUsageSpaceFromModel(&v), nil
 }
 
 // Notification returns the space notification.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-notification
 func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, error) {
-	v, err := s.base.Notification(ctx)
-	return spaceNotificationFromModel(v), convertError(err)
+	resp, err := s.method.Get(ctx, "space/notification", nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.SpaceNotification{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return spaceNotificationFromModel(&v), nil
 }
 
 // UpdateNotification updates the space notification.
@@ -99,8 +131,23 @@ func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, er
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-space-notification
 func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (*SpaceNotification, error) {
-	v, err := s.base.UpdateNotification(ctx, content)
-	return spaceNotificationFromModel(v), convertError(err)
+	form := url.Values{}
+	opt := (&option.OptionService{}).WithContent(content)
+	if err := option.ApplyOptions(form, spaceUpdateNotificationValidTypes, opt); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Put(ctx, "space/notification", form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.SpaceNotification{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return spaceNotificationFromModel(&v), nil
 }
 
 // Icon returns the icon image of a space.
@@ -109,7 +156,12 @@ func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-icon
 func (s *SpaceService) Icon(ctx context.Context) (*FileData, error) {
-	v, err := s.base.Icon(ctx)
+	resp, err := s.method.Download(ctx, "space/image", nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v, err := client.DownloadResponse(resp)
 	return fileDataFromModel(v), convertError(err)
 }
 
@@ -119,7 +171,7 @@ func (s *SpaceService) Icon(ctx context.Context) (*FileData, error) {
 
 func newSpaceService(method *client.Method, option *option.OptionService) *SpaceService {
 	return &SpaceService{
-		base:       space.NewService(method),
+		method:     method,
 		Activity:   newSpaceActivityService(method, option),
 		Attachment: newSpaceAttachmentService(method),
 	}
