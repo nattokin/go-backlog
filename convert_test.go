@@ -798,6 +798,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"priorities":               {call: func() any { return prioritiesFromModel(nil) }},
 		"priority":                 {call: func() any { return priorityFromModel(nil) }},
 		"project":                  {call: func() any { return projectFromModel(nil) }},
+		"projects":                 {call: func() any { return projectsFromModel(nil) }},
 		"pull_request":             {call: func() any { return pullRequestFromModel(nil) }},
 		"pull_request_status":      {call: func() any { return pullRequestStatusFromModel(nil) }},
 		"recently_viewed_issue":    {call: func() any { return recentlyViewedIssueFromModel(nil) }},
