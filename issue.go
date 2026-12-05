@@ -3,10 +3,17 @@ package backlog
 import (
 	"context"
 	"iter"
+	"maps"
+	"net/url"
+	"slices"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/issue"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/pagination"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -94,9 +101,80 @@ type Resolution struct {
 //  IssueService
 // ──────────────────────────────────────────────────────────────
 
+var issueCountValidTypes = []option.APIParamOptionType{
+	option.ParamProjectIDs,
+	option.ParamIssueTypeIDs,
+	option.ParamCategoryIDs,
+	option.ParamVersionIDs,
+	option.ParamMilestoneIDs,
+	option.ParamStatusIDs,
+	option.ParamPriorityIDs,
+	option.ParamAssigneeIDs,
+	option.ParamCreatedUserIDs,
+	option.ParamResolutionIDs,
+	option.ParamParentChild,
+	option.ParamAttachment,
+	option.ParamSharedFile,
+	option.ParamCreatedSince,
+	option.ParamCreatedUntil,
+	option.ParamUpdatedSince,
+	option.ParamUpdatedUntil,
+	option.ParamStartDateSince,
+	option.ParamStartDateUntil,
+	option.ParamDueDateSince,
+	option.ParamDueDateUntil,
+	option.ParamHasDueDate,
+	option.ParamIDs,
+	option.ParamParentIssueIDs,
+	option.ParamKeyword,
+}
+
+var issueFilterValidTypes = slices.Concat(issueCountValidTypes,
+	[]option.APIParamOptionType{
+		option.ParamSort,
+		option.ParamOrder,
+		option.ParamExpand,
+	})
+
+var issueListValidTypes = slices.Concat(issueFilterValidTypes,
+	[]option.APIParamOptionType{
+		option.ParamOffset,
+		option.ParamCount,
+	})
+
+var issueOneValidTypes = []option.APIParamOptionType{
+	option.ParamExpand,
+}
+
+var issueCreateValidTypes = []option.APIParamOptionType{
+	option.ParamSummary,
+	option.ParamIssueTypeID,
+	option.ParamPriorityID,
+	option.ParamDescription,
+	option.ParamStartDate,
+	option.ParamDueDate,
+	option.ParamEstimatedHours,
+	option.ParamActualHours,
+	option.ParamCategoryIDs,
+	option.ParamVersionIDs,
+	option.ParamMilestoneIDs,
+	option.ParamAssigneeID,
+	option.ParamParentIssueID,
+	option.ParamNotifiedUserIDs,
+	option.ParamAttachmentIDs,
+	option.ParamCustomField,
+}
+
+var issueUpdateValidTypes = slices.Concat(issueCreateValidTypes,
+	[]option.APIParamOptionType{
+		option.ParamStatusID,
+		option.ParamResolutionID,
+		option.ParamComment,
+	})
+
 // IssueService handles communication with the issue-related methods of the Backlog API.
 type IssueService struct {
-	base *issue.Service
+	method *client.Method
 
 	// Attachment provides access to issue attachment-related API endpoints.
 	Attachment *IssueAttachmentService
@@ -148,8 +226,11 @@ type IssueService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list
 func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issue, error) {
-	v, err := s.base.List(ctx, toInnerOptions(opts)...)
-	return issuesFromModel(v), convertError(err)
+	query := url.Values{}
+	if err := option.ApplyOptions(query, issueListValidTypes, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+	return s.list(ctx, query)
 }
 
 // All returns an iterator that lazily fetches all issues with automatic
@@ -201,17 +282,25 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list
 func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*Issue, error], error) {
-	seq, err := s.base.All(ctx, perPage, toInnerOptions(opts)...)
-	if err != nil {
+	optSvc := &option.OptionService{}
+
+	var ves validation.Errors
+	countOpt := optSvc.WithCount(perPage)
+	if ve := countOpt.Check(); ve != nil {
+		ves = append(ves, ve)
+	}
+
+	baseQuery := url.Values{}
+	countOpt.Set(baseQuery)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(baseQuery, issueFilterValidTypes, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
-	return func(yield func(*Issue, error) bool) {
-		for v, err := range seq {
-			if !yield(issueFromModel(v), convertError(err)) {
-				return
-			}
-		}
-	}, nil
+
+	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*Issue, error) {
+		q := maps.Clone(baseQuery)
+		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
+		return s.list(ctx, q)
+	}), nil
 }
 
 // Count returns the total count of issues matching the given filters.
@@ -222,8 +311,22 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-issue
 func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
-	count, err := s.base.Count(ctx, toInnerOptions(opts)...)
-	return count, convertError(err)
+	query := url.Values{}
+	if err := option.ApplyOptions(query, issueCountValidTypes, toInnerOptions(opts)...); err != nil {
+		return 0, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "issues/count", query)
+	if err != nil {
+		return 0, convertError(err)
+	}
+
+	v := map[string]int{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return 0, convertError(err)
+	}
+
+	return v["count"], nil
 }
 
 // One returns a single issue by its ID or key.
@@ -234,8 +337,28 @@ func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, e
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue
 func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Issue, error) {
-	v, err := s.base.One(ctx, issueIDOrKey, toInnerOptions(opts)...)
-	return issueFromModel(v), convertError(err)
+	query := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, issueOneValidTypes, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey)
+	resp, err := s.method.Get(ctx, spath, query)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Issue{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return issueFromModel(&v), nil
 }
 
 // Create creates a new issue.
@@ -262,8 +385,38 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue
 func (s *IssueService) Create(ctx context.Context, projectID int, summary string, issueTypeID int, priorityID int, opts ...RequestOption) (*Issue, error) {
-	v, err := s.base.Create(ctx, projectID, summary, issueTypeID, priorityID, toInnerOptions(opts)...)
-	return issueFromModel(v), convertError(err)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	options := append(
+		[]*option.APIParamOption{
+			optSvc.WithSummary(summary),
+			optSvc.WithIssueTypeID(issueTypeID),
+			optSvc.WithPriorityID(priorityID),
+		},
+		toInnerOptions(opts)...,
+	)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectID(projectID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueCreateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	form.Set("projectId", strconv.Itoa(projectID))
+
+	resp, err := s.method.Post(ctx, "issues", form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Issue{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return issueFromModel(&v), nil
 }
 
 // Update updates an existing issue.
@@ -295,25 +448,97 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 //   - [IssueOptionService.WithCustomFieldOther]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-issue
-func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, option RequestOption, opts ...RequestOption) (*Issue, error) {
-	v, err := s.base.Update(ctx, issueIDOrKey, toInnerOption(option), toInnerOptions(opts)...)
-	return issueFromModel(v), convertError(err)
+func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt RequestOption, opts ...RequestOption) (*Issue, error) {
+	form := url.Values{}
+	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueUpdateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey)
+	resp, err := s.method.Patch(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Issue{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return issueFromModel(&v), nil
 }
 
 // Delete deletes an issue by its ID or key.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue
 func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string) (*Issue, error) {
-	v, err := s.base.Delete(ctx, issueIDOrKey)
-	return issueFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey)
+	resp, err := s.method.Delete(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Issue{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return issueFromModel(&v), nil
 }
 
 // Participants returns a list of participants on an issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list
 func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string) ([]*User, error) {
-	v, err := s.base.Participants(ctx, issueIDOrKey)
-	return usersFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		// usersFromModel returns an empty slice for nil (#755).
+		return usersFromModel(nil), convertError(ves)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "participants")
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return usersFromModel(nil), convertError(err)
+	}
+
+	v := []*model.User{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return usersFromModel(nil), convertError(err)
+	}
+
+	return usersFromModel(v), nil
+}
+
+func (s *IssueService) list(ctx context.Context, query url.Values) ([]*Issue, error) {
+	resp, err := s.method.Get(ctx, "issues", query)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Issue{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return issuesFromModel(v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -345,7 +570,7 @@ func (s *IssueStarService) Remove(ctx context.Context, starID int) error {
 
 func newIssueService(method *client.Method, option *option.OptionService) *IssueService {
 	return &IssueService{
-		base: issue.NewService(method),
+		method: method,
 
 		Attachment: newIssueAttachmentService(method),
 		Comment:    newIssueCommentService(method, option),
