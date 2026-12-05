@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -12,35 +14,49 @@ import (
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestResolutionService(t *testing.T) {
+func TestResolutionService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want        []*backlog.Resolution
+		assertError assert.ErrorAssertionFunc
 	}{
-		"List": {
+		"success": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/resolutions", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Resolution.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Resolution.List(ctx)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Resolution.List, got)
-			},
+			want: fixture.Resolution.List,
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Resolution.List(ctx)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"success-empty": {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(`[]`), nil
 			},
+			want: []*backlog.Resolution{},
+		},
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -48,11 +64,24 @@ func TestResolutionService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := func(req *http.Request) (*http.Response, error) {
+				assert.Equal(t, name, req.Context().Value(ctxKey{}))
 				return tc.doFunc(t, req)
-			})))
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.Resolution.List(ctx)
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
