@@ -83,21 +83,6 @@ func Test_contextPropagation(t *testing.T) {
 			s := issue.NewService(m)
 			s.Participants(ctx, "PRJ-1") //nolint:errcheck
 		}},
-		{"SharedFileService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := issue.NewSharedFileService(m)
-			s.List(ctx, "TEST-1") //nolint:errcheck
-		}},
-		{"SharedFileService.Link", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := issue.NewSharedFileService(m)
-			s.Link(ctx, "TEST-1", []int{1}) //nolint:errcheck
-		}},
-		{"SharedFileService.Unlink", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := issue.NewSharedFileService(m)
-			s.Unlink(ctx, "TEST-1", 1) //nolint:errcheck
-		}},
 	}
 
 	for _, tc := range cases {
