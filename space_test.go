@@ -43,9 +43,9 @@ func TestSpaceService_Info(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 				return tc.doFunc(t, req)
-			}}))
+			})))
 			require.NoError(t, err)
 
 			got, err := c.Space.Info(ctx)
@@ -89,9 +89,9 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 				return tc.doFunc(t, req)
-			}}))
+			})))
 			require.NoError(t, err)
 
 			got, err := c.Space.DiskUsage(ctx)
@@ -135,9 +135,9 @@ func TestSpaceService_Notification(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 				return tc.doFunc(t, req)
-			}}))
+			})))
 			require.NoError(t, err)
 
 			got, err := c.Space.Notification(ctx)
@@ -189,9 +189,9 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 				return tc.doFunc(t, req)
-			}}))
+			})))
 			require.NoError(t, err)
 
 			got, err := c.Space.UpdateNotification(ctx, tc.content)
@@ -238,9 +238,9 @@ func TestSpaceService_Icon(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 				return tc.doFunc(t, req)
-			}}))
+			})))
 			require.NoError(t, err)
 
 			got, err := c.Space.Icon(ctx)
@@ -333,7 +333,7 @@ func TestSpaceActivityService(t *testing.T) {
 				}
 			}
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: doFunc}))
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})
@@ -353,7 +353,7 @@ func TestSpaceAttachmentService(t *testing.T) {
 			return mock.NewResponse(fixture.Attachment.UploadJSON), nil
 		}
 
-		c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: doFunc}))
+		c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 		require.NoError(t, err)
 
 		f, err := os.Open("testdata/testfile")
@@ -368,7 +368,7 @@ func TestSpaceAttachmentService(t *testing.T) {
 	t.Run("Upload/error", func(t *testing.T) {
 		doFunc := mock.NewUnauthorizedDoFunc()
 
-		c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: doFunc}))
+		c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 		require.NoError(t, err)
 
 		_, err = c.Space.Attachment.Upload(ctx, "testfile", strings.NewReader("data"))

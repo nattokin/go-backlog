@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -33,6 +34,86 @@ func (r *recordingTB) Error(args ...any) {
 
 func (r *recordingTB) Errorf(format string, args ...any) {
 	r.errors = append(r.errors, fmt.Sprintf(format, args...))
+}
+
+// errReader is an io.Reader that always fails with mock.ErrNetwork.
+type errReader struct{}
+
+func (errReader) Read([]byte) (int, error) { return 0, mock.ErrNetwork }
+
+func TestDoer_Do(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		req *http.Request
+
+		wantErrors int
+	}{
+		"request": {
+			req: &http.Request{},
+		},
+		"nil-request": {
+			wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			want := mock.NewNoContentResponse()
+			var got *http.Request
+			tb := &recordingTB{}
+			doer := mock.NewDoer(tb, func(req *http.Request) (*http.Response, error) {
+				got = req
+				return want, nil
+			})
+
+			resp, err := doer.Do(tc.req)
+
+			require.NoError(t, err)
+			assert.Same(t, want, resp)
+			assert.Same(t, tc.req, got)
+			assert.Len(t, tb.errors, tc.wantErrors)
+		})
+	}
+}
+
+func TestNewCaptureClient(t *testing.T) {
+	t.Parallel()
+
+	t.Run("capture", func(t *testing.T) {
+		t.Parallel()
+
+		tb := &recordingTB{}
+		c, capture := mock.NewCaptureClient(tb, "{}")
+		req, err := http.NewRequest(http.MethodPost, "https://example.com/api/v2/wikis", strings.NewReader("name=test"))
+		require.NoError(t, err)
+
+		resp, err := c.Doer.Do(req)
+
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, http.MethodPost, capture.Method)
+		assert.Equal(t, "/api/v2/wikis", capture.URL.Path)
+		assert.Equal(t, []byte("name=test"), capture.Body)
+		assert.Empty(t, tb.errors)
+	})
+
+	t.Run("read-body-error", func(t *testing.T) {
+		t.Parallel()
+
+		tb := &recordingTB{}
+		c, _ := mock.NewCaptureClient(tb, "{}")
+		req, err := http.NewRequest(http.MethodPost, "https://example.com/api/v2/wikis", errReader{})
+		require.NoError(t, err)
+
+		resp, err := c.Doer.Do(req)
+
+		assert.Nil(t, resp)
+		require.ErrorIs(t, err, mock.ErrNetwork)
+		assert.Len(t, tb.errors, 1)
+	})
 }
 
 func TestNewUnexpectedFns(t *testing.T) {
