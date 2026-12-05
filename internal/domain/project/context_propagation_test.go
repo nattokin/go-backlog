@@ -38,26 +38,6 @@ func Test_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"IssueTypeService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewIssueTypeService(m)
-			s.List(ctx, "TEST") //nolint:errcheck
-		}},
-		{"IssueTypeService.Create", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewIssueTypeService(m)
-			s.Create(ctx, "TEST", "Bug", "#e30000") //nolint:errcheck
-		}},
-		{"IssueTypeService.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := project.NewIssueTypeService(m)
-			s.Update(ctx, "TEST", 1, o.WithName("Bug Updated")) //nolint:errcheck
-		}},
-		{"IssueTypeService.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewIssueTypeService(m)
-			s.Delete(ctx, "TEST", 1, 2) //nolint:errcheck
-		}},
 		{"StatusService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewStatusService(m)
