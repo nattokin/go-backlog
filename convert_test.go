@@ -399,7 +399,7 @@ func Test_issueFromModel(t *testing.T) {
 					{ID: 10, Name: "file.txt", Size: 100, CreatedUser: wantUser, Created: Timestamp{created}},
 				},
 				SharedFiles: []*SharedFile{
-					{ID: 20, Type: "file", Dir: "/", Name: "shared.txt", Size: 200, CreatedUser: wantUser, Created: Timestamp{created}},
+					{ID: 20, Type: SharedFileTypeFile, Dir: "/", Name: "shared.txt", Size: 200, CreatedUser: wantUser, Created: Timestamp{created}},
 				},
 				Stars: []*Star{
 					{ID: 75, Comment: "good", URL: "https://example.com", Title: "title", Presenter: wantUser, Created: Timestamp{created}},

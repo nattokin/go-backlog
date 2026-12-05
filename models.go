@@ -151,7 +151,7 @@ type Notification struct {
 // SharedFile represents a file shared within the project or space.
 type SharedFile struct {
 	ID          int
-	Type        string
+	Type        SharedFileType
 	Dir         string
 	Name        string
 	Size        int
