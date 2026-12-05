@@ -21,6 +21,15 @@ type SpaceAttachmentService struct {
 //
 // The file name must not be empty.
 //
+// The content of r is streamed while it is read, so the whole file is not held
+// in memory, and r is no longer read once Upload returns. An error returned by
+// r is returned after part of the request may already have been sent, and may
+// be wrapped by the Doer (for example in a *url.Error by *http.Client), so check
+// it with errors.Is or errors.As. A Doer set with [WithDoer] must read the
+// request body to the end: Upload fails when the body is not fully sent. A
+// streamed body cannot be resent, so the upload fails on a 307 or 308 redirect
+// if that Doer follows redirects.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/post-attachment-file
 func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r io.Reader) (*Attachment, error) {
 	v, err := s.base.Upload(ctx, fileName, r)
