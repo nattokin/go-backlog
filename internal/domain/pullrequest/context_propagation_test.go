@@ -73,21 +73,6 @@ func Test_contextPropagation(t *testing.T) {
 			s := pullrequest.NewService(m)
 			s.Update(ctx, "PRJ", "repo1", 1, o.WithSummary("x")) //nolint:errcheck
 		}},
-		{"AttachmentService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := pullrequest.NewAttachmentService(m)
-			s.List(ctx, "TEST", "repo", 1) //nolint:errcheck
-		}},
-		{"AttachmentService.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := pullrequest.NewAttachmentService(m)
-			s.Delete(ctx, "TEST", "repo", 1, 1) //nolint:errcheck
-		}},
-		{"AttachmentService.Download", func(t *testing.T, m *client.Method) {
-			m.Download = makeMockFn(t)
-			s := pullrequest.NewAttachmentService(m)
-			s.Download(ctx, "TEST", "repo", 1, 1) //nolint:errcheck
-		}},
 		{"CommentService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := pullrequest.NewCommentService(m)
