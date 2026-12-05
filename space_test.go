@@ -1,7 +1,11 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
+	"io"
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -15,11 +19,13 @@ import (
 func TestSpaceService_Info(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
-		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
-		wantErr bool
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want        *backlog.Space
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -28,10 +34,24 @@ func TestSpaceService_Info(t *testing.T) {
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Space.SpaceJSON), nil
 			},
+			want: fixture.Space.Space,
 		},
-		"error": {
-			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			wantErr: true,
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -39,21 +59,27 @@ func TestSpaceService_Info(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
 			got, err := c.Space.Info(ctx)
 
-			if tc.wantErr {
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
 				return
 			}
 
 			require.NoError(t, err)
-			assert.Equal(t, fixture.Space.Space, got)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
@@ -61,11 +87,13 @@ func TestSpaceService_Info(t *testing.T) {
 func TestSpaceService_DiskUsage(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
-		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
-		wantErr bool
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want        *backlog.DiskUsageSpace
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -74,10 +102,24 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Space.DiskUsageJSON), nil
 			},
+			want: fixture.Space.DiskUsage,
 		},
-		"error": {
-			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			wantErr: true,
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -85,21 +127,27 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
 			got, err := c.Space.DiskUsage(ctx)
 
-			if tc.wantErr {
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
 				return
 			}
 
 			require.NoError(t, err)
-			assert.Equal(t, fixture.Space.DiskUsage, got)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
@@ -107,11 +155,13 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 func TestSpaceService_Notification(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
-		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
-		wantErr bool
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want        *backlog.SpaceNotification
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -120,10 +170,24 @@ func TestSpaceService_Notification(t *testing.T) {
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Space.NotificationJSON), nil
 			},
+			want: fixture.Space.Notification,
 		},
-		"error": {
-			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			wantErr: true,
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -131,21 +195,27 @@ func TestSpaceService_Notification(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
 			got, err := c.Space.Notification(ctx)
 
-			if tc.wantErr {
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
 				return
 			}
 
 			require.NoError(t, err)
-			assert.Equal(t, fixture.Space.Notification, got)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
@@ -153,31 +223,55 @@ func TestSpaceService_Notification(t *testing.T) {
 func TestSpaceService_UpdateNotification(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
 		content string
-		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
-		wantErr bool
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.SpaceNotification
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			content: "Backlog is a project management tool.",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPut, req.Method)
 				assert.Equal(t, "/api/v2/space/notification", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
 				require.NoError(t, req.ParseForm())
-				assert.Equal(t, "Backlog is a project management tool.", req.FormValue("content"))
+				assert.Equal(t, url.Values{
+					"content": {"Backlog is a project management tool."},
+				}, req.PostForm)
 				return mock.NewResponse(fixture.Space.NotificationJSON), nil
 			},
+			want: fixture.Space.Notification,
 		},
-		"error-validation-empty-content": {
-			content: "",
-			wantErr: true,
+
+		"error-validation-content-empty": {
+			content:               "",
+			wantValidationTargets: []string{"content"},
 		},
-		"error-api": {
+
+		"error-client-network": {
 			content: "content",
-			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			wantErr: true,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			content:     "content",
+			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			content: "content",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -185,24 +279,36 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
 			got, err := c.Space.UpdateNotification(ctx, tc.content)
 
-			if tc.wantErr {
-				require.Error(t, err)
-				var apiErr *backlog.APIResponseError
-				if tc.doFunc != nil {
-					require.ErrorAs(t, err, &apiErr)
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
 				}
 				return
 			}
 
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
 			require.NoError(t, err)
-			assert.Equal(t, fixture.Space.Notification, got)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
@@ -210,11 +316,15 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 func TestSpaceService_Icon(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
-		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
-		wantErr bool
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		wantFilename    string
+		wantContentType string
+		wantBody        []byte
+		assertError     assert.ErrorAssertionFunc
 	}{
 		"success": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -223,10 +333,24 @@ func TestSpaceService_Icon(t *testing.T) {
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewBinaryResponse("space.png", "image/png", []byte("PNG")), nil
 			},
+			wantFilename:    "space.png",
+			wantContentType: "image/png",
+			wantBody:        []byte("PNG"),
 		},
-		"error": {
-			doFunc:  mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			wantErr: true,
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-no-content": {
+			doFunc:      mock.IgnoreT(mock.NewNoContentDoFunc()),
+			assertError: mock.ErrorIs(backlog.ErrNoContent),
 		},
 	}
 
@@ -234,25 +358,33 @@ func TestSpaceService_Icon(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
 			got, err := c.Space.Icon(ctx)
 
-			if tc.wantErr {
-				var target *backlog.APIResponseError
-				require.ErrorAs(t, err, &target)
+			if tc.assertError != nil {
 				assert.Nil(t, got)
+				tc.assertError(t, err)
 				return
 			}
 
 			require.NoError(t, err)
 			require.NotNil(t, got)
 			defer got.Body.Close()
-			assert.Equal(t, "space.png", got.Filename)
-			assert.Equal(t, "image/png", got.ContentType)
+			assert.Equal(t, tc.wantFilename, got.Filename)
+			assert.Equal(t, tc.wantContentType, got.ContentType)
+			body, err := io.ReadAll(got.Body)
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantBody, body)
 		})
 	}
 }
