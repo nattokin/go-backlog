@@ -2,7 +2,6 @@ package backlog
 
 import (
 	"context"
-	"io"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/space"
@@ -115,57 +114,6 @@ func (s *SpaceService) Icon(ctx context.Context) (*FileData, error) {
 }
 
 // ──────────────────────────────────────────────────────────────
-//  SpaceActivityService
-// ──────────────────────────────────────────────────────────────
-
-// SpaceActivityService handles communication with the space activities-related methods of the Backlog API.
-type SpaceActivityService struct {
-	base *space.ActivityService
-
-	// Option provides the options accepted by [SpaceActivityService] methods.
-	Option *ActivityOptionService
-}
-
-// List returns a list of activities in your space.
-//
-// This method supports options returned by methods in [ActivityOptionService],
-// such as:
-//   - [ActivityOptionService.WithActivityTypeIDs]
-//   - [ActivityOptionService.WithCount]
-//   - [ActivityOptionService.WithMaxID]
-//   - [ActivityOptionService.WithMinID]
-//   - [ActivityOptionService.WithOrder]
-//
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-recent-updates
-func (s *SpaceActivityService) List(ctx context.Context, opts ...RequestOption) ([]*Activity, error) {
-	v, err := s.base.List(ctx, toInnerOptions(opts)...)
-	return activitiesFromModel(v), convertError(err)
-}
-
-// One returns a single activity by its ID.
-//
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-activity
-func (s *SpaceActivityService) One(ctx context.Context, activityID int) (*Activity, error) {
-	v, err := s.base.One(ctx, activityID)
-	return activityFromModel(v), convertError(err)
-}
-
-// SpaceAttachmentService handles communication with the space attachment-related methods of the Backlog API.
-type SpaceAttachmentService struct {
-	base *space.AttachmentService
-}
-
-// Upload uploads any file to the space.
-//
-// The file name must not be empty.
-//
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/post-attachment-file
-func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r io.Reader) (*Attachment, error) {
-	v, err := s.base.Upload(ctx, fileName, r)
-	return attachmentFromModel(v), convertError(err)
-}
-
-// ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
@@ -174,18 +122,5 @@ func newSpaceService(method *client.Method, option *option.OptionService) *Space
 		base:       space.NewService(method),
 		Activity:   newSpaceActivityService(method, option),
 		Attachment: newSpaceAttachmentService(method),
-	}
-}
-
-func newSpaceActivityService(method *client.Method, option *option.OptionService) *SpaceActivityService {
-	return &SpaceActivityService{
-		base:   space.NewActivityService(method),
-		Option: newActivityOptionService(option),
-	}
-}
-
-func newSpaceAttachmentService(method *client.Method) *SpaceAttachmentService {
-	return &SpaceAttachmentService{
-		base: space.NewAttachmentService(method),
 	}
 }
