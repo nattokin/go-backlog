@@ -2,9 +2,14 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/project"
+	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -26,39 +31,131 @@ type Category struct {
 
 // ProjectCategoryService handles communication with the project category-related methods of the Backlog API.
 type ProjectCategoryService struct {
-	base *project.CategoryService
+	method *client.Method
 }
 
 // List returns a list of categories in a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-category-list
 func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string) ([]*Category, error) {
-	v, err := s.base.List(ctx, projectIDOrKey)
-	return categoriesFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "categories")
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Category{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return categoriesFromModel(v), nil
 }
 
 // Create creates a new category in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-category
 func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey string, name string) (*Category, error) {
-	v, err := s.base.Create(ctx, projectIDOrKey, name)
-	return categoryFromModel(v), convertError(err)
+	opt := (&option.OptionService{}).WithName(name)
+	var ves validation.Errors
+	if ve := opt.Check(); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	form := url.Values{}
+	opt.Set(form)
+
+	spath := client.PathJoin("projects", projectIDOrKey, "categories")
+	resp, err := s.method.Post(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Category{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return categoryFromModel(&v), nil
 }
 
 // Update updates a category in a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-category
 func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey string, categoryID int, name string) (*Category, error) {
-	v, err := s.base.Update(ctx, projectIDOrKey, categoryID, name)
-	return categoryFromModel(v), convertError(err)
+	opt := (&option.OptionService{}).WithName(name)
+	var ves validation.Errors
+	if ve := opt.Check(); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if categoryID < 1 {
+		ves = append(ves, validation.NewError("categoryId", "categoryId must not be less than 1"))
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	form := url.Values{}
+	opt.Set(form)
+
+	spath := client.PathJoin("projects", projectIDOrKey, "categories", strconv.Itoa(categoryID))
+	resp, err := s.method.Patch(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Category{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return categoryFromModel(&v), nil
 }
 
 // Delete deletes a category from a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-category
 func (s *ProjectCategoryService) Delete(ctx context.Context, projectIDOrKey string, categoryID int) (*Category, error) {
-	v, err := s.base.Delete(ctx, projectIDOrKey, categoryID)
-	return categoryFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if categoryID < 1 {
+		ves = append(ves, validation.NewError("categoryId", "categoryId must not be less than 1"))
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "categories", strconv.Itoa(categoryID))
+	resp, err := s.method.Delete(ctx, spath, url.Values{})
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Category{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return categoryFromModel(&v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -67,6 +164,6 @@ func (s *ProjectCategoryService) Delete(ctx context.Context, projectIDOrKey stri
 
 func newProjectCategoryService(method *client.Method) *ProjectCategoryService {
 	return &ProjectCategoryService{
-		base: project.NewCategoryService(method),
+		method: method,
 	}
 }

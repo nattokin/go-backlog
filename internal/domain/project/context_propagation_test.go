@@ -38,26 +38,6 @@ func Test_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"CategoryService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewCategoryService(m)
-			s.List(ctx, "TEST") //nolint:errcheck
-		}},
-		{"CategoryService.Create", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewCategoryService(m)
-			s.Create(ctx, "TEST", "Bug") //nolint:errcheck
-		}},
-		{"CategoryService.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := project.NewCategoryService(m)
-			s.Update(ctx, "TEST", 12, "Bug Fixed") //nolint:errcheck
-		}},
-		{"CategoryService.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewCategoryService(m)
-			s.Delete(ctx, "TEST", 12) //nolint:errcheck
-		}},
 		{"CustomFieldService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewCustomFieldService(m)
