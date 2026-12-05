@@ -38,41 +38,6 @@ func Test_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"Service.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewService(m)
-			s.List(ctx) //nolint:errcheck
-		}},
-		{"Service.One", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewService(m)
-			s.One(ctx, "TEST") //nolint:errcheck
-		}},
-		{"Service.Create", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewService(m)
-			s.Create(ctx, "KEY", "name", o.WithChartEnabled(true)) //nolint:errcheck
-		}},
-		{"Service.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := project.NewService(m)
-			s.Update(ctx, "TEST", o.WithName("test")) //nolint:errcheck
-		}},
-		{"Service.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewService(m)
-			s.Delete(ctx, "TEST") //nolint:errcheck
-		}},
-		{"Service.DiskUsage", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewService(m)
-			s.DiskUsage(ctx, "TEST") //nolint:errcheck
-		}},
-		{"Service.Icon", func(t *testing.T, m *client.Method) {
-			m.Download = makeMockFn(t)
-			s := project.NewService(m)
-			s.Icon(ctx, "TEST") //nolint:errcheck
-		}},
 		{"CategoryService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewCategoryService(m)

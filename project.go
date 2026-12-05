@@ -2,10 +2,13 @@ package backlog
 
 import (
 	"context"
+	"net/url"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/project"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -38,9 +41,35 @@ type Project struct {
 //  ProjectService
 // ──────────────────────────────────────────────────────────────
 
+var projectListValidTypes = []option.APIParamOptionType{
+	option.ParamAll,
+	option.ParamArchived,
+}
+
+var projectCreateValidTypes = []option.APIParamOptionType{
+	option.ParamKey,
+	option.ParamName,
+	option.ParamChartEnabled,
+	option.ParamSubtaskingEnabled,
+	option.ParamProjectLeaderCanEditProjectLeader,
+	option.ParamTextFormattingRule,
+	option.ParamGrandchildIssueEnabled,
+}
+
+var projectUpdateValidTypes = []option.APIParamOptionType{
+	option.ParamKey,
+	option.ParamName,
+	option.ParamChartEnabled,
+	option.ParamSubtaskingEnabled,
+	option.ParamProjectLeaderCanEditProjectLeader,
+	option.ParamTextFormattingRule,
+	option.ParamArchived,
+	option.ParamGrandchildIssueEnabled,
+}
+
 // ProjectService handles communication with the project-related methods of the Backlog API.
 type ProjectService struct {
-	base *project.Service
+	method *client.Method
 
 	// Activity provides access to project activity-related API endpoints.
 	Activity *ProjectActivityService
@@ -74,16 +103,48 @@ type ProjectService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-list
 func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Project, error) {
-	v, err := s.base.List(ctx, toInnerOptions(opts)...)
-	return projectsFromModel(v), convertError(err)
+	query := url.Values{}
+	if err := option.ApplyOptions(query, projectListValidTypes, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "projects", query)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Project{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return projectsFromModel(v), nil
 }
 
 // One returns one of the projects searched by ID or key.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project
 func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Project, error) {
-	v, err := s.base.One(ctx, projectIDOrKey)
-	return projectFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey)
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Project{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return projectFromModel(&v), nil
 }
 
 // Create creates a new project.
@@ -98,8 +159,24 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Proje
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project
 func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...RequestOption) (*Project, error) {
-	v, err := s.base.Create(ctx, key, name, toInnerOptions(opts)...)
-	return projectFromModel(v), convertError(err)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	options := append([]*option.APIParamOption{optSvc.WithKey(key), optSvc.WithName(name)}, toInnerOptions(opts)...)
+	if err := option.ApplyOptions(form, projectCreateValidTypes, options...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Post(ctx, "projects", form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Project{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return projectFromModel(&v), nil
 }
 
 // Update updates a project.
@@ -116,25 +193,82 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 //   - [ProjectOptionService.WithTextFormattingRule]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-project
-func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, option RequestOption, opts ...RequestOption) (*Project, error) {
-	v, err := s.base.Update(ctx, projectIDOrKey, toInnerOption(option), toInnerOptions(opts)...)
-	return projectFromModel(v), convertError(err)
+func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt RequestOption, opts ...RequestOption) (*Project, error) {
+	form := url.Values{}
+	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectUpdateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey)
+	resp, err := s.method.Patch(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Project{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return projectFromModel(&v), nil
 }
 
 // Delete deletes a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project
 func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string) (*Project, error) {
-	v, err := s.base.Delete(ctx, projectIDOrKey)
-	return projectFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey)
+	resp, err := s.method.Delete(ctx, spath, url.Values{})
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Project{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return projectFromModel(&v), nil
 }
 
 // DiskUsage returns information about the disk usage of your project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage
 func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (*DiskUsageProject, error) {
-	v, err := s.base.DiskUsage(ctx, projectIDOrKey)
-	return diskUsageProjectFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "diskUsage")
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.DiskUsageProject{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return diskUsageProjectFromModel(&v), nil
 }
 
 // Icon returns the icon image of a project.
@@ -143,7 +277,21 @@ func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-icon
 func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string) (*FileData, error) {
-	v, err := s.base.Icon(ctx, projectIDOrKey)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "image")
+	resp, err := s.method.Download(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v, err := client.DownloadResponse(resp)
 	return fileDataFromModel(v), convertError(err)
 }
 
@@ -210,7 +358,8 @@ func (s *ProjectOptionService) WithTextFormattingRule(format Format) RequestOpti
 
 func newProjectService(method *client.Method, option *option.OptionService) *ProjectService {
 	return &ProjectService{
-		base:        project.NewService(method),
+		method: method,
+
 		Activity:    newProjectActivityService(method, option),
 		Category:    newProjectCategoryService(method),
 		CustomField: newProjectCustomFieldService(method, option),
