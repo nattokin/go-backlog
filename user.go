@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/user"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -115,32 +114,4 @@ func newUserActivityService(method *client.Method, option *option.OptionService)
 		base:   user.NewActivityService(method),
 		Option: newActivityOptionService(option),
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func userFromModel(m *model.User) *User {
-	if m == nil {
-		return nil
-	}
-	return &User{
-		ID:          m.ID,
-		UserID:      m.UserID,
-		Name:        m.Name,
-		RoleType:    Role(m.RoleType),
-		Lang:        m.Lang,
-		MailAddress: m.MailAddress,
-
-		LastLoginTime: Timestamp{m.LastLoginTime},
-	}
-}
-
-func usersFromModel(ms []*model.User) []*User {
-	result := make([]*User, len(ms))
-	for i, v := range ms {
-		result[i] = userFromModel(v)
-	}
-	return result
 }

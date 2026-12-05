@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/project"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -222,32 +221,4 @@ func newProjectStatusOptionService(option *option.OptionService) *ProjectStatusO
 
 func newVersionOptionService(option *option.OptionService) *ProjectVersionOptionService {
 	return &ProjectVersionOptionService{base: option}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func statusFromModel(m *model.Status) *Status {
-	if m == nil {
-		return nil
-	}
-	return &Status{
-		ID:           m.ID,
-		ProjectID:    m.ProjectID,
-		Name:         m.Name,
-		Color:        m.Color,
-		DisplayOrder: m.DisplayOrder,
-	}
-}
-
-func statusesFromModel(ms []*model.Status) []*Status {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*Status, len(ms))
-	for i, v := range ms {
-		result[i] = statusFromModel(v)
-	}
-	return result
 }

@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/watching"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -167,35 +166,4 @@ func newWatchingOptionService(option *option.OptionService) *WatchingOptionServi
 	return &WatchingOptionService{
 		base: option,
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func watchingFromModel(m *model.Watching) *Watching {
-	if m == nil {
-		return nil
-	}
-	return &Watching{
-		ID:                 m.ID,
-		AlreadyRead:        m.AlreadyRead,
-		Note:               m.Note,
-		Type:               m.Type,
-		Issue:              issueFromModel(m.Issue),
-		LastContentUpdated: Timestamp{m.LastContentUpdated},
-		Created:            Timestamp{m.Created},
-		Updated:            Timestamp{m.Updated},
-	}
-}
-
-func watchingsFromModel(ms []*model.Watching) []*Watching {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*Watching, len(ms))
-	for i, v := range ms {
-		result[i] = watchingFromModel(v)
-	}
-	return result
 }

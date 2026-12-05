@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/star"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -101,33 +100,4 @@ func newStarService(method *client.Method, option *option.OptionService) *StarSe
 		base:   star.NewService(method),
 		Option: &StarOptionService{base: option},
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func starFromModel(m *model.Star) *Star {
-	if m == nil {
-		return nil
-	}
-	return &Star{
-		ID:        m.ID,
-		Comment:   m.Comment,
-		URL:       m.URL,
-		Title:     m.Title,
-		Presenter: userFromModel(m.Presenter),
-		Created:   Timestamp{m.Created},
-	}
-}
-
-func starsFromModel(ms []*model.Star) []*Star {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*Star, len(ms))
-	for i, v := range ms {
-		result[i] = starFromModel(v)
-	}
-	return result
 }

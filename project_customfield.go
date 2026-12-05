@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/project"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -279,89 +278,4 @@ func newProjectCustomFieldService(method *client.Method, option *option.OptionSe
 
 func newProjectCustomFieldOptionService(option *option.OptionService) *ProjectCustomFieldOptionService {
 	return &ProjectCustomFieldOptionService{base: option}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func customFieldItemFromModel(m *model.CustomFieldItem) *CustomFieldItem {
-	if m == nil {
-		return nil
-	}
-	return &CustomFieldItem{
-		ID:           m.ID,
-		Name:         m.Name,
-		DisplayOrder: m.DisplayOrder,
-	}
-}
-
-func customFieldFromModel(m *model.CustomField) *CustomField {
-	if m == nil {
-		return nil
-	}
-	items := make([]*CustomFieldItem, len(m.Items))
-	for i, v := range m.Items {
-		items[i] = customFieldItemFromModel(v)
-	}
-	return &CustomField{
-		ID:                     m.ID,
-		Type:                   CustomFieldType(m.TypeID),
-		Name:                   m.Name,
-		Description:            m.Description,
-		Required:               m.Required,
-		ApplicableIssueTypeIDs: m.ApplicableIssueTypeIDs,
-		AllowAddItem:           m.AllowAddItem,
-		Items:                  items,
-
-		Min:          numberFromCustomFieldBound(m.Min),
-		Max:          numberFromCustomFieldBound(m.Max),
-		InitialValue: m.InitialValue,
-		Unit:         m.Unit,
-		MinDate:      dateFromCustomFieldBound(m.Min),
-		MaxDate:      dateFromCustomFieldBound(m.Max),
-		InitialDate:  customFieldInitialDateFromModel(m.InitialDate),
-		AllowInput:   m.AllowInput,
-
-		ProjectID:    m.ProjectID,
-		UseIssueType: m.UseIssueType,
-		DisplayOrder: m.DisplayOrder,
-		Version:      m.Version,
-	}
-}
-
-func numberFromCustomFieldBound(b *model.CustomFieldBound) *float64 {
-	if b == nil {
-		return nil
-	}
-	return b.Number
-}
-
-func dateFromCustomFieldBound(b *model.CustomFieldBound) Timestamp {
-	if b == nil || b.Date == nil {
-		return Timestamp{}
-	}
-	return Timestamp{*b.Date}
-}
-
-func customFieldInitialDateFromModel(m *model.CustomFieldInitialDate) *CustomFieldInitialDate {
-	if m == nil {
-		return nil
-	}
-	return &CustomFieldInitialDate{
-		InitialValueType: CustomFieldInitialValueType(m.ID),
-		Shift:            m.Shift,
-		Date:             Timestamp{m.Date},
-	}
-}
-
-func customFieldsFromModel(m []*model.CustomField) []*CustomField {
-	if m == nil {
-		return nil
-	}
-	result := make([]*CustomField, len(m))
-	for i, v := range m {
-		result[i] = customFieldFromModel(v)
-	}
-	return result
 }

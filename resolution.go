@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/resolution"
-	"github.com/nattokin/go-backlog/internal/model"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -33,19 +32,4 @@ func newResolutionService(method *client.Method) *ResolutionService {
 	return &ResolutionService{
 		base: resolution.NewService(method),
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func resolutionsFromModel(ms []*model.Resolution) []*Resolution {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*Resolution, len(ms))
-	for i, v := range ms {
-		result[i] = resolutionFromModel(v)
-	}
-	return result
 }

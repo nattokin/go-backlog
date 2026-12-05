@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/wiki"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -377,74 +376,4 @@ func newWikiOptionService(option *option.OptionService) *WikiOptionService {
 	return &WikiOptionService{
 		base: option,
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func wikiFromModel(m *model.Wiki) *Wiki {
-	if m == nil {
-		return nil
-	}
-	tags := make([]*Tag, len(m.Tags))
-	for i, v := range m.Tags {
-		tags[i] = tagFromModel(v)
-	}
-	attachments := make([]*Attachment, len(m.Attachments))
-	for i, v := range m.Attachments {
-		attachments[i] = attachmentFromModel(v)
-	}
-	sharedFiles := make([]*SharedFile, len(m.SharedFiles))
-	for i, v := range m.SharedFiles {
-		sharedFiles[i] = sharedFileFromModel(v)
-	}
-	stars := make([]*Star, len(m.Stars))
-	for i, v := range m.Stars {
-		stars[i] = starFromModel(v)
-	}
-	return &Wiki{
-		ID:          m.ID,
-		ProjectID:   m.ProjectID,
-		Name:        m.Name,
-		Content:     m.Content,
-		Tags:        tags,
-		Attachments: attachments,
-		SharedFiles: sharedFiles,
-		Stars:       stars,
-		CreatedUser: userFromModel(m.CreatedUser),
-		Created:     Timestamp{m.Created},
-		UpdatedUser: userFromModel(m.UpdatedUser),
-		Updated:     Timestamp{m.Updated},
-	}
-}
-
-func wikisFromModel(ms []*model.Wiki) []*Wiki {
-	result := make([]*Wiki, len(ms))
-	for i, v := range ms {
-		result[i] = wikiFromModel(v)
-	}
-	return result
-}
-
-func wikiHistoryFromModel(m *model.WikiHistory) *WikiHistory {
-	if m == nil {
-		return nil
-	}
-	return &WikiHistory{
-		PageID:      m.PageID,
-		Version:     m.Version,
-		Name:        m.Name,
-		Content:     m.Content,
-		CreatedUser: userFromModel(m.CreatedUser),
-		Created:     Timestamp{m.Created},
-	}
-}
-
-func wikiHistoriesFromModel(ms []*model.WikiHistory) []*WikiHistory {
-	result := make([]*WikiHistory, len(ms))
-	for i, v := range ms {
-		result[i] = wikiHistoryFromModel(v)
-	}
-	return result
 }

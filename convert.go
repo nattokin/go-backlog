@@ -1,0 +1,941 @@
+package backlog
+
+import "github.com/nattokin/go-backlog/internal/model"
+
+func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
+	if m == nil {
+		return nil
+	}
+	return &ActivityContent{
+		ID:          m.ID,
+		KeyID:       m.KeyID,
+		Summary:     m.Summary,
+		Description: m.Description,
+		Comment:     commentFromModel(m.Comment),
+	}
+}
+
+func activityFromModel(m *model.Activity) *Activity {
+	if m == nil {
+		return nil
+	}
+	notifications := make([]*Notification, len(m.Notifications))
+	for i, v := range m.Notifications {
+		notifications[i] = notificationFromModel(v)
+	}
+	return &Activity{
+		ID:            m.ID,
+		Project:       projectFromModel(m.Project),
+		Type:          ActivityType(m.Type),
+		Content:       activityContentFromModel(m.Content),
+		Notifications: notifications,
+		CreatedUser:   userFromModel(m.CreatedUser),
+		Created:       Timestamp{m.Created},
+	}
+}
+
+func activitiesFromModel(ms []*model.Activity) []*Activity {
+	result := make([]*Activity, len(ms))
+	for i, v := range ms {
+		result[i] = activityFromModel(v)
+	}
+	return result
+}
+
+func changeLogFromModel(m *model.ChangeLog) *ChangeLog {
+	if m == nil {
+		return nil
+	}
+	out := &ChangeLog{
+		Field:         m.Field,
+		NewValue:      m.NewValue,
+		OriginalValue: m.OriginalValue,
+	}
+	if m.AttachmentInfo != nil {
+		out.AttachmentInfo = &ChangeLogAttachmentInfo{
+			ID:   m.AttachmentInfo.ID,
+			Name: m.AttachmentInfo.Name,
+		}
+	}
+	if m.AttributeInfo != nil {
+		out.AttributeInfo = &ChangeLogAttributeInfo{
+			ID:     m.AttributeInfo.ID,
+			TypeID: m.AttributeInfo.TypeID,
+		}
+	}
+	if m.NotificationInfo != nil {
+		out.NotificationInfo = &ChangeLogNotificationInfo{
+			Type: m.NotificationInfo.Type,
+		}
+	}
+	return out
+}
+
+func attachmentFromModel(m *model.Attachment) *Attachment {
+	if m == nil {
+		return nil
+	}
+	return &Attachment{
+		ID:          m.ID,
+		Name:        m.Name,
+		Size:        m.Size,
+		CreatedUser: userFromModel(m.CreatedUser),
+		Created:     Timestamp{m.Created},
+	}
+}
+
+func attachmentsFromModel(m []*model.Attachment) []*Attachment {
+	if m == nil {
+		return nil
+	}
+	result := make([]*Attachment, len(m))
+	for i, v := range m {
+		result[i] = attachmentFromModel(v)
+	}
+	return result
+}
+
+func commentFromModel(m *model.Comment) *Comment {
+	if m == nil {
+		return nil
+	}
+	changeLogs := make([]*ChangeLog, len(m.ChangeLogs))
+	for i, v := range m.ChangeLogs {
+		changeLogs[i] = changeLogFromModel(v)
+	}
+	notifications := make([]*Notification, len(m.Notifications))
+	for i, v := range m.Notifications {
+		notifications[i] = notificationFromModel(v)
+	}
+	return &Comment{
+		ID:            m.ID,
+		Content:       m.Content,
+		ChangeLogs:    changeLogs,
+		CreatedUser:   userFromModel(m.CreatedUser),
+		Created:       Timestamp{m.Created},
+		Updated:       Timestamp{m.Updated},
+		Stars:         starsFromModel(m.Stars),
+		Notifications: notifications,
+
+		ProjectID: m.ProjectID,
+		IssueID:   m.IssueID,
+	}
+}
+
+func notificationFromModel(m *model.Notification) *Notification {
+	if m == nil {
+		return nil
+	}
+	return &Notification{
+		ID:                  m.ID,
+		AlreadyRead:         m.AlreadyRead,
+		Reason:              NotificationReason(m.Reason),
+		ResourceAlreadyRead: m.ResourceAlreadyRead,
+		Project:             projectFromModel(m.Project),
+		Issue:               issueFromModel(m.Issue),
+		Comment:             commentFromModel(m.Comment),
+		PullRequest:         pullRequestFromModel(m.PullRequest),
+		PullRequestComment:  commentFromModel(m.PullRequestComment),
+		Sender:              userFromModel(m.Sender),
+		User:                userFromModel(m.User),
+		Created:             Timestamp{m.Created},
+	}
+}
+
+func sharedFileFromModel(m *model.SharedFile) *SharedFile {
+	if m == nil {
+		return nil
+	}
+	return &SharedFile{
+		ID:          m.ID,
+		Type:        m.Type,
+		Dir:         m.Dir,
+		Name:        m.Name,
+		Size:        m.Size,
+		CreatedUser: userFromModel(m.CreatedUser),
+		Created:     Timestamp{m.Created},
+		UpdatedUser: userFromModel(m.UpdatedUser),
+		Updated:     Timestamp{m.Updated},
+
+		ProjectID: m.ProjectID,
+	}
+}
+
+func sharedFilesFromModel(m []*model.SharedFile) []*SharedFile {
+	if m == nil {
+		return nil
+	}
+	result := make([]*SharedFile, len(m))
+	for i, v := range m {
+		result[i] = sharedFileFromModel(v)
+	}
+	return result
+}
+
+func tagFromModel(m *model.Tag) *Tag {
+	if m == nil {
+		return nil
+	}
+	return &Tag{
+		ID:   m.ID,
+		Name: m.Name,
+	}
+}
+
+func tagsFromModel(ms []*model.Tag) []*Tag {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Tag, len(ms))
+	for i, v := range ms {
+		result[i] = tagFromModel(v)
+	}
+	return result
+}
+
+func fileDataFromModel(m *model.FileData) *FileData {
+	if m == nil {
+		return nil
+	}
+	return &FileData{
+		Body:        m.Body,
+		Filename:    m.Filename,
+		ContentType: m.ContentType,
+	}
+}
+
+func resolutionFromModel(m *model.Resolution) *Resolution {
+	if m == nil {
+		return nil
+	}
+	return &Resolution{ID: m.ID, Name: m.Name}
+}
+
+func versionFromModel(m *model.Version) *Version {
+	if m == nil {
+		return nil
+	}
+	return &Version{
+		ID:             m.ID,
+		ProjectID:      m.ProjectID,
+		Name:           m.Name,
+		Description:    m.Description,
+		StartDate:      Timestamp{m.StartDate},
+		ReleaseDueDate: Timestamp{m.ReleaseDueDate},
+		Archived:       m.Archived,
+		DisplayOrder:   m.DisplayOrder,
+	}
+}
+
+func versionsFromModel(m []*model.Version) []*Version {
+	if m == nil {
+		return nil
+	}
+	result := make([]*Version, len(m))
+	for i, v := range m {
+		result[i] = versionFromModel(v)
+	}
+	return result
+}
+
+func commentsFromModel(m []*model.Comment) []*Comment {
+	if m == nil {
+		return nil
+	}
+	result := make([]*Comment, len(m))
+	for i, v := range m {
+		result[i] = commentFromModel(v)
+	}
+	return result
+}
+
+func notificationsFromModel(m []*model.Notification) []*Notification {
+	if m == nil {
+		return nil
+	}
+	result := make([]*Notification, len(m))
+	for i, v := range m {
+		result[i] = notificationFromModel(v)
+	}
+	return result
+}
+
+func issueFromModel(m *model.Issue) *Issue {
+	if m == nil {
+		return nil
+	}
+	var priority *Priority
+	if m.Priority != nil {
+		priority = &Priority{ID: m.Priority.ID, Name: m.Priority.Name}
+	}
+	return &Issue{
+		ID:             m.ID,
+		ProjectID:      m.ProjectID,
+		IssueKey:       m.IssueKey,
+		KeyID:          m.KeyID,
+		IssueType:      issueTypeFromModel(m.IssueType),
+		Summary:        m.Summary,
+		Description:    m.Description,
+		Resolution:     resolutionFromModel(m.Resolution),
+		Priority:       priority,
+		Status:         statusFromModel(m.Status),
+		Assignee:       userFromModel(m.Assignee),
+		Category:       categoriesFromModel(m.Category),
+		Versions:       versionsFromModel(m.Versions),
+		Milestone:      versionsFromModel(m.Milestone),
+		StartDate:      Timestamp{m.StartDate},
+		DueDate:        Timestamp{m.DueDate},
+		EstimatedHours: m.EstimatedHours,
+		ActualHours:    m.ActualHours,
+		ParentIssueID:  m.ParentIssueID,
+		CreatedUser:    userFromModel(m.CreatedUser),
+		Created:        Timestamp{m.Created},
+		UpdatedUser:    userFromModel(m.UpdatedUser),
+		Updated:        Timestamp{m.Updated},
+		CustomFields:   customFieldsFromModel(m.CustomFields),
+		Attachments:    attachmentsFromModel(m.Attachments),
+		SharedFiles:    sharedFilesFromModel(m.SharedFiles),
+		Stars:          starsFromModel(m.Stars),
+
+		ChildIssueSummary: childIssueSummaryFromModel(m.ChildIssueSummary),
+	}
+}
+
+func childIssueSummaryFromModel(m *model.ChildIssueSummary) *ChildIssueSummary {
+	if m == nil {
+		return nil
+	}
+	return &ChildIssueSummary{Total: m.Total, Closed: m.Closed}
+}
+
+func issuesFromModel(m []*model.Issue) []*Issue {
+	if m == nil {
+		return nil
+	}
+	result := make([]*Issue, len(m))
+	for i, v := range m {
+		result[i] = issueFromModel(v)
+	}
+	return result
+}
+
+func priorityFromModel(m *model.Priority) *Priority {
+	if m == nil {
+		return nil
+	}
+	return &Priority{ID: m.ID, Name: m.Name}
+}
+
+func prioritiesFromModel(ms []*model.Priority) []*Priority {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Priority, len(ms))
+	for i, v := range ms {
+		result[i] = priorityFromModel(v)
+	}
+	return result
+}
+
+func projectFromModel(m *model.Project) *Project {
+	if m == nil {
+		return nil
+	}
+	return &Project{
+		ID:                                m.ID,
+		ProjectKey:                        m.ProjectKey,
+		Name:                              m.Name,
+		ChartEnabled:                      m.ChartEnabled,
+		SubtaskingEnabled:                 m.SubtaskingEnabled,
+		ProjectLeaderCanEditProjectLeader: m.ProjectLeaderCanEditProjectLeader,
+		TextFormattingRule:                Format(m.TextFormattingRule),
+		Archived:                          m.Archived,
+		UseResolvedForChart:               m.UseResolvedForChart,
+		UseWiki:                           m.UseWiki,
+		UseFileSharing:                    m.UseFileSharing,
+		UseWikiTreeView:                   m.UseWikiTreeView,
+		UseSubversion:                     m.UseSubversion,
+		UseGit:                            m.UseGit,
+		UseOriginalImageSizeAtWiki:        m.UseOriginalImageSizeAtWiki,
+		DisplayOrder:                      m.DisplayOrder,
+		UseDevAttributes:                  m.UseDevAttributes,
+		GrandchildIssueEnabled:            m.GrandchildIssueEnabled,
+	}
+}
+
+func projectsFromModel(ms []*model.Project) []*Project {
+	if ms == nil {
+		return nil
+	}
+
+	result := make([]*Project, len(ms))
+	for i, v := range ms {
+		result[i] = projectFromModel(v)
+	}
+	return result
+}
+
+func customFieldItemFromModel(m *model.CustomFieldItem) *CustomFieldItem {
+	if m == nil {
+		return nil
+	}
+	return &CustomFieldItem{
+		ID:           m.ID,
+		Name:         m.Name,
+		DisplayOrder: m.DisplayOrder,
+	}
+}
+
+func customFieldFromModel(m *model.CustomField) *CustomField {
+	if m == nil {
+		return nil
+	}
+	items := make([]*CustomFieldItem, len(m.Items))
+	for i, v := range m.Items {
+		items[i] = customFieldItemFromModel(v)
+	}
+	return &CustomField{
+		ID:                     m.ID,
+		Type:                   CustomFieldType(m.TypeID),
+		Name:                   m.Name,
+		Description:            m.Description,
+		Required:               m.Required,
+		ApplicableIssueTypeIDs: m.ApplicableIssueTypeIDs,
+		AllowAddItem:           m.AllowAddItem,
+		Items:                  items,
+
+		Min:          numberFromCustomFieldBound(m.Min),
+		Max:          numberFromCustomFieldBound(m.Max),
+		InitialValue: m.InitialValue,
+		Unit:         m.Unit,
+		MinDate:      dateFromCustomFieldBound(m.Min),
+		MaxDate:      dateFromCustomFieldBound(m.Max),
+		InitialDate:  customFieldInitialDateFromModel(m.InitialDate),
+		AllowInput:   m.AllowInput,
+
+		ProjectID:    m.ProjectID,
+		UseIssueType: m.UseIssueType,
+		DisplayOrder: m.DisplayOrder,
+		Version:      m.Version,
+	}
+}
+
+func numberFromCustomFieldBound(b *model.CustomFieldBound) *float64 {
+	if b == nil {
+		return nil
+	}
+	return b.Number
+}
+
+func dateFromCustomFieldBound(b *model.CustomFieldBound) Timestamp {
+	if b == nil || b.Date == nil {
+		return Timestamp{}
+	}
+	return Timestamp{*b.Date}
+}
+
+func customFieldInitialDateFromModel(m *model.CustomFieldInitialDate) *CustomFieldInitialDate {
+	if m == nil {
+		return nil
+	}
+	return &CustomFieldInitialDate{
+		InitialValueType: CustomFieldInitialValueType(m.ID),
+		Shift:            m.Shift,
+		Date:             Timestamp{m.Date},
+	}
+}
+
+func customFieldsFromModel(m []*model.CustomField) []*CustomField {
+	if m == nil {
+		return nil
+	}
+	result := make([]*CustomField, len(m))
+	for i, v := range m {
+		result[i] = customFieldFromModel(v)
+	}
+	return result
+}
+
+func webhookFromModel(m *model.Webhook) *Webhook {
+	if m == nil {
+		return nil
+	}
+
+	return &Webhook{
+		ID:              m.ID,
+		Name:            m.Name,
+		Description:     m.Description,
+		HookURL:         m.HookURL,
+		AllEvent:        m.AllEvent,
+		ActivityTypeIDs: activityTypesFromModel(m.ActivityTypeIDs),
+		CreatedUser:     userFromModel(m.CreatedUser),
+		Created:         Timestamp{m.Created},
+		UpdatedUser:     userFromModel(m.UpdatedUser),
+		Updated:         Timestamp{m.Updated},
+	}
+}
+
+func activityTypesFromModel(ids []int) []ActivityType {
+	if ids == nil {
+		return nil
+	}
+
+	result := make([]ActivityType, len(ids))
+	for i, v := range ids {
+		result[i] = ActivityType(v)
+	}
+	return result
+}
+
+func webhooksFromModel(ms []*model.Webhook) []*Webhook {
+	if ms == nil {
+		return nil
+	}
+
+	result := make([]*Webhook, len(ms))
+	for i, v := range ms {
+		result[i] = webhookFromModel(v)
+	}
+	return result
+}
+
+func issueTypeFromModel(m *model.IssueType) *IssueType {
+	if m == nil {
+		return nil
+	}
+	return &IssueType{
+		ID:           m.ID,
+		ProjectID:    m.ProjectID,
+		Name:         m.Name,
+		Color:        m.Color,
+		DisplayOrder: m.DisplayOrder,
+
+		TemplateSummary:     m.TemplateSummary,
+		TemplateDescription: m.TemplateDescription,
+	}
+}
+
+func issueTypesFromModel(ms []*model.IssueType) []*IssueType {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*IssueType, len(ms))
+	for i, v := range ms {
+		result[i] = issueTypeFromModel(v)
+	}
+	return result
+}
+
+func statusFromModel(m *model.Status) *Status {
+	if m == nil {
+		return nil
+	}
+	return &Status{
+		ID:           m.ID,
+		ProjectID:    m.ProjectID,
+		Name:         m.Name,
+		Color:        m.Color,
+		DisplayOrder: m.DisplayOrder,
+	}
+}
+
+func statusesFromModel(ms []*model.Status) []*Status {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Status, len(ms))
+	for i, v := range ms {
+		result[i] = statusFromModel(v)
+	}
+	return result
+}
+
+func categoryFromModel(m *model.Category) *Category {
+	if m == nil {
+		return nil
+	}
+	return &Category{
+		ID:           m.ID,
+		Name:         m.Name,
+		DisplayOrder: m.DisplayOrder,
+
+		ProjectID: m.ProjectID,
+	}
+}
+
+func categoriesFromModel(ms []*model.Category) []*Category {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Category, len(ms))
+	for i, v := range ms {
+		result[i] = categoryFromModel(v)
+	}
+	return result
+}
+
+func pullRequestFromModel(m *model.PullRequest) *PullRequest {
+	if m == nil {
+		return nil
+	}
+	attachments := make([]*Attachment, len(m.Attachments))
+	for i, v := range m.Attachments {
+		attachments[i] = attachmentFromModel(v)
+	}
+	stars := make([]*Star, len(m.Stars))
+	for i, v := range m.Stars {
+		stars[i] = starFromModel(v)
+	}
+	return &PullRequest{
+		ID:           m.ID,
+		ProjectID:    m.ProjectID,
+		RepositoryID: m.RepositoryID,
+		Number:       m.Number,
+		Summary:      m.Summary,
+		Description:  m.Description,
+		Base:         m.Base,
+		Branch:       m.Branch,
+		Status:       pullRequestStatusFromModel(m.Status),
+		Assignee:     userFromModel(m.Assignee),
+		Issue:        issueFromModel(m.Issue),
+		BaseCommit:   m.BaseCommit,
+		BranchCommit: m.BranchCommit,
+		MergeCommit:  m.MergeCommit,
+		CloseAt:      Timestamp{m.CloseAt},
+		MergeAt:      Timestamp{m.MergeAt},
+		CreatedUser:  userFromModel(m.CreatedUser),
+		Created:      Timestamp{m.Created},
+		UpdatedUser:  userFromModel(m.UpdatedUser),
+		Updated:      Timestamp{m.Updated},
+		Attachments:  attachmentsFromModel(m.Attachments),
+		Stars:        starsFromModel(m.Stars),
+	}
+}
+
+func pullRequestsFromModel(ms []*model.PullRequest) []*PullRequest {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*PullRequest, len(ms))
+	for i, v := range ms {
+		result[i] = pullRequestFromModel(v)
+	}
+	return result
+}
+
+func pullRequestStatusFromModel(m *model.Status) *PullRequestStatus {
+	if m == nil {
+		return nil
+	}
+	return &PullRequestStatus{
+		ID:   m.ID,
+		Name: m.Name,
+	}
+}
+
+func recentlyViewedIssueFromModel(m *model.RecentlyViewedIssue) *RecentlyViewedIssue {
+	if m == nil {
+		return nil
+	}
+	return &RecentlyViewedIssue{
+		Issue:   issueFromModel(m.Issue),
+		Updated: Timestamp{m.Updated},
+	}
+}
+
+func recentlyViewedIssuesFromModel(ms []*model.RecentlyViewedIssue) []*RecentlyViewedIssue {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*RecentlyViewedIssue, len(ms))
+	for i, v := range ms {
+		result[i] = recentlyViewedIssueFromModel(v)
+	}
+	return result
+}
+
+func recentlyViewedProjectFromModel(m *model.RecentlyViewedProject) *RecentlyViewedProject {
+	if m == nil {
+		return nil
+	}
+	return &RecentlyViewedProject{
+		Project: projectFromModel(m.Project),
+		Updated: Timestamp{m.Updated},
+	}
+}
+
+func recentlyViewedProjectsFromModel(ms []*model.RecentlyViewedProject) []*RecentlyViewedProject {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*RecentlyViewedProject, len(ms))
+	for i, v := range ms {
+		result[i] = recentlyViewedProjectFromModel(v)
+	}
+	return result
+}
+
+func recentlyViewedWikiFromModel(m *model.RecentlyViewedWiki) *RecentlyViewedWiki {
+	if m == nil {
+		return nil
+	}
+	return &RecentlyViewedWiki{
+		Page:    wikiFromModel(m.Page),
+		Updated: Timestamp{m.Updated},
+	}
+}
+
+func recentlyViewedWikisFromModel(ms []*model.RecentlyViewedWiki) []*RecentlyViewedWiki {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*RecentlyViewedWiki, len(ms))
+	for i, v := range ms {
+		result[i] = recentlyViewedWikiFromModel(v)
+	}
+	return result
+}
+
+func repositoryFromModel(m *model.Repository) *Repository {
+	if m == nil {
+		return nil
+	}
+	return &Repository{
+		ID:           m.ID,
+		ProjectID:    m.ProjectID,
+		Name:         m.Name,
+		Description:  m.Description,
+		HookURL:      m.HookURL,
+		HTTPURL:      m.HTTPURL,
+		SSHURL:       m.SSHURL,
+		DisplayOrder: m.DisplayOrder,
+		PushedAt:     Timestamp{m.PushedAt},
+		CreatedUser:  userFromModel(m.CreatedUser),
+		Created:      Timestamp{m.Created},
+		UpdatedUser:  userFromModel(m.UpdatedUser),
+		Updated:      Timestamp{m.Updated},
+	}
+}
+
+func repositoriesFromModel(ms []*model.Repository) []*Repository {
+	result := make([]*Repository, len(ms))
+	for i, v := range ms {
+		result[i] = repositoryFromModel(v)
+	}
+	return result
+}
+
+func resolutionsFromModel(ms []*model.Resolution) []*Resolution {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Resolution, len(ms))
+	for i, v := range ms {
+		result[i] = resolutionFromModel(v)
+	}
+	return result
+}
+
+func spaceFromModel(m *model.Space) *Space {
+	if m == nil {
+		return nil
+	}
+	return &Space{
+		SpaceKey:           m.SpaceKey,
+		Name:               m.Name,
+		OwnerID:            m.OwnerID,
+		Lang:               m.Lang,
+		Timezone:           m.Timezone,
+		ReportSendTime:     m.ReportSendTime,
+		TextFormattingRule: Format(m.TextFormattingRule),
+		Created:            Timestamp{m.Created},
+		Updated:            Timestamp{m.Updated},
+	}
+}
+
+func diskUsageProjectFromModel(m *model.DiskUsageProject) *DiskUsageProject {
+	if m == nil {
+		return nil
+	}
+	return &DiskUsageProject{
+		ProjectID:  m.ProjectID,
+		Issue:      m.Issue,
+		Wiki:       m.Wiki,
+		File:       m.File,
+		Subversion: m.Subversion,
+		Git:        m.Git,
+		GitLFS:     m.GitLFS,
+	}
+}
+
+func diskUsageSpaceFromModel(m *model.DiskUsageSpace) *DiskUsageSpace {
+	if m == nil {
+		return nil
+	}
+	details := make([]*DiskUsageProject, len(m.Details))
+	for i, v := range m.Details {
+		details[i] = diskUsageProjectFromModel(v)
+	}
+	return &DiskUsageSpace{
+		Capacity:   m.Capacity,
+		Issue:      m.Issue,
+		Wiki:       m.Wiki,
+		File:       m.File,
+		Subversion: m.Subversion,
+		Git:        m.Git,
+		GitLFS:     m.GitLFS,
+		Details:    details,
+	}
+}
+
+func spaceNotificationFromModel(m *model.SpaceNotification) *SpaceNotification {
+	if m == nil {
+		return nil
+	}
+	return &SpaceNotification{
+		Content: m.Content,
+		Updated: Timestamp{m.Updated},
+	}
+}
+
+func starFromModel(m *model.Star) *Star {
+	if m == nil {
+		return nil
+	}
+	return &Star{
+		ID:        m.ID,
+		Comment:   m.Comment,
+		URL:       m.URL,
+		Title:     m.Title,
+		Presenter: userFromModel(m.Presenter),
+		Created:   Timestamp{m.Created},
+	}
+}
+
+func starsFromModel(ms []*model.Star) []*Star {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Star, len(ms))
+	for i, v := range ms {
+		result[i] = starFromModel(v)
+	}
+	return result
+}
+
+func userFromModel(m *model.User) *User {
+	if m == nil {
+		return nil
+	}
+	return &User{
+		ID:          m.ID,
+		UserID:      m.UserID,
+		Name:        m.Name,
+		RoleType:    Role(m.RoleType),
+		Lang:        m.Lang,
+		MailAddress: m.MailAddress,
+
+		LastLoginTime: Timestamp{m.LastLoginTime},
+	}
+}
+
+func usersFromModel(ms []*model.User) []*User {
+	result := make([]*User, len(ms))
+	for i, v := range ms {
+		result[i] = userFromModel(v)
+	}
+	return result
+}
+
+func watchingFromModel(m *model.Watching) *Watching {
+	if m == nil {
+		return nil
+	}
+	return &Watching{
+		ID:                 m.ID,
+		AlreadyRead:        m.AlreadyRead,
+		Note:               m.Note,
+		Type:               m.Type,
+		Issue:              issueFromModel(m.Issue),
+		LastContentUpdated: Timestamp{m.LastContentUpdated},
+		Created:            Timestamp{m.Created},
+		Updated:            Timestamp{m.Updated},
+	}
+}
+
+func watchingsFromModel(ms []*model.Watching) []*Watching {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Watching, len(ms))
+	for i, v := range ms {
+		result[i] = watchingFromModel(v)
+	}
+	return result
+}
+
+func wikiFromModel(m *model.Wiki) *Wiki {
+	if m == nil {
+		return nil
+	}
+	tags := make([]*Tag, len(m.Tags))
+	for i, v := range m.Tags {
+		tags[i] = tagFromModel(v)
+	}
+	attachments := make([]*Attachment, len(m.Attachments))
+	for i, v := range m.Attachments {
+		attachments[i] = attachmentFromModel(v)
+	}
+	sharedFiles := make([]*SharedFile, len(m.SharedFiles))
+	for i, v := range m.SharedFiles {
+		sharedFiles[i] = sharedFileFromModel(v)
+	}
+	stars := make([]*Star, len(m.Stars))
+	for i, v := range m.Stars {
+		stars[i] = starFromModel(v)
+	}
+	return &Wiki{
+		ID:          m.ID,
+		ProjectID:   m.ProjectID,
+		Name:        m.Name,
+		Content:     m.Content,
+		Tags:        tags,
+		Attachments: attachments,
+		SharedFiles: sharedFiles,
+		Stars:       stars,
+		CreatedUser: userFromModel(m.CreatedUser),
+		Created:     Timestamp{m.Created},
+		UpdatedUser: userFromModel(m.UpdatedUser),
+		Updated:     Timestamp{m.Updated},
+	}
+}
+
+func wikisFromModel(ms []*model.Wiki) []*Wiki {
+	result := make([]*Wiki, len(ms))
+	for i, v := range ms {
+		result[i] = wikiFromModel(v)
+	}
+	return result
+}
+
+func wikiHistoryFromModel(m *model.WikiHistory) *WikiHistory {
+	if m == nil {
+		return nil
+	}
+	return &WikiHistory{
+		PageID:      m.PageID,
+		Version:     m.Version,
+		Name:        m.Name,
+		Content:     m.Content,
+		CreatedUser: userFromModel(m.CreatedUser),
+		Created:     Timestamp{m.Created},
+	}
+}
+
+func wikiHistoriesFromModel(ms []*model.WikiHistory) []*WikiHistory {
+	result := make([]*WikiHistory, len(ms))
+	for i, v := range ms {
+		result[i] = wikiHistoryFromModel(v)
+	}
+	return result
+}

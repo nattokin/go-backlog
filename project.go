@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/project"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -229,46 +228,4 @@ func newProjectOptionService(option *option.OptionService) *ProjectOptionService
 	return &ProjectOptionService{
 		base: option,
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func projectFromModel(m *model.Project) *Project {
-	if m == nil {
-		return nil
-	}
-	return &Project{
-		ID:                                m.ID,
-		ProjectKey:                        m.ProjectKey,
-		Name:                              m.Name,
-		ChartEnabled:                      m.ChartEnabled,
-		SubtaskingEnabled:                 m.SubtaskingEnabled,
-		ProjectLeaderCanEditProjectLeader: m.ProjectLeaderCanEditProjectLeader,
-		TextFormattingRule:                Format(m.TextFormattingRule),
-		Archived:                          m.Archived,
-		UseResolvedForChart:               m.UseResolvedForChart,
-		UseWiki:                           m.UseWiki,
-		UseFileSharing:                    m.UseFileSharing,
-		UseWikiTreeView:                   m.UseWikiTreeView,
-		UseSubversion:                     m.UseSubversion,
-		UseGit:                            m.UseGit,
-		UseOriginalImageSizeAtWiki:        m.UseOriginalImageSizeAtWiki,
-		DisplayOrder:                      m.DisplayOrder,
-		UseDevAttributes:                  m.UseDevAttributes,
-		GrandchildIssueEnabled:            m.GrandchildIssueEnabled,
-	}
-}
-
-func projectsFromModel(ms []*model.Project) []*Project {
-	if ms == nil {
-		return nil
-	}
-
-	result := make([]*Project, len(ms))
-	for i, v := range ms {
-		result[i] = projectFromModel(v)
-	}
-	return result
 }
