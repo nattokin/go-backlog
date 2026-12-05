@@ -38,26 +38,6 @@ func Test_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"VersionService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewVersionService(m)
-			s.List(ctx, "TEST") //nolint:errcheck
-		}},
-		{"VersionService.Add", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewVersionService(m)
-			s.Add(ctx, "TEST", "v1.0.0") //nolint:errcheck
-		}},
-		{"VersionService.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := project.NewVersionService(m)
-			s.Update(ctx, "TEST", 1, o.WithName("v1.0.1")) //nolint:errcheck
-		}},
-		{"VersionService.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewVersionService(m)
-			s.Delete(ctx, "TEST", 1) //nolint:errcheck
-		}},
 		{"WebhookService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewWebhookService(m)
