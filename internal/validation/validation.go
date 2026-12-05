@@ -1,5 +1,5 @@
-// Package validation provides the Error/Errors vocabulary used
-// across the domain layer.
+// Package validation provides the Error/Errors vocabulary used by the
+// services of the root package and the internal packages they rely on.
 package validation
 
 import "strings"

@@ -620,6 +620,12 @@ func TestProjectWebhookService_Update(t *testing.T) {
 			wantValidationTargets: []string{"projectIDOrKey", "webhookID", "name", "hookUrl"},
 		},
 
+		"error-nil-fixed-option": {
+			projectIDOrKey: "TEST",
+			webhookID:      1,
+			opt:            nil,
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
 		"error-nil-option-with-valid-values": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,

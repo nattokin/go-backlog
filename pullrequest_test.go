@@ -1198,6 +1198,13 @@ func TestPullRequestService_Update(t *testing.T) {
 			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber", "summary"},
 		},
 
+		"error-nil-fixed-option": {
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
+			opt:                nil,
+			assertError:        mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
 		"error-nil-option-with-valid-values": {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
