@@ -164,7 +164,7 @@ func TestActivityService_List(t *testing.T) {
 			}
 			s := space.NewActivityService(method)
 
-			if resp, err := s.List(context.Background(), tc.opts...); tc.wantError {
+			if resp, err := s.List(t.Context(), tc.opts...); tc.wantError {
 				require.Error(t, err)
 				assert.Nil(t, resp)
 			} else {
@@ -235,7 +235,7 @@ func TestActivityService_One(t *testing.T) {
 			}
 			s := space.NewActivityService(method)
 
-			if resp, err := s.One(context.Background(), tc.activityID); tc.wantError {
+			if resp, err := s.One(t.Context(), tc.activityID); tc.wantError {
 				require.Error(t, err)
 				assert.Nil(t, resp)
 			} else {

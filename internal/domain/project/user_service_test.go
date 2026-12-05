@@ -117,7 +117,7 @@ func TestProjectUserService_List(t *testing.T) {
 				}
 			}
 			s := project.NewUserService(method)
-			users, err := s.List(context.Background(), tc.projectKey, tc.opts...)
+			users, err := s.List(t.Context(), tc.projectKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, users)
@@ -214,7 +214,7 @@ func TestProjectUserService_Add(t *testing.T) {
 				}
 			}
 			s := project.NewUserService(method)
-			u, err := s.Add(context.Background(), tc.projectKey, tc.userID)
+			u, err := s.Add(t.Context(), tc.projectKey, tc.userID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, u)
@@ -314,7 +314,7 @@ func TestProjectUserService_Remove(t *testing.T) {
 				}
 			}
 			s := project.NewUserService(method)
-			u, err := s.Remove(context.Background(), tc.projectKey, tc.userID)
+			u, err := s.Remove(t.Context(), tc.projectKey, tc.userID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, u)
@@ -403,7 +403,7 @@ func TestProjectUserService_AddAdmin(t *testing.T) {
 				}
 			}
 			s := project.NewUserService(method)
-			u, err := s.AddAdmin(context.Background(), tc.projectKey, tc.userID)
+			u, err := s.AddAdmin(t.Context(), tc.projectKey, tc.userID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, u)
@@ -471,7 +471,7 @@ func TestProjectUserService_Admins(t *testing.T) {
 				}
 			}
 			s := project.NewUserService(method)
-			users, err := s.Admins(context.Background(), tc.projectKey)
+			users, err := s.Admins(t.Context(), tc.projectKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, users)
@@ -538,7 +538,7 @@ func TestProjectUserService_RemoveAdmin(t *testing.T) {
 				}
 			}
 			s := project.NewUserService(method)
-			u, err := s.RemoveAdmin(context.Background(), tc.projectKey, tc.userID)
+			u, err := s.RemoveAdmin(t.Context(), tc.projectKey, tc.userID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, u)

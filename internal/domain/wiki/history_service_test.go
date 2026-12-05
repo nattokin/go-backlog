@@ -132,7 +132,7 @@ func TestWikiHistoryService_List(t *testing.T) {
 			}
 			s := wiki.NewHistoryService(method)
 
-			entries, err := s.List(context.Background(), tc.wikiID, tc.opts...)
+			entries, err := s.List(t.Context(), tc.wikiID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, entries)

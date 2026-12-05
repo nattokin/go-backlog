@@ -167,7 +167,7 @@ func TestSharedFileService_List(t *testing.T) {
 				}
 			}
 			s := project.NewSharedFileService(method)
-			files, err := s.List(context.Background(), tc.projectIDOrKey, tc.dirPath, tc.options...)
+			files, err := s.List(t.Context(), tc.projectIDOrKey, tc.dirPath, tc.options...)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, files)
@@ -213,7 +213,7 @@ func TestSharedFileService_List_pathTraversal(t *testing.T) {
 
 			// mock.NewMethod fails the test if any request is sent.
 			s := project.NewSharedFileService(mock.NewMethod(t))
-			files, err := s.List(context.Background(), tc.projectIDOrKey, tc.dirPath)
+			files, err := s.List(t.Context(), tc.projectIDOrKey, tc.dirPath)
 
 			assert.Nil(t, files)
 			var ves validation.Errors
@@ -293,7 +293,7 @@ func TestSharedFileService_Download(t *testing.T) {
 				}
 			}
 			s := project.NewSharedFileService(method)
-			got, err := s.Download(context.Background(), tc.projectIDOrKey, tc.sharedFileID)
+			got, err := s.Download(t.Context(), tc.projectIDOrKey, tc.sharedFileID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

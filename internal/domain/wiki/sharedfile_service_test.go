@@ -75,7 +75,7 @@ func TestSharedFileService_List(t *testing.T) {
 			}
 			s := wiki.NewSharedFileService(method)
 
-			files, err := s.List(context.Background(), tc.wikiID)
+			files, err := s.List(t.Context(), tc.wikiID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, files)
@@ -197,7 +197,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			}
 			s := wiki.NewSharedFileService(method)
 
-			files, err := s.Link(context.Background(), tc.wikiID, tc.sharedFileIDs)
+			files, err := s.Link(t.Context(), tc.wikiID, tc.sharedFileIDs)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, files)
@@ -309,7 +309,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			}
 			s := wiki.NewSharedFileService(method)
 
-			file, err := s.Unlink(context.Background(), tc.wikiID, tc.sharedFileID)
+			file, err := s.Unlink(t.Context(), tc.wikiID, tc.sharedFileID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, file)

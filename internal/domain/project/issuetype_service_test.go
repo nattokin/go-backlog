@@ -84,7 +84,7 @@ func TestIssueTypeService_List(t *testing.T) {
 				}
 			}
 			s := project.NewIssueTypeService(method)
-			issueTypes, err := s.List(context.Background(), tc.projectIDOrKey)
+			issueTypes, err := s.List(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, issueTypes)
@@ -248,7 +248,7 @@ func TestIssueTypeService_Create(t *testing.T) {
 				}
 			}
 			s := project.NewIssueTypeService(method)
-			issueType, err := s.Create(context.Background(), tc.projectIDOrKey, tc.name, tc.color, tc.opts...)
+			issueType, err := s.Create(t.Context(), tc.projectIDOrKey, tc.name, tc.color, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, issueType)
@@ -409,7 +409,7 @@ func TestIssueTypeService_Update(t *testing.T) {
 				}
 			}
 			s := project.NewIssueTypeService(method)
-			issueType, err := s.Update(context.Background(), tc.projectIDOrKey, tc.issueTypeID, tc.option, tc.opts...)
+			issueType, err := s.Update(t.Context(), tc.projectIDOrKey, tc.issueTypeID, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, issueType)
@@ -523,7 +523,7 @@ func TestIssueTypeService_Delete(t *testing.T) {
 				}
 			}
 			s := project.NewIssueTypeService(method)
-			issueType, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.issueTypeID, tc.substituteIssueTypeID)
+			issueType, err := s.Delete(t.Context(), tc.projectIDOrKey, tc.issueTypeID, tc.substituteIssueTypeID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, issueType)

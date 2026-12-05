@@ -131,7 +131,7 @@ func TestService_List(t *testing.T) {
 			}
 
 			s := wiki.NewService(method)
-			wikis, err := s.List(context.Background(), tc.projectIDOrKey, tc.opts...)
+			wikis, err := s.List(t.Context(), tc.projectIDOrKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, wikis)
@@ -237,7 +237,7 @@ func TestService_Count(t *testing.T) {
 			}
 
 			s := wiki.NewService(method)
-			count, err := s.Count(context.Background(), tc.projectIDOrKey)
+			count, err := s.Count(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Equal(t, 0, count)
@@ -333,7 +333,7 @@ func TestService_Tags(t *testing.T) {
 			}
 
 			s := wiki.NewService(method)
-			tags, err := s.Tags(context.Background(), tc.projectIDOrKey)
+			tags, err := s.Tags(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, tags)
@@ -416,7 +416,7 @@ func TestService_One(t *testing.T) {
 			}
 
 			s := wiki.NewService(method)
-			w, err := s.One(context.Background(), tc.wikiID)
+			w, err := s.One(t.Context(), tc.wikiID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, w)
@@ -592,7 +592,7 @@ func TestService_Create(t *testing.T) {
 			}
 
 			s := wiki.NewService(method)
-			w, err := s.Create(context.Background(), tc.projectID, tc.name, tc.content, tc.opts...)
+			w, err := s.Create(t.Context(), tc.projectID, tc.name, tc.content, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, w)
@@ -802,7 +802,7 @@ func TestService_Update(t *testing.T) {
 			}
 
 			s := wiki.NewService(method)
-			w, err := s.Update(context.Background(), tc.wikiID, tc.option, tc.opts...)
+			w, err := s.Update(t.Context(), tc.wikiID, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, w)
@@ -946,7 +946,7 @@ func TestService_Delete(t *testing.T) {
 			}
 
 			s := wiki.NewService(method)
-			w, err := s.Delete(context.Background(), tc.wikiID, tc.opts...)
+			w, err := s.Delete(t.Context(), tc.wikiID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, w)

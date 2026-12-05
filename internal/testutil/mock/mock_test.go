@@ -1,7 +1,6 @@
 package mock_test
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -119,7 +118,7 @@ func TestNewCaptureClient(t *testing.T) {
 func TestNewUnexpectedFns(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		call    func(testing.TB) (*http.Response, error)
@@ -176,7 +175,7 @@ func TestNewUnexpectedFns(t *testing.T) {
 func TestNewMethod(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		call    func(*client.Method) (*http.Response, error)

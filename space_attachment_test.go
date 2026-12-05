@@ -1,7 +1,6 @@
 package backlog_test
 
 import (
-	"context"
 	"net/http"
 	"os"
 	"strings"
@@ -16,7 +15,7 @@ import (
 )
 
 func TestSpaceAttachmentService(t *testing.T) {
-	ctx := context.Background()
+	ctx := t.Context()
 
 	t.Run("Upload", func(t *testing.T) {
 		doFunc := func(req *http.Request) (*http.Response, error) {

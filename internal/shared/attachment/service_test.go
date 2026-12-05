@@ -62,7 +62,7 @@ func TestService_List(t *testing.T) {
 				return tc.mockGetFn(t, ctx, spath, query)
 			}
 			s := attachment.NewService(m)
-			got, err := s.List(context.Background(), "issues/TEST-1/attachments")
+			got, err := s.List(t.Context(), "issues/TEST-1/attachments")
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)
@@ -125,7 +125,7 @@ func TestService_Delete(t *testing.T) {
 				return tc.mockDeleteFn(t, ctx, spath, form)
 			}
 			s := attachment.NewService(m)
-			got, err := s.Delete(context.Background(), "issues/TEST-1/attachments/8")
+			got, err := s.Delete(t.Context(), "issues/TEST-1/attachments/8")
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)
@@ -181,7 +181,7 @@ func TestService_Download(t *testing.T) {
 				return tc.mockDownloadFn(t, ctx, spath, query)
 			}
 			s := attachment.NewService(m)
-			got, err := s.Download(context.Background(), "issues/TEST-1/attachments/8")
+			got, err := s.Download(t.Context(), "issues/TEST-1/attachments/8")
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)

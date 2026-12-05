@@ -117,7 +117,7 @@ func TestUserStarService_List(t *testing.T) {
 				}
 			}
 			s := user.NewStarService(method)
-			got, err := s.List(context.Background(), tc.userID, tc.opts...)
+			got, err := s.List(t.Context(), tc.userID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -253,7 +253,7 @@ func TestUserStarService_Count(t *testing.T) {
 				}
 			}
 			s := user.NewStarService(method)
-			got, err := s.Count(context.Background(), tc.userID, tc.opts...)
+			got, err := s.Count(t.Context(), tc.userID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Equal(t, 0, got)

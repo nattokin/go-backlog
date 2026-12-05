@@ -66,7 +66,7 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 			require.NoError(t, err)
 			defer f.Close()
 
-			attachment, err := s.Upload(context.Background(), tc.fpath, f)
+			attachment, err := s.Upload(t.Context(), tc.fpath, f)
 
 			if tc.expectError {
 				require.Error(t, err)

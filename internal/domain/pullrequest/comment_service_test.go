@@ -180,7 +180,7 @@ func TestCommentService_List(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewCommentService(method)
-			got, err := s.List(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.opts...)
+			got, err := s.List(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -359,7 +359,7 @@ func TestCommentService_Add(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewCommentService(method)
-			got, err := s.Add(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.content, tc.opts...)
+			got, err := s.Add(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.content, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -485,7 +485,7 @@ func TestCommentService_Count(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewCommentService(method)
-			count, err := s.Count(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
+			count, err := s.Count(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Zero(t, count)
@@ -625,7 +625,7 @@ func TestCommentService_Update(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewCommentService(method)
-			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.commentID, tc.content)
+			got, err := s.Update(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.commentID, tc.content)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

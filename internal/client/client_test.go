@@ -274,7 +274,7 @@ func TestNewClient_initialization(t *testing.T) {
 		require.NoError(t, err)
 
 		{
-			req, _ := c.NewRequest(context.Background(), http.MethodGet, "test")
+			req, _ := c.NewRequest(t.Context(), http.MethodGet, "test")
 			res, err := c.Doer.Do(req)
 			require.Error(t, err)
 			assert.Nil(t, res)
@@ -308,13 +308,13 @@ func TestDefaultDoer_redirect(t *testing.T) {
 		"get": {
 			method: http.MethodGet,
 			send: func(c *client.Client) (*http.Response, error) {
-				return c.Get(context.Background(), "test", nil)
+				return c.Get(t.Context(), "test", nil)
 			},
 		},
 		"post": {
 			method: http.MethodPost,
 			send: func(c *client.Client) (*http.Response, error) {
-				return c.Post(context.Background(), "test", url.Values{"name": {"test"}})
+				return c.Post(t.Context(), "test", url.Values{"name": {"test"}})
 			},
 		},
 	}
@@ -408,7 +408,7 @@ func TestClient_Do(t *testing.T) {
 			c := mock.NewClient(t, tc.doFunc)
 
 			res, err := c.Do(
-				context.Background(),
+				t.Context(),
 				http.MethodGet,
 				"test",
 			)
@@ -546,7 +546,7 @@ func TestClient_NewRequest(t *testing.T) {
 
 			c := mock.NewClient(t, nil)
 			request, err := c.NewRequest(
-				context.Background(),
+				t.Context(),
 				tc.method,
 				tc.spath,
 				client.WithHeader(tc.header),
@@ -597,7 +597,7 @@ func TestClient_NewRequest_path(t *testing.T) {
 			t.Parallel()
 
 			c := mock.NewClient(t, nil)
-			request, err := c.NewRequest(context.Background(), http.MethodGet, tc.spath)
+			request, err := c.NewRequest(t.Context(), http.MethodGet, tc.spath)
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.wantEscapedPath, request.URL.EscapedPath())
@@ -635,7 +635,7 @@ func TestClient_NewRequest_invalidPathSegment(t *testing.T) {
 			t.Parallel()
 
 			c := mock.NewClient(t, nil)
-			request, err := c.NewRequest(context.Background(), http.MethodDelete, tc.spath)
+			request, err := c.NewRequest(t.Context(), http.MethodDelete, tc.spath)
 
 			assert.Nil(t, request)
 			var ve *validation.Error
@@ -672,7 +672,7 @@ func TestClient_NewRequest_credential(t *testing.T) {
 			c, err := tc.newClient()
 			require.NoError(t, err)
 
-			req, err := c.NewRequest(context.Background(), http.MethodGet, "test")
+			req, err := c.NewRequest(t.Context(), http.MethodGet, "test")
 			require.NoError(t, err)
 
 			assert.Equal(t, tc.wantAPIKey, req.Header.Get("Backlog-API-Key"))
@@ -701,7 +701,7 @@ func TestClient_NewRequest_userAgent(t *testing.T) {
 			t.Parallel()
 
 			c := mock.NewClient(t, nil)
-			req, err := c.NewRequest(context.Background(), http.MethodGet, "test", client.WithHeader(tc.header))
+			req, err := c.NewRequest(t.Context(), http.MethodGet, "test", client.WithHeader(tc.header))
 			require.NoError(t, err)
 
 			assert.Equal(t, client.UserAgent, req.Header.Get("User-Agent"))
@@ -768,7 +768,7 @@ func TestNewClient_userAgent(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, c.UserAgent)
 
-			req, err := c.NewRequest(context.Background(), http.MethodGet, "test")
+			req, err := c.NewRequest(t.Context(), http.MethodGet, "test")
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, req.Header.Get("User-Agent"))
 		})
@@ -846,7 +846,7 @@ func TestClient_method(t *testing.T) {
 	}{
 		"GET": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Get(context.Background(), "/path1", nil)
+				return c.Method.Get(t.Context(), "/path1", nil)
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "GET", captured.Method)
@@ -861,7 +861,7 @@ func TestClient_method(t *testing.T) {
 
 		"DOWNLOAD": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Download(context.Background(), "/path-download", nil)
+				return c.Method.Download(t.Context(), "/path-download", nil)
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "GET", captured.Method)
@@ -876,7 +876,7 @@ func TestClient_method(t *testing.T) {
 			call: func(c *client.Client) (*http.Response, error) {
 				form := url.Values{}
 				form.Add("k", "v")
-				return c.Method.Post(context.Background(), "/path2", form)
+				return c.Method.Post(t.Context(), "/path2", form)
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "POST", captured.Method)
@@ -893,7 +893,7 @@ func TestClient_method(t *testing.T) {
 			call: func(c *client.Client) (*http.Response, error) {
 				form := url.Values{}
 				form.Add("id", "123")
-				return c.Method.Patch(context.Background(), "/path3", form)
+				return c.Method.Patch(t.Context(), "/path3", form)
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "PATCH", captured.Method)
@@ -909,7 +909,7 @@ func TestClient_method(t *testing.T) {
 			call: func(c *client.Client) (*http.Response, error) {
 				form := url.Values{}
 				form.Add("content", "hello")
-				return c.Method.Put(context.Background(), "/path4", form)
+				return c.Method.Put(t.Context(), "/path4", form)
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "PUT", captured.Method)
@@ -926,7 +926,7 @@ func TestClient_method(t *testing.T) {
 			call: func(c *client.Client) (*http.Response, error) {
 				form := url.Values{}
 				form.Add("id", "321")
-				return c.Method.Delete(context.Background(), "/path5", form)
+				return c.Method.Delete(t.Context(), "/path5", form)
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "DELETE", captured.Method)
@@ -941,7 +941,7 @@ func TestClient_method(t *testing.T) {
 		"UPLOAD": {
 			call: func(c *client.Client) (*http.Response, error) {
 				buf := bytes.NewBufferString("dummyfiledata")
-				return c.Method.Upload(context.Background(), "/upload-path", "file.txt", buf)
+				return c.Method.Upload(t.Context(), "/upload-path", "file.txt", buf)
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "POST", captured.Method)
@@ -976,53 +976,53 @@ func TestClient_method(t *testing.T) {
 		// エラーケース
 		"GET newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Get(context.Background(), "", url.Values{})
+				return c.Method.Get(t.Context(), "", url.Values{})
 			},
 			wantErr: true,
 		},
 
 		"POST newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Post(context.Background(), "", nil)
+				return c.Method.Post(t.Context(), "", nil)
 			},
 			wantErr: true,
 		},
 
 		"PATCH empty params": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Patch(context.Background(), "spath", nil)
+				return c.Method.Patch(t.Context(), "spath", nil)
 			},
 		},
 
 		"PATCH newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Patch(context.Background(), "", nil)
+				return c.Method.Patch(t.Context(), "", nil)
 			},
 			wantErr: true,
 		},
 
 		"PUT empty params": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Put(context.Background(), "spath", nil)
+				return c.Method.Put(t.Context(), "spath", nil)
 			},
 		},
 
 		"PUT newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Put(context.Background(), "", nil)
+				return c.Method.Put(t.Context(), "", nil)
 			},
 			wantErr: true,
 		},
 
 		"DELETE empty params": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Delete(context.Background(), "spath", nil)
+				return c.Method.Delete(t.Context(), "spath", nil)
 			},
 		},
 
 		"DELETE newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Delete(context.Background(), "", nil)
+				return c.Method.Delete(t.Context(), "", nil)
 			},
 			wantErr: true,
 		},
@@ -1087,7 +1087,7 @@ func TestClient_method_context(t *testing.T) {
 
 				type ctxKey struct{}
 				sentinel := &struct{}{}
-				ctx := context.WithValue(context.Background(), ctxKey{}, sentinel)
+				ctx := context.WithValue(t.Context(), ctxKey{}, sentinel)
 
 				called := false
 				doer := mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
@@ -1112,7 +1112,7 @@ func TestClient_method_context(t *testing.T) {
 				}))
 				defer server.Close()
 
-				ctx, cancel := context.WithCancel(context.Background())
+				ctx, cancel := context.WithCancel(t.Context())
 				cancel()
 
 				c, err := client.NewClient(server.URL, "apiKey")
@@ -1190,7 +1190,7 @@ func TestClient_methodUpload_errors(t *testing.T) {
 
 			f := io.NopCloser(bytes.NewBufferString(tc.fileData))
 
-			resp, err := c.Method.Upload(context.Background(), tc.spath, tc.fileName, f)
+			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, f)
 
 			require.Error(t, err)
 			assert.Nil(t, resp)

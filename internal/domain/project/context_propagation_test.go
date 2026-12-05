@@ -19,7 +19,7 @@ func Test_contextPropagation(t *testing.T) {
 
 	type ctxKey struct{}
 	sentinel := &struct{}{}
-	ctx := context.WithValue(context.Background(), ctxKey{}, sentinel)
+	ctx := context.WithValue(t.Context(), ctxKey{}, sentinel)
 
 	makeMockFn := func(t *testing.T) func(context.Context, string, url.Values) (*http.Response, error) {
 		called := false

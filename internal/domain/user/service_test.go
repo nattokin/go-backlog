@@ -57,7 +57,7 @@ func TestUserService_List(t *testing.T) {
 				}
 			}
 			s := user.NewService(method)
-			users, err := s.List(context.Background())
+			users, err := s.List(t.Context())
 
 			if tc.assertError != nil {
 				require.Error(t, err)
@@ -126,7 +126,7 @@ func TestUserService_One(t *testing.T) {
 				}
 			}
 			s := user.NewService(method)
-			got, err := s.One(context.Background(), tc.id)
+			got, err := s.One(t.Context(), tc.id)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -193,7 +193,7 @@ func TestUserService_Me(t *testing.T) {
 				}
 			}
 			s := user.NewService(method)
-			got, err := s.Me(context.Background())
+			got, err := s.Me(t.Context())
 
 			if tc.assertError != nil {
 				require.Error(t, err)
@@ -275,7 +275,7 @@ func TestUserService_Icon(t *testing.T) {
 				}
 			}
 			s := user.NewService(method)
-			got, err := s.Icon(context.Background(), tc.id)
+			got, err := s.Icon(t.Context(), tc.id)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

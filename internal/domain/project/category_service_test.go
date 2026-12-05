@@ -83,7 +83,7 @@ func TestCategoryService_List(t *testing.T) {
 				}
 			}
 			s := project.NewCategoryService(method)
-			categories, err := s.List(context.Background(), tc.projectIDOrKey)
+			categories, err := s.List(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, categories)
@@ -184,7 +184,7 @@ func TestCategoryService_Create(t *testing.T) {
 				}
 			}
 			s := project.NewCategoryService(method)
-			category, err := s.Create(context.Background(), tc.projectIDOrKey, tc.name)
+			category, err := s.Create(t.Context(), tc.projectIDOrKey, tc.name)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, category)
@@ -294,7 +294,7 @@ func TestCategoryService_Update(t *testing.T) {
 				}
 			}
 			s := project.NewCategoryService(method)
-			category, err := s.Update(context.Background(), tc.projectIDOrKey, tc.categoryID, tc.name)
+			category, err := s.Update(t.Context(), tc.projectIDOrKey, tc.categoryID, tc.name)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, category)
@@ -386,7 +386,7 @@ func TestCategoryService_Delete(t *testing.T) {
 				}
 			}
 			s := project.NewCategoryService(method)
-			category, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.categoryID)
+			category, err := s.Delete(t.Context(), tc.projectIDOrKey, tc.categoryID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, category)

@@ -89,7 +89,7 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 			}
 			s := pullrequest.NewAttachmentService(method)
 
-			attachments, err := s.List(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
+			attachments, err := s.List(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
 
 			if tc.expectError {
 				require.Error(t, err)
@@ -195,7 +195,7 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 			}
 			s := pullrequest.NewAttachmentService(method)
 
-			attachment, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
+			attachment, err := s.Delete(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
 
 			if tc.expectError {
 				require.Error(t, err)
@@ -299,7 +299,7 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewAttachmentService(method)
-			got, err := s.Download(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
+			got, err := s.Download(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.attachmentID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

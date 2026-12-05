@@ -1,7 +1,6 @@
 package backlog_test
 
 import (
-	"context"
 	"net/url"
 	"strconv"
 	"testing"
@@ -179,7 +178,7 @@ func Test_toInnerOption_CheckFunc(t *testing.T) {
 	require.NoError(t, err)
 
 	opt := &failingCheckOption{key: option.ParamCount.Value()}
-	_, err = c.Issue.Comment.List(context.Background(), "PRJ-1", opt)
+	_, err = c.Issue.Comment.List(t.Context(), "PRJ-1", opt)
 
 	var ve *backlog.ValidationError
 	require.ErrorAs(t, err, &ve)

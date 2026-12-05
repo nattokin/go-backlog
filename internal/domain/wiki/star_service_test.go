@@ -75,7 +75,7 @@ func TestWikiStarService_List(t *testing.T) {
 			}
 
 			s := wiki.NewStarService(method)
-			got, err := s.List(context.Background(), tc.wikiID)
+			got, err := s.List(t.Context(), tc.wikiID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				var ves validation.Errors

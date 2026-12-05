@@ -89,7 +89,7 @@ func TestService_Issues(t *testing.T) {
 			}
 
 			s := recentlyviewed.NewService(method)
-			got, err := s.Issues(context.Background(), tc.opts...)
+			got, err := s.Issues(t.Context(), tc.opts...)
 
 			if tc.wantErr {
 				assert.Error(t, err)
@@ -174,7 +174,7 @@ func TestService_AddIssue(t *testing.T) {
 			}
 
 			s := recentlyviewed.NewService(method)
-			got, err := s.AddIssue(context.Background(), tc.issueIDOrKey)
+			got, err := s.AddIssue(t.Context(), tc.issueIDOrKey)
 
 			if tc.wantErr {
 				assert.Error(t, err)
@@ -249,7 +249,7 @@ func TestService_Projects(t *testing.T) {
 			}
 
 			s := recentlyviewed.NewService(method)
-			got, err := s.Projects(context.Background(), tc.opts...)
+			got, err := s.Projects(t.Context(), tc.opts...)
 
 			if tc.wantErr {
 				assert.Error(t, err)
@@ -329,7 +329,7 @@ func TestService_Wikis(t *testing.T) {
 			}
 
 			s := recentlyviewed.NewService(method)
-			got, err := s.Wikis(context.Background(), tc.opts...)
+			got, err := s.Wikis(t.Context(), tc.opts...)
 
 			if tc.wantErr {
 				assert.Error(t, err)
@@ -401,7 +401,7 @@ func TestService_AddWiki(t *testing.T) {
 			}
 
 			s := recentlyviewed.NewService(method)
-			got, err := s.AddWiki(context.Background(), tc.wikiID)
+			got, err := s.AddWiki(t.Context(), tc.wikiID)
 
 			if tc.wantErr {
 				assert.Error(t, err)
