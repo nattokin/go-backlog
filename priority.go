@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/priority"
-	"github.com/nattokin/go-backlog/internal/model"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -33,26 +32,4 @@ func newPriorityService(method *client.Method) *PriorityService {
 	return &PriorityService{
 		base: priority.NewService(method),
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func priorityFromModel(m *model.Priority) *Priority {
-	if m == nil {
-		return nil
-	}
-	return &Priority{ID: m.ID, Name: m.Name}
-}
-
-func prioritiesFromModel(ms []*model.Priority) []*Priority {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*Priority, len(ms))
-	for i, v := range ms {
-		result[i] = priorityFromModel(v)
-	}
-	return result
 }

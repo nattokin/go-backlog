@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/project"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -103,35 +102,4 @@ func newProjectIssueTypeService(method *client.Method, option *option.OptionServ
 		base:   project.NewIssueTypeService(method),
 		Option: &ProjectIssueTypeOptionService{base: option},
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func issueTypeFromModel(m *model.IssueType) *IssueType {
-	if m == nil {
-		return nil
-	}
-	return &IssueType{
-		ID:           m.ID,
-		ProjectID:    m.ProjectID,
-		Name:         m.Name,
-		Color:        m.Color,
-		DisplayOrder: m.DisplayOrder,
-
-		TemplateSummary:     m.TemplateSummary,
-		TemplateDescription: m.TemplateDescription,
-	}
-}
-
-func issueTypesFromModel(ms []*model.IssueType) []*IssueType {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*IssueType, len(ms))
-	for i, v := range ms {
-		result[i] = issueTypeFromModel(v)
-	}
-	return result
 }

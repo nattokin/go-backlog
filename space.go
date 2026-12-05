@@ -6,7 +6,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/space"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -188,71 +187,5 @@ func newSpaceActivityService(method *client.Method, option *option.OptionService
 func newSpaceAttachmentService(method *client.Method) *SpaceAttachmentService {
 	return &SpaceAttachmentService{
 		base: space.NewAttachmentService(method),
-	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Model converters
-// ──────────────────────────────────────────────────────────────
-
-func spaceFromModel(m *model.Space) *Space {
-	if m == nil {
-		return nil
-	}
-	return &Space{
-		SpaceKey:           m.SpaceKey,
-		Name:               m.Name,
-		OwnerID:            m.OwnerID,
-		Lang:               m.Lang,
-		Timezone:           m.Timezone,
-		ReportSendTime:     m.ReportSendTime,
-		TextFormattingRule: Format(m.TextFormattingRule),
-		Created:            Timestamp{m.Created},
-		Updated:            Timestamp{m.Updated},
-	}
-}
-
-func diskUsageProjectFromModel(m *model.DiskUsageProject) *DiskUsageProject {
-	if m == nil {
-		return nil
-	}
-	return &DiskUsageProject{
-		ProjectID:  m.ProjectID,
-		Issue:      m.Issue,
-		Wiki:       m.Wiki,
-		File:       m.File,
-		Subversion: m.Subversion,
-		Git:        m.Git,
-		GitLFS:     m.GitLFS,
-	}
-}
-
-func diskUsageSpaceFromModel(m *model.DiskUsageSpace) *DiskUsageSpace {
-	if m == nil {
-		return nil
-	}
-	details := make([]*DiskUsageProject, len(m.Details))
-	for i, v := range m.Details {
-		details[i] = diskUsageProjectFromModel(v)
-	}
-	return &DiskUsageSpace{
-		Capacity:   m.Capacity,
-		Issue:      m.Issue,
-		Wiki:       m.Wiki,
-		File:       m.File,
-		Subversion: m.Subversion,
-		Git:        m.Git,
-		GitLFS:     m.GitLFS,
-		Details:    details,
-	}
-}
-
-func spaceNotificationFromModel(m *model.SpaceNotification) *SpaceNotification {
-	if m == nil {
-		return nil
-	}
-	return &SpaceNotification{
-		Content: m.Content,
-		Updated: Timestamp{m.Updated},
 	}
 }

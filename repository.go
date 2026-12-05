@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/repository"
-	"github.com/nattokin/go-backlog/internal/model"
 )
 
 // Repository represents a Git repository in a project.
@@ -58,37 +57,4 @@ func newRepositoryService(method *client.Method) *RepositoryService {
 	return &RepositoryService{
 		base: repository.NewService(method),
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func repositoryFromModel(m *model.Repository) *Repository {
-	if m == nil {
-		return nil
-	}
-	return &Repository{
-		ID:           m.ID,
-		ProjectID:    m.ProjectID,
-		Name:         m.Name,
-		Description:  m.Description,
-		HookURL:      m.HookURL,
-		HTTPURL:      m.HTTPURL,
-		SSHURL:       m.SSHURL,
-		DisplayOrder: m.DisplayOrder,
-		PushedAt:     Timestamp{m.PushedAt},
-		CreatedUser:  userFromModel(m.CreatedUser),
-		Created:      Timestamp{m.Created},
-		UpdatedUser:  userFromModel(m.UpdatedUser),
-		Updated:      Timestamp{m.Updated},
-	}
-}
-
-func repositoriesFromModel(ms []*model.Repository) []*Repository {
-	result := make([]*Repository, len(ms))
-	for i, v := range ms {
-		result[i] = repositoryFromModel(v)
-	}
-	return result
 }

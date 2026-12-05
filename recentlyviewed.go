@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/recentlyviewed"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -147,71 +146,4 @@ func newRecentlyViewedOptionService(option *option.OptionService) *RecentlyViewe
 	return &RecentlyViewedOptionService{
 		base: option,
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func recentlyViewedIssueFromModel(m *model.RecentlyViewedIssue) *RecentlyViewedIssue {
-	if m == nil {
-		return nil
-	}
-	return &RecentlyViewedIssue{
-		Issue:   issueFromModel(m.Issue),
-		Updated: Timestamp{m.Updated},
-	}
-}
-
-func recentlyViewedIssuesFromModel(ms []*model.RecentlyViewedIssue) []*RecentlyViewedIssue {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*RecentlyViewedIssue, len(ms))
-	for i, v := range ms {
-		result[i] = recentlyViewedIssueFromModel(v)
-	}
-	return result
-}
-
-func recentlyViewedProjectFromModel(m *model.RecentlyViewedProject) *RecentlyViewedProject {
-	if m == nil {
-		return nil
-	}
-	return &RecentlyViewedProject{
-		Project: projectFromModel(m.Project),
-		Updated: Timestamp{m.Updated},
-	}
-}
-
-func recentlyViewedProjectsFromModel(ms []*model.RecentlyViewedProject) []*RecentlyViewedProject {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*RecentlyViewedProject, len(ms))
-	for i, v := range ms {
-		result[i] = recentlyViewedProjectFromModel(v)
-	}
-	return result
-}
-
-func recentlyViewedWikiFromModel(m *model.RecentlyViewedWiki) *RecentlyViewedWiki {
-	if m == nil {
-		return nil
-	}
-	return &RecentlyViewedWiki{
-		Page:    wikiFromModel(m.Page),
-		Updated: Timestamp{m.Updated},
-	}
-}
-
-func recentlyViewedWikisFromModel(ms []*model.RecentlyViewedWiki) []*RecentlyViewedWiki {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*RecentlyViewedWiki, len(ms))
-	for i, v := range ms {
-		result[i] = recentlyViewedWikiFromModel(v)
-	}
-	return result
 }

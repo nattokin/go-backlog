@@ -6,7 +6,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/pullrequest"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -345,68 +344,5 @@ func newPullRequestStarService(method *client.Method, option *option.OptionServi
 func newPullRequestOptionService(option *option.OptionService) *PullRequestOptionService {
 	return &PullRequestOptionService{
 		base: option,
-	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func pullRequestFromModel(m *model.PullRequest) *PullRequest {
-	if m == nil {
-		return nil
-	}
-	attachments := make([]*Attachment, len(m.Attachments))
-	for i, v := range m.Attachments {
-		attachments[i] = attachmentFromModel(v)
-	}
-	stars := make([]*Star, len(m.Stars))
-	for i, v := range m.Stars {
-		stars[i] = starFromModel(v)
-	}
-	return &PullRequest{
-		ID:           m.ID,
-		ProjectID:    m.ProjectID,
-		RepositoryID: m.RepositoryID,
-		Number:       m.Number,
-		Summary:      m.Summary,
-		Description:  m.Description,
-		Base:         m.Base,
-		Branch:       m.Branch,
-		Status:       pullRequestStatusFromModel(m.Status),
-		Assignee:     userFromModel(m.Assignee),
-		Issue:        issueFromModel(m.Issue),
-		BaseCommit:   m.BaseCommit,
-		BranchCommit: m.BranchCommit,
-		MergeCommit:  m.MergeCommit,
-		CloseAt:      Timestamp{m.CloseAt},
-		MergeAt:      Timestamp{m.MergeAt},
-		CreatedUser:  userFromModel(m.CreatedUser),
-		Created:      Timestamp{m.Created},
-		UpdatedUser:  userFromModel(m.UpdatedUser),
-		Updated:      Timestamp{m.Updated},
-		Attachments:  attachmentsFromModel(m.Attachments),
-		Stars:        starsFromModel(m.Stars),
-	}
-}
-
-func pullRequestsFromModel(ms []*model.PullRequest) []*PullRequest {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*PullRequest, len(ms))
-	for i, v := range ms {
-		result[i] = pullRequestFromModel(v)
-	}
-	return result
-}
-
-func pullRequestStatusFromModel(m *model.Status) *PullRequestStatus {
-	if m == nil {
-		return nil
-	}
-	return &PullRequestStatus{
-		ID:   m.ID,
-		Name: m.Name,
 	}
 }

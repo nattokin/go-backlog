@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/project"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -243,32 +242,4 @@ func newProjectUserOptionService(option *option.OptionService) *ProjectUserOptio
 	return &ProjectUserOptionService{
 		base: option,
 	}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func categoryFromModel(m *model.Category) *Category {
-	if m == nil {
-		return nil
-	}
-	return &Category{
-		ID:           m.ID,
-		Name:         m.Name,
-		DisplayOrder: m.DisplayOrder,
-
-		ProjectID: m.ProjectID,
-	}
-}
-
-func categoriesFromModel(ms []*model.Category) []*Category {
-	if ms == nil {
-		return nil
-	}
-	result := make([]*Category, len(ms))
-	for i, v := range ms {
-		result[i] = categoryFromModel(v)
-	}
-	return result
 }

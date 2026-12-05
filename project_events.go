@@ -5,7 +5,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/project"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
@@ -176,51 +175,4 @@ func newProjectWebhookService(method *client.Method, option *option.OptionServic
 
 func newWebhookOptionService(option *option.OptionService) *ProjectWebhookOptionService {
 	return &ProjectWebhookOptionService{base: option}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  Helpers
-// ──────────────────────────────────────────────────────────────
-
-func webhookFromModel(m *model.Webhook) *Webhook {
-	if m == nil {
-		return nil
-	}
-
-	return &Webhook{
-		ID:              m.ID,
-		Name:            m.Name,
-		Description:     m.Description,
-		HookURL:         m.HookURL,
-		AllEvent:        m.AllEvent,
-		ActivityTypeIDs: activityTypesFromModel(m.ActivityTypeIDs),
-		CreatedUser:     userFromModel(m.CreatedUser),
-		Created:         Timestamp{m.Created},
-		UpdatedUser:     userFromModel(m.UpdatedUser),
-		Updated:         Timestamp{m.Updated},
-	}
-}
-
-func activityTypesFromModel(ids []int) []ActivityType {
-	if ids == nil {
-		return nil
-	}
-
-	result := make([]ActivityType, len(ids))
-	for i, v := range ids {
-		result[i] = ActivityType(v)
-	}
-	return result
-}
-
-func webhooksFromModel(ms []*model.Webhook) []*Webhook {
-	if ms == nil {
-		return nil
-	}
-
-	result := make([]*Webhook, len(ms))
-	for i, v := range ms {
-		result[i] = webhookFromModel(v)
-	}
-	return result
 }
