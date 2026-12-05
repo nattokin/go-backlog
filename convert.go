@@ -148,7 +148,7 @@ func sharedFileFromModel(m *model.SharedFile) *SharedFile {
 	}
 	return &SharedFile{
 		ID:          m.ID,
-		Type:        m.Type,
+		Type:        SharedFileType(m.Type),
 		Dir:         m.Dir,
 		Name:        m.Name,
 		Size:        m.Size,

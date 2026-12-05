@@ -107,7 +107,7 @@ func TestSharedFileService_List(t *testing.T) {
 			assert.Len(t, files, len(fixture.SharedFile.List))
 			for i, w := range fixture.SharedFile.List {
 				assert.Equal(t, w.ID, files[i].ID)
-				assert.Equal(t, w.Type, files[i].Type)
+				assert.Equal(t, string(w.Type), files[i].Type)
 				assert.Equal(t, w.Dir, files[i].Dir)
 				assert.Equal(t, w.Name, files[i].Name)
 				assert.Equal(t, w.Size, files[i].Size)
@@ -336,7 +336,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			require.NotNil(t, file)
 			assert.Equal(t, fixture.SharedFile.Single.ID, file.ID)
 			assert.Equal(t, fixture.SharedFile.Single.Name, file.Name)
-			assert.Equal(t, fixture.SharedFile.Single.Type, file.Type)
+			assert.Equal(t, string(fixture.SharedFile.Single.Type), file.Type)
 			assert.Equal(t, fixture.SharedFile.Single.Dir, file.Dir)
 		})
 	}
