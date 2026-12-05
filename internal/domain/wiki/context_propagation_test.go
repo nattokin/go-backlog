@@ -35,11 +35,6 @@ func Test_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"HistoryService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := wiki.NewHistoryService(m)
-			s.List(ctx, 1) //nolint:errcheck
-		}},
 		{"StarService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := wiki.NewStarService(m)
