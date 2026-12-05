@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -15,29 +17,41 @@ import (
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestNotificationService(t *testing.T) {
+func TestNotificationService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Notification.Option
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		opts []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.Notification
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
-		"List": {
+		"success-no-option": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/notifications", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Notification.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Notification.List(ctx)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Notification.List, got)
-			},
+			want: fixture.Notification.List,
 		},
-		"List/with-options": {
+		"success-multiple-options": {
+			opts: []backlog.RequestOption{
+				o.WithMinID(10),
+				o.WithMaxID(20),
+				o.WithCount(5),
+				o.WithOrder(backlog.OrderAsc),
+				o.WithSenderID(2),
+			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"minId":    {"10"},
@@ -48,118 +62,59 @@ func TestNotificationService(t *testing.T) {
 				}, req.URL.Query())
 				return mock.NewResponse(fixture.Notification.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				o := c.Notification.Option
-				got, err := c.Notification.List(ctx,
-					o.WithMinID(10),
-					o.WithMaxID(20),
-					o.WithCount(5),
-					o.WithOrder(backlog.OrderAsc),
-					o.WithSenderID(2),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Notification.List, got)
-			},
+			want: fixture.Notification.List,
 		},
-		"List/pull-request": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+		"success-pull-request": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.Notification.PullRequestListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Notification.List(ctx)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Notification.PullRequestList, got)
-			},
+			want: fixture.Notification.PullRequestList,
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Notification.List(ctx)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
-		},
-		"Count": {
+		"success-empty": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/notifications/count", req.URL.Path)
-				assert.Equal(t, url.Values{
-					"alreadyRead":         {"false"},
-					"resourceAlreadyRead": {"false"},
-				}, req.URL.Query())
-				return mock.NewResponse(fixture.Notification.CountJSON), nil
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(`[]`), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				o := c.Notification.Option
-				got, err := c.Notification.Count(ctx,
-					o.WithAlreadyRead(false),
-					o.WithResourceAlreadyRead(false),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, 138, got)
-			},
+			want: []*backlog.Notification{},
 		},
-		"Count/error": {
-			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Notification.Count(ctx)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-opt-single": {
+			opts:                  []backlog.RequestOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
 		},
-		"ResetUnreadCount": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPost, req.Method)
-				assert.Equal(t, "/api/v2/notifications/markAsRead", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Empty(t, req.PostForm)
-				return mock.NewResponse(fixture.Notification.ResetUnreadCountJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Notification.ResetUnreadCount(ctx)
-				require.NoError(t, err)
-				assert.Equal(t, 4, got)
-			},
+		"error-validation-opt-all": {
+			opts:                  []backlog.RequestOption{o.WithCount(0), o.WithSenderID(0)},
+			wantValidationTargets: []string{"count", "senderId"},
 		},
-		"ResetUnreadCount/error": {
-			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Notification.ResetUnreadCount(ctx)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-nil-option": {
+			opts:        []backlog.RequestOption{o.WithCount(5), nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
-		"MarkAsRead": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPost, req.Method)
-				assert.Equal(t, "/api/v2/notifications/299/markAsRead", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Empty(t, req.PostForm)
-				return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				err := c.Notification.MarkAsRead(ctx, 299)
-				require.NoError(t, err)
-			},
+		"error-option-not-allowed": {
+			opts:        []backlog.RequestOption{o.WithAlreadyRead(true)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
 		},
-		"MarkAsRead/error": {
-			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				err := c.Notification.MarkAsRead(ctx, 299)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+		"error-option-set-failed": {
+			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamCount.Value()}},
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
 		},
-		"MarkAsRead/validation-error": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				t.Error("request must not be sent")
-				return nil, nil
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				err := c.Notification.MarkAsRead(ctx, 0)
-				var target *backlog.ValidationError
-				assert.ErrorAs(t, err, &target)
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -167,11 +122,287 @@ func TestNotificationService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.Notification.List(ctx, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestNotificationService_Count(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Notification.Option
+
+	cases := map[string]struct {
+		opts []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want        int
+		assertError assert.ErrorAssertionFunc
+	}{
+		"success-no-option": {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/notifications/count", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.Notification.CountJSON), nil
+			},
+			want: 138,
+		},
+		"success-multiple-options": {
+			opts: []backlog.RequestOption{
+				o.WithAlreadyRead(false),
+				o.WithResourceAlreadyRead(true),
+			},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"alreadyRead":         {"false"},
+					"resourceAlreadyRead": {"true"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Notification.CountJSON), nil
+			},
+			want: 138,
+		},
+
+		"error-nil-option": {
+			opts:        []backlog.RequestOption{o.WithAlreadyRead(false), nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed": {
+			opts:        []backlog.RequestOption{o.WithCount(5)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamAlreadyRead.Value()}},
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Notification.Count(ctx, tc.opts...)
+
+			if tc.assertError != nil {
+				assert.Zero(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestNotificationService_ResetUnreadCount(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want        int
+		assertError assert.ErrorAssertionFunc
+	}{
+		"success": {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodPost, req.Method)
+				assert.Equal(t, "/api/v2/notifications/markAsRead", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				require.NoError(t, req.ParseForm())
+				assert.Empty(t, req.PostForm)
+				return mock.NewResponse(fixture.Notification.ResetUnreadCountJSON), nil
+			},
+			want: 4,
+		},
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := func(req *http.Request) (*http.Response, error) {
+				assert.Equal(t, name, req.Context().Value(ctxKey{}))
+				return tc.doFunc(t, req)
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Notification.ResetUnreadCount(ctx)
+
+			if tc.assertError != nil {
+				assert.Zero(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestNotificationService_MarkAsRead(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		notificationID int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			notificationID: 299,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodPost, req.Method)
+				assert.Equal(t, "/api/v2/notifications/299/markAsRead", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				require.NoError(t, req.ParseForm())
+				assert.Empty(t, req.PostForm)
+				return mock.NewNoContentResponse(), nil
+			},
+		},
+
+		"error-validation-notificationID-zero": {
+			notificationID:        0,
+			wantValidationTargets: []string{"notificationID"},
+		},
+		"error-validation-notificationID-negative": {
+			notificationID:        -1,
+			wantValidationTargets: []string{"notificationID"},
+		},
+
+		"error-client-network": {
+			notificationID: 299,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			notificationID: 299,
+			doFunc:         mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
+			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			err = c.Notification.MarkAsRead(ctx, tc.notificationID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
 		})
 	}
 }
