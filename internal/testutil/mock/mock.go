@@ -160,6 +160,26 @@ func ValidationTargets(ves validation.Errors) []string {
 	return targets
 }
 
+// JoinedValidationTargets returns the targets of the errors joined in err, in
+// order. It is for tests of the root package, which joins the validation
+// errors of a call as *backlog.ValidationError values. mock cannot import the
+// root package, so it reads the Target method of each joined error; an error
+// without one gives an empty target. It returns nil if err does not join errors.
+func JoinedValidationTargets(err error) []string {
+	joined, ok := err.(interface{ Unwrap() []error })
+	if !ok {
+		return nil
+	}
+	errs := joined.Unwrap()
+	targets := make([]string, len(errs))
+	for i, e := range errs {
+		if v, ok := e.(interface{ Target() string }); ok {
+			targets[i] = v.Target()
+		}
+	}
+	return targets
+}
+
 // ──────────────────────────────────────────────────────────────
 //  HTTP response helpers
 // ──────────────────────────────────────────────────────────────

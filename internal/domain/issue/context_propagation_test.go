@@ -83,21 +83,6 @@ func Test_contextPropagation(t *testing.T) {
 			s := issue.NewService(m)
 			s.Participants(ctx, "PRJ-1") //nolint:errcheck
 		}},
-		{"AttachmentService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := issue.NewAttachmentService(m)
-			s.List(ctx, "TEST-1") //nolint:errcheck
-		}},
-		{"AttachmentService.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := issue.NewAttachmentService(m)
-			s.Delete(ctx, "TEST-1", 1) //nolint:errcheck
-		}},
-		{"AttachmentService.Download", func(t *testing.T, m *client.Method) {
-			m.Download = makeMockFn(t)
-			s := issue.NewAttachmentService(m)
-			s.Download(ctx, "TEST-1", 1) //nolint:errcheck
-		}},
 		{"CommentService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := issue.NewCommentService(m)

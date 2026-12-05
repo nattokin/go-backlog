@@ -322,3 +322,40 @@ func TestValidationTargets(t *testing.T) {
 		})
 	}
 }
+
+func TestJoinedValidationTargets(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		err error
+
+		want []string
+	}{
+		"nil": {
+			want: nil,
+		},
+		"not-joined": {
+			err:  validation.NewError("projectIDOrKey", "msg"),
+			want: nil,
+		},
+		"joined-in-order": {
+			err: errors.Join(
+				validation.NewError("projectIDOrKey", "msg"),
+				validation.NewError("count", "msg"),
+			),
+			want: []string{"projectIDOrKey", "count"},
+		},
+		"joined-without-target": {
+			err:  errors.Join(validation.NewError("count", "msg"), mock.ErrNetwork),
+			want: []string{"count", ""},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, tc.want, mock.JoinedValidationTargets(tc.err))
+		})
+	}
+}
