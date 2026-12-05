@@ -2,10 +2,13 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/star"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -26,9 +29,17 @@ type Star struct {
 //  StarService
 // ──────────────────────────────────────────────────────────────
 
+var starAddValidTypes = []option.APIParamOptionType{
+	option.ParamIssueID,
+	option.ParamCommentID,
+	option.ParamWikiID,
+	option.ParamPullRequestID,
+	option.ParamPullRequestCommentID,
+}
+
 // StarService handles communication with the star-related methods of the Backlog API.
 type StarService struct {
-	base *star.Service
+	method *client.Method
 
 	// Option provides the options accepted by [StarService] methods.
 	Option *StarOptionService
@@ -45,15 +56,37 @@ type StarService struct {
 //   - [StarOptionService.WithPullRequestCommentID]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star
-func (s *StarService) Add(ctx context.Context, option RequestOption) error {
-	return convertError(s.base.Add(ctx, toInnerOption(option)))
+func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
+	form := url.Values{}
+	if err := option.ApplyOptions(form, starAddValidTypes, toInnerOption(opt)); err != nil {
+		return convertError(err)
+	}
+
+	if _, err := s.method.Post(ctx, "stars", form); err != nil {
+		return convertError(err)
+	}
+
+	return nil
 }
 
 // Remove removes a star by its ID.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star
 func (s *StarService) Remove(ctx context.Context, starID int) error {
-	return convertError(s.base.Remove(ctx, starID))
+	var ves validation.Errors
+	if ve := validate.ValidateStarID(starID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return convertError(ves)
+	}
+
+	spath := client.PathJoin("stars", strconv.Itoa(starID))
+	if _, err := s.method.Delete(ctx, spath, nil); err != nil {
+		return convertError(err)
+	}
+
+	return nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -97,7 +130,7 @@ func (s *StarOptionService) WithWikiID(id int) RequestOption {
 
 func newStarService(method *client.Method, option *option.OptionService) *StarService {
 	return &StarService{
-		base:   star.NewService(method),
+		method: method,
 		Option: &StarOptionService{base: option},
 	}
 }
