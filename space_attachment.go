@@ -5,7 +5,7 @@ import (
 	"io"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/space"
+	"github.com/nattokin/go-backlog/internal/model"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -14,7 +14,7 @@ import (
 
 // SpaceAttachmentService handles communication with the space attachment-related methods of the Backlog API.
 type SpaceAttachmentService struct {
-	base *space.AttachmentService
+	method *client.Method
 }
 
 // Upload uploads any file to the space.
@@ -32,8 +32,17 @@ type SpaceAttachmentService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/post-attachment-file
 func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r io.Reader) (*Attachment, error) {
-	v, err := s.base.Upload(ctx, fileName, r)
-	return attachmentFromModel(v), convertError(err)
+	resp, err := s.method.Upload(ctx, "space/attachment", fileName, r)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Attachment{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return attachmentFromModel(&v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -42,6 +51,6 @@ func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r 
 
 func newSpaceAttachmentService(method *client.Method) *SpaceAttachmentService {
 	return &SpaceAttachmentService{
-		base: space.NewAttachmentService(method),
+		method: method,
 	}
 }
