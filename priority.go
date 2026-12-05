@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/priority"
+	"github.com/nattokin/go-backlog/internal/model"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -13,15 +13,24 @@ import (
 
 // PriorityService handles communication with the priority-related methods of the Backlog API.
 type PriorityService struct {
-	base *priority.Service
+	method *client.Method
 }
 
 // List returns a list of priorities.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-priority-list
 func (s *PriorityService) List(ctx context.Context) ([]*Priority, error) {
-	v, err := s.base.List(ctx)
-	return prioritiesFromModel(v), convertError(err)
+	resp, err := s.method.Get(ctx, "priorities", nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Priority{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return prioritiesFromModel(v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -30,6 +39,6 @@ func (s *PriorityService) List(ctx context.Context) ([]*Priority, error) {
 
 func newPriorityService(method *client.Method) *PriorityService {
 	return &PriorityService{
-		base: priority.NewService(method),
+		method: method,
 	}
 }
