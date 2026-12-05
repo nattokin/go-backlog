@@ -2,15 +2,26 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/issue"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
+
+var issueCommentAddValidTypes = []option.APIParamOptionType{
+	option.ParamContent,
+	option.ParamNotifiedUserIDs,
+	option.ParamAttachmentIDs,
+}
 
 // IssueCommentService handles communication with the issue comment-related methods of the Backlog API.
 type IssueCommentService struct {
-	base *issue.CommentService
+	base   *commentService
+	method *client.Method
 	// Option provides the options accepted by [IssueCommentService] methods.
 	Option *IssueCommentOptionService
 }
@@ -26,7 +37,18 @@ type IssueCommentService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment-list
 func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*Comment, error) {
-	v, err := s.base.List(ctx, issueIDOrKey, toInnerOptions(opts)...)
+	query := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, s.base.ApplyListOptions(query, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "comments")
+	v, err := s.base.FetchList(ctx, spath, query)
 	return commentsFromModel(v), convertError(err)
 }
 
@@ -39,7 +61,18 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment
 func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, content string, opts ...RequestOption) (*Comment, error) {
-	v, err := s.base.Add(ctx, issueIDOrKey, content, toInnerOptions(opts)...)
+	form := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, s.base.ApplyAddOptions(form, issueCommentAddValidTypes, content, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "comments")
+	v, err := s.base.FetchAdd(ctx, spath, form)
 	return commentFromModel(v), convertError(err)
 }
 
@@ -47,7 +80,16 @@ func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, cont
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-comment
 func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string) (int, error) {
-	count, err := s.base.Count(ctx, issueIDOrKey)
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return 0, convertError(ves)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "comments", "count")
+	count, err := s.base.Count(ctx, spath)
 	return count, convertError(err)
 }
 
@@ -55,7 +97,19 @@ func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string) (i
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment
 func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, commentID int) (*Comment, error) {
-	v, err := s.base.One(ctx, issueIDOrKey, commentID)
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateCommentID(commentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
+	v, err := s.base.One(ctx, spath)
 	return commentFromModel(v), convertError(err)
 }
 
@@ -63,15 +117,53 @@ func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, comm
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-comment
 func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, commentID int) (*Comment, error) {
-	v, err := s.base.Delete(ctx, issueIDOrKey, commentID)
-	return commentFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateCommentID(commentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
+	resp, err := s.method.Delete(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Comment{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return commentFromModel(&v), nil
 }
 
 // Update updates a comment on an issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment
 func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string) (*Comment, error) {
-	v, err := s.base.Update(ctx, issueIDOrKey, commentID, content)
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateCommentID(commentID); ve != nil {
+		ves = append(ves, ve)
+	}
+
+	form := url.Values{}
+	if ve := s.base.ApplyUpdateOptions(form, content); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
+	v, err := s.base.FetchUpdate(ctx, spath, form)
 	return commentFromModel(v), convertError(err)
 }
 
@@ -79,16 +171,64 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications
 func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey string, commentID int) ([]*Notification, error) {
-	v, err := s.base.Notifications(ctx, issueIDOrKey, commentID)
-	return notificationsFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateCommentID(commentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID), "notifications")
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Notification{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return notificationsFromModel(v), nil
 }
 
 // Notify sends notifications for a comment.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment-notification
 func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, commentID int, userIDs []int) (*Comment, error) {
-	v, err := s.base.Notify(ctx, issueIDOrKey, commentID, userIDs)
-	return commentFromModel(v), convertError(err)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	validTypes := []option.APIParamOptionType{
+		option.ParamNotifiedUserIDs,
+	}
+
+	var ves validation.Errors
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateCommentID(commentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, validTypes, optSvc.WithNotifiedUserIDs(userIDs))); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID), "notifications")
+	resp, err := s.method.Post(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Comment{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return commentFromModel(&v), nil
 }
 
 // IssueCommentOptionService provides a domain-specific set of option builders
@@ -130,7 +270,8 @@ func (s *IssueCommentOptionService) WithAttachmentIDs(ids []int) RequestOption {
 
 func newIssueCommentService(method *client.Method, option *option.OptionService) *IssueCommentService {
 	return &IssueCommentService{
-		base:   issue.NewCommentService(method),
+		base:   newCommentService(method),
+		method: method,
 		Option: &IssueCommentOptionService{base: option},
 	}
 }

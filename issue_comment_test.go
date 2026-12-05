@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
@@ -15,56 +17,185 @@ import (
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestIssueCommentService(t *testing.T) {
+func TestIssueCommentService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Issue.Comment.Option
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		issueIDOrKey string
+		opts         []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.Comment
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
-		"List": {
+		"success-no-options": {
+			issueIDOrKey: "PRJ-1",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.List(ctx, "PRJ-1")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.List, got)
-			},
+			want: fixture.Comment.List,
 		},
-		"List/with-options": {
+		"success-by-numeric-id": {
+			issueIDOrKey: "1",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
+				assert.Equal(t, "/api/v2/issues/1/comments", req.URL.Path)
+				return mock.NewResponse(fixture.Comment.ListJSON), nil
+			},
+			want: fixture.Comment.List,
+		},
+		"success-with-count-and-order": {
+			issueIDOrKey: "PRJ-1",
+			opts:         []backlog.RequestOption{o.WithCount(20), o.WithOrder(backlog.OrderAsc)},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"count": {"20"},
 					"order": {"asc"},
 				}, req.URL.Query())
 				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.List(ctx, "PRJ-1",
-					c.Issue.Comment.Option.WithCount(20),
-					c.Issue.Comment.Option.WithOrder(backlog.OrderAsc),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.List, got)
-			},
+			want: fixture.Comment.List,
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Comment.List(ctx, "PRJ-1")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"success-with-minID-maxID": {
+			issueIDOrKey: "PRJ-1",
+			opts:         []backlog.RequestOption{o.WithMinID(10), o.WithMaxID(100)},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"minId": {"10"},
+					"maxId": {"100"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Comment.ListJSON), nil
 			},
+			want: fixture.Comment.List,
 		},
-		"Add": {
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-issueIDOrKey-zero": {
+			issueIDOrKey:          "0",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-opt-count-zero": {
+			issueIDOrKey:          "PRJ-1",
+			opts:                  []backlog.RequestOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			opts:                  []backlog.RequestOption{o.WithCount(0)},
+			wantValidationTargets: []string{"issueIDOrKey", "count"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			issueIDOrKey: "PRJ-1",
+			opts:         []backlog.RequestOption{o.WithCount(10), nil},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			issueIDOrKey: "",
+			opts:         []backlog.RequestOption{nil},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed": {
+			issueIDOrKey: "PRJ-1",
+			opts:         []backlog.RequestOption{o.WithNotifiedUserIDs([]int{1})},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Comment.List(ctx, tc.issueIDOrKey, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueCommentService_Add(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Issue.Comment.Option
+
+	cases := map[string]struct {
+		issueIDOrKey string
+		content      string
+		opts         []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Comment
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-required-only": {
+			issueIDOrKey: "PRJ-1",
+			content:      "This is a comment.",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
@@ -74,16 +205,13 @@ func TestIssueCommentService(t *testing.T) {
 				}, req.PostForm)
 				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.Add(ctx, "PRJ-1", "This is a comment.")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.Single, got)
-			},
+			want: fixture.Comment.Single,
 		},
-		"Add/with-options": {
+		"success-with-notifiedUserIDs": {
+			issueIDOrKey: "PRJ-1",
+			content:      "Notifying users.",
+			opts:         []backlog.RequestOption{o.WithNotifiedUserIDs([]int{5, 6})},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPost, req.Method)
-				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
 					"content":          {"Notifying users."},
@@ -91,75 +219,351 @@ func TestIssueCommentService(t *testing.T) {
 				}, req.PostForm)
 				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.Add(ctx, "PRJ-1", "Notifying users.",
-					c.Issue.Comment.Option.WithNotifiedUserIDs([]int{5, 6}),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.Single, got)
-			},
+			want: fixture.Comment.Single,
 		},
-		"Add/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Comment.Add(ctx, "PRJ-1", "This is a comment.")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"success-with-attachmentIDs": {
+			issueIDOrKey: "PRJ-1",
+			content:      "With attachments.",
+			opts:         []backlog.RequestOption{o.WithAttachmentIDs([]int{7, 8})},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"content":        {"With attachments."},
+					"attachmentId[]": {"7", "8"},
+				}, req.PostForm)
+				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
 			},
+			want: fixture.Comment.Single,
 		},
-		"Count": {
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			content:               "x",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-issueIDOrKey-zero": {
+			issueIDOrKey:          "0",
+			content:               "x",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-content-empty": {
+			issueIDOrKey:          "PRJ-1",
+			content:               "",
+			wantValidationTargets: []string{"content"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			content:               "",
+			opts:                  []backlog.RequestOption{o.WithNotifiedUserIDs([]int{0})},
+			wantValidationTargets: []string{"issueIDOrKey", "content", "notifiedUserId"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			issueIDOrKey: "PRJ-1",
+			content:      "x",
+			opts:         []backlog.RequestOption{nil},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			issueIDOrKey: "",
+			content:      "",
+			opts:         []backlog.RequestOption{nil},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed": {
+			issueIDOrKey: "PRJ-1",
+			content:      "x",
+			opts:         []backlog.RequestOption{o.WithCount(10)},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			content:      "x",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			content:      "x",
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			content:      "x",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Comment.Add(ctx, tc.issueIDOrKey, tc.content, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueCommentService_Count(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		issueIDOrKey string
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			issueIDOrKey: "PRJ-1",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/count", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(`{"count":7}`), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.Count(ctx, "PRJ-1")
-				require.NoError(t, err)
-				assert.Equal(t, 7, got)
-			},
+			want: 7,
 		},
-		"Count/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Comment.Count(ctx, "PRJ-1")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
-		"One": {
+		"error-validation-issueIDOrKey-zero": {
+			issueIDOrKey:          "0",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Comment.Count(ctx, tc.issueIDOrKey)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Zero(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Zero(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueCommentService_One(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		issueIDOrKey string
+		commentID    int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Comment
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.One(ctx, "PRJ-1", 42)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.Single, got)
-			},
+			want: fixture.Comment.Single,
 		},
-		"One/issue-fields": {
+		"success-issue-fields": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    6586,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/6586", req.URL.Path)
 				return mock.NewResponse(fixture.Comment.IssueSingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.One(ctx, "PRJ-1", 6586)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.IssueSingle, got)
-			},
+			want: fixture.Comment.IssueSingle,
 		},
-		"One/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Comment.One(ctx, "PRJ-1", 42)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			commentID:             1,
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
-		"Delete": {
+		"error-validation-commentID-zero": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             0,
+			wantValidationTargets: []string{"commentID"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			commentID:             0,
+			wantValidationTargets: []string{"issueIDOrKey", "commentID"},
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Comment.One(ctx, tc.issueIDOrKey, tc.commentID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueCommentService_Delete(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		issueIDOrKey string
+		commentID    int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Comment
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
@@ -170,21 +574,107 @@ func TestIssueCommentService(t *testing.T) {
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.Delete(ctx, "PRJ-1", 42)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.Single, got)
-			},
+			want: fixture.Comment.Single,
 		},
-		"Delete/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Comment.Delete(ctx, "PRJ-1", 42)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			commentID:             1,
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
-		"Update": {
+		"error-validation-commentID-zero": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             0,
+			wantValidationTargets: []string{"commentID"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			commentID:             0,
+			wantValidationTargets: []string{"issueIDOrKey", "commentID"},
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Comment.Delete(ctx, tc.issueIDOrKey, tc.commentID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueCommentService_Update(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		issueIDOrKey string
+		commentID    int
+		content      string
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Comment
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			content:      "Updated content.",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
@@ -194,44 +684,230 @@ func TestIssueCommentService(t *testing.T) {
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.Update(ctx, "PRJ-1", 42, "Updated content.")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.Single, got)
-			},
+			want: fixture.Comment.Single,
 		},
-		"Update/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Comment.Update(ctx, "PRJ-1", 42, "Updated content.")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			commentID:             1,
+			content:               "x",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
-		"Notifications": {
+		"error-validation-commentID-zero": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             0,
+			content:               "x",
+			wantValidationTargets: []string{"commentID"},
+		},
+		"error-validation-content-empty": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             1,
+			content:               "",
+			wantValidationTargets: []string{"content"},
+		},
+		"error-validation-content-whitespace": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             1,
+			content:               " \t\n ",
+			wantValidationTargets: []string{"content"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			commentID:             0,
+			content:               "",
+			wantValidationTargets: []string{"issueIDOrKey", "commentID", "content"},
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			content:      "x",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			content:      "x",
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			content:      "x",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Comment.Update(ctx, tc.issueIDOrKey, tc.commentID, tc.content)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueCommentService_Notifications(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		issueIDOrKey string
+		commentID    int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.Notification
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42/notifications", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(`[{"id":1},{"id":2}]`), nil
+				return mock.NewResponse(fixture.Notification.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.Notifications(ctx, "PRJ-1", 42)
-				require.NoError(t, err)
-				assert.Len(t, got, 2)
-				assert.Equal(t, 1, got[0].ID)
-				assert.Equal(t, 2, got[1].ID)
-			},
+			want: fixture.Notification.List,
 		},
-		"Notifications/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Comment.Notifications(ctx, "PRJ-1", 42)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			commentID:             1,
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
-		"Notify": {
+		"error-validation-commentID-zero": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             0,
+			wantValidationTargets: []string{"commentID"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			commentID:             0,
+			wantValidationTargets: []string{"issueIDOrKey", "commentID"},
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Comment.Notifications(ctx, tc.issueIDOrKey, tc.commentID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueCommentService_Notify(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		issueIDOrKey string
+		commentID    int
+		userIDs      []int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Comment
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			userIDs:      []int{5, 6},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42/notifications", req.URL.Path)
@@ -241,19 +917,58 @@ func TestIssueCommentService(t *testing.T) {
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Comment.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Comment.Notify(ctx, "PRJ-1", 42, []int{5, 6})
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Comment.Single, got)
-			},
+			want: fixture.Comment.Single,
 		},
-		"Notify/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Comment.Notify(ctx, "PRJ-1", 42, []int{5, 6})
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			commentID:             1,
+			userIDs:               []int{5},
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-commentID-zero": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             0,
+			userIDs:               []int{5},
+			wantValidationTargets: []string{"commentID"},
+		},
+		"error-validation-userID-zero": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             42,
+			userIDs:               []int{0},
+			wantValidationTargets: []string{"notifiedUserId"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			commentID:             0,
+			userIDs:               []int{0},
+			wantValidationTargets: []string{"issueIDOrKey", "commentID", "notifiedUserId"},
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			userIDs:      []int{5},
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
 			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			userIDs:      []int{5},
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			commentID:    42,
+			userIDs:      []int{5},
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -261,11 +976,36 @@ func TestIssueCommentService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.Issue.Comment.Notify(ctx, tc.issueIDOrKey, tc.commentID, tc.userIDs)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
