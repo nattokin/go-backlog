@@ -38,41 +38,6 @@ func Test_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"CustomFieldService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewCustomFieldService(m)
-			s.List(ctx, "TEST") //nolint:errcheck
-		}},
-		{"CustomFieldService.Create", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewCustomFieldService(m)
-			s.Create(ctx, "TEST", 1, "Sprint") //nolint:errcheck
-		}},
-		{"CustomFieldService.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := project.NewCustomFieldService(m)
-			s.Update(ctx, "TEST", 1, o.WithName("Sprint Updated")) //nolint:errcheck
-		}},
-		{"CustomFieldService.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewCustomFieldService(m)
-			s.Delete(ctx, "TEST", 1) //nolint:errcheck
-		}},
-		{"CustomFieldService.AddListItem", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewCustomFieldService(m)
-			s.AddListItem(ctx, "TEST", 1, "Item1") //nolint:errcheck
-		}},
-		{"CustomFieldService.UpdateListItem", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := project.NewCustomFieldService(m)
-			s.UpdateListItem(ctx, "TEST", 1, 10, "Item1 Updated") //nolint:errcheck
-		}},
-		{"CustomFieldService.DeleteListItem", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewCustomFieldService(m)
-			s.DeleteListItem(ctx, "TEST", 1, 10) //nolint:errcheck
-		}},
 		{"IssueTypeService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewIssueTypeService(m)

@@ -33,9 +33,11 @@ var CustomField = customFieldFixtures{
 }
 `,
 	Single: &backlog.CustomField{
-		ID:   1,
-		Type: 1,
-		Name: "Sprint",
+		ID:                     1,
+		Type:                   1,
+		Name:                   "Sprint",
+		ApplicableIssueTypeIDs: []int{},
+		Items:                  []*backlog.CustomFieldItem{},
 	},
 	ListJSON: `
 [
@@ -66,16 +68,19 @@ var CustomField = customFieldFixtures{
 `,
 	List: []*backlog.CustomField{
 		{
-			ID:   1,
-			Type: 1,
-			Name: "Sprint",
+			ID:                     1,
+			Type:                   1,
+			Name:                   "Sprint",
+			ApplicableIssueTypeIDs: []int{},
+			Items:                  []*backlog.CustomFieldItem{},
 		},
 		{
-			ID:           2,
-			Type:         5,
-			Name:         "Priority Label",
-			Required:     true,
-			AllowAddItem: true,
+			ID:                     2,
+			Type:                   5,
+			Name:                   "Priority Label",
+			Required:               true,
+			ApplicableIssueTypeIDs: []int{},
+			AllowAddItem:           true,
 			Items: []*backlog.CustomFieldItem{
 				{ID: 10, Name: "High"},
 				{ID: 11, Name: "Low", DisplayOrder: 1},

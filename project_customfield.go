@@ -2,10 +2,14 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/project"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -66,10 +70,46 @@ type CustomFieldItem struct {
 //  ProjectCustomFieldService
 // ──────────────────────────────────────────────────────────────
 
+var projectCustomFieldCreateValidTypes = []option.APIParamOptionType{
+	option.ParamTypeID,
+	option.ParamName,
+	option.ParamDescription,
+	option.ParamRequired,
+	option.ParamApplicableIssueTypeIDs,
+	option.ParamMin,
+	option.ParamMax,
+	option.ParamInitialValue,
+	option.ParamUnit,
+	option.ParamInitialValueType,
+	option.ParamInitialDate,
+	option.ParamInitialShift,
+	option.ParamItems,
+	option.ParamAllowInput,
+	option.ParamAllowAddItem,
+}
+
+var projectCustomFieldUpdateValidTypes = []option.APIParamOptionType{
+	option.ParamName,
+	option.ParamDescription,
+	option.ParamRequired,
+	option.ParamApplicableIssueTypeIDs,
+	option.ParamMin,
+	option.ParamMax,
+	option.ParamInitialValue,
+	option.ParamUnit,
+	option.ParamInitialValueType,
+	option.ParamInitialDate,
+	option.ParamInitialShift,
+	option.ParamItems,
+	option.ParamAllowInput,
+	option.ParamAllowAddItem,
+}
+
 // ProjectCustomFieldService handles communication with the project custom-field-related
 // methods of the Backlog API.
 type ProjectCustomFieldService struct {
-	base *project.CustomFieldService
+	method *client.Method
+
 	// Option provides the options accepted by [ProjectCustomFieldService] methods.
 	Option *ProjectCustomFieldOptionService
 }
@@ -78,8 +118,26 @@ type ProjectCustomFieldService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-custom-field-list
 func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey string) ([]*CustomField, error) {
-	v, err := s.base.List(ctx, projectIDOrKey)
-	return customFieldsFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "customFields")
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.CustomField{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return customFieldsFromModel(v), nil
 }
 
 // Create creates a new custom field in the project.
@@ -107,8 +165,30 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-custom-field
 func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey string, fieldType CustomFieldType, name string, opts ...RequestOption) (*CustomField, error) {
-	v, err := s.base.Create(ctx, projectIDOrKey, int(fieldType), name, toInnerOptions(opts)...)
-	return customFieldFromModel(v), convertError(err)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	options := append([]*option.APIParamOption{optSvc.WithFieldType(int(fieldType)), optSvc.WithName(name)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldCreateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "customFields")
+	resp, err := s.method.Post(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.CustomField{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return customFieldFromModel(&v), nil
 }
 
 // Update updates a custom field in a project.
@@ -133,41 +213,169 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 //   - [ProjectCustomFieldOptionService.WithAllowAddItem] (List types)
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-custom-field
-func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey string, customFieldID int, option RequestOption, opts ...RequestOption) (*CustomField, error) {
-	v, err := s.base.Update(ctx, projectIDOrKey, customFieldID, toInnerOption(option), toInnerOptions(opts)...)
-	return customFieldFromModel(v), convertError(err)
+func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey string, customFieldID int, opt RequestOption, opts ...RequestOption) (*CustomField, error) {
+	form := url.Values{}
+	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if customFieldID < 1 {
+		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldUpdateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID))
+	resp, err := s.method.Patch(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.CustomField{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return customFieldFromModel(&v), nil
 }
 
 // Delete deletes a custom field from a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-custom-field
 func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey string, customFieldID int) (*CustomField, error) {
-	v, err := s.base.Delete(ctx, projectIDOrKey, customFieldID)
-	return customFieldFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if customFieldID < 1 {
+		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID))
+	resp, err := s.method.Delete(ctx, spath, url.Values{})
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.CustomField{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return customFieldFromModel(&v), nil
 }
 
 // AddListItem adds a list item to a list type custom field.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field
 func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOrKey string, customFieldID int, name string) (*CustomField, error) {
-	v, err := s.base.AddListItem(ctx, projectIDOrKey, customFieldID, name)
-	return customFieldFromModel(v), convertError(err)
+	opt := (&option.OptionService{}).WithName(name)
+	var ves validation.Errors
+	if ve := opt.Check(); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if customFieldID < 1 {
+		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	form := url.Values{}
+	opt.Set(form)
+
+	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items")
+	resp, err := s.method.Post(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.CustomField{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return customFieldFromModel(&v), nil
 }
 
 // UpdateListItem updates a list item in a list type custom field.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-list-item-for-list-type-custom-field
 func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, name string) (*CustomField, error) {
-	v, err := s.base.UpdateListItem(ctx, projectIDOrKey, customFieldID, itemID, name)
-	return customFieldFromModel(v), convertError(err)
+	opt := (&option.OptionService{}).WithName(name)
+	var ves validation.Errors
+	if ve := opt.Check(); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if customFieldID < 1 {
+		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	}
+	if itemID < 1 {
+		ves = append(ves, validation.NewError("itemId", "itemId must not be less than 1"))
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	form := url.Values{}
+	opt.Set(form)
+
+	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items", strconv.Itoa(itemID))
+	resp, err := s.method.Patch(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.CustomField{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return customFieldFromModel(&v), nil
 }
 
 // DeleteListItem deletes a list item from a list type custom field.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-list-item-for-list-type-custom-field
 func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int) (*CustomField, error) {
-	v, err := s.base.DeleteListItem(ctx, projectIDOrKey, customFieldID, itemID)
-	return customFieldFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if customFieldID < 1 {
+		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	}
+	if itemID < 1 {
+		ves = append(ves, validation.NewError("itemId", "itemId must not be less than 1"))
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items", strconv.Itoa(itemID))
+	resp, err := s.method.Delete(ctx, spath, url.Values{})
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.CustomField{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return customFieldFromModel(&v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -271,7 +479,8 @@ func (s *ProjectCustomFieldOptionService) WithAllowAddItem(enabled bool) Request
 
 func newProjectCustomFieldService(method *client.Method, option *option.OptionService) *ProjectCustomFieldService {
 	return &ProjectCustomFieldService{
-		base:   project.NewCustomFieldService(method),
+		method: method,
+
 		Option: newProjectCustomFieldOptionService(option),
 	}
 }
