@@ -2,15 +2,23 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/pullrequest"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
+
+var pullRequestCommentAddValidTypes = []option.APIParamOptionType{
+	option.ParamContent,
+	option.ParamNotifiedUserIDs,
+}
 
 // PullRequestCommentService handles communication with the pull request comment-related methods of the Backlog API.
 type PullRequestCommentService struct {
-	base *pullrequest.CommentService
+	base *commentService
 	// Option provides the options accepted by [PullRequestCommentService] methods.
 	Option *PullRequestCommentOptionService
 }
@@ -26,7 +34,24 @@ type PullRequestCommentService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-comment
 func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opts ...RequestOption) ([]*Comment, error) {
-	v, err := s.base.List(ctx, projectIDOrKey, repositoryIDOrName, prNumber, toInnerOptions(opts)...)
+	query := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, s.base.ApplyListOptions(query, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments")
+	v, err := s.base.FetchList(ctx, spath, query)
 	return commentsFromModel(v), convertError(err)
 }
 
@@ -38,7 +63,24 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request-comment
 func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, content string, opts ...RequestOption) (*Comment, error) {
-	v, err := s.base.Add(ctx, projectIDOrKey, repositoryIDOrName, prNumber, content, toInnerOptions(opts)...)
+	form := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, s.base.ApplyAddOptions(form, pullRequestCommentAddValidTypes, content, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments")
+	v, err := s.base.FetchAdd(ctx, spath, form)
 	return commentFromModel(v), convertError(err)
 }
 
@@ -46,7 +88,22 @@ func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey stri
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-request-comments
 func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int) (int, error) {
-	count, err := s.base.Count(ctx, projectIDOrKey, repositoryIDOrName, prNumber)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return 0, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments", "count")
+	count, err := s.base.Count(ctx, spath)
 	return count, convertError(err)
 }
 
@@ -54,7 +111,30 @@ func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey st
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request-comment-information
 func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, commentID int, content string) (*Comment, error) {
-	v, err := s.base.Update(ctx, projectIDOrKey, repositoryIDOrName, prNumber, commentID, content)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateCommentID(commentID); ve != nil {
+		ves = append(ves, ve)
+	}
+
+	form := url.Values{}
+	if ve := s.base.ApplyUpdateOptions(form, content); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments", strconv.Itoa(commentID))
+	v, err := s.base.FetchUpdate(ctx, spath, form)
 	return commentFromModel(v), convertError(err)
 }
 
@@ -92,7 +172,7 @@ func (s *PullRequestCommentOptionService) WithOrder(order Order) RequestOption {
 
 func newPullRequestCommentService(method *client.Method, option *option.OptionService) *PullRequestCommentService {
 	return &PullRequestCommentService{
-		base:   pullrequest.NewCommentService(method),
+		base:   newCommentService(method),
 		Option: &PullRequestCommentOptionService{base: option},
 	}
 }
