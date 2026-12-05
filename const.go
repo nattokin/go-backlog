@@ -299,17 +299,23 @@ func (o Order) String() string {
 	}
 }
 
-// Role defines the type of user role within a project.
+// Role defines the role of a user in the space, such as an administrator.
 type Role int
 
-// Available user roles within a project.
+// Role constants for the RoleType field of [User].
 const (
+	// RoleAdministrator is an administrator.
 	RoleAdministrator Role = 1
-	RoleNormalUser    Role = 2
-	RoleReporter      Role = 3
-	RoleViewer        Role = 4
+	// RoleNormalUser is a normal user.
+	RoleNormalUser Role = 2
+	// RoleReporter is a reporter.
+	RoleReporter Role = 3
+	// RoleViewer is a viewer.
+	RoleViewer Role = 4
+	// RoleGuestReporter is a guest reporter.
 	RoleGuestReporter Role = 5
-	RoleGuestViewer   Role = 6
+	// RoleGuestViewer is a guest viewer.
+	RoleGuestViewer Role = 6
 )
 
 // String returns the name of the role, such as "Administrator".
