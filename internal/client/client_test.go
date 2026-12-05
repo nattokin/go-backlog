@@ -3,7 +3,6 @@ package client_test
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -15,13 +14,11 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
@@ -355,74 +352,52 @@ func TestDefaultDoer_redirect(t *testing.T) {
 func TestClient_Do(t *testing.T) {
 	t.Parallel()
 
-	user := &model.User{
-		ID:          1,
-		UserID:      "admin",
-		Name:        "admin",
-		RoleType:    1,
-		Lang:        "ja",
-		MailAddress: "test@example",
-	}
-	now := time.Now()
+	const body = `{"id":1,"name":"Home"}`
+	const apiErrorBody = `{"errors":[{"message":"No project.","code":6}]}`
 
-	wantWiki := model.Wiki{
-		ID:          1,
-		ProjectID:   1,
-		Name:        "Home",
-		Content:     "test",
-		Tags:        []*model.Tag{},
-		Attachments: []*model.Attachment{},
-		SharedFiles: []*model.SharedFile{},
-		Stars:       []*model.Star{},
-		CreatedUser: user,
-		Created:     now,
-		UpdatedUser: user,
-		Updated:     now,
-	}
-
-	wikiJSON, _ := json.Marshal(wantWiki)
-
-	apiErrors := &client.APIResponseError{
-		Errors: []*client.Error{
-			{
-				Message: "No project.",
-				Code:    6,
-			},
-		},
-	}
-	errJSON, _ := json.Marshal(apiErrors)
+	errDoer := errors.New("http client error")
 
 	header := http.Header{}
 	header.Set("Content-Type", "application/json;charset=utf-8")
 
 	cases := map[string]struct {
-		doFunc  func(*http.Request) (*http.Response, error)
-		wantErr bool
+		doFunc         func(*http.Request) (*http.Response, error)
+		wantStatusCode int
+		wantBody       string
+		wantErr        error
+		wantAPIErr     *client.APIResponseError
 	}{
 		"success": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Header:     header,
-					Body:       io.NopCloser(bytes.NewReader(wikiJSON)),
+					Body:       io.NopCloser(strings.NewReader(body)),
 				}, nil
 			},
+			wantStatusCode: http.StatusOK,
+			wantBody:       body,
 		},
 		"http-client-error": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
-				return nil, errors.New("http client error")
+				return nil, errDoer
 			},
-			wantErr: true,
+			wantErr: errDoer,
 		},
 		"api-error-response": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
 				return &http.Response{
-					StatusCode: 404,
+					StatusCode: http.StatusNotFound,
 					Header:     header,
-					Body:       io.NopCloser(bytes.NewReader(errJSON)),
+					Body:       io.NopCloser(strings.NewReader(apiErrorBody)),
 				}, nil
 			},
-			wantErr: true,
+			wantAPIErr: &client.APIResponseError{
+				StatusCode: http.StatusNotFound,
+				Errors: []*client.Error{
+					{Message: "No project.", Code: 6},
+				},
+			},
 		},
 	}
 
@@ -438,21 +413,28 @@ func TestClient_Do(t *testing.T) {
 				"test",
 			)
 
-			if tc.wantErr {
-				require.Error(t, err)
+			if tc.wantErr != nil {
+				assert.ErrorIs(t, err, tc.wantErr)
+				assert.Nil(t, res)
+				return
+			}
+
+			if tc.wantAPIErr != nil {
+				var apiErr *client.APIResponseError
+				require.ErrorAs(t, err, &apiErr)
+				assert.Equal(t, tc.wantAPIErr.StatusCode, apiErr.StatusCode)
+				assert.Equal(t, tc.wantAPIErr.Errors, apiErr.Errors)
 				assert.Nil(t, res)
 				return
 			}
 
 			require.NoError(t, err)
 			require.NotNil(t, res)
+			assert.Equal(t, tc.wantStatusCode, res.StatusCode)
 
-			var wiki model.Wiki
-			require.NoError(t, json.NewDecoder(res.Body).Decode(&wiki))
-
-			assert.Equal(t, wantWiki.ID, wiki.ID)
-			assert.Equal(t, wantWiki.Name, wiki.Name)
-			assert.Equal(t, wantWiki.CreatedUser.Name, wiki.CreatedUser.Name)
+			got, err := io.ReadAll(res.Body)
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantBody, string(got))
 		})
 	}
 }
