@@ -144,9 +144,9 @@ func TestProjectVersionService(t *testing.T) {
 			c, err := backlog.NewClient(
 				"https://example.backlog.com",
 				"apiKey",
-				backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 					return tc.doFunc(t, req)
-				}}),
+				})),
 			)
 			require.NoError(t, err)
 			tc.call(t, c)
@@ -302,9 +302,9 @@ func TestProjectStatusService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 				return tc.doFunc(t, req)
-			}}))
+			})))
 			require.NoError(t, err)
 			tc.call(t, c)
 		})

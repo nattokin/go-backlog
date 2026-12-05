@@ -41,9 +41,7 @@ func TestNewClient(t *testing.T) {
 	})
 
 	t.Run("with-doer", func(t *testing.T) {
-		mockDoer := &mock.Doer{T: t,
-			DoFunc: func(_ *http.Request) (*http.Response, error) { return nil, nil },
-		}
+		mockDoer := mock.NewDoer(t, func(_ *http.Request) (*http.Response, error) { return nil, nil })
 		c, err := NewClient(baseURL, apiKey, WithDoer(mockDoer))
 		require.NoError(t, err)
 		assert.NotNil(t, c)
@@ -126,9 +124,7 @@ func TestNewOAuthClient(t *testing.T) {
 	})
 
 	t.Run("with-doer", func(t *testing.T) {
-		mockDoer := &mock.Doer{T: t,
-			DoFunc: func(_ *http.Request) (*http.Response, error) { return nil, nil },
-		}
+		mockDoer := mock.NewDoer(t, func(_ *http.Request) (*http.Response, error) { return nil, nil })
 		c, err := NewOAuthClient(baseURL, accessToken, WithDoer(mockDoer))
 		require.NoError(t, err)
 		assert.NotNil(t, c)

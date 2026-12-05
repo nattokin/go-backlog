@@ -272,9 +272,7 @@ func TestNewClient_initialization(t *testing.T) {
 	t.Run("with-Doer", func(t *testing.T) {
 		t.Parallel()
 
-		mockDoer := &mock.Doer{T: t,
-			DoFunc: func(_ *http.Request) (*http.Response, error) { return nil, errors.New("mockDoer error") },
-		}
+		mockDoer := mock.NewDoer(t, func(_ *http.Request) (*http.Response, error) { return nil, errors.New("mockDoer error") })
 		c, err := client.NewClient(baseURL, apiKey, client.WithDoer(mockDoer))
 		require.NoError(t, err)
 
@@ -1110,13 +1108,11 @@ func TestClient_method_context(t *testing.T) {
 				ctx := context.WithValue(context.Background(), ctxKey{}, sentinel)
 
 				called := false
-				doer := &mock.Doer{T: t,
-					DoFunc: func(req *http.Request) (*http.Response, error) {
-						called = true
-						assert.Same(t, sentinel, req.Context().Value(ctxKey{}))
-						return nil, errors.New("stop")
-					},
-				}
+				doer := mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+					called = true
+					assert.Same(t, sentinel, req.Context().Value(ctxKey{}))
+					return nil, errors.New("stop")
+				})
 				c, err := client.NewClient("https://example.com", "apiKey", client.WithDoer(doer))
 				require.NoError(t, err)
 

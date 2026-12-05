@@ -25,16 +25,23 @@ import (
 //  Doer mock
 // ──────────────────────────────────────────────────────────────
 
-// Doer is a client.Doer that delegates to DoFunc.
+// Doer is a client.Doer that delegates to a doFunc. Create it with NewDoer.
 type Doer struct {
-	T      *testing.T
-	DoFunc func(req *http.Request) (*http.Response, error)
+	t      testing.TB
+	doFunc func(req *http.Request) (*http.Response, error)
 }
 
-// Do asserts that req is not nil and calls DoFunc.
+// NewDoer returns a Doer that calls doFunc and fails t if a request is nil.
+func NewDoer(t testing.TB, doFunc func(req *http.Request) (*http.Response, error)) *Doer {
+	t.Helper()
+	return &Doer{t: t, doFunc: doFunc}
+}
+
+// Do asserts that req is not nil and calls doFunc.
 func (m *Doer) Do(req *http.Request) (*http.Response, error) {
-	assert.NotNil(m.T, req)
-	return m.DoFunc(req)
+	m.t.Helper()
+	assert.NotNil(m.t, req)
+	return m.doFunc(req)
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -323,9 +330,7 @@ const (
 // NewClient creates a test Client with the given doFunc as its Doer.
 // If doFunc is nil, the client responds to every request with HTTP 200 and an empty JSON object.
 // baseURL and API key are fixed to well-known test values.
-// T is not set on the underlying Doer; use NewCaptureClient or construct Doer directly when
-// assertion on the request is needed.
-func NewClient(t *testing.T, doFunc func(*http.Request) (*http.Response, error)) *client.Client {
+func NewClient(t testing.TB, doFunc func(*http.Request) (*http.Response, error)) *client.Client {
 	t.Helper()
 
 	if doFunc == nil {
@@ -338,7 +343,7 @@ func NewClient(t *testing.T, doFunc func(*http.Request) (*http.Response, error))
 		}
 	}
 
-	c, err := client.NewClient(testBaseURL, testAPIKey, client.WithDoer(&Doer{T: t, DoFunc: doFunc}))
+	c, err := client.NewClient(testBaseURL, testAPIKey, client.WithDoer(NewDoer(t, doFunc)))
 	require.NoError(t, err)
 
 	return c
@@ -374,7 +379,7 @@ type Capture struct {
 //	_, _ = client.Method.Get(ctx, "/wikis", nil)
 //	assert.Equal(t, "GET", capture.Method)
 //	assert.Equal(t, "/api/v2/wikis", capture.URL.Path)
-func NewCaptureClient(t *testing.T, responseJSON string) (*client.Client, *Capture) {
+func NewCaptureClient(t testing.TB, responseJSON string) (*client.Client, *Capture) {
 	t.Helper()
 
 	captured := &Capture{}
@@ -382,7 +387,12 @@ func NewCaptureClient(t *testing.T, responseJSON string) (*client.Client, *Captu
 	c := NewClient(t, func(req *http.Request) (*http.Response, error) {
 		var bodyBytes []byte
 		if req.Body != nil {
-			bodyBytes, _ = io.ReadAll(req.Body)
+			var err error
+			bodyBytes, err = io.ReadAll(req.Body)
+			if err != nil {
+				t.Errorf("failed to read the request body: %v", err)
+				return nil, err
+			}
 		}
 
 		captured.Method = req.Method

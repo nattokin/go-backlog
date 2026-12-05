@@ -100,11 +100,11 @@ func TestStarService_Add(t *testing.T) {
 
 			var doer *mock.Doer
 			if tc.doFunc != nil {
-				doer = &mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				doer = mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 					return tc.doFunc(t, req)
-				}}
+				})
 			} else {
-				doer = &mock.Doer{DoFunc: mock.NewUnexpectedDoFunc(t)}
+				doer = mock.NewDoer(t, mock.NewUnexpectedDoFunc(t))
 			}
 
 			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(doer))
@@ -154,11 +154,11 @@ func TestStarService_Remove(t *testing.T) {
 
 			var doer *mock.Doer
 			if tc.doFunc != nil {
-				doer = &mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+				doer = mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 					return tc.doFunc(t, req)
-				}}
+				})
 			} else {
-				doer = &mock.Doer{DoFunc: mock.NewUnexpectedDoFunc(t)}
+				doer = mock.NewDoer(t, mock.NewUnexpectedDoFunc(t))
 			}
 
 			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(doer))

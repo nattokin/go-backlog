@@ -246,9 +246,9 @@ func TestErrNoContent(t *testing.T) {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
-		backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+		backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 			return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
-		}}),
+		})),
 	)
 	require.NoError(t, err)
 
@@ -268,9 +268,9 @@ func Test_convertError_default_passthroughsUnknownError(t *testing.T) {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
-		backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+		backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 			return nil, sentinel
-		}}),
+		})),
 	)
 	require.NoError(t, err)
 	_, err = c.Wiki.List(context.Background(), "PROJECT")
@@ -300,12 +300,12 @@ func callWikiAllWithStatus(t *testing.T, statusCode int) error {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
-		backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+		backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: statusCode,
 				Body:       io.NopCloser(strings.NewReader(body)),
 			}, nil
-		}}),
+		})),
 	)
 	require.NoError(t, err)
 	_, err = c.Wiki.List(context.Background(), "PROJECT")
@@ -320,7 +320,7 @@ func callWikiListWithOAuthError(t *testing.T, statusCode int, wwwAuthenticate st
 	c, err := backlog.NewOAuthClient(
 		"https://example.backlog.com",
 		"accessToken",
-		backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+		backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 			header := http.Header{}
 			header.Set("WWW-Authenticate", wwwAuthenticate)
 			return &http.Response{
@@ -328,7 +328,7 @@ func callWikiListWithOAuthError(t *testing.T, statusCode int, wwwAuthenticate st
 				Header:     header,
 				Body:       http.NoBody,
 			}, nil
-		}}),
+		})),
 	)
 	require.NoError(t, err)
 	_, err = c.Wiki.List(context.Background(), "PROJECT")
@@ -342,13 +342,13 @@ func callWikiListWithResponse(t *testing.T, statusCode int, header http.Header) 
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
-		backlog.WithDoer(&mock.Doer{DoFunc: func(req *http.Request) (*http.Response, error) {
+		backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: statusCode,
 				Header:     header,
 				Body:       http.NoBody,
 			}, nil
-		}}),
+		})),
 	)
 	require.NoError(t, err)
 	_, err = c.Wiki.List(context.Background(), "PROJECT")

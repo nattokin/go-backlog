@@ -174,7 +174,7 @@ func Test_toInnerOption_CheckFunc(t *testing.T) {
 
 	c, err := backlog.NewClient(
 		"https://example.backlog.com", "apiKey",
-		backlog.WithDoer(&mock.Doer{DoFunc: mock.NewNotFoundDoFunc()}),
+		backlog.WithDoer(mock.NewDoer(t, mock.NewNotFoundDoFunc())),
 	)
 	require.NoError(t, err)
 
