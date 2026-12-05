@@ -830,6 +830,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"versions":                 {call: func() any { return versionsFromModel(nil) }},
 		"watching":                 {call: func() any { return watchingFromModel(nil) }},
 		"watchings":                {call: func() any { return watchingsFromModel(nil) }},
+		"webhook":                  {call: func() any { return webhookFromModel(nil) }},
+		"webhooks":                 {call: func() any { return webhooksFromModel(nil) }},
 		"wiki":                     {call: func() any { return wikiFromModel(nil) }},
 		"wiki_history":             {call: func() any { return wikiHistoryFromModel(nil) }},
 	}
