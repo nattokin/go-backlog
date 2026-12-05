@@ -116,8 +116,12 @@ func toInts[T ~int](values []T) []int {
 }
 
 // toInnerOption converts a backlog.RequestOption to *option.APIParamOption so it
-// can be passed to internal domain service endpoints.
+// can be applied with option.ApplyOptions. A nil opt gives nil, which
+// option.ApplyOptions reports as an InvalidOptionError.
 func toInnerOption(opt RequestOption) *option.APIParamOption {
+	if opt == nil {
+		return nil
+	}
 	return &option.APIParamOption{
 		KeyFunc: opt.Key,
 		CheckFunc: func() *validation.Error {

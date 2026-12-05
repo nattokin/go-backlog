@@ -334,6 +334,12 @@ func TestProjectStatusService_Update(t *testing.T) {
 			wantValidationTargets: []string{"projectIDOrKey", "statusId", "name", "color"},
 		},
 
+		"error-nil-fixed-option": {
+			projectIDOrKey: "TEST",
+			statusID:       1,
+			opt:            nil,
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
 		"error-nil-option-with-valid-values": {
 			projectIDOrKey: "TEST",
 			statusID:       1,

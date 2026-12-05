@@ -86,6 +86,10 @@ func TestStarService_Add(t *testing.T) {
 			},
 		},
 
+		"error-nil-option": {
+			opt:         nil,
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
 		"error-validation-opt": {
 			opt:                   o.WithIssueID(0),
 			wantValidationTargets: []string{"issueId"},
