@@ -118,9 +118,13 @@ func TestActivityType_ID(t *testing.T) {
 			activityType: backlog.ActivityTypeRelatedIssueDeleted,
 			want:         51,
 		},
-		"NoConstant": {
-			activityType: backlog.ActivityType(21),
+		"PullRequestDeleted": {
+			activityType: backlog.ActivityTypePullRequestDeleted,
 			want:         21,
+		},
+		"NoConstant": {
+			activityType: backlog.ActivityType(27),
+			want:         27,
 		},
 	}
 
