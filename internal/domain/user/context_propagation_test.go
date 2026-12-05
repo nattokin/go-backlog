@@ -55,11 +55,6 @@ func Test_contextPropagation(t *testing.T) {
 			s := user.NewService(m)
 			s.Icon(ctx, 1) //nolint:errcheck
 		}},
-		{"ActivityService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := user.NewActivityService(m)
-			s.List(ctx, 1) //nolint:errcheck
-		}},
 		{"StarService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := user.NewStarService(m)

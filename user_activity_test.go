@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"testing"
@@ -9,41 +11,180 @@ import (
 	"github.com/stretchr/testify/require"
 
 	backlog "github.com/nattokin/go-backlog"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/testutil/fixture"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestUserActivityService(t *testing.T) {
+func TestUserActivityService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.User.Activity.Option
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		userID int
+		opts   []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.Activity
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
-		"List": {
+		"success-no-option": {
+			userID: 1234,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/users/1/activities", req.URL.Path)
+				assert.Equal(t, "/api/v2/users/1234/activities", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.Activity.ListJSON), nil
+			},
+			want: fixture.Activity.List,
+		},
+		"success-withActivityTypeIDs": {
+			userID: 1234,
+			opts:   []backlog.RequestOption{o.WithActivityTypeIDs([]backlog.ActivityType{1})},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
-					"minId": {"5"},
+					"activityTypeId[]": {"1"},
 				}, req.URL.Query())
 				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.Activity.List(ctx, 1, c.User.Activity.Option.WithMinID(5))
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Activity.List, got)
-			},
+			want: fixture.Activity.List,
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.Activity.List(ctx, 1)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"success-withMinID": {
+			userID: 1234,
+			opts:   []backlog.RequestOption{o.WithMinID(1)},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"minId": {"1"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Activity.ListJSON), nil
 			},
+			want: fixture.Activity.List,
+		},
+		"success-withMaxID": {
+			userID: 1234,
+			opts:   []backlog.RequestOption{o.WithMaxID(1)},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"maxId": {"1"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Activity.ListJSON), nil
+			},
+			want: fixture.Activity.List,
+		},
+		"success-withCount": {
+			userID: 1234,
+			opts:   []backlog.RequestOption{o.WithCount(10)},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"count": {"10"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Activity.ListJSON), nil
+			},
+			want: fixture.Activity.List,
+		},
+		"success-withOrder": {
+			userID: 1234,
+			opts:   []backlog.RequestOption{o.WithOrder(backlog.OrderAsc)},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"order": {"asc"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Activity.ListJSON), nil
+			},
+			want: fixture.Activity.List,
+		},
+		"success-multiple-options": {
+			userID: 1234,
+			opts: []backlog.RequestOption{
+				o.WithActivityTypeIDs([]backlog.ActivityType{1, 2}),
+				o.WithMinID(1),
+				o.WithMaxID(26),
+				o.WithCount(20),
+				o.WithOrder(backlog.OrderAsc),
+			},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"activityTypeId[]": {"1", "2"},
+					"minId":            {"1"},
+					"maxId":            {"26"},
+					"count":            {"20"},
+					"order":            {"asc"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Activity.ListJSON), nil
+			},
+			want: fixture.Activity.List,
+		},
+
+		"error-validation-userID-zero": {
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
+		},
+		"error-validation-userID-negative": {
+			userID:                -1,
+			wantValidationTargets: []string{"userID"},
+		},
+		"error-validation-opt-single": {
+			userID:                1234,
+			opts:                  []backlog.RequestOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
+		},
+		"error-validation-all": {
+			userID:                0,
+			opts:                  []backlog.RequestOption{o.WithCount(0)},
+			wantValidationTargets: []string{"userID", "count"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			userID:      1234,
+			opts:        []backlog.RequestOption{o.WithCount(10), nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			userID:      0,
+			opts:        []backlog.RequestOption{nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed-with-valid-values": {
+			userID:      1234,
+			opts:        []backlog.RequestOption{oc.Issue.Comment.Option.WithNotifiedUserIDs([]int{1})},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-with-invalid-values": {
+			userID:      0,
+			opts:        []backlog.RequestOption{oc.Issue.Comment.Option.WithNotifiedUserIDs([]int{1})},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			userID:      1234,
+			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamCount.Value()}},
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			userID: 1234,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			userID:      1234,
+			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			userID: 1234,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -51,11 +192,38 @@ func TestUserActivityService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.User.Activity.List(ctx, tc.userID, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				// activitiesFromModel returns an empty slice for nil, so an error
+				// from the request comes with an empty, non-nil result.
+				assert.Empty(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
