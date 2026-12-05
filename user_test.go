@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"testing"
@@ -13,104 +15,48 @@ import (
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestUserService(t *testing.T) {
+func TestUserService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want        []*backlog.User
+		assertError assert.ErrorAssertionFunc
 	}{
-		"List": {
+		"success": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/users", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.User.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.List(ctx)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.User.List, got)
-			},
+			want: fixture.User.List,
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.List(ctx)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"success-empty": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`[]`), nil
 			},
+			want: []*backlog.User{},
 		},
-		"One": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/users/1", req.URL.Path)
-				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.User.SingleJSON), nil
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.One(ctx, 1)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.User.Single, got)
-			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
-		"One/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.One(ctx, 1)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
 		},
-		"Me": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/users/myself", req.URL.Path)
-				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.User.SingleJSON), nil
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.Me(ctx)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.User.Single, got)
-			},
-		},
-		"Me/error": {
-			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.Me(ctx)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
-		},
-		"Icon": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/users/1/icon", req.URL.Path)
-				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewBinaryResponse("avatar.png", "image/png", []byte("PNG")), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.User.Icon(ctx, 1)
-				require.NoError(t, err)
-				require.NotNil(t, got)
-				assert.Equal(t, "avatar.png", got.Filename)
-				assert.Equal(t, "image/png", got.ContentType)
-				body, err := io.ReadAll(got.Body)
-				require.NoError(t, err)
-				assert.Equal(t, []byte("PNG"), body)
-				got.Body.Close()
-			},
-		},
-		"Icon/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.Icon(ctx, 1)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -118,11 +64,291 @@ func TestUserService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.User.List(ctx)
+
+			if tc.assertError != nil {
+				// usersFromModel returns an empty slice for nil, so an error
+				// from the request comes with an empty, non-nil result.
+				assert.Empty(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestUserService_One(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		userID int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.User
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			userID: 1,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/users/1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.User.SingleJSON), nil
+			},
+			want: fixture.User.Single,
+		},
+
+		"error-validation-userID-zero": {
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
+		},
+		"error-validation-userID-negative": {
+			userID:                -1,
+			wantValidationTargets: []string{"userID"},
+		},
+
+		"error-client-network": {
+			userID: 1,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			userID:      1,
+			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			userID: 1,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.User.One(ctx, tc.userID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestUserService_Me(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want        *backlog.User
+		assertError assert.ErrorAssertionFunc
+	}{
+		"success": {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/users/myself", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.User.SingleJSON), nil
+			},
+			want: fixture.User.Single,
+		},
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.User.Me(ctx)
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestUserService_Icon(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		userID int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		wantFilename          string
+		wantContentType       string
+		wantBody              []byte
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			userID: 1,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/users/1/icon", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewBinaryResponse("avatar.png", "image/png", []byte("PNG")), nil
+			},
+			wantFilename:    "avatar.png",
+			wantContentType: "image/png",
+			wantBody:        []byte("PNG"),
+		},
+
+		"error-validation-userID-zero": {
+			userID:                0,
+			wantValidationTargets: []string{"userID"},
+		},
+		"error-validation-userID-negative": {
+			userID:                -1,
+			wantValidationTargets: []string{"userID"},
+		},
+
+		"error-client-network": {
+			userID: 1,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			userID:      1,
+			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-no-content": {
+			userID:      1,
+			doFunc:      mock.IgnoreT(mock.NewNoContentDoFunc()),
+			assertError: mock.ErrorIs(backlog.ErrNoContent),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.User.Icon(ctx, tc.userID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			require.NotNil(t, got)
+			defer got.Body.Close()
+			assert.Equal(t, tc.wantFilename, got.Filename)
+			assert.Equal(t, tc.wantContentType, got.ContentType)
+			body, err := io.ReadAll(got.Body)
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantBody, body)
 		})
 	}
 }
