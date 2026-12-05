@@ -118,7 +118,7 @@ func TestService_List(t *testing.T) {
 				}
 			}
 			s := notification.NewService(method)
-			got, err := s.List(context.Background(), tc.opts...)
+			got, err := s.List(t.Context(), tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -156,7 +156,7 @@ func TestService_List_decode(t *testing.T) {
 	}
 	s := notification.NewService(method)
 
-	got, err := s.List(context.Background())
+	got, err := s.List(t.Context())
 	require.NoError(t, err)
 	require.Len(t, got, 1)
 
@@ -249,7 +249,7 @@ func TestService_Count(t *testing.T) {
 				}
 			}
 			s := notification.NewService(method)
-			got, err := s.Count(context.Background(), tc.opts...)
+			got, err := s.Count(t.Context(), tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Equal(t, 0, got)
@@ -311,7 +311,7 @@ func TestService_ResetUnreadCount(t *testing.T) {
 				return tc.mockPostFn(t, ctx, spath, form)
 			}
 			s := notification.NewService(method)
-			got, err := s.ResetUnreadCount(context.Background())
+			got, err := s.ResetUnreadCount(t.Context())
 
 			if tc.assertError != nil {
 				require.Error(t, err)
@@ -372,7 +372,7 @@ func TestService_MarkAsRead(t *testing.T) {
 				}
 			}
 			s := notification.NewService(method)
-			err := s.MarkAsRead(context.Background(), tc.id)
+			err := s.MarkAsRead(t.Context(), tc.id)
 
 			if len(tc.wantValidationTargets) > 0 {
 				var ves validation.Errors

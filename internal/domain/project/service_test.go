@@ -115,7 +115,7 @@ func TestService_List(t *testing.T) {
 				}
 			}
 			s := project.NewService(method)
-			projects, err := s.List(context.Background(), tc.opts...)
+			projects, err := s.List(t.Context(), tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, projects)
@@ -215,7 +215,7 @@ func TestService_One(t *testing.T) {
 				}
 			}
 			s := project.NewService(method)
-			p, err := s.One(context.Background(), tc.projectIDOrKey)
+			p, err := s.One(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, p)
@@ -387,7 +387,7 @@ func TestService_Create(t *testing.T) {
 				}
 			}
 			s := project.NewService(method)
-			p, err := s.Create(context.Background(), tc.key, tc.name, tc.opts...)
+			p, err := s.Create(t.Context(), tc.key, tc.name, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, p)
@@ -572,7 +572,7 @@ func TestService_Update(t *testing.T) {
 				}
 			}
 			s := project.NewService(method)
-			p, err := s.Update(context.Background(), tc.projectIDOrKey, tc.option, tc.opts...)
+			p, err := s.Update(t.Context(), tc.projectIDOrKey, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, p)
@@ -667,7 +667,7 @@ func TestService_Delete(t *testing.T) {
 				}
 			}
 			s := project.NewService(method)
-			p, err := s.Delete(context.Background(), tc.projectIDOrKey)
+			p, err := s.Delete(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, p)
@@ -752,7 +752,7 @@ func TestService_DiskUsage(t *testing.T) {
 				}
 			}
 			s := project.NewService(method)
-			got, err := s.DiskUsage(context.Background(), tc.projectIDOrKey)
+			got, err := s.DiskUsage(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -841,7 +841,7 @@ func TestService_Icon(t *testing.T) {
 				}
 			}
 			s := project.NewService(method)
-			got, err := s.Icon(context.Background(), tc.projectIDOrKey)
+			got, err := s.Icon(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

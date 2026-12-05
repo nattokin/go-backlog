@@ -79,7 +79,7 @@ func TestService_List(t *testing.T) {
 				}
 			}
 			s := repository.NewService(method)
-			got, err := s.List(context.Background(), tc.projectIDOrKey)
+			got, err := s.List(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -188,7 +188,7 @@ func TestService_One(t *testing.T) {
 				}
 			}
 			s := repository.NewService(method)
-			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName)
+			got, err := s.One(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

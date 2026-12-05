@@ -62,7 +62,7 @@ func TestService_List(t *testing.T) {
 				return tc.mockGetFn(t, ctx, spath, query)
 			}
 			s := sharedfile.NewService(m)
-			got, err := s.List(context.Background(), "issues/TEST-1/sharedFiles")
+			got, err := s.List(t.Context(), "issues/TEST-1/sharedFiles")
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)
@@ -131,7 +131,7 @@ func TestService_Link(t *testing.T) {
 				return tc.mockPostFn(t, ctx, spath, form)
 			}
 			s := sharedfile.NewService(m)
-			got, err := s.Link(context.Background(), "issues/TEST-1/sharedFiles", tc.sharedFileIDs)
+			got, err := s.Link(t.Context(), "issues/TEST-1/sharedFiles", tc.sharedFileIDs)
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)
@@ -192,7 +192,7 @@ func TestService_Unlink(t *testing.T) {
 				return tc.mockDeleteFn(t, ctx, spath, form)
 			}
 			s := sharedfile.NewService(m)
-			got, err := s.Unlink(context.Background(), "issues/TEST-1/sharedFiles/454403")
+			got, err := s.Unlink(t.Context(), "issues/TEST-1/sharedFiles/454403")
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)

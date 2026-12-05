@@ -195,7 +195,7 @@ func TestActivityService_List(t *testing.T) {
 				}
 			}
 			s := project.NewActivityService(method)
-			got, err := s.List(context.Background(), tc.projectIDOrKey, tc.opts...)
+			got, err := s.List(t.Context(), tc.projectIDOrKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)

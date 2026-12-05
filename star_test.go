@@ -1,7 +1,6 @@
 package backlog_test
 
 import (
-	"context"
 	"io"
 	"net/http"
 	"net/url"
@@ -17,7 +16,7 @@ import (
 func TestStarService_Add(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
@@ -117,7 +116,7 @@ func TestStarService_Add(t *testing.T) {
 func TestStarService_Remove(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		starID  int

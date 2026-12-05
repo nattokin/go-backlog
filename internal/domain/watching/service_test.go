@@ -138,7 +138,7 @@ func TestService_List(t *testing.T) {
 				}
 			}
 			s := watching.NewService(method)
-			got, err := s.List(context.Background(), tc.userID, tc.opts...)
+			got, err := s.List(t.Context(), tc.userID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -278,7 +278,7 @@ func TestService_Count(t *testing.T) {
 				}
 			}
 			s := watching.NewService(method)
-			got, err := s.Count(context.Background(), tc.userID, tc.opts...)
+			got, err := s.Count(t.Context(), tc.userID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Equal(t, 0, got)
@@ -365,7 +365,7 @@ func TestService_One(t *testing.T) {
 				}
 			}
 			s := watching.NewService(method)
-			got, err := s.One(context.Background(), tc.watchingID)
+			got, err := s.One(t.Context(), tc.watchingID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -489,7 +489,7 @@ func TestService_Add(t *testing.T) {
 				}
 			}
 			s := watching.NewService(method)
-			got, err := s.Add(context.Background(), tc.issueIDOrKey, tc.opts...)
+			got, err := s.Add(t.Context(), tc.issueIDOrKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -587,7 +587,7 @@ func TestService_Update(t *testing.T) {
 				}
 			}
 			s := watching.NewService(method)
-			got, err := s.Update(context.Background(), tc.watchingID, tc.note)
+			got, err := s.Update(t.Context(), tc.watchingID, tc.note)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -667,7 +667,7 @@ func TestService_Delete(t *testing.T) {
 				}
 			}
 			s := watching.NewService(method)
-			got, err := s.Delete(context.Background(), tc.watchingID)
+			got, err := s.Delete(t.Context(), tc.watchingID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -740,7 +740,7 @@ func TestService_MarkAsRead(t *testing.T) {
 				}
 			}
 			s := watching.NewService(method)
-			err := s.MarkAsRead(context.Background(), tc.watchingID)
+			err := s.MarkAsRead(t.Context(), tc.watchingID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				var ves validation.Errors

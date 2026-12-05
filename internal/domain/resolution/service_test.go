@@ -69,7 +69,7 @@ func TestService_List(t *testing.T) {
 				return tc.mockGetFn(t, ctx, spath, query)
 			}
 			s := resolution.NewService(method)
-			got, err := s.List(context.Background())
+			got, err := s.List(t.Context())
 
 			if tc.assertError != nil {
 				require.Error(t, err)

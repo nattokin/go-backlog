@@ -113,7 +113,7 @@ func TestStarService_Add(t *testing.T) {
 
 			s := star.NewService(method)
 
-			err := s.Add(context.Background(), tc.option)
+			err := s.Add(t.Context(), tc.option)
 
 			if tc.wantErr {
 				assert.Error(t, err)
@@ -168,7 +168,7 @@ func TestStarService_Remove(t *testing.T) {
 
 			s := star.NewService(method)
 
-			err := s.Remove(context.Background(), tc.id)
+			err := s.Remove(t.Context(), tc.id)
 
 			if len(tc.wantValidationTargets) > 0 {
 				var ves validation.Errors

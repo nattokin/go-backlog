@@ -1,7 +1,6 @@
 package backlog_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 
@@ -16,7 +15,7 @@ import (
 func TestSpaceService_Info(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
@@ -62,7 +61,7 @@ func TestSpaceService_Info(t *testing.T) {
 func TestSpaceService_DiskUsage(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
@@ -108,7 +107,7 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 func TestSpaceService_Notification(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)
@@ -154,7 +153,7 @@ func TestSpaceService_Notification(t *testing.T) {
 func TestSpaceService_UpdateNotification(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		content string
@@ -211,7 +210,7 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 func TestSpaceService_Icon(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	cases := map[string]struct {
 		doFunc  func(t *testing.T, req *http.Request) (*http.Response, error)

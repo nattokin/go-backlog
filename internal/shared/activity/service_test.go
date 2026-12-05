@@ -134,7 +134,7 @@ func TestService_Fetch(t *testing.T) {
 				return tc.mockGetFn(t, ctx, spath, query)
 			}
 			s := activity.NewService(m)
-			got, err := s.Fetch(context.Background(), "projects/TEST/activities", query)
+			got, err := s.Fetch(t.Context(), "projects/TEST/activities", query)
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)

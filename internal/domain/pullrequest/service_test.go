@@ -194,7 +194,7 @@ func TestService_List(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewService(method)
-			prs, err := s.List(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.opts...)
+			prs, err := s.List(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, prs)
@@ -232,7 +232,7 @@ func TestService_List(t *testing.T) {
 func TestService_All(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	t.Run("multi-page", func(t *testing.T) {
 		t.Parallel()
@@ -560,7 +560,7 @@ func TestService_Count(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewService(method)
-			count, err := s.Count(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.opts...)
+			count, err := s.Count(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Zero(t, count)
@@ -673,7 +673,7 @@ func TestService_One(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewService(method)
-			got, err := s.One(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
+			got, err := s.One(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -897,7 +897,7 @@ func TestService_Create(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewService(method)
-			got, err := s.Create(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.summary, tc.description, tc.base, tc.branch, tc.opts...)
+			got, err := s.Create(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.summary, tc.description, tc.base, tc.branch, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -1085,7 +1085,7 @@ func TestService_Update(t *testing.T) {
 				}
 			}
 			s := pullrequest.NewService(method)
-			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.option, tc.opts...)
+			got, err := s.Update(t.Context(), tc.projectIDOrKey, tc.repositoryIDOrName, tc.prNumber, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)

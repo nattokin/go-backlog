@@ -1,7 +1,6 @@
 package backlog_test
 
 import (
-	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -183,7 +182,7 @@ func TestValidationError_Error(t *testing.T) {
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	// wikiID=0 is invalid and triggers a ValidationError in the internal layer.
-	_, err = c.Wiki.One(context.Background(), 0)
+	_, err = c.Wiki.One(t.Context(), 0)
 
 	var target *backlog.ValidationError
 	require.ErrorAs(t, err, &target)
@@ -203,7 +202,7 @@ func TestValidationErrors_Error(t *testing.T) {
 	require.NoError(t, err)
 	// issueIDOrKey="" and WithCount(0) each produce a ValidationError,
 	// so convertError receives a ValidationErrors (2 elements) and joins them.
-	_, err = c.Issue.Comment.List(context.Background(), "", c.Issue.Comment.Option.WithCount(0))
+	_, err = c.Issue.Comment.List(t.Context(), "", c.Issue.Comment.Option.WithCount(0))
 
 	// Each element is reachable via errors.As and Unwrap() []error.
 	var ve *backlog.ValidationError
@@ -252,7 +251,7 @@ func TestErrNoContent(t *testing.T) {
 	)
 	require.NoError(t, err)
 
-	got, err := c.Wiki.Attachment.Download(context.Background(), 1, 2)
+	got, err := c.Wiki.Attachment.Download(t.Context(), 1, 2)
 
 	assert.Nil(t, got)
 	require.ErrorIs(t, err, backlog.ErrNoContent)
@@ -273,7 +272,7 @@ func Test_convertError_default_passthroughsUnknownError(t *testing.T) {
 		})),
 	)
 	require.NoError(t, err)
-	_, err = c.Wiki.List(context.Background(), "PROJECT")
+	_, err = c.Wiki.List(t.Context(), "PROJECT")
 	assert.ErrorIs(t, err, sentinel)
 }
 
@@ -308,7 +307,7 @@ func callWikiAllWithStatus(t *testing.T, statusCode int) error {
 		})),
 	)
 	require.NoError(t, err)
-	_, err = c.Wiki.List(context.Background(), "PROJECT")
+	_, err = c.Wiki.List(t.Context(), "PROJECT")
 	return err
 }
 
@@ -331,7 +330,7 @@ func callWikiListWithOAuthError(t *testing.T, statusCode int, wwwAuthenticate st
 		})),
 	)
 	require.NoError(t, err)
-	_, err = c.Wiki.List(context.Background(), "PROJECT")
+	_, err = c.Wiki.List(t.Context(), "PROJECT")
 	return err
 }
 
@@ -351,7 +350,7 @@ func callWikiListWithResponse(t *testing.T, statusCode int, header http.Header) 
 		})),
 	)
 	require.NoError(t, err)
-	_, err = c.Wiki.List(context.Background(), "PROJECT")
+	_, err = c.Wiki.List(t.Context(), "PROJECT")
 	return err
 }
 
@@ -361,7 +360,7 @@ func callWikiAllWithInvalidOption(t *testing.T) error {
 	t.Helper()
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
-	_, err = c.Wiki.List(context.Background(), "PROJECT", c.Wiki.Option.WithContent("x"))
+	_, err = c.Wiki.List(t.Context(), "PROJECT", c.Wiki.Option.WithContent("x"))
 	return err
 }
 
@@ -370,6 +369,6 @@ func callIssueCommentListWithNilOption(t *testing.T) error {
 	t.Helper()
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
-	_, err = c.Issue.Comment.List(context.Background(), "PRJ-1", nil)
+	_, err = c.Issue.Comment.List(t.Context(), "PRJ-1", nil)
 	return err
 }

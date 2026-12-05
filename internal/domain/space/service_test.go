@@ -60,7 +60,7 @@ func TestService_Info(t *testing.T) {
 				}
 			}
 			s := space.NewService(method)
-			got, err := s.Info(context.Background())
+			got, err := s.Info(t.Context())
 
 			if tc.assertError != nil {
 				require.Error(t, err)
@@ -123,7 +123,7 @@ func TestService_DiskUsage(t *testing.T) {
 				}
 			}
 			s := space.NewService(method)
-			got, err := s.DiskUsage(context.Background())
+			got, err := s.DiskUsage(t.Context())
 
 			if tc.assertError != nil {
 				require.Error(t, err)
@@ -183,7 +183,7 @@ func TestService_Notification(t *testing.T) {
 				}
 			}
 			s := space.NewService(method)
-			got, err := s.Notification(context.Background())
+			got, err := s.Notification(t.Context())
 
 			if tc.assertError != nil {
 				require.Error(t, err)
@@ -255,7 +255,7 @@ func TestService_UpdateNotification(t *testing.T) {
 				}
 			}
 			s := space.NewService(method)
-			got, err := s.UpdateNotification(context.Background(), tc.content)
+			got, err := s.UpdateNotification(t.Context(), tc.content)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -318,7 +318,7 @@ func TestService_Icon(t *testing.T) {
 				}
 			}
 			s := space.NewService(method)
-			got, err := s.Icon(context.Background())
+			got, err := s.Icon(t.Context())
 
 			if tc.assertError != nil {
 				require.Error(t, err)

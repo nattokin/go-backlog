@@ -132,7 +132,7 @@ func TestService_FetchList(t *testing.T) {
 				return tc.mockGetFn(t, ctx, spath, query)
 			}
 			s := comment.NewService(m)
-			got, err := s.FetchList(context.Background(), "issues/TEST-1/comments", query)
+			got, err := s.FetchList(t.Context(), "issues/TEST-1/comments", query)
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)
@@ -264,7 +264,7 @@ func TestService_FetchAdd(t *testing.T) {
 				return tc.mockPostFn(t, ctx, spath, form)
 			}
 			s := comment.NewService(m)
-			got, err := s.FetchAdd(context.Background(), "issues/TEST-1/comments", form)
+			got, err := s.FetchAdd(t.Context(), "issues/TEST-1/comments", form)
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)
@@ -324,7 +324,7 @@ func TestService_Count(t *testing.T) {
 				return tc.mockGetFn(t, ctx, spath, query)
 			}
 			s := comment.NewService(m)
-			got, err := s.Count(context.Background(), "issues/TEST-1/comments/count")
+			got, err := s.Count(t.Context(), "issues/TEST-1/comments/count")
 
 			if tc.assertError != nil {
 				assert.Zero(t, got)
@@ -384,7 +384,7 @@ func TestService_One(t *testing.T) {
 				return tc.mockGetFn(t, ctx, spath, query)
 			}
 			s := comment.NewService(m)
-			got, err := s.One(context.Background(), "issues/TEST-1/comments/1")
+			got, err := s.One(t.Context(), "issues/TEST-1/comments/1")
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)
@@ -492,7 +492,7 @@ func TestService_FetchUpdate(t *testing.T) {
 				return tc.mockPatchFn(t, ctx, spath, form)
 			}
 			s := comment.NewService(m)
-			got, err := s.FetchUpdate(context.Background(), "issues/TEST-1/comments/1", form)
+			got, err := s.FetchUpdate(t.Context(), "issues/TEST-1/comments/1", form)
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)

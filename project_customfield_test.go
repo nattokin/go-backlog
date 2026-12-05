@@ -1,7 +1,6 @@
 package backlog_test
 
 import (
-	"context"
 	"encoding/json"
 	"net/http"
 	"testing"
@@ -62,7 +61,7 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 			})))
 			require.NoError(t, err)
 
-			fields, err := c.Project.CustomField.List(context.Background(), tc.projectIDOrKey)
+			fields, err := c.Project.CustomField.List(t.Context(), tc.projectIDOrKey)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, fields)
@@ -155,7 +154,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			})))
 			require.NoError(t, err)
 
-			field, err := c.Project.CustomField.Create(context.Background(), tc.projectIDOrKey, tc.fieldType, tc.name, tc.opts...)
+			field, err := c.Project.CustomField.Create(t.Context(), tc.projectIDOrKey, tc.fieldType, tc.name, tc.opts...)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, field)
@@ -241,7 +240,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			})))
 			require.NoError(t, err)
 
-			field, err := c.Project.CustomField.Update(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.opt(c))
+			field, err := c.Project.CustomField.Update(t.Context(), tc.projectIDOrKey, tc.customFieldID, tc.opt(c))
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, field)
@@ -320,7 +319,7 @@ func TestProjectCustomFieldService_Create_readBack(t *testing.T) {
 			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
-			got, err := c.Project.CustomField.Create(context.Background(), "TEST", tc.fieldType, tc.want.Name, tc.opts(c.Project.CustomField.Option)...)
+			got, err := c.Project.CustomField.Create(t.Context(), "TEST", tc.fieldType, tc.want.Name, tc.opts(c.Project.CustomField.Option)...)
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, got)
@@ -383,7 +382,7 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 			})))
 			require.NoError(t, err)
 
-			field, err := c.Project.CustomField.Delete(context.Background(), tc.projectIDOrKey, tc.customFieldID)
+			field, err := c.Project.CustomField.Delete(t.Context(), tc.projectIDOrKey, tc.customFieldID)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, field)
@@ -473,7 +472,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			})))
 			require.NoError(t, err)
 
-			field, err := c.Project.CustomField.AddListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.name)
+			field, err := c.Project.CustomField.AddListItem(t.Context(), tc.projectIDOrKey, tc.customFieldID, tc.name)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, field)
@@ -576,7 +575,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			})))
 			require.NoError(t, err)
 
-			field, err := c.Project.CustomField.UpdateListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID, tc.name)
+			field, err := c.Project.CustomField.UpdateListItem(t.Context(), tc.projectIDOrKey, tc.customFieldID, tc.itemID, tc.name)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, field)
@@ -665,7 +664,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			})))
 			require.NoError(t, err)
 
-			field, err := c.Project.CustomField.DeleteListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID)
+			field, err := c.Project.CustomField.DeleteListItem(t.Context(), tc.projectIDOrKey, tc.customFieldID, tc.itemID)
 
 			if tc.wantValidationErrCount > 0 {
 				assert.Nil(t, field)

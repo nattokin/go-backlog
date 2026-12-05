@@ -75,7 +75,7 @@ func TestIssueAttachmentService_List(t *testing.T) {
 			}
 			s := issue.NewAttachmentService(method)
 
-			attachments, err := s.List(context.Background(), tc.issueIDOrKey)
+			attachments, err := s.List(t.Context(), tc.issueIDOrKey)
 
 			if tc.expectError {
 				require.Error(t, err)
@@ -163,7 +163,7 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 			}
 			s := issue.NewAttachmentService(method)
 
-			attachment, err := s.Delete(context.Background(), tc.issueIDOrKey, tc.attachmentID)
+			attachment, err := s.Delete(t.Context(), tc.issueIDOrKey, tc.attachmentID)
 
 			if tc.expectError {
 				require.Error(t, err)
@@ -260,7 +260,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 				}
 			}
 			s := issue.NewAttachmentService(method)
-			got, err := s.Download(context.Background(), tc.issueIDOrKey, tc.attachmentID)
+			got, err := s.Download(t.Context(), tc.issueIDOrKey, tc.attachmentID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

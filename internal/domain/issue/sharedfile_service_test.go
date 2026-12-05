@@ -85,7 +85,7 @@ func TestSharedFileService_List(t *testing.T) {
 			}
 			s := issue.NewSharedFileService(method)
 
-			files, err := s.List(context.Background(), tc.issueIDOrKey)
+			files, err := s.List(t.Context(), tc.issueIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, files)
@@ -205,7 +205,7 @@ func TestSharedFileService_Link(t *testing.T) {
 			}
 			s := issue.NewSharedFileService(method)
 
-			files, err := s.Link(context.Background(), tc.issueIDOrKey, tc.sharedFileIDs)
+			files, err := s.Link(t.Context(), tc.issueIDOrKey, tc.sharedFileIDs)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, files)
@@ -315,7 +315,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 			}
 			s := issue.NewSharedFileService(method)
 
-			file, err := s.Unlink(context.Background(), tc.issueIDOrKey, tc.sharedFileID)
+			file, err := s.Unlink(t.Context(), tc.issueIDOrKey, tc.sharedFileID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, file)

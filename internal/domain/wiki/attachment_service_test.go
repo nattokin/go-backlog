@@ -105,7 +105,7 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 			}
 			s := wiki.NewAttachmentService(method)
 
-			attachments, err := s.Attach(context.Background(), tc.wikiID, tc.attachmentIDs)
+			attachments, err := s.Attach(t.Context(), tc.wikiID, tc.attachmentIDs)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, attachments)
@@ -194,7 +194,7 @@ func TestWikiAttachmentService_List(t *testing.T) {
 			}
 			s := wiki.NewAttachmentService(method)
 
-			attachments, err := s.List(context.Background(), tc.wikiID)
+			attachments, err := s.List(t.Context(), tc.wikiID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, attachments)
@@ -304,7 +304,7 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 			}
 			s := wiki.NewAttachmentService(method)
 
-			attachment, err := s.Delete(context.Background(), tc.wikiID, tc.attachmentID)
+			attachment, err := s.Delete(t.Context(), tc.wikiID, tc.attachmentID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, attachment)
@@ -394,7 +394,7 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 			}
 			s := wiki.NewAttachmentService(method)
 
-			got, err := s.Download(context.Background(), tc.wikiID, tc.attachmentID)
+			got, err := s.Download(t.Context(), tc.wikiID, tc.attachmentID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

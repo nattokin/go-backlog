@@ -153,7 +153,7 @@ func TestCommentService_List(t *testing.T) {
 				}
 			}
 			s := issue.NewCommentService(method)
-			got, err := s.List(context.Background(), tc.issueIDOrKey, tc.opts...)
+			got, err := s.List(t.Context(), tc.issueIDOrKey, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -322,7 +322,7 @@ func TestCommentService_Add(t *testing.T) {
 				}
 			}
 			s := issue.NewCommentService(method)
-			got, err := s.Add(context.Background(), tc.issueIDOrKey, tc.content, tc.opts...)
+			got, err := s.Add(t.Context(), tc.issueIDOrKey, tc.content, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -419,7 +419,7 @@ func TestCommentService_Count(t *testing.T) {
 				}
 			}
 			s := issue.NewCommentService(method)
-			count, err := s.Count(context.Background(), tc.issueIDOrKey)
+			count, err := s.Count(t.Context(), tc.issueIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Zero(t, count)
@@ -520,7 +520,7 @@ func TestCommentService_One(t *testing.T) {
 				}
 			}
 			s := issue.NewCommentService(method)
-			got, err := s.One(context.Background(), tc.issueIDOrKey, tc.commentID)
+			got, err := s.One(t.Context(), tc.issueIDOrKey, tc.commentID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -622,7 +622,7 @@ func TestCommentService_Delete(t *testing.T) {
 				}
 			}
 			s := issue.NewCommentService(method)
-			got, err := s.Delete(context.Background(), tc.issueIDOrKey, tc.commentID)
+			got, err := s.Delete(t.Context(), tc.issueIDOrKey, tc.commentID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -740,7 +740,7 @@ func TestCommentService_Update(t *testing.T) {
 				}
 			}
 			s := issue.NewCommentService(method)
-			got, err := s.Update(context.Background(), tc.issueIDOrKey, tc.commentID, tc.content)
+			got, err := s.Update(t.Context(), tc.issueIDOrKey, tc.commentID, tc.content)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -842,7 +842,7 @@ func TestCommentService_Notifications(t *testing.T) {
 				}
 			}
 			s := issue.NewCommentService(method)
-			got, err := s.Notifications(context.Background(), tc.issueIDOrKey, tc.commentID)
+			got, err := s.Notifications(t.Context(), tc.issueIDOrKey, tc.commentID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -959,7 +959,7 @@ func TestCommentService_Notify(t *testing.T) {
 				}
 			}
 			s := issue.NewCommentService(method)
-			got, err := s.Notify(context.Background(), tc.issueIDOrKey, tc.commentID, tc.userIDs)
+			got, err := s.Notify(t.Context(), tc.issueIDOrKey, tc.commentID, tc.userIDs)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

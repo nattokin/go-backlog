@@ -84,7 +84,7 @@ func TestCustomFieldService_List(t *testing.T) {
 				}
 			}
 			s := project.NewCustomFieldService(method)
-			fields, err := s.List(context.Background(), tc.projectIDOrKey)
+			fields, err := s.List(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, fields)
@@ -331,7 +331,7 @@ func TestCustomFieldService_Create(t *testing.T) {
 				}
 			}
 			s := project.NewCustomFieldService(method)
-			field, err := s.Create(context.Background(), tc.projectIDOrKey, tc.fieldType, tc.name, tc.opts...)
+			field, err := s.Create(t.Context(), tc.projectIDOrKey, tc.fieldType, tc.name, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, field)
@@ -570,7 +570,7 @@ func TestCustomFieldService_Update(t *testing.T) {
 				}
 			}
 			s := project.NewCustomFieldService(method)
-			field, err := s.Update(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.option, tc.opts...)
+			field, err := s.Update(t.Context(), tc.projectIDOrKey, tc.customFieldID, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, field)
@@ -669,7 +669,7 @@ func TestCustomFieldService_Delete(t *testing.T) {
 				}
 			}
 			s := project.NewCustomFieldService(method)
-			field, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.customFieldID)
+			field, err := s.Delete(t.Context(), tc.projectIDOrKey, tc.customFieldID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, field)
@@ -777,7 +777,7 @@ func TestCustomFieldService_AddListItem(t *testing.T) {
 				}
 			}
 			s := project.NewCustomFieldService(method)
-			field, err := s.AddListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.name)
+			field, err := s.AddListItem(t.Context(), tc.projectIDOrKey, tc.customFieldID, tc.name)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, field)
@@ -899,7 +899,7 @@ func TestCustomFieldService_UpdateListItem(t *testing.T) {
 				}
 			}
 			s := project.NewCustomFieldService(method)
-			field, err := s.UpdateListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID, tc.name)
+			field, err := s.UpdateListItem(t.Context(), tc.projectIDOrKey, tc.customFieldID, tc.itemID, tc.name)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, field)
@@ -1004,7 +1004,7 @@ func TestCustomFieldService_DeleteListItem(t *testing.T) {
 				}
 			}
 			s := project.NewCustomFieldService(method)
-			field, err := s.DeleteListItem(context.Background(), tc.projectIDOrKey, tc.customFieldID, tc.itemID)
+			field, err := s.DeleteListItem(t.Context(), tc.projectIDOrKey, tc.customFieldID, tc.itemID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, field)

@@ -74,7 +74,7 @@ func TestVersionService_List(t *testing.T) {
 				}
 			}
 			s := project.NewVersionService(m)
-			got, err := s.List(context.Background(), tc.projectIDOrKey)
+			got, err := s.List(t.Context(), tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -211,7 +211,7 @@ func TestVersionService_Add(t *testing.T) {
 				}
 			}
 			s := project.NewVersionService(m)
-			got, err := s.Add(context.Background(), tc.projectIDOrKey, tc.name, tc.opts...)
+			got, err := s.Add(t.Context(), tc.projectIDOrKey, tc.name, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -374,7 +374,7 @@ func TestVersionService_Update(t *testing.T) {
 				}
 			}
 			s := project.NewVersionService(m)
-			got, err := s.Update(context.Background(), tc.projectIDOrKey, tc.versionID, tc.option, tc.opts...)
+			got, err := s.Update(t.Context(), tc.projectIDOrKey, tc.versionID, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -477,7 +477,7 @@ func TestVersionService_Delete(t *testing.T) {
 				}
 			}
 			s := project.NewVersionService(m)
-			got, err := s.Delete(context.Background(), tc.projectIDOrKey, tc.versionID)
+			got, err := s.Delete(t.Context(), tc.projectIDOrKey, tc.versionID)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

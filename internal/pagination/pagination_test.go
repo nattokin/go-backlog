@@ -26,7 +26,7 @@ func TestAll(t *testing.T) {
 		}
 
 		var got []int
-		for v, err := range pagination.All(context.Background(), 10, fetch) {
+		for v, err := range pagination.All(t.Context(), 10, fetch) {
 			require.NoError(t, err)
 			got = append(got, *v)
 		}
@@ -54,7 +54,7 @@ func TestAll(t *testing.T) {
 		}
 
 		var got []int
-		for v, err := range pagination.All(context.Background(), perPage, fetch) {
+		for v, err := range pagination.All(t.Context(), perPage, fetch) {
 			require.NoError(t, err)
 			got = append(got, *v)
 		}
@@ -82,7 +82,7 @@ func TestAll(t *testing.T) {
 		}
 
 		var got []int
-		for v, err := range pagination.All(context.Background(), perPage, fetch) {
+		for v, err := range pagination.All(t.Context(), perPage, fetch) {
 			require.NoError(t, err)
 			got = append(got, *v)
 		}
@@ -101,7 +101,7 @@ func TestAll(t *testing.T) {
 		}
 
 		var got []int
-		for v, err := range pagination.All(context.Background(), 10, fetch) {
+		for v, err := range pagination.All(t.Context(), 10, fetch) {
 			require.NoError(t, err)
 			got = append(got, *v)
 		}
@@ -131,7 +131,7 @@ func TestAll(t *testing.T) {
 			err   error
 		}
 		var got []event
-		for v, err := range pagination.All(context.Background(), perPage, fetch) {
+		for v, err := range pagination.All(t.Context(), perPage, fetch) {
 			if err != nil {
 				got = append(got, event{err: err})
 				continue
@@ -155,7 +155,7 @@ func TestAll(t *testing.T) {
 
 		var gotErr error
 		var got []int
-		for v, err := range pagination.All(context.Background(), 10, fetch) {
+		for v, err := range pagination.All(t.Context(), 10, fetch) {
 			if err != nil {
 				gotErr = err
 				continue
@@ -187,7 +187,7 @@ func TestAll(t *testing.T) {
 		}
 
 		var got []int
-		for v, err := range pagination.All(context.Background(), perPage, fetch) {
+		for v, err := range pagination.All(t.Context(), perPage, fetch) {
 			require.NoError(t, err)
 			got = append(got, *v)
 			if len(got) == 1 {

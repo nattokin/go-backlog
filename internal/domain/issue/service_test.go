@@ -268,7 +268,7 @@ func TestService_List(t *testing.T) {
 				}
 			}
 			s := issue.NewService(method)
-			issues, err := s.List(context.Background(), tc.opts...)
+			issues, err := s.List(t.Context(), tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, issues)
@@ -306,7 +306,7 @@ func TestService_List(t *testing.T) {
 func TestService_All(t *testing.T) {
 	t.Parallel()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	t.Run("multi-page", func(t *testing.T) {
 		t.Parallel()
@@ -702,7 +702,7 @@ func TestService_Count(t *testing.T) {
 				}
 			}
 			s := issue.NewService(method)
-			count, err := s.Count(context.Background(), tc.opts...)
+			count, err := s.Count(t.Context(), tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Zero(t, count)
@@ -835,7 +835,7 @@ func TestService_One(t *testing.T) {
 				}
 			}
 			s := issue.NewService(method)
-			got, err := s.One(context.Background(), tc.issueIDOrKey, tc.opts...)
+			got, err := s.One(t.Context(), tc.issueIDOrKey, tc.opts...)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -1062,7 +1062,7 @@ func TestService_Create(t *testing.T) {
 				}
 			}
 			s := issue.NewService(method)
-			got, err := s.Create(context.Background(), tc.projectID, tc.summary, tc.issueTypeID, tc.priorityID, tc.opts...)
+			got, err := s.Create(t.Context(), tc.projectID, tc.summary, tc.issueTypeID, tc.priorityID, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -1248,7 +1248,7 @@ func TestService_Update(t *testing.T) {
 				}
 			}
 			s := issue.NewService(method)
-			got, err := s.Update(context.Background(), tc.issueIDOrKey, tc.option, tc.opts...)
+			got, err := s.Update(t.Context(), tc.issueIDOrKey, tc.option, tc.opts...)
 
 			if tc.wantInvalidOptionError {
 				assert.Nil(t, got)
@@ -1345,7 +1345,7 @@ func TestService_Delete(t *testing.T) {
 				}
 			}
 			s := issue.NewService(method)
-			got, err := s.Delete(context.Background(), tc.issueIDOrKey)
+			got, err := s.Delete(t.Context(), tc.issueIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -1391,7 +1391,7 @@ func TestService_Delete_pathTraversal(t *testing.T) {
 
 			// mock.NewMethod fails the test if any request is sent.
 			s := issue.NewService(mock.NewMethod(t))
-			got, err := s.Delete(context.Background(), tc.issueIDOrKey)
+			got, err := s.Delete(t.Context(), tc.issueIDOrKey)
 
 			assert.Nil(t, got)
 			var ves validation.Errors
@@ -1486,7 +1486,7 @@ func TestService_Participants(t *testing.T) {
 				}
 			}
 			s := issue.NewService(method)
-			got, err := s.Participants(context.Background(), tc.issueIDOrKey)
+			got, err := s.Participants(t.Context(), tc.issueIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
