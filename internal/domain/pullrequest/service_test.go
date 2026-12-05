@@ -279,6 +279,51 @@ func TestService_All(t *testing.T) {
 		assert.Equal(t, []int{1, 2, 3}, got)
 	})
 
+	t.Run("exact-multiple-of-perPage", func(t *testing.T) {
+		t.Parallel()
+
+		var callCount atomic.Int32
+		method := mock.NewMethod(t)
+		method.Get = func(_ context.Context, _ string, query url.Values) (*http.Response, error) {
+			n := callCount.Add(1)
+			switch n {
+			case 1:
+				assert.Equal(t, url.Values{
+					"offset": {"0"},
+					"count":  {"2"},
+				}, query)
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewBufferString(fixture.PullRequest.ListJSON)),
+				}, nil
+			case 2:
+				assert.Equal(t, url.Values{
+					"offset": {"2"},
+					"count":  {"2"},
+				}, query)
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewBufferString(`[]`)),
+				}, nil
+			default:
+				t.Errorf("unexpected request #%d", n)
+				return nil, nil
+			}
+		}
+
+		s := pullrequest.NewService(method)
+		seq, err := s.All(ctx, "PRJ", "repo1", 2)
+		require.NoError(t, err)
+		var got []int
+		for pr, err := range seq {
+			require.NoError(t, err)
+			got = append(got, pr.Number)
+		}
+
+		assert.Equal(t, int32(2), callCount.Load())
+		assert.Equal(t, []int{1, 2}, got)
+	})
+
 	t.Run("break", func(t *testing.T) {
 		t.Parallel()
 
