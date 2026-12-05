@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -192,6 +193,34 @@ func NewResponse(json string) *http.Response {
 		StatusCode: http.StatusOK,
 		Body:       io.NopCloser(strings.NewReader(json)),
 	}
+}
+
+// NewMustCloseResponse returns an HTTP 200 OK response with the given JSON
+// string as body, and fails t at the end of the test if the body was not
+// closed. Use it to check that a method closes a body it does not decode.
+func NewMustCloseResponse(t testing.TB, json string) *http.Response {
+	t.Helper()
+	body := &mustCloseBody{Reader: strings.NewReader(json)}
+	t.Cleanup(func() {
+		if !body.closed.Load() {
+			t.Error("response body was not closed")
+		}
+	})
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Body:       body,
+	}
+}
+
+// mustCloseBody is a response body that records whether it was closed.
+type mustCloseBody struct {
+	io.Reader
+	closed atomic.Bool
+}
+
+func (b *mustCloseBody) Close() error {
+	b.closed.Store(true)
+	return nil
 }
 
 // NewCreatedResponse returns an HTTP 201 Created response with the given JSON string as body.

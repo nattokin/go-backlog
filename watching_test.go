@@ -784,6 +784,12 @@ func TestWatchingService_MarkAsRead(t *testing.T) {
 				return mock.NewNoContentResponse(), nil
 			},
 		},
+		"success-ok-with-body": {
+			watchingID: 1,
+			doFunc: func(t *testing.T, _ *http.Request) (*http.Response, error) {
+				return mock.NewMustCloseResponse(t, `{}`), nil
+			},
+		},
 
 		"error-validation-watchingID-zero": {
 			watchingID:            0,

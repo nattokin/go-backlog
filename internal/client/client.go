@@ -638,6 +638,18 @@ func DecodeResponse(resp *http.Response, v any) error {
 	return json.NewDecoder(resp.Body).Decode(v)
 }
 
+// DiscardResponse drains and closes the body of resp without decoding it.
+// It is for endpoints whose response carries no data, which normally answer
+// 204 No Content: CheckResponse already closes that body and returns a nil
+// resp, but a body sent with another 2xx status would otherwise stay open and
+// keep the connection from being reused. A nil resp or a nil body is ignored.
+func DiscardResponse(resp *http.Response) {
+	if resp == nil || resp.Body == nil {
+		return
+	}
+	drainAndClose(resp.Body)
+}
+
 // drainAndClose discards up to maxDrainBytes of the remaining body and closes
 // it. json.Decoder stops reading at the end of the JSON value, before seeing
 // EOF; net/http reuses a keep-alive connection only when the body was read to

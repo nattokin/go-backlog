@@ -243,9 +243,11 @@ func (s *WatchingService) MarkAsRead(ctx context.Context, watchingID int) error 
 	}
 
 	spath := client.PathJoin("watchings", strconv.Itoa(watchingID), "markAsRead")
-	if _, err := s.method.Post(ctx, spath, nil); err != nil {
+	resp, err := s.method.Post(ctx, spath, nil)
+	if err != nil {
 		return convertError(err)
 	}
+	client.DiscardResponse(resp)
 
 	return nil
 }
