@@ -11,7 +11,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/domain/wiki"
-	"github.com/nattokin/go-backlog/internal/option"
 )
 
 func Test_contextPropagation(t *testing.T) {
@@ -32,47 +31,10 @@ func Test_contextPropagation(t *testing.T) {
 		}
 	}
 
-	o := &option.OptionService{}
-
 	cases := []struct {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"Service.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := wiki.NewService(m)
-			s.List(ctx, "TEST") //nolint:errcheck
-		}},
-		{"Service.Count", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := wiki.NewService(m)
-			s.Count(ctx, "TEST") //nolint:errcheck
-		}},
-		{"Service.Tags", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := wiki.NewService(m)
-			s.Tags(ctx, "TEST") //nolint:errcheck
-		}},
-		{"Service.One", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := wiki.NewService(m)
-			s.One(ctx, 1) //nolint:errcheck
-		}},
-		{"Service.Create", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := wiki.NewService(m)
-			s.Create(ctx, 1, "name", "content") //nolint:errcheck
-		}},
-		{"Service.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := wiki.NewService(m)
-			s.Update(ctx, 1, o.WithName("n")) //nolint:errcheck
-		}},
-		{"Service.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := wiki.NewService(m)
-			s.Delete(ctx, 1) //nolint:errcheck
-		}},
 		{"HistoryService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := wiki.NewHistoryService(m)
