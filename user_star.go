@@ -2,15 +2,31 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/user"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
+
+var userStarListValidTypes = []option.APIParamOptionType{
+	option.ParamMinID,
+	option.ParamMaxID,
+	option.ParamCount,
+	option.ParamOrder,
+}
+
+var userStarCountValidTypes = []option.APIParamOptionType{
+	option.ParamSince,
+	option.ParamUntil,
+}
 
 // UserStarService handles communication with the user star-related methods of the Backlog API.
 type UserStarService struct {
-	base *user.StarService
+	method *client.Method
 
 	// Option provides the options accepted by [UserStarService] methods.
 	Option *UserStarOptionService
@@ -27,8 +43,28 @@ type UserStarService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-received-star-list
 func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestOption) ([]*Star, error) {
-	v, err := s.base.List(ctx, userID, toInnerOptions(opts)...)
-	return starsFromModel(v), convertError(err)
+	query := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateUserID(userID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, userStarListValidTypes, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("users", strconv.Itoa(userID), "stars")
+	resp, err := s.method.Get(ctx, spath, query)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Star{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return starsFromModel(v), nil
 }
 
 // Count returns the number of stars received by the user with the given ID.
@@ -40,8 +76,30 @@ func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestO
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-user-received-stars
 func (s *UserStarService) Count(ctx context.Context, userID int, opts ...RequestOption) (int, error) {
-	v, err := s.base.Count(ctx, userID, toInnerOptions(opts)...)
-	return v, convertError(err)
+	query := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateUserID(userID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, userStarCountValidTypes, toInnerOptions(opts)...)); err != nil {
+		return 0, convertError(err)
+	}
+
+	spath := client.PathJoin("users", strconv.Itoa(userID), "stars", "count")
+	resp, err := s.method.Get(ctx, spath, query)
+	if err != nil {
+		return 0, convertError(err)
+	}
+
+	var v struct {
+		Count int `json:"count"`
+	}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return 0, convertError(err)
+	}
+
+	return v.Count, nil
 }
 
 // UserStarOptionService provides a domain-specific set of option builders
@@ -85,7 +143,7 @@ func (s *UserStarOptionService) WithUntil(date string) RequestOption {
 
 func newUserStarService(method *client.Method, option *option.OptionService) *UserStarService {
 	return &UserStarService{
-		base:   user.NewStarService(method),
+		method: method,
 		Option: newUserStarOptionService(option),
 	}
 }
