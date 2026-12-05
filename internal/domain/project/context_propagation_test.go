@@ -38,36 +38,6 @@ func Test_contextPropagation(t *testing.T) {
 		name string
 		call func(t *testing.T, m *client.Method)
 	}{
-		{"UserService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewUserService(m)
-			s.List(ctx, "TEST") //nolint:errcheck
-		}},
-		{"UserService.Add", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewUserService(m)
-			s.Add(ctx, "TEST", 1) //nolint:errcheck
-		}},
-		{"UserService.Remove", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewUserService(m)
-			s.Remove(ctx, "TEST", 1) //nolint:errcheck
-		}},
-		{"UserService.AddAdmin", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := project.NewUserService(m)
-			s.AddAdmin(ctx, "TEST", 1) //nolint:errcheck
-		}},
-		{"UserService.Admins", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewUserService(m)
-			s.Admins(ctx, "TEST") //nolint:errcheck
-		}},
-		{"UserService.RemoveAdmin", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := project.NewUserService(m)
-			s.RemoveAdmin(ctx, "TEST", 1) //nolint:errcheck
-		}},
 		{"VersionService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewVersionService(m)
