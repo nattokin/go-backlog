@@ -414,7 +414,7 @@ func TestClient_Do(t *testing.T) {
 			)
 
 			if tc.wantErr != nil {
-				assert.ErrorIs(t, err, tc.wantErr)
+				require.ErrorIs(t, err, tc.wantErr)
 				assert.Nil(t, res)
 				return
 			}
