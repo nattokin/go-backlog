@@ -790,6 +790,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"child_issue_summary":      {call: func() any { return childIssueSummaryFromModel(nil) }},
 		"comment":                  {call: func() any { return commentFromModel(nil) }},
 		"custom_field":             {call: func() any { return customFieldFromModel(nil) }},
+		"custom_fields":            {call: func() any { return customFieldsFromModel(nil) }},
 		"custom_field_item":        {call: func() any { return customFieldItemFromModel(nil) }},
 		"custom_field_init_date":   {call: func() any { return customFieldInitialDateFromModel(nil) }},
 		"disk_usage_project":       {call: func() any { return diskUsageProjectFromModel(nil) }},
