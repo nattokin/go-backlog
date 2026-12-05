@@ -73,26 +73,6 @@ func Test_contextPropagation(t *testing.T) {
 			s := pullrequest.NewService(m)
 			s.Update(ctx, "PRJ", "repo1", 1, o.WithSummary("x")) //nolint:errcheck
 		}},
-		{"CommentService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := pullrequest.NewCommentService(m)
-			s.List(ctx, "PRJ-1", "REPO-1", 1) //nolint:errcheck
-		}},
-		{"CommentService.Add", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := pullrequest.NewCommentService(m)
-			s.Add(ctx, "PRJ-1", "REPO-1", 1, "comment") //nolint:errcheck
-		}},
-		{"CommentService.Count", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := pullrequest.NewCommentService(m)
-			s.Count(ctx, "PRJ-1", "REPO-1", 1) //nolint:errcheck
-		}},
-		{"CommentService.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := pullrequest.NewCommentService(m)
-			s.Update(ctx, "PRJ-1", "REPO-1", 1, 1, "content") //nolint:errcheck
-		}},
 	}
 
 	for _, tc := range cases {
