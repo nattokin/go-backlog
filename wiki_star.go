@@ -2,10 +2,13 @@ package backlog
 
 import (
 	"context"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/wiki"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -14,16 +17,34 @@ import (
 
 // WikiStarService handles communication with the wiki star-related methods of the Backlog API.
 type WikiStarService struct {
-	base *wiki.StarService
-	star *StarService
+	method *client.Method
+	star   *StarService
 }
 
 // List returns a list of stars on the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star
 func (s *WikiStarService) List(ctx context.Context, wikiID int) ([]*Star, error) {
-	v, err := s.base.List(ctx, wikiID)
-	return starsFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "stars")
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Star{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return starsFromModel(v), nil
 }
 
 // Add adds a star to the wiki page.
@@ -46,7 +67,7 @@ func (s *WikiStarService) Remove(ctx context.Context, starID int) error {
 
 func newWikiStarService(method *client.Method, option *option.OptionService) *WikiStarService {
 	return &WikiStarService{
-		base: wiki.NewStarService(method),
-		star: newStarService(method, option),
+		method: method,
+		star:   newStarService(method, option),
 	}
 }
