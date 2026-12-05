@@ -816,6 +816,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"resolution":               {call: func() any { return resolutionFromModel(nil) }},
 		"resolutions":              {call: func() any { return resolutionsFromModel(nil) }},
 		"shared_file":              {call: func() any { return sharedFileFromModel(nil) }},
+		"shared_files":             {call: func() any { return sharedFilesFromModel(nil) }},
 		"space":                    {call: func() any { return spaceFromModel(nil) }},
 		"space_notification":       {call: func() any { return spaceNotificationFromModel(nil) }},
 		"star":                     {call: func() any { return starFromModel(nil) }},

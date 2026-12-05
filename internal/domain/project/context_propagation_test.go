@@ -63,16 +63,6 @@ func Test_contextPropagation(t *testing.T) {
 			s := project.NewStatusService(m)
 			s.UpdateOrder(ctx, "TEST", []int{1, 2}) //nolint:errcheck
 		}},
-		{"SharedFileService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := project.NewSharedFileService(m)
-			s.List(ctx, "TEST", "/design/") //nolint:errcheck
-		}},
-		{"SharedFileService.Download", func(t *testing.T, m *client.Method) {
-			m.Download = makeMockFn(t)
-			s := project.NewSharedFileService(m)
-			s.Download(ctx, "TEST", 1) //nolint:errcheck
-		}},
 		{"UserService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := project.NewUserService(m)
