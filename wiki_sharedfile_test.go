@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
@@ -14,61 +16,242 @@ import (
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestWikiSharedFileService(t *testing.T) {
+func TestWikiSharedFileService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		wikiID int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.SharedFile
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
-		"List": {
+		"success": {
+			wikiID: 34,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Wiki.SharedFile.List(ctx, 34)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.SharedFile.List, got)
-			},
+			want: fixture.SharedFile.List,
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Wiki.SharedFile.List(ctx, 34)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-wikiID-zero": {
+			wikiID:                0,
+			wantValidationTargets: []string{"wikiID"},
 		},
-		"Link": {
+		"error-validation-wikiID-negative": {
+			wikiID:                -1,
+			wantValidationTargets: []string{"wikiID"},
+		},
+
+		"error-client-network": {
+			wikiID: 34,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			wikiID:      34,
+			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			wikiID: 34,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Wiki.SharedFile.List(ctx, tc.wikiID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestWikiSharedFileService_Link(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		wikiID        int
+		sharedFileIDs []int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.SharedFile
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-single": {
+			wikiID:        34,
+			sharedFileIDs: []int{454403},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles", req.URL.Path)
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"fileId[]": {"454403"},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.SharedFile.SingleListJSON), nil
+			},
+			want: fixture.SharedFile.SingleList,
+		},
+		"success-multiple": {
+			wikiID:        34,
+			sharedFileIDs: []int{454403, 454404},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
 					"fileId[]": {"454403", "454404"},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Wiki.SharedFile.Link(ctx, 34, []int{454403, 454404})
-				require.NoError(t, err)
-				assert.Equal(t, fixture.SharedFile.List, got)
-			},
+			want: fixture.SharedFile.List,
 		},
-		"Link/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Wiki.SharedFile.Link(ctx, 34, []int{454403})
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-wikiID-zero": {
+			wikiID:                0,
+			sharedFileIDs:         []int{454403},
+			wantValidationTargets: []string{"wikiID"},
 		},
-		"Unlink": {
+		"error-validation-sharedFileIDs-empty": {
+			wikiID:                34,
+			sharedFileIDs:         []int{},
+			wantValidationTargets: []string{"sharedFileIDs"},
+		},
+		"error-validation-sharedFileIDs-invalid": {
+			wikiID:                34,
+			sharedFileIDs:         []int{0, 1},
+			wantValidationTargets: []string{"sharedFileID"},
+		},
+		"error-validation-all": {
+			wikiID:                0,
+			sharedFileIDs:         []int{},
+			wantValidationTargets: []string{"wikiID", "sharedFileIDs"},
+		},
+
+		"error-client-network": {
+			wikiID:        34,
+			sharedFileIDs: []int{454403},
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			wikiID:        34,
+			sharedFileIDs: []int{454403},
+			doFunc:        mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:   mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			wikiID:        34,
+			sharedFileIDs: []int{454403},
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Wiki.SharedFile.Link(ctx, tc.wikiID, tc.sharedFileIDs)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestWikiSharedFileService_Unlink(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		wikiID       int
+		sharedFileID int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.SharedFile
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			wikiID:       34,
+			sharedFileID: 454403,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
 				assert.Equal(t, "/api/v2/wikis/34/sharedFiles/454403", req.URL.Path)
@@ -79,19 +262,56 @@ func TestWikiSharedFileService(t *testing.T) {
 				assert.Empty(t, form)
 				return mock.NewResponse(fixture.SharedFile.SingleJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Wiki.SharedFile.Unlink(ctx, 34, 454403)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.SharedFile.Single, got)
-			},
+			want: fixture.SharedFile.Single,
 		},
-		"Unlink/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Wiki.SharedFile.Unlink(ctx, 34, 454403)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+
+		"error-validation-wikiID-zero": {
+			wikiID:                0,
+			sharedFileID:          454403,
+			wantValidationTargets: []string{"wikiID"},
+		},
+		"error-validation-wikiID-negative": {
+			wikiID:                -1,
+			sharedFileID:          454403,
+			wantValidationTargets: []string{"wikiID"},
+		},
+		"error-validation-sharedFileID-zero": {
+			wikiID:                34,
+			sharedFileID:          0,
+			wantValidationTargets: []string{"sharedFileID"},
+		},
+		"error-validation-sharedFileID-negative": {
+			wikiID:                34,
+			sharedFileID:          -1,
+			wantValidationTargets: []string{"sharedFileID"},
+		},
+		"error-validation-all": {
+			wikiID:                0,
+			sharedFileID:          0,
+			wantValidationTargets: []string{"wikiID", "sharedFileID"},
+		},
+
+		"error-client-network": {
+			wikiID:       34,
+			sharedFileID: 454403,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
 			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			wikiID:       34,
+			sharedFileID: 454403,
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			wikiID:       34,
+			sharedFileID: 454403,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -99,11 +319,36 @@ func TestWikiSharedFileService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.Wiki.SharedFile.Unlink(ctx, tc.wikiID, tc.sharedFileID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
