@@ -2,6 +2,7 @@ package backlog_test
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strings"
@@ -31,6 +32,9 @@ type exampleTransport struct{}
 func (exampleTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.Body != nil {
 		defer req.Body.Close()
+		// Read the body to the end, as a real transport does: an upload body
+		// is streamed, and Upload fails when it is not fully sent.
+		_, _ = io.Copy(io.Discard, req.Body)
 	}
 
 	key := req.Method + " " + strings.TrimPrefix(req.URL.Path, "/api/v2")
