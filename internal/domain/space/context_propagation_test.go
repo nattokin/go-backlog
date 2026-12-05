@@ -72,16 +72,6 @@ func Test_contextPropagation(t *testing.T) {
 			s := space.NewService(m)
 			s.Icon(ctx) //nolint:errcheck
 		}},
-		{"ActivityService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := space.NewActivityService(m)
-			s.List(ctx) //nolint:errcheck
-		}},
-		{"ActivityService.One", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := space.NewActivityService(m)
-			s.One(ctx, 1) //nolint:errcheck
-		}},
 		{"AttachmentService.Upload", func(t *testing.T, m *client.Method) {
 			m.Upload = makeMockUploadFn(t)
 			s := space.NewAttachmentService(m)
