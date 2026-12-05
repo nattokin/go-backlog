@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -20,12 +21,25 @@ import (
 // Calling any other method of testing.TB panics, because the embedded TB is nil.
 type recordingTB struct {
 	testing.TB
-	errors []string
+	errors   []string
+	cleanups []func()
 }
 
 func (r *recordingTB) Helper() {}
 
 func (r *recordingTB) Name() string { return "" }
+
+// Cleanup records f so that the test can run it with runCleanups.
+func (r *recordingTB) Cleanup(f func()) {
+	r.cleanups = append(r.cleanups, f)
+}
+
+// runCleanups runs the functions registered with Cleanup in reverse order.
+func (r *recordingTB) runCleanups() {
+	for i := len(r.cleanups) - 1; i >= 0; i-- {
+		r.cleanups[i]()
+	}
+}
 
 func (r *recordingTB) Error(args ...any) {
 	r.errors = append(r.errors, fmt.Sprint(args...))
@@ -356,6 +370,44 @@ func TestJoinedValidationTargets(t *testing.T) {
 			t.Parallel()
 
 			assert.Equal(t, tc.want, mock.JoinedValidationTargets(tc.err))
+		})
+	}
+}
+
+func TestNewMustCloseResponse(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		close      bool
+		wantErrors int
+	}{
+		"closed": {
+			close:      true,
+			wantErrors: 0,
+		},
+		"not-closed": {
+			close:      false,
+			wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			rec := &recordingTB{}
+			resp := mock.NewMustCloseResponse(rec, `{"id":1}`)
+
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			body, err := io.ReadAll(resp.Body)
+			require.NoError(t, err)
+			assert.JSONEq(t, `{"id":1}`, string(body))
+			if tc.close {
+				require.NoError(t, resp.Body.Close())
+			}
+
+			rec.runCleanups()
+			assert.Len(t, rec.errors, tc.wantErrors)
 		})
 	}
 }

@@ -62,9 +62,11 @@ func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
 		return convertError(err)
 	}
 
-	if _, err := s.method.Post(ctx, "stars", form); err != nil {
+	resp, err := s.method.Post(ctx, "stars", form)
+	if err != nil {
 		return convertError(err)
 	}
+	client.DiscardResponse(resp)
 
 	return nil
 }
@@ -82,9 +84,11 @@ func (s *StarService) Remove(ctx context.Context, starID int) error {
 	}
 
 	spath := client.PathJoin("stars", strconv.Itoa(starID))
-	if _, err := s.method.Delete(ctx, spath, nil); err != nil {
+	resp, err := s.method.Delete(ctx, spath, nil)
+	if err != nil {
 		return convertError(err)
 	}
+	client.DiscardResponse(resp)
 
 	return nil
 }

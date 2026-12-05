@@ -1957,6 +1957,58 @@ func TestDecodeResponse_drainsBody(t *testing.T) {
 	}
 }
 
+func TestDiscardResponse(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		body    string
+		wantEOF bool
+	}{
+		"empty": {
+			body:    "",
+			wantEOF: true,
+		},
+		"json": {
+			body:    `{"name":"test"}`,
+			wantEOF: true,
+		},
+		"oversized": {
+			body:    strings.Repeat(" ", 1<<20),
+			wantEOF: false,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			body := &trackingBody{r: strings.NewReader(tc.body)}
+
+			client.DiscardResponse(&http.Response{StatusCode: http.StatusOK, Body: body})
+
+			assert.Equal(t, tc.wantEOF, body.eof, "body read to EOF")
+			assert.True(t, body.closed, "body closed")
+		})
+	}
+}
+
+func TestDiscardResponse_noBody(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]*http.Response{
+		"nil-response": nil,
+		"nil-body":     {StatusCode: http.StatusOK, Body: nil},
+	}
+
+	for name, resp := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.NotPanics(t, func() { client.DiscardResponse(resp) })
+		})
+	}
+}
+
 func TestDownloadResponse(t *testing.T) {
 	t.Parallel()
 

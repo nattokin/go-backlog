@@ -348,6 +348,12 @@ func TestNotificationService_MarkAsRead(t *testing.T) {
 				return mock.NewNoContentResponse(), nil
 			},
 		},
+		"success-ok-with-body": {
+			notificationID: 299,
+			doFunc: func(t *testing.T, _ *http.Request) (*http.Response, error) {
+				return mock.NewMustCloseResponse(t, `{}`), nil
+			},
+		},
 
 		"error-validation-notificationID-zero": {
 			notificationID:        0,

@@ -85,6 +85,12 @@ func TestStarService_Add(t *testing.T) {
 				return mock.NewNoContentResponse(), nil
 			},
 		},
+		"success-ok-with-body": {
+			opt: o.WithIssueID(1),
+			doFunc: func(t *testing.T, _ *http.Request) (*http.Response, error) {
+				return mock.NewMustCloseResponse(t, `{}`), nil
+			},
+		},
 
 		"error-validation-opt": {
 			opt:                   o.WithIssueID(0),
@@ -172,6 +178,12 @@ func TestStarService_Remove(t *testing.T) {
 				require.NoError(t, err)
 				assert.Empty(t, body)
 				return mock.NewNoContentResponse(), nil
+			},
+		},
+		"success-ok-with-body": {
+			starID: 42,
+			doFunc: func(t *testing.T, _ *http.Request) (*http.Response, error) {
+				return mock.NewMustCloseResponse(t, `{}`), nil
 			},
 		},
 

@@ -122,9 +122,11 @@ func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int
 	}
 
 	spath := client.PathJoin("notifications", strconv.Itoa(notificationID), "markAsRead")
-	if _, err := s.method.Post(ctx, spath, nil); err != nil {
+	resp, err := s.method.Post(ctx, spath, nil)
+	if err != nil {
 		return convertError(err)
 	}
+	client.DiscardResponse(resp)
 
 	return nil
 }
