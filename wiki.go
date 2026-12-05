@@ -96,13 +96,12 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 
 	resp, err := s.method.Get(ctx, "wikis", query)
 	if err != nil {
-		// wikisFromModel returns an empty slice for nil (#755).
-		return wikisFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	v := []*model.Wiki{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
-		return wikisFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	return wikisFromModel(v), nil

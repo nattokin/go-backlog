@@ -69,13 +69,12 @@ func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...Reque
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "history")
 	resp, err := s.method.Get(ctx, spath, query)
 	if err != nil {
-		// wikiHistoriesFromModel returns an empty slice for nil (#755).
-		return wikiHistoriesFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	v := []*model.WikiHistory{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
-		return wikiHistoriesFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	return wikiHistoriesFromModel(v), nil
