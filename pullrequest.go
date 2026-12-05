@@ -268,11 +268,7 @@ func (s *PullRequestOptionService) WithOffset(offset int) RequestOption {
 // WithStatusIDs filters pull requests by status.
 // Use the [PullRequestStatusType] constants; other positive values are sent to the API as is.
 func (s *PullRequestOptionService) WithStatusIDs(statuses []PullRequestStatusType) RequestOption {
-	ids := make([]int, len(statuses))
-	for i, status := range statuses {
-		ids[i] = int(status)
-	}
-	return &requestOption{opt: s.base.WithStatusIDs(ids)}
+	return &requestOption{opt: s.base.WithStatusIDs(toInts(statuses))}
 }
 
 // WithSummary sets the summary of the pull request.

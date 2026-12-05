@@ -54,11 +54,7 @@ type ActivityOptionService struct {
 // WithActivityTypeIDs filters activities by type.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
 func (s *ActivityOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
-	ids := make([]int, len(activityTypes))
-	for i, activityType := range activityTypes {
-		ids[i] = int(activityType)
-	}
-	return &requestOption{opt: s.base.WithActivityTypeIDs(ids)}
+	return &requestOption{opt: s.base.WithActivityTypeIDs(toInts(activityTypes))}
 }
 
 // WithMinID filters activities whose ID is greater than or equal to id.
@@ -107,6 +103,16 @@ func toInnerOptions(opts []RequestOption) []*option.APIParamOption {
 		innerOpts[i] = toInnerOption(o)
 	}
 	return innerOpts
+}
+
+// toInts converts a slice of an integer-based enum type, such as ActivityType,
+// to the []int taken by the internal options.
+func toInts[T ~int](values []T) []int {
+	ints := make([]int, len(values))
+	for i, v := range values {
+		ints[i] = int(v)
+	}
+	return ints
 }
 
 // toInnerOption converts a backlog.RequestOption to *option.APIParamOption so it
