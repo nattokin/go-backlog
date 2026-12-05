@@ -2,10 +2,13 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/recentlyviewed"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -37,10 +40,16 @@ type RecentlyViewedWiki struct {
 //  RecentlyViewedService
 // ──────────────────────────────────────────────────────────────
 
+var recentlyViewedListValidTypes = []option.APIParamOptionType{
+	option.ParamCount,
+	option.ParamOffset,
+	option.ParamOrder,
+}
+
 // RecentlyViewedService handles communication with the recently-viewed methods of the Backlog API.
 // All endpoints are scoped to the authenticated user (myself), so no userID argument is needed.
 type RecentlyViewedService struct {
-	base *recentlyviewed.Service
+	method *client.Method
 
 	// Option provides the options accepted by [RecentlyViewedService] methods.
 	Option *RecentlyViewedOptionService
@@ -56,8 +65,22 @@ type RecentlyViewedService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues
 func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedIssue, error) {
-	v, err := s.base.Issues(ctx, toInnerOptions(opts)...)
-	return recentlyViewedIssuesFromModel(v), convertError(err)
+	query := url.Values{}
+	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedIssues", query)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.RecentlyViewedIssue{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return recentlyViewedIssuesFromModel(v), nil
 }
 
 // AddIssue adds an issue to the recently viewed list of the authenticated user.
@@ -65,8 +88,23 @@ func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOptio
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue
 func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey string) (*Issue, error) {
-	v, err := s.base.AddIssue(ctx, issueIDOrKey)
-	return issueFromModel(v), convertError(err)
+	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+		return nil, convertError(ve)
+	}
+
+	form := url.Values{}
+	form.Set("issueIdOrKey", issueIDOrKey)
+	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedIssues", form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Issue{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return issueFromModel(&v), nil
 }
 
 // Projects returns a list of projects recently viewed by the authenticated user.
@@ -79,8 +117,22 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects
 func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedProject, error) {
-	v, err := s.base.Projects(ctx, toInnerOptions(opts)...)
-	return recentlyViewedProjectsFromModel(v), convertError(err)
+	query := url.Values{}
+	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedProjects", query)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.RecentlyViewedProject{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return recentlyViewedProjectsFromModel(v), nil
 }
 
 // Wikis returns a list of Wiki pages recently viewed by the authenticated user.
@@ -93,16 +145,45 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis
 func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedWiki, error) {
-	v, err := s.base.Wikis(ctx, toInnerOptions(opts)...)
-	return recentlyViewedWikisFromModel(v), convertError(err)
+	query := url.Values{}
+	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedWikis", query)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.RecentlyViewedWiki{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return recentlyViewedWikisFromModel(v), nil
 }
 
 // AddWiki adds a Wiki page to the recently viewed list of the authenticated user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki
 func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int) (*Wiki, error) {
-	v, err := s.base.AddWiki(ctx, wikiID)
-	return wikiFromModel(v), convertError(err)
+	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+		return nil, convertError(ve)
+	}
+
+	form := url.Values{}
+	form.Set("wikiId", strconv.Itoa(wikiID))
+	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedWikis", form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Wiki{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return wikiFromModel(&v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -137,7 +218,7 @@ func (s *RecentlyViewedOptionService) WithOrder(order Order) RequestOption {
 
 func newRecentlyViewedService(method *client.Method, option *option.OptionService) *RecentlyViewedService {
 	return &RecentlyViewedService{
-		base:   recentlyviewed.NewService(method),
+		method: method,
 		Option: newRecentlyViewedOptionService(option),
 	}
 }
