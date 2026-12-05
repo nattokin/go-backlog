@@ -168,6 +168,16 @@ func (o *failingCheckOption) Check() *backlog.ValidationError {
 }
 func (o *failingCheckOption) Set(url.Values) error { return nil }
 
+// failingSetOption is a custom RequestOption whose Set always returns mock.ErrSetFailed.
+// It is used to verify that a method returns the error of Set without sending a request.
+type failingSetOption struct {
+	key string
+}
+
+func (o *failingSetOption) Key() string                     { return o.key }
+func (o *failingSetOption) Check() *backlog.ValidationError { return nil }
+func (o *failingSetOption) Set(url.Values) error            { return mock.ErrSetFailed }
+
 func Test_toInnerOption_CheckFunc(t *testing.T) {
 	t.Parallel()
 
