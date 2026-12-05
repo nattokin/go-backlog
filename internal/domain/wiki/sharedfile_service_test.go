@@ -98,7 +98,7 @@ func TestSharedFileService_List(t *testing.T) {
 
 			for i, v := range fixture.SharedFile.List {
 				assert.Equal(t, v.ID, files[i].ID)
-				assert.Equal(t, v.Type, files[i].Type)
+				assert.Equal(t, string(v.Type), files[i].Type)
 				assert.Equal(t, v.Dir, files[i].Dir)
 				assert.Equal(t, v.Name, files[i].Name)
 				assert.Equal(t, v.Size, files[i].Size)
@@ -331,7 +331,7 @@ func TestSharedFileService_Unlink(t *testing.T) {
 
 			assert.Equal(t, fixture.SharedFile.Single.ID, file.ID)
 			assert.Equal(t, fixture.SharedFile.Single.Name, file.Name)
-			assert.Equal(t, fixture.SharedFile.Single.Type, file.Type)
+			assert.Equal(t, string(fixture.SharedFile.Single.Type), file.Type)
 			assert.Equal(t, fixture.SharedFile.Single.Dir, file.Dir)
 		})
 	}

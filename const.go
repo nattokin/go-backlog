@@ -385,6 +385,17 @@ func (t PullRequestStatusType) ID() int {
 	return int(t)
 }
 
+// SharedFileType defines the type of a shared file, such as a file or a directory.
+type SharedFileType string
+
+// SharedFileType constants for the Type field of [SharedFile].
+const (
+	// SharedFileTypeFile is a file.
+	SharedFileTypeFile SharedFileType = "file"
+	// SharedFileTypeDirectory is a directory.
+	SharedFileTypeDirectory SharedFileType = "directory"
+)
+
 // WatchingSort defines the field to sort watching list results by.
 type WatchingSort string
 

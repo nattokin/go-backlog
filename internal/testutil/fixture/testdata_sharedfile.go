@@ -45,7 +45,7 @@ var SharedFile = sharedFileFixtures{
 `,
 	Single: &backlog.SharedFile{
 		ID:   454403,
-		Type: "file",
+		Type: backlog.SharedFileTypeFile,
 		Dir:  "/icon/",
 		Name: "01_buz.png",
 		Size: 2735,
@@ -102,7 +102,7 @@ var SharedFile = sharedFileFixtures{
 	SingleList: []*backlog.SharedFile{
 		{
 			ID:   454403,
-			Type: "file",
+			Type: backlog.SharedFileTypeFile,
 			Dir:  "/icon/",
 			Name: "01_buz.png",
 			Size: 2735,
@@ -183,7 +183,7 @@ var SharedFile = sharedFileFixtures{
 	List: []*backlog.SharedFile{
 		{
 			ID:   454403,
-			Type: "file",
+			Type: backlog.SharedFileTypeFile,
 			Dir:  "/icon/",
 			Name: "01_buz.png",
 			Size: 2735,
@@ -208,7 +208,7 @@ var SharedFile = sharedFileFixtures{
 		},
 		{
 			ID:   454404,
-			Type: "file",
+			Type: backlog.SharedFileTypeFile,
 			Dir:  "/docs/",
 			Name: "readme.md",
 			Size: 512,
