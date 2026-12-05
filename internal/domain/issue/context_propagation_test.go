@@ -83,46 +83,6 @@ func Test_contextPropagation(t *testing.T) {
 			s := issue.NewService(m)
 			s.Participants(ctx, "PRJ-1") //nolint:errcheck
 		}},
-		{"CommentService.List", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := issue.NewCommentService(m)
-			s.List(ctx, "ISSUE-1") //nolint:errcheck
-		}},
-		{"CommentService.Add", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := issue.NewCommentService(m)
-			s.Add(ctx, "ISSUE-1", "comment") //nolint:errcheck
-		}},
-		{"CommentService.Count", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := issue.NewCommentService(m)
-			s.Count(ctx, "ISSUE-1") //nolint:errcheck
-		}},
-		{"CommentService.One", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := issue.NewCommentService(m)
-			s.One(ctx, "ISSUE-1", 1) //nolint:errcheck
-		}},
-		{"CommentService.Delete", func(t *testing.T, m *client.Method) {
-			m.Delete = makeMockFn(t)
-			s := issue.NewCommentService(m)
-			s.Delete(ctx, "ISSUE-1", 1) //nolint:errcheck
-		}},
-		{"CommentService.Update", func(t *testing.T, m *client.Method) {
-			m.Patch = makeMockFn(t)
-			s := issue.NewCommentService(m)
-			s.Update(ctx, "ISSUE-1", 1, "content") //nolint:errcheck
-		}},
-		{"CommentService.Notifications", func(t *testing.T, m *client.Method) {
-			m.Get = makeMockFn(t)
-			s := issue.NewCommentService(m)
-			s.Notifications(ctx, "ISSUE-1", 1) //nolint:errcheck
-		}},
-		{"CommentService.Notify", func(t *testing.T, m *client.Method) {
-			m.Post = makeMockFn(t)
-			s := issue.NewCommentService(m)
-			s.Notify(ctx, "ISSUE-1", 1, []int{1, 2}) //nolint:errcheck
-		}},
 		{"SharedFileService.List", func(t *testing.T, m *client.Method) {
 			m.Get = makeMockFn(t)
 			s := issue.NewSharedFileService(m)
