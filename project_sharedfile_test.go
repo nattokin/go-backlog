@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
@@ -10,61 +12,111 @@ import (
 	"github.com/stretchr/testify/require"
 
 	backlog "github.com/nattokin/go-backlog"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/testutil/fixture"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestProjectSharedFileService(t *testing.T) {
+func TestProjectSharedFileService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Project.SharedFile.Option
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		projectIDOrKey string
+		dirPath        string
+		opts           []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.SharedFile
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
-		"List": {
+		"success-project-key": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/design/", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.SharedFile.List(ctx, "TEST", "/design/")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.SharedFile.List, got)
-			},
+			want: fixture.SharedFile.List,
 		},
-		"List/root": {
+		"success-project-id": {
+			projectIDOrKey: "1234",
+			dirPath:        "/design/",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/projects/1234/files/metadata/design/", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
+			},
+			want: fixture.SharedFile.List,
+		},
+		"success-nested-dirPath": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/PressRelease/20091130/",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/PressRelease/20091130/", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
+			},
+			want: fixture.SharedFile.List,
+		},
+		"success-root-dirPath": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.SharedFile.List(ctx, "TEST", "/")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.SharedFile.List, got)
-			},
+			want: fixture.SharedFile.List,
 		},
-		"List/non-ascii-dirPath": {
+		"success-dirPath-without-trailing-slash": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/design/", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
+			},
+			want: fixture.SharedFile.List,
+		},
+		"success-dirPath-repeated-slashes": {
+			projectIDOrKey: "TEST",
+			dirPath:        "//design//2024/",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/design/2024/", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
+			},
+			want: fixture.SharedFile.List,
+		},
+		"success-non-ascii-dirPath": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/資料/a b/",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/%E8%B3%87%E6%96%99/a%20b/", req.URL.EscapedPath())
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.SharedFile.List(ctx, "TEST", "/資料/a b/")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.SharedFile.List, got)
-			},
+			want: fixture.SharedFile.List,
 		},
-		"List/with-options": {
+		"success-with-options": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			opts: []backlog.RequestOption{
+				o.WithOrder(backlog.OrderAsc),
+				o.WithOffset(10),
+				o.WithCount(1000),
+			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/files/metadata/design/", req.URL.Path)
 				assert.Equal(t, url.Values{
 					"order":  {"asc"},
@@ -73,50 +125,97 @@ func TestProjectSharedFileService(t *testing.T) {
 				}, req.URL.Query())
 				return mock.NewResponse(fixture.SharedFile.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.SharedFile.List(ctx, "TEST", "/design/",
-					c.Project.SharedFile.Option.WithOrder(backlog.OrderAsc),
-					c.Project.SharedFile.Option.WithOffset(10),
-					c.Project.SharedFile.Option.WithCount(1000),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.SharedFile.List, got)
-			},
+			want: fixture.SharedFile.List,
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Project.SharedFile.List(ctx, "TEST", "/design/")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"success-empty": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`[]`), nil
 			},
+			want: []*backlog.SharedFile{},
 		},
-		"Download": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/projects/TEST/files/1", req.URL.Path)
-				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewBinaryResponse("image.png", "image/png", []byte("PNG")), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Project.SharedFile.Download(ctx, "TEST", 1)
-				require.NoError(t, err)
-				require.NotNil(t, got)
-				assert.Equal(t, "image.png", got.Filename)
-				assert.Equal(t, "image/png", got.ContentType)
-				body, err := io.ReadAll(got.Body)
-				require.NoError(t, err)
-				assert.Equal(t, []byte("PNG"), body)
-				got.Body.Close()
-			},
+
+		"error-validation-projectIDOrKey-empty": {
+			projectIDOrKey:        "",
+			dirPath:               "/design/",
+			wantValidationTargets: []string{"projectIDOrKey"},
 		},
-		"Download/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.User.Icon(ctx, 1)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"error-validation-projectIDOrKey-zero": {
+			projectIDOrKey:        "0",
+			dirPath:               "/design/",
+			wantValidationTargets: []string{"projectIDOrKey"},
+		},
+		"error-validation-dirPath-empty": {
+			projectIDOrKey:        "TEST",
+			dirPath:               "",
+			wantValidationTargets: []string{"dirPath"},
+		},
+		"error-validation-opt-single": {
+			projectIDOrKey:        "TEST",
+			dirPath:               "/design/",
+			opts:                  []backlog.RequestOption{o.WithCount(1001)},
+			wantValidationTargets: []string{"count"},
+		},
+		"error-validation-all": {
+			projectIDOrKey:        "",
+			dirPath:               "",
+			opts:                  []backlog.RequestOption{o.WithCount(1001)},
+			wantValidationTargets: []string{"projectIDOrKey", "dirPath", "count"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			opts:           []backlog.RequestOption{o.WithOffset(10), nil},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			projectIDOrKey: "",
+			dirPath:        "",
+			opts:           []backlog.RequestOption{nil},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed-with-valid-values": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-with-invalid-values": {
+			projectIDOrKey: "",
+			dirPath:        "",
+			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamOffset.Value()}},
+			assertError:    mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
 			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -124,15 +223,200 @@ func TestProjectSharedFileService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient(
-				"https://example.backlog.com",
-				"apiKey",
-				backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
 					return tc.doFunc(t, req)
-				})),
-			)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.Project.SharedFile.List(ctx, tc.projectIDOrKey, tc.dirPath, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestProjectSharedFileService_List_pathTraversal(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		projectIDOrKey string
+		dirPath        string
+		wantTarget     string
+	}{
+		"dirPath-parent-directory":  {projectIDOrKey: "TEST", dirPath: "/design/../../../users/1/", wantTarget: "dirPath"},
+		"dirPath-current-directory": {projectIDOrKey: "TEST", dirPath: "/./design/", wantTarget: "dirPath"},
+		"dirPath-backslash":         {projectIDOrKey: "TEST", dirPath: `/..\design/`, wantTarget: "dirPath"},
+		"dirPath-control-character": {projectIDOrKey: "TEST", dirPath: "/design\x00/", wantTarget: "dirPath"},
+		"projectIDOrKey-traversal":  {projectIDOrKey: "../users/1", dirPath: "/", wantTarget: "projectIDOrKey"},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			// mock.NewUnexpectedDoFunc fails the test if any request is sent.
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, mock.NewUnexpectedDoFunc(t))))
+			require.NoError(t, err)
+
+			got, err := c.Project.SharedFile.List(t.Context(), tc.projectIDOrKey, tc.dirPath)
+
+			assert.Nil(t, got)
+			var target *backlog.ValidationError
+			if assert.ErrorAs(t, err, &target) {
+				assert.Equal(t, []string{tc.wantTarget}, mock.JoinedValidationTargets(err))
+				assert.Contains(t, target.Message(), "invalid "+tc.wantTarget)
+			}
+		})
+	}
+}
+
+func TestProjectSharedFileService_Download(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		projectIDOrKey string
+		sharedFileID   int
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		wantFilename          string
+		wantContentType       string
+		wantBody              []byte
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-project-key": {
+			projectIDOrKey: "TEST",
+			sharedFileID:   454403,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/projects/TEST/files/454403", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewBinaryResponse("01_buz.png", "image/png", []byte("PNG")), nil
+			},
+			wantFilename:    "01_buz.png",
+			wantContentType: "image/png",
+			wantBody:        []byte("PNG"),
+		},
+		"success-project-id": {
+			projectIDOrKey: "1234",
+			sharedFileID:   454403,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/projects/1234/files/454403", req.URL.Path)
+				return mock.NewBinaryResponse("01_buz.png", "image/png", []byte("PNG")), nil
+			},
+			wantFilename:    "01_buz.png",
+			wantContentType: "image/png",
+			wantBody:        []byte("PNG"),
+		},
+
+		"error-validation-projectIDOrKey-empty": {
+			projectIDOrKey:        "",
+			sharedFileID:          454403,
+			wantValidationTargets: []string{"projectIDOrKey"},
+		},
+		"error-validation-projectIDOrKey-zero": {
+			projectIDOrKey:        "0",
+			sharedFileID:          454403,
+			wantValidationTargets: []string{"projectIDOrKey"},
+		},
+		"error-validation-sharedFileID-zero": {
+			projectIDOrKey:        "TEST",
+			sharedFileID:          0,
+			wantValidationTargets: []string{"sharedFileID"},
+		},
+		"error-validation-all": {
+			projectIDOrKey:        "",
+			sharedFileID:          0,
+			wantValidationTargets: []string{"projectIDOrKey", "sharedFileID"},
+		},
+
+		"error-client-network": {
+			projectIDOrKey: "TEST",
+			sharedFileID:   454403,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			projectIDOrKey: "TEST",
+			sharedFileID:   454403,
+			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-no-content": {
+			projectIDOrKey: "TEST",
+			sharedFileID:   454403,
+			doFunc:         mock.IgnoreT(mock.NewNoContentDoFunc()),
+			assertError:    mock.ErrorIs(backlog.ErrNoContent),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Project.SharedFile.Download(ctx, tc.projectIDOrKey, tc.sharedFileID)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			require.NotNil(t, got)
+			defer got.Body.Close()
+			assert.Equal(t, tc.wantFilename, got.Filename)
+			assert.Equal(t, tc.wantContentType, got.ContentType)
+			body, err := io.ReadAll(got.Body)
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantBody, body)
 		})
 	}
 }

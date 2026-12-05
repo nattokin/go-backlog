@@ -2,10 +2,14 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/project"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // Webhook represents a webhook registered in a project.
@@ -26,9 +30,26 @@ type Webhook struct {
 //  ProjectWebhookService
 // ──────────────────────────────────────────────────────────────
 
+var projectWebhookCreateValidTypes = []option.APIParamOptionType{
+	option.ParamName,
+	option.ParamDescription,
+	option.ParamHookURL,
+	option.ParamAllEvent,
+	option.ParamWebhookActivityTypeIDs,
+}
+
+var projectWebhookUpdateValidTypes = []option.APIParamOptionType{
+	option.ParamName,
+	option.ParamDescription,
+	option.ParamHookURL,
+	option.ParamAllEvent,
+	option.ParamWebhookActivityTypeIDs,
+}
+
 // ProjectWebhookService handles communication with the project webhook-related methods of the Backlog API.
 type ProjectWebhookService struct {
-	base *project.WebhookService
+	method *client.Method
+
 	// Option provides the options accepted by [ProjectWebhookService] methods.
 	Option *ProjectWebhookOptionService
 }
@@ -37,8 +58,26 @@ type ProjectWebhookService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-webhooks
 func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string) ([]*Webhook, error) {
-	v, err := s.base.List(ctx, projectIDOrKey)
-	return webhooksFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "webhooks")
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Webhook{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return webhooksFromModel(v), nil
 }
 
 // Create creates a webhook in the project.
@@ -51,16 +90,59 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string)
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-webhook
 func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name, hookURL string, opts ...RequestOption) (*Webhook, error) {
-	v, err := s.base.Add(ctx, projectIDOrKey, name, hookURL, toInnerOptions(opts)...)
-	return webhookFromModel(v), convertError(err)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	options := append([]*option.APIParamOption{optSvc.WithName(name), optSvc.WithHookURL(hookURL)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectWebhookCreateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "webhooks")
+	resp, err := s.method.Post(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Webhook{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return webhookFromModel(&v), nil
 }
 
 // One returns a webhook in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-webhook
 func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, webhookID int) (*Webhook, error) {
-	v, err := s.base.One(ctx, projectIDOrKey, webhookID)
-	return webhookFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateWebhookID(webhookID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "webhooks", strconv.Itoa(webhookID))
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Webhook{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return webhookFromModel(&v), nil
 }
 
 // Update updates a webhook.
@@ -74,17 +156,62 @@ func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, 
 //   - [ProjectWebhookOptionService.WithName]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-webhook
-func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey string, webhookID int, option RequestOption, opts ...RequestOption) (*Webhook, error) {
-	v, err := s.base.Update(ctx, projectIDOrKey, webhookID, toInnerOption(option), toInnerOptions(opts)...)
-	return webhookFromModel(v), convertError(err)
+func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey string, webhookID int, opt RequestOption, opts ...RequestOption) (*Webhook, error) {
+	form := url.Values{}
+	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateWebhookID(webhookID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectWebhookUpdateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "webhooks", strconv.Itoa(webhookID))
+	resp, err := s.method.Patch(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Webhook{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return webhookFromModel(&v), nil
 }
 
 // Delete deletes a webhook.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-webhook
 func (s *ProjectWebhookService) Delete(ctx context.Context, projectIDOrKey string, webhookID int) (*Webhook, error) {
-	v, err := s.base.Delete(ctx, projectIDOrKey, webhookID)
-	return webhookFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateWebhookID(webhookID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "webhooks", strconv.Itoa(webhookID))
+	resp, err := s.method.Delete(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Webhook{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return webhookFromModel(&v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -129,7 +256,8 @@ func (s *ProjectWebhookOptionService) WithName(name string) RequestOption {
 
 func newProjectWebhookService(method *client.Method, option *option.OptionService) *ProjectWebhookService {
 	return &ProjectWebhookService{
-		base:   project.NewWebhookService(method),
+		method: method,
+
 		Option: newWebhookOptionService(option),
 	}
 }
