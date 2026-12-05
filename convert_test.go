@@ -784,6 +784,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"activity_content":         {call: func() any { return activityContentFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},
 		"attachment":               {call: func() any { return attachmentFromModel(nil) }},
+		"categories":               {call: func() any { return categoriesFromModel(nil) }},
+		"category":                 {call: func() any { return categoryFromModel(nil) }},
 		"change_log":               {call: func() any { return changeLogFromModel(nil) }},
 		"child_issue_summary":      {call: func() any { return childIssueSummaryFromModel(nil) }},
 		"comment":                  {call: func() any { return commentFromModel(nil) }},
