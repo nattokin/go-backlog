@@ -2,10 +2,14 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/wiki"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -26,9 +30,16 @@ type WikiHistory struct {
 //  WikiHistoryService
 // ──────────────────────────────────────────────────────────────
 
+var wikiHistoryListValidTypes = []option.APIParamOptionType{
+	option.ParamMinID,
+	option.ParamMaxID,
+	option.ParamCount,
+	option.ParamOrder,
+}
+
 // WikiHistoryService handles communication with the wiki history-related methods of the Backlog API.
 type WikiHistoryService struct {
-	base *wiki.HistoryService
+	method *client.Method
 
 	// Option provides the options accepted by [WikiHistoryService] methods.
 	Option *WikiHistoryOptionService
@@ -45,8 +56,29 @@ type WikiHistoryService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-history/
 func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...RequestOption) ([]*WikiHistory, error) {
-	v, err := s.base.List(ctx, wikiID, toInnerOptions(opts)...)
-	return wikiHistoriesFromModel(v), convertError(err)
+	query := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, wikiHistoryListValidTypes, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "history")
+	resp, err := s.method.Get(ctx, spath, query)
+	if err != nil {
+		// wikiHistoriesFromModel returns an empty slice for nil (#755).
+		return wikiHistoriesFromModel(nil), convertError(err)
+	}
+
+	v := []*model.WikiHistory{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return wikiHistoriesFromModel(nil), convertError(err)
+	}
+
+	return wikiHistoriesFromModel(v), nil
 }
 
 // WikiHistoryOptionService provides a domain-specific set of option builders
@@ -82,7 +114,7 @@ func (s *WikiHistoryOptionService) WithOrder(order Order) RequestOption {
 
 func newWikiHistoryService(method *client.Method, option *option.OptionService) *WikiHistoryService {
 	return &WikiHistoryService{
-		base:   wiki.NewHistoryService(method),
+		method: method,
 		Option: newWikiHistoryOptionService(option),
 	}
 }
