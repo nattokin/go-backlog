@@ -2,10 +2,13 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/space"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -14,7 +17,8 @@ import (
 
 // SpaceActivityService handles communication with the space activities-related methods of the Backlog API.
 type SpaceActivityService struct {
-	base *space.ActivityService
+	base   *activityService
+	method *client.Method
 
 	// Option provides the options accepted by [SpaceActivityService] methods.
 	Option *ActivityOptionService
@@ -32,7 +36,12 @@ type SpaceActivityService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-recent-updates
 func (s *SpaceActivityService) List(ctx context.Context, opts ...RequestOption) ([]*Activity, error) {
-	v, err := s.base.List(ctx, toInnerOptions(opts)...)
+	query := url.Values{}
+	if err := s.base.ApplyOptions(query, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	v, err := s.base.Fetch(ctx, "space/activities", query)
 	return activitiesFromModel(v), convertError(err)
 }
 
@@ -40,8 +49,22 @@ func (s *SpaceActivityService) List(ctx context.Context, opts ...RequestOption) 
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-activity
 func (s *SpaceActivityService) One(ctx context.Context, activityID int) (*Activity, error) {
-	v, err := s.base.One(ctx, activityID)
-	return activityFromModel(v), convertError(err)
+	if err := validate.ValidateActivityID(activityID); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("activities", strconv.Itoa(activityID))
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Activity{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return activityFromModel(&v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -50,7 +73,8 @@ func (s *SpaceActivityService) One(ctx context.Context, activityID int) (*Activi
 
 func newSpaceActivityService(method *client.Method, option *option.OptionService) *SpaceActivityService {
 	return &SpaceActivityService{
-		base:   space.NewActivityService(method),
+		base:   newActivityService(method),
+		method: method,
 		Option: newActivityOptionService(option),
 	}
 }
