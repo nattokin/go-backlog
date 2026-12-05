@@ -1,6 +1,7 @@
 package backlog_test
 
 import (
+	"io"
 	"net/http"
 	"os"
 	"strings"
@@ -24,6 +25,9 @@ func TestSpaceAttachmentService(t *testing.T) {
 			require.NoError(t, req.ParseForm())
 			assert.Empty(t, req.PostForm)
 			assert.True(t, strings.HasPrefix(req.Header.Get("Content-Type"), "multipart/form-data"))
+			// Read the streamed body to the end, as a transport does.
+			_, err := io.Copy(io.Discard, req.Body)
+			require.NoError(t, err)
 			return mock.NewResponse(fixture.Attachment.UploadJSON), nil
 		}
 

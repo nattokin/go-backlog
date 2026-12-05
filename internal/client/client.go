@@ -3,7 +3,6 @@
 package client
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -461,28 +460,71 @@ func (c *Client) Delete(ctx context.Context, spath string, form url.Values) (*ht
 
 // Upload sends a POST request with the content of r as a multipart form
 // file named fileName in the "file" field. fileName must not be empty.
+//
+// The body is streamed while r is read, so the whole file is not held in
+// memory, and the request is sent without a Content-Length. A body that
+// cannot be resent fails on a 307 or 308 redirect, which a Doer set with
+// WithDoer may follow. An error from building the body, such as one returned
+// by r, is returned as is or wrapped by the Doer, after part of the request
+// may already have been sent. Upload returns only after it stops reading r.
 func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
 	if fileName == "" {
 		return nil, NewInternalClientError("fileName is required")
 	}
-	var buf bytes.Buffer
-	mw := c.Wrapper.NewMultipartWriter(&buf)
 
-	fw, err := mw.CreateFormFile("file", fileName)
-	if err != nil {
-		return nil, err
-	}
-	if err = c.Wrapper.Copy(fw, r); err != nil {
-		return nil, err
-	}
-	if err := mw.Close(); err != nil {
-		return nil, err
-	}
+	pr, pw := io.Pipe()
+	mw := c.Wrapper.NewMultipartWriter(pw)
 
+	// Read before the writer goroutine starts using mw.
 	header := http.Header{}
 	header.Set("Content-Type", mw.FormDataContentType())
 
-	return c.Do(ctx, http.MethodPost, spath, WithHeader(header), WithBody(&buf))
+	writeErr := make(chan error, 1)
+	go func() {
+		err := c.writeMultipart(mw, fileName, r)
+		// A nil error closes the pipe with io.EOF, ending the body.
+		pw.CloseWithError(err)
+		writeErr <- err
+	}()
+
+	resp, err := c.Do(ctx, http.MethodPost, spath, WithHeader(header), WithBody(pr))
+
+	// Do may return before reading the whole body, and a Doer set with
+	// WithDoer is not guaranteed to close it. Closing the reader makes the
+	// pending write fail, so the goroutine stops reading r and exits.
+	pr.CloseWithError(errUploadFinished)
+	wErr := <-writeErr
+
+	if err != nil {
+		return nil, err
+	}
+
+	// The response does not confirm a body that was not fully sent.
+	if wErr != nil {
+		if resp != nil && resp.Body != nil {
+			drainAndClose(resp.Body)
+		}
+		return nil, wErr
+	}
+
+	return resp, nil
+}
+
+// errUploadFinished is the error that writes to the upload body fail with
+// after the request has finished.
+var errUploadFinished = errors.New("upload request finished before the body was fully sent")
+
+// writeMultipart writes the content of r to mw as a form file named fileName
+// in the "file" field, and closes mw.
+func (c *Client) writeMultipart(mw MultipartWriter, fileName string, r io.Reader) error {
+	fw, err := mw.CreateFormFile("file", fileName)
+	if err != nil {
+		return err
+	}
+	if err := c.Wrapper.Copy(fw, r); err != nil {
+		return err
+	}
+	return mw.Close()
 }
 
 // Download sends a GET request for a binary resource with query as the

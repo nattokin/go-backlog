@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/iotest"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -1130,51 +1132,60 @@ func TestClient_method_context(t *testing.T) {
 func TestClient_methodUpload_errors(t *testing.T) {
 	t.Parallel()
 
+	errCreate := errors.New("mock createFormFile error")
+	errCopy := errors.New("mock copy error")
+	errClose := errors.New("mock close error")
+
+	// readBody reads the whole request body, as a transport does, and wraps
+	// the read error in a *url.Error, as *http.Client does.
+	readBody := func(req *http.Request) (*http.Response, error) {
+		if _, err := io.ReadAll(req.Body); err != nil {
+			return nil, &url.Error{Op: "Post", URL: req.URL.String(), Err: err}
+		}
+		return mock.NewResponse("{}"), nil
+	}
+
 	type testCase struct {
 		spath    string
 		fileName string
-		fileData string
-		setup    func(c *client.Client)
+		wrapper  client.Wrapper
+		doFunc   func(*http.Request) (*http.Response, error)
+		wantErr  error
 	}
 
 	cases := map[string]testCase{
 		"empty_fileName": {
 			spath:    "spath",
 			fileName: "",
-			fileData: "testdata",
 		},
 
 		"empty_spath": {
 			spath:    "",
 			fileName: "filename",
-			fileData: "dummy",
 		},
 
 		"createFormFile_error": {
 			spath:    "spath",
 			fileName: "filename",
-			fileData: "dummy",
-			setup: func(c *client.Client) {
-				c.Wrapper = mock.Wrapper{CreateErr: errors.New("mock createFormFile error")}
-			},
-		},
-
-		"close_error": {
-			spath:    "spath",
-			fileName: "filename",
-			fileData: "dummy",
-			setup: func(c *client.Client) {
-				c.Wrapper = mock.Wrapper{CloseErr: errors.New("mock close error")}
-			},
+			wrapper:  mock.Wrapper{CreateErr: errCreate},
+			doFunc:   readBody,
+			wantErr:  errCreate,
 		},
 
 		"copy_error": {
 			spath:    "spath",
 			fileName: "filename",
-			fileData: "dummy",
-			setup: func(c *client.Client) {
-				c.Wrapper = mock.Wrapper{CopyErr: errors.New("mock copy error")}
-			},
+			wrapper:  mock.Wrapper{CopyErr: errCopy},
+			doFunc:   readBody,
+			wantErr:  errCopy,
+		},
+
+		"close_error": {
+			spath:    "spath",
+			fileName: "filename",
+			wrapper:  mock.Wrapper{CloseErr: errClose},
+			doFunc:   readBody,
+			wantErr:  errClose,
 		},
 	}
 
@@ -1182,20 +1193,190 @@ func TestClient_methodUpload_errors(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c := mock.NewClient(t, nil)
+			c := mock.NewClient(t, tc.doFunc)
 
-			if tc.setup != nil {
-				tc.setup(c)
+			if tc.wrapper != nil {
+				c.Wrapper = tc.wrapper
 			}
 
-			f := io.NopCloser(bytes.NewBufferString(tc.fileData))
-
-			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, f)
+			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, strings.NewReader("dummy"))
 
 			require.Error(t, err)
 			assert.Nil(t, resp)
+			if tc.wantErr != nil {
+				require.ErrorIs(t, err, tc.wantErr)
+				var urlErr *url.Error
+				require.ErrorAs(t, err, &urlErr)
+			}
 		})
 	}
+}
+
+// closeTrackingBody is a response body that records whether it was closed.
+type closeTrackingBody struct {
+	io.Reader
+	closed atomic.Bool
+}
+
+func (b *closeTrackingBody) Close() error {
+	b.closed.Store(true)
+	return nil
+}
+
+func TestClient_methodUpload_incompleteBody(t *testing.T) {
+	t.Parallel()
+
+	errCopy := errors.New("mock copy error")
+
+	type testCase struct {
+		wrapper    client.Wrapper
+		statusCode int
+		readBody   func(body io.Reader)
+		wantErr    error
+		wantErrMsg string
+	}
+
+	cases := map[string]testCase{
+		"Doer reads part of the body and succeeds": {
+			statusCode: http.StatusOK,
+			readBody: func(body io.Reader) {
+				_, _ = io.ReadFull(body, make([]byte, 1))
+			},
+			wantErrMsg: "upload request finished before the body was fully sent",
+		},
+
+		"Doer succeeds although building the body failed": {
+			wrapper:    mock.Wrapper{CopyErr: errCopy},
+			statusCode: http.StatusOK,
+			readBody: func(body io.Reader) {
+				_, _ = io.ReadAll(body)
+			},
+			wantErr: errCopy,
+		},
+
+		"Doer responds with 204 although building the body failed": {
+			wrapper:    mock.Wrapper{CopyErr: errCopy},
+			statusCode: http.StatusNoContent,
+			readBody: func(body io.Reader) {
+				_, _ = io.ReadAll(body)
+			},
+			wantErr: errCopy,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			respBody := &closeTrackingBody{Reader: strings.NewReader("{}")}
+			c := mock.NewClient(t, func(req *http.Request) (*http.Response, error) {
+				tc.readBody(req.Body)
+				return &http.Response{StatusCode: tc.statusCode, Body: respBody, Header: make(http.Header)}, nil
+			})
+			if tc.wrapper != nil {
+				c.Wrapper = tc.wrapper
+			}
+
+			resp, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"))
+
+			assert.Nil(t, resp)
+			if tc.wantErr != nil {
+				require.ErrorIs(t, err, tc.wantErr)
+			} else {
+				require.EqualError(t, err, tc.wantErrMsg)
+			}
+			assert.True(t, respBody.closed.Load(), "response body must be closed")
+		})
+	}
+}
+
+func TestClient_methodUpload_writerGoroutineExits(t *testing.T) {
+	t.Parallel()
+
+	// The Doer returns without reading or closing the body, so the writer
+	// goroutine blocks on the pipe until Upload closes it.
+	c := mock.NewClient(t, func(_ *http.Request) (*http.Response, error) {
+		return nil, mock.ErrNetwork
+	})
+
+	done := make(chan error, 1)
+	go func() {
+		_, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"))
+		done <- err
+	}()
+
+	select {
+	case err := <-done:
+		require.ErrorIs(t, err, mock.ErrNetwork)
+	case <-time.After(5 * time.Second):
+		t.Fatal("Upload did not return: the writer goroutine did not exit")
+	}
+}
+
+func TestClient_methodUpload_transport(t *testing.T) {
+	t.Parallel()
+
+	t.Run("streams the body without Content-Length", func(t *testing.T) {
+		t.Parallel()
+
+		type received struct {
+			contentLength int64
+			fileName      string
+			data          string
+		}
+		got := make(chan received, 1)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			f, header, err := r.FormFile("file")
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			data, err := io.ReadAll(f)
+			_ = f.Close()
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			got <- received{contentLength: r.ContentLength, fileName: header.Filename, data: string(data)}
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("{}"))
+		}))
+		defer server.Close()
+
+		c, err := client.NewClient(server.URL, "apiKey")
+		require.NoError(t, err)
+
+		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", strings.NewReader("dummyfiledata"))
+		require.NoError(t, err)
+		require.NotNil(t, resp)
+		require.NoError(t, client.DecodeResponse(resp, &struct{}{}))
+
+		r := <-got
+		assert.Equal(t, int64(-1), r.contentLength)
+		assert.Equal(t, "file.txt", r.fileName)
+		assert.Equal(t, "dummyfiledata", r.data)
+	})
+
+	t.Run("returns the error of the reader through the transport", func(t *testing.T) {
+		t.Parallel()
+
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.Copy(io.Discard, r.Body)
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer server.Close()
+
+		c, err := client.NewClient(server.URL, "apiKey")
+		require.NoError(t, err)
+
+		errRead := errors.New("read error")
+		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", iotest.ErrReader(errRead))
+
+		assert.Nil(t, resp)
+		require.ErrorIs(t, err, errRead)
+		var urlErr *url.Error
+		require.ErrorAs(t, err, &urlErr)
+	})
 }
 
 func TestCheckResponse(t *testing.T) {
