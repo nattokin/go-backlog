@@ -785,6 +785,11 @@ func TestWikiService_Update(t *testing.T) {
 			wantValidationTargets: []string{""},
 		},
 
+		"error-nil-fixed-option": {
+			wikiID:      34,
+			opt:         nil,
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
 		"error-nil-option-with-valid-values": {
 			wikiID:      34,
 			opt:         o.WithName("x"),

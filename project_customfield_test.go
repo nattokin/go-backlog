@@ -582,6 +582,12 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			wantValidationTargets: []string{"projectIDOrKey", "customFieldId", "name"},
 		},
 
+		"error-nil-fixed-option": {
+			projectIDOrKey: "TEST",
+			customFieldID:  1,
+			opt:            nil,
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
 		"error-nil-option-with-valid-values": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,

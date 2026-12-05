@@ -1208,6 +1208,11 @@ func TestIssueService_Update(t *testing.T) {
 			wantValidationTargets: []string{"issueIDOrKey", "assigneeId", "statusId"},
 		},
 
+		"error-nil-fixed-option": {
+			issueIDOrKey: "PRJ-1",
+			opt:          nil,
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
 		"error-nil-option-with-valid-values": {
 			issueIDOrKey: "PRJ-1",
 			opt:          o.WithSummary("x"),
