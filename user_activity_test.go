@@ -215,9 +215,7 @@ func TestUserActivityService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				// activitiesFromModel returns an empty slice for nil, so an error
-				// from the request comes with an empty, non-nil result.
-				assert.Empty(t, got)
+				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
 			}
