@@ -807,6 +807,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"projects":                 {call: func() any { return projectsFromModel(nil) }},
 		"pull_request":             {call: func() any { return pullRequestFromModel(nil) }},
 		"pull_request_status":      {call: func() any { return pullRequestStatusFromModel(nil) }},
+		"pull_requests":            {call: func() any { return pullRequestsFromModel(nil) }},
 		"recently_viewed_issue":    {call: func() any { return recentlyViewedIssueFromModel(nil) }},
 		"recently_viewed_issues":   {call: func() any { return recentlyViewedIssuesFromModel(nil) }},
 		"recently_viewed_project":  {call: func() any { return recentlyViewedProjectFromModel(nil) }},

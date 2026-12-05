@@ -3,10 +3,17 @@ package backlog
 import (
 	"context"
 	"iter"
+	"maps"
+	"net/url"
+	"slices"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/pullrequest"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/pagination"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -54,9 +61,49 @@ func (s *PullRequestStatus) Is(t PullRequestStatusType) bool {
 //  PullRequestService
 // ──────────────────────────────────────────────────────────────
 
+var pullRequestFilterValidTypes = []option.APIParamOptionType{
+	option.ParamStatusIDs,
+	option.ParamAssigneeIDs,
+	option.ParamIssueIDs,
+	option.ParamCreatedUserIDs,
+}
+
+var pullRequestListValidTypes = slices.Concat(pullRequestFilterValidTypes,
+	[]option.APIParamOptionType{
+		option.ParamOffset,
+		option.ParamCount,
+	})
+
+var pullRequestCountValidTypes = []option.APIParamOptionType{
+	option.ParamStatusIDs,
+	option.ParamAssigneeIDs,
+	option.ParamIssueIDs,
+	option.ParamCreatedUserIDs,
+}
+
+var pullRequestCreateValidTypes = []option.APIParamOptionType{
+	option.ParamSummary,
+	option.ParamDescription,
+	option.ParamBase,
+	option.ParamBranch,
+	option.ParamIssueID,
+	option.ParamAssigneeID,
+	option.ParamNotifiedUserIDs,
+	option.ParamAttachmentIDs,
+}
+
+var pullRequestUpdateValidTypes = []option.APIParamOptionType{
+	option.ParamSummary,
+	option.ParamDescription,
+	option.ParamIssueID,
+	option.ParamAssigneeID,
+	option.ParamNotifiedUserIDs,
+	option.ParamComment,
+}
+
 // PullRequestService handles communication with the pull request-related methods of the Backlog API.
 type PullRequestService struct {
-	base *pullrequest.Service
+	method *client.Method
 
 	// Attachment provides access to pull request attachment-related API endpoints.
 	Attachment *PullRequestAttachmentService
@@ -82,8 +129,20 @@ type PullRequestService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-list
 func (s *PullRequestService) List(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, opts ...RequestOption) ([]*PullRequest, error) {
-	v, err := s.base.List(ctx, projectIDOrKey, repositoryIDOrName, toInnerOptions(opts)...)
-	return pullRequestsFromModel(v), convertError(err)
+	query := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, pullRequestListValidTypes, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	return s.list(ctx, projectIDOrKey, repositoryIDOrName, query)
 }
 
 // All returns an iterator that lazily fetches all pull requests with automatic
@@ -109,17 +168,32 @@ func (s *PullRequestService) List(ctx context.Context, projectIDOrKey string, re
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-list
 func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, perPage int, opts ...RequestOption) (iter.Seq2[*PullRequest, error], error) {
-	seq, err := s.base.All(ctx, projectIDOrKey, repositoryIDOrName, perPage, toInnerOptions(opts)...)
-	if err != nil {
+	optSvc := &option.OptionService{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+
+	countOpt := optSvc.WithCount(perPage)
+	if ve := countOpt.Check(); ve != nil {
+		ves = append(ves, ve)
+	}
+
+	baseQuery := url.Values{}
+	countOpt.Set(baseQuery)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(baseQuery, pullRequestFilterValidTypes, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
-	return func(yield func(*PullRequest, error) bool) {
-		for v, err := range seq {
-			if !yield(pullRequestFromModel(v), convertError(err)) {
-				return
-			}
-		}
-	}, nil
+
+	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*PullRequest, error) {
+		q := maps.Clone(baseQuery)
+		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
+		return s.list(ctx, projectIDOrKey, repositoryIDOrName, q)
+	}), nil
 }
 
 // Count returns the number of pull requests.
@@ -133,16 +207,63 @@ func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, rep
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-requests
 func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, opts ...RequestOption) (int, error) {
-	count, err := s.base.Count(ctx, projectIDOrKey, repositoryIDOrName, toInnerOptions(opts)...)
-	return count, convertError(err)
+	query := url.Values{}
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, pullRequestCountValidTypes, toInnerOptions(opts)...)); err != nil {
+		return 0, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", "count")
+	resp, err := s.method.Get(ctx, spath, query)
+	if err != nil {
+		return 0, convertError(err)
+	}
+
+	v := map[string]int{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return 0, convertError(err)
+	}
+
+	return v["count"], nil
 }
 
 // One returns a single pull request by its number.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request
 func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int) (*PullRequest, error) {
-	v, err := s.base.One(ctx, projectIDOrKey, repositoryIDOrName, prNumber)
-	return pullRequestFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber))
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.PullRequest{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pullRequestFromModel(&v), nil
 }
 
 // Create creates a new pull request.
@@ -156,8 +277,41 @@ func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, rep
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request
 func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, summary string, description string, base string, branch string, opts ...RequestOption) (*PullRequest, error) {
-	v, err := s.base.Create(ctx, projectIDOrKey, repositoryIDOrName, summary, description, base, branch, toInnerOptions(opts)...)
-	return pullRequestFromModel(v), convertError(err)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	options := append(
+		[]*option.APIParamOption{
+			optSvc.WithSummary(summary),
+			optSvc.WithDescription(description),
+			optSvc.WithBase(base),
+			optSvc.WithBranch(branch),
+		},
+		toInnerOptions(opts)...,
+	)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, pullRequestCreateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests")
+	resp, err := s.method.Post(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.PullRequest{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pullRequestFromModel(&v), nil
 }
 
 // Update updates an existing pull request.
@@ -172,9 +326,52 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 //   - [PullRequestOptionService.WithComment]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request
-func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, option RequestOption, opts ...RequestOption) (*PullRequest, error) {
-	v, err := s.base.Update(ctx, projectIDOrKey, repositoryIDOrName, prNumber, toInnerOption(option), toInnerOptions(opts)...)
-	return pullRequestFromModel(v), convertError(err)
+func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opt RequestOption, opts ...RequestOption) (*PullRequest, error) {
+	form := url.Values{}
+	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, pullRequestUpdateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber))
+	resp, err := s.method.Patch(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.PullRequest{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pullRequestFromModel(&v), nil
+}
+
+// list returns the pull requests of the repository that match query.
+func (s *PullRequestService) list(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, query url.Values) ([]*PullRequest, error) {
+	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests")
+	resp, err := s.method.Get(ctx, spath, query)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.PullRequest{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pullRequestsFromModel(v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -282,7 +479,7 @@ func (s *PullRequestOptionService) WithSummary(summary string) RequestOption {
 
 func newPullRequestService(method *client.Method, option *option.OptionService) *PullRequestService {
 	return &PullRequestService{
-		base: pullrequest.NewService(method),
+		method: method,
 
 		Attachment: newPullRequestAttachmentService(method),
 		Comment:    newPullRequestCommentService(method, option),

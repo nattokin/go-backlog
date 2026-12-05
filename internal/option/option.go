@@ -1,5 +1,5 @@
 // Package option provides the request-option builder mechanism (APIParamOption,
-// OptionService, ApplyOptions) shared across domain services.
+// OptionService, ApplyOptions) used by the services of the root package.
 package option
 
 import (
