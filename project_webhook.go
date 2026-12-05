@@ -100,11 +100,7 @@ type ProjectWebhookOptionService struct {
 // WithActivityTypeIDs sets the activity types for webhook events.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
 func (s *ProjectWebhookOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
-	ids := make([]int, len(activityTypes))
-	for i, activityType := range activityTypes {
-		ids[i] = int(activityType)
-	}
-	return &requestOption{opt: s.base.WithWebhookActivityTypeIDs(ids)}
+	return &requestOption{opt: s.base.WithWebhookActivityTypeIDs(toInts(activityTypes))}
 }
 
 // WithAllEvent sets whether the webhook receives all events.
