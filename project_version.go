@@ -2,19 +2,39 @@ package backlog
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/domain/project"
+	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
 //  ProjectVersionService
 // ──────────────────────────────────────────────────────────────
 
+var projectVersionCreateValidTypes = []option.APIParamOptionType{
+	option.ParamName,
+	option.ParamDescription,
+	option.ParamStartDate,
+	option.ParamReleaseDueDate,
+}
+
+var projectVersionUpdateValidTypes = []option.APIParamOptionType{
+	option.ParamName,
+	option.ParamDescription,
+	option.ParamStartDate,
+	option.ParamReleaseDueDate,
+	option.ParamArchived,
+}
+
 // ProjectVersionService handles communication with the project version/milestone-related methods of the Backlog API.
 type ProjectVersionService struct {
-	base *project.VersionService
+	method *client.Method
+
 	// Option provides the options accepted by [ProjectVersionService] methods.
 	Option *ProjectVersionOptionService
 }
@@ -23,8 +43,26 @@ type ProjectVersionService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-version-milestone-list/
 func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string) ([]*Version, error) {
-	v, err := s.base.List(ctx, projectIDOrKey)
-	return versionsFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "versions")
+	resp, err := s.method.Get(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Version{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return versionsFromModel(v), nil
 }
 
 // Create creates a version/milestone in the project.
@@ -37,8 +75,30 @@ func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string)
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-version-milestone/
 func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name string, opts ...RequestOption) (*Version, error) {
-	v, err := s.base.Add(ctx, projectIDOrKey, name, toInnerOptions(opts)...)
-	return versionFromModel(v), convertError(err)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	options := append([]*option.APIParamOption{optSvc.WithName(name)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionCreateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "versions")
+	resp, err := s.method.Post(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Version{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return versionFromModel(&v), nil
 }
 
 // Update updates a version/milestone.
@@ -52,17 +112,62 @@ func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name
 //   - [ProjectVersionOptionService.WithStartDate]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-version-milestone/
-func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey string, versionID int, option RequestOption, opts ...RequestOption) (*Version, error) {
-	v, err := s.base.Update(ctx, projectIDOrKey, versionID, toInnerOption(option), toInnerOptions(opts)...)
-	return versionFromModel(v), convertError(err)
+func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey string, versionID int, opt RequestOption, opts ...RequestOption) (*Version, error) {
+	form := url.Values{}
+	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateVersionID(versionID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionUpdateValidTypes, options...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "versions", strconv.Itoa(versionID))
+	resp, err := s.method.Patch(ctx, spath, form)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Version{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return versionFromModel(&v), nil
 }
 
 // Delete deletes a version/milestone.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-version/
 func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey string, versionID int) (*Version, error) {
-	v, err := s.base.Delete(ctx, projectIDOrKey, versionID)
-	return versionFromModel(v), convertError(err)
+	var ves validation.Errors
+	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateVersionID(versionID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
+	spath := client.PathJoin("projects", projectIDOrKey, "versions", strconv.Itoa(versionID))
+	resp, err := s.method.Delete(ctx, spath, nil)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Version{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return versionFromModel(&v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -114,7 +219,8 @@ func (s *ProjectVersionOptionService) WithStartDate(date string) RequestOption {
 
 func newProjectVersionService(method *client.Method, option *option.OptionService) *ProjectVersionService {
 	return &ProjectVersionService{
-		base:   project.NewVersionService(method),
+		method: method,
+
 		Option: newVersionOptionService(option),
 	}
 }
