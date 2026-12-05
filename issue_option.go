@@ -1,8 +1,13 @@
 package backlog
 
 import (
-	"github.com/nattokin/go-backlog/internal/domain/issue"
+	"fmt"
+	"net/url"
+	"strconv"
+
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // IssueOptionService provides a domain-specific set of option builders
@@ -75,7 +80,7 @@ func (s *IssueOptionService) WithCreatedUserIDs(ids []int) RequestOption {
 //
 // Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
 func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOption {
-	return &requestOption{opt: issue.WithCustomFieldDate(id, date)}
+	return &requestOption{opt: withCustomFieldDate(id, date)}
 }
 
 // WithCustomFieldItems sets the selected items of a list-type custom field
@@ -87,7 +92,7 @@ func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOpt
 //
 // Returns an error if id is less than 1.
 func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) RequestOption {
-	return &requestOption{opt: issue.WithCustomFieldItems(id, itemIDs)}
+	return &requestOption{opt: withCustomFieldItems(id, itemIDs)}
 }
 
 // WithCustomFieldNum sets the value of a Number type custom field.
@@ -97,7 +102,7 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 //
 // Returns an error if id is less than 1.
 func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOption {
-	return &requestOption{opt: issue.WithCustomField(id, value)}
+	return &requestOption{opt: withCustomField(id, value)}
 }
 
 // WithCustomFieldOther sets the free-text "Other" value of a list-type custom
@@ -107,7 +112,7 @@ func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOp
 //
 // Returns an error if id is less than 1.
 func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestOption {
-	return &requestOption{opt: issue.WithCustomFieldOther(id, value)}
+	return &requestOption{opt: withCustomFieldOther(id, value)}
 }
 
 // WithCustomFieldString sets the value of a Text or Sentence type custom field.
@@ -116,7 +121,7 @@ func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestO
 //
 // Returns an error if id is less than 1 or value is empty.
 func (s *IssueOptionService) WithCustomFieldString(id int, value string) RequestOption {
-	return &requestOption{opt: issue.WithCustomField(id, value)}
+	return &requestOption{opt: withCustomField(id, value)}
 }
 
 // WithDescription sets the description of the issue.
@@ -315,4 +320,102 @@ func (s *IssueOptionService) WithVersionIDs(ids []int) RequestOption {
 
 func newIssueOptionService(option *option.OptionService) *IssueOptionService {
 	return &IssueOptionService{base: option}
+}
+
+// withCustomField returns a *option.APIParamOption that sets a custom field value for
+// Text, Sentence and Number types.
+func withCustomField[T string | float64](id int, value T) *option.APIParamOption {
+	return &option.APIParamOption{
+		Type: option.ParamCustomField,
+		CheckFunc: func() *validation.Error {
+			if ve := validate.ValidateCustomFieldID(id); ve != nil {
+				return ve
+			}
+
+			name := option.ParamCustomField.Value()
+			switch v := any(value).(type) {
+			case string:
+				if v == "" {
+					return validation.NewError(name, fmt.Sprintf("%s value must not be empty", name))
+				}
+			}
+			return nil
+		},
+		SetFunc: func(vals url.Values) error {
+			key := fmt.Sprintf("customField_%d", id)
+			var serialized string
+			switch v := any(value).(type) {
+			case string:
+				serialized = v
+			case float64:
+				serialized = strconv.FormatFloat(v, 'f', -1, 64)
+			}
+			vals.Set(key, serialized)
+			return nil
+		},
+	}
+}
+
+// withCustomFieldDate returns a *option.APIParamOption that sets the value of a
+// Date type custom field. The date must be formatted as yyyy-MM-dd.
+func withCustomFieldDate(id int, date string) *option.APIParamOption {
+	return &option.APIParamOption{
+		Type: option.ParamCustomField,
+		CheckFunc: func() *validation.Error {
+			if ve := validate.ValidateCustomFieldID(id); ve != nil {
+				return ve
+			}
+			return validate.ValidateDateFormat(option.ParamCustomField.Value(), date)
+		},
+		SetFunc: func(vals url.Values) error {
+			vals.Set(fmt.Sprintf("customField_%d", id), date)
+			return nil
+		},
+	}
+}
+
+// withCustomFieldItems returns a *option.APIParamOption that sets predefined item selections
+// for list-type custom fields.
+func withCustomFieldItems(id int, itemIDs []int) *option.APIParamOption {
+	return &option.APIParamOption{
+		Type: option.ParamCustomField,
+		CheckFunc: func() *validation.Error {
+			if ve := validate.ValidateCustomFieldID(id); ve != nil {
+				return ve
+			}
+			return validateItemIDs(itemIDs)
+		},
+		SetFunc: func(vals url.Values) error {
+			key := fmt.Sprintf("customField_%d", id)
+			for _, itemID := range itemIDs {
+				vals.Add(key, strconv.Itoa(itemID))
+			}
+			return nil
+		},
+	}
+}
+
+// withCustomFieldOther returns a *option.APIParamOption that sets the free-text "Other"
+// value for list-type custom fields where allowInput is enabled.
+func withCustomFieldOther(id int, value string) *option.APIParamOption {
+	return &option.APIParamOption{
+		Type: option.ParamCustomField,
+		CheckFunc: func() *validation.Error {
+			return validate.ValidateCustomFieldID(id)
+		},
+		SetFunc: func(vals url.Values) error {
+			key := fmt.Sprintf("customField_%d_otherValue", id)
+			vals.Set(key, value)
+			return nil
+		},
+	}
+}
+
+func validateItemIDs(ids []int) *validation.Error {
+	for _, id := range ids {
+		if id < 1 {
+			return validation.NewError("customField_itemID", fmt.Sprintf("customField itemID must not be less than 1, got %d", id))
+		}
+	}
+	return nil
 }

@@ -1,366 +1,198 @@
 package backlog_test
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	backlog "github.com/nattokin/go-backlog"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/testutil/fixture"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestIssueService(t *testing.T) {
+func TestIssueService_List(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Issue.Option
 
 	cases := map[string]struct {
-		doFunc func(t *testing.T, req *http.Request) (*http.Response, error)
-		call   func(t *testing.T, c *backlog.Client)
+		opts []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.Issue
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
-		"List": {
+		"success-no-option": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.List(ctx)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Issue.List, got)
-			},
+			want: fixture.Issue.List,
 		},
-		"List/with-options": {
+		"success-with-all-options": {
+			opts: []backlog.RequestOption{
+				o.WithProjectIDs([]int{1}),
+				o.WithIssueTypeIDs([]int{2}),
+				o.WithCategoryIDs([]int{3}),
+				o.WithVersionIDs([]int{4}),
+				o.WithMilestoneIDs([]int{5}),
+				o.WithStatusIDs([]int{1}),
+				o.WithPriorityIDs([]int{2}),
+				o.WithAssigneeIDs([]int{10}),
+				o.WithCreatedUserIDs([]int{11}),
+				o.WithResolutionIDs([]int{1}),
+				o.WithParentChild(backlog.IssueParentChildAll),
+				o.WithAttachment(true),
+				o.WithSharedFile(true),
+				o.WithCreatedSince("2024-01-01"),
+				o.WithCreatedUntil("2024-12-31"),
+				o.WithUpdatedSince("2024-02-01"),
+				o.WithUpdatedUntil("2024-11-30"),
+				o.WithStartDateSince("2024-03-01"),
+				o.WithStartDateUntil("2024-10-31"),
+				o.WithDueDateSince("2024-04-01"),
+				o.WithDueDateUntil("2024-09-30"),
+				o.WithHasDueDate(false),
+				o.WithIDs([]int{100}),
+				o.WithParentIssueIDs([]int{200}),
+				o.WithKeyword("test"),
+				o.WithSort(backlog.IssueSortCreated),
+				o.WithOrder(backlog.OrderAsc),
+				o.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}),
+				o.WithOffset(10),
+				o.WithCount(50),
+			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/issues", req.URL.Path)
+				assert.Equal(t, url.Values{
+					"projectId[]":     {"1"},
+					"issueTypeId[]":   {"2"},
+					"categoryId[]":    {"3"},
+					"versionId[]":     {"4"},
+					"milestoneId[]":   {"5"},
+					"statusId[]":      {"1"},
+					"priorityId[]":    {"2"},
+					"assigneeId[]":    {"10"},
+					"createdUserId[]": {"11"},
+					"resolutionId[]":  {"1"},
+					"parentChild":     {"0"},
+					"attachment":      {"true"},
+					"sharedFile":      {"true"},
+					"createdSince":    {"2024-01-01"},
+					"createdUntil":    {"2024-12-31"},
+					"updatedSince":    {"2024-02-01"},
+					"updatedUntil":    {"2024-11-30"},
+					"startDateSince":  {"2024-03-01"},
+					"startDateUntil":  {"2024-10-31"},
+					"dueDateSince":    {"2024-04-01"},
+					"dueDateUntil":    {"2024-09-30"},
+					"hasDueDate":      {"false"},
+					"id[]":            {"100"},
+					"parentIssueId[]": {"200"},
+					"keyword":         {"test"},
+					"sort":            {"created"},
+					"order":           {"asc"},
+					"expand[]":        {"childIssueSummary"},
+					"offset":          {"10"},
+					"count":           {"50"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Issue.ListJSON), nil
+			},
+			want: fixture.Issue.List,
+		},
+		"success-with-multiple-values": {
+			opts: []backlog.RequestOption{
+				o.WithKeyword("bug"),
+				o.WithProjectIDs([]int{10, 20}),
+			},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"keyword":     {"bug"},
 					"projectId[]": {"10", "20"},
 				}, req.URL.Query())
 				return mock.NewResponse(fixture.Issue.ListJSON), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.List(ctx,
-					c.Issue.Option.WithKeyword("bug"),
-					c.Issue.Option.WithProjectIDs([]int{10, 20}),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Issue.List, got)
-			},
+			want: fixture.Issue.List,
 		},
-		"List/with-expand": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, url.Values{
-					"expand[]": {"childIssueSummary"},
-				}, req.URL.Query())
-				return mock.NewResponse(fixture.Issue.ListJSON), nil
+		"success-empty": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`[]`), nil
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.List(ctx,
-					c.Issue.Option.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, fixture.Issue.List, got)
-			},
+			want: []*backlog.Issue{},
 		},
-		"List/error": {
-			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.List(ctx)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-validation-opt-projectIDs": {
+			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
+			wantValidationTargets: []string{"projectId"},
 		},
-		// All: verifies that count/offset are sent correctly and model conversion works.
-		// Call-time validation error propagation is verified in All/error.
-		// Pagination logic and HTTP-error cases are covered in internal/domain/issue tests.
-		"All": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/issues", req.URL.Path)
-				assert.Equal(t, url.Values{
-					"count":  {"100"},
-					"offset": {"0"},
-				}, req.URL.Query())
-				return mock.NewResponse(fixture.Issue.ListJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				seq, err := c.Issue.All(ctx, 100)
-				require.NoError(t, err)
-				var got []*backlog.Issue
-				for iss, err := range seq {
-					require.NoError(t, err)
-					got = append(got, iss)
-				}
-				assert.Equal(t, fixture.Issue.List, got)
-			},
+		"error-validation-opt-sort": {
+			opts:                  []backlog.RequestOption{o.WithSort("")},
+			wantValidationTargets: []string{"sort"},
 		},
-		"All/break": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/issues", req.URL.Path)
-				assert.Equal(t, url.Values{
-					"count":  {"100"},
-					"offset": {"0"},
-				}, req.URL.Query())
-				return mock.NewResponse(fixture.Issue.ListJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				seq, err := c.Issue.All(ctx, 100)
-				require.NoError(t, err)
-				var got []*backlog.Issue
-				for iss, err := range seq {
-					require.NoError(t, err)
-					got = append(got, iss)
-					break
-				}
-				assert.Equal(t, fixture.Issue.List[:1], got)
-			},
+		"error-validation-opt-parentChild": {
+			opts:                  []backlog.RequestOption{o.WithParentChild(-1)},
+			wantValidationTargets: []string{"parentChild"},
 		},
-		"All/error": {
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.All(ctx, 0)
-				var target *backlog.ValidationError
-				assert.ErrorAs(t, err, &target)
-			},
+		"error-validation-opt-count": {
+			opts:                  []backlog.RequestOption{o.WithCount(0)},
+			wantValidationTargets: []string{"count"},
 		},
-		"Count": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/issues/count", req.URL.Path)
-				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(`{"count":5}`), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Count(ctx)
-				require.NoError(t, err)
-				assert.Equal(t, 5, got)
-			},
+		"error-validation-opt-offset": {
+			opts:                  []backlog.RequestOption{o.WithOffset(-1)},
+			wantValidationTargets: []string{"offset"},
 		},
-		"Count/with-options": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/issues/count", req.URL.Path)
-				assert.Equal(t, url.Values{
-					"keyword":     {"bug"},
-					"projectId[]": {"10", "20"},
-				}, req.URL.Query())
-				return mock.NewResponse(`{"count":2}`), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Count(ctx,
-					c.Issue.Option.WithKeyword("bug"),
-					c.Issue.Option.WithProjectIDs([]int{10, 20}),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, 2, got)
-			},
+		"error-validation-opt-multiple": {
+			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0}), o.WithCount(0)},
+			wantValidationTargets: []string{"projectId", "count"},
 		},
-		"Count/error": {
-			doFunc: mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Count(ctx)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+
+		"error-nil-option-with-valid-values": {
+			opts:        []backlog.RequestOption{o.WithProjectIDs([]int{1}), nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
-		"One": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
-				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.Issue.SingleJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.One(ctx, "PRJ-1")
-				require.NoError(t, err)
-				assert.Equal(t, &fixture.Issue.Single, got)
-			},
+		"error-nil-option-with-invalid-values": {
+			opts:        []backlog.RequestOption{o.WithProjectIDs([]int{0}), nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
-		"One/with-expand": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
-				assert.Equal(t, url.Values{
-					"expand[]": {"childIssueSummary"},
-				}, req.URL.Query())
-				return mock.NewResponse(`{"id": 1, "childIssueSummary": {"total": 2, "closed": 2}}`), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.One(ctx, "PRJ-1",
-					c.Issue.Option.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, &backlog.ChildIssueSummary{Total: 2, Closed: 2}, got.ChildIssueSummary)
-			},
+		"error-option-not-allowed": {
+			opts:        []backlog.RequestOption{o.WithSummary("summary")},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
 		},
-		"One/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.One(ctx, "PRJ-1")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+		"error-option-set-failed": {
+			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
 		},
-		"Create": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPost, req.Method)
-				assert.Equal(t, "/api/v2/issues", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Equal(t, url.Values{
-					"projectId":   {"10"},
-					"summary":     {"New issue"},
-					"issueTypeId": {"2"},
-					"priorityId":  {"3"},
-				}, req.PostForm)
-				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
 			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Create(ctx, 10, "New issue", 2, 3)
-				require.NoError(t, err)
-				assert.Equal(t, &fixture.Issue.Single, got)
-			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
-		"Create/with-options": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPost, req.Method)
-				assert.Equal(t, "/api/v2/issues", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Equal(t, url.Values{
-					"projectId":   {"10"},
-					"summary":     {"New issue"},
-					"issueTypeId": {"2"},
-					"priorityId":  {"3"},
-					"description": {"details here"},
-					"assigneeId":  {"5"},
-				}, req.PostForm)
-				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Create(ctx, 10, "New issue", 2, 3,
-					c.Issue.Option.WithDescription("details here"),
-					c.Issue.Option.WithAssigneeID(5),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, &fixture.Issue.Single, got)
-			},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
 		},
-		"Create/error": {
-			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Create(ctx, 10, "New issue", 2, 3)
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
-		},
-		"Update": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPatch, req.Method)
-				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Equal(t, url.Values{
-					"summary": {"Updated summary"},
-				}, req.PostForm)
-				return mock.NewResponse(fixture.Issue.SingleJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Update(ctx, "PRJ-1", c.Issue.Option.WithSummary("Updated summary"))
-				require.NoError(t, err)
-				assert.Equal(t, &fixture.Issue.Single, got)
-			},
-		},
-		"Update/with-options": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodPatch, req.Method)
-				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
-				require.NoError(t, req.ParseForm())
-				assert.Equal(t, url.Values{
-					"summary":      {"Updated summary"},
-					"statusId":     {"2"},
-					"resolutionId": {"1"},
-				}, req.PostForm)
-				return mock.NewResponse(fixture.Issue.SingleJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Update(ctx, "PRJ-1",
-					c.Issue.Option.WithSummary("Updated summary"),
-					c.Issue.Option.WithStatusID(2),
-					c.Issue.Option.WithResolutionID(1),
-				)
-				require.NoError(t, err)
-				assert.Equal(t, &fixture.Issue.Single, got)
-			},
-		},
-		"Update/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Update(ctx, "PRJ-1", c.Issue.Option.WithSummary("Updated summary"))
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
-		},
-		"Delete": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodDelete, req.Method)
-				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
-				body, err := io.ReadAll(req.Body)
-				require.NoError(t, err)
-				form, err := url.ParseQuery(string(body))
-				require.NoError(t, err)
-				assert.Empty(t, form)
-				return mock.NewResponse(fixture.Issue.SingleJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Delete(ctx, "PRJ-1")
-				require.NoError(t, err)
-				assert.Equal(t, &fixture.Issue.Single, got)
-			},
-		},
-		"Delete/no-content": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Delete(ctx, "PRJ-1")
-				require.NoError(t, err)
-				require.NotNil(t, got)
-				assert.Zero(t, got.ID)
-			},
-		},
-		"Delete/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Delete(ctx, "PRJ-1")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
-		},
-		"Participants": {
-			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
-				assert.Equal(t, http.MethodGet, req.Method)
-				assert.Equal(t, "/api/v2/issues/PRJ-1/participants", req.URL.Path)
-				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.User.ListJSON), nil
-			},
-			call: func(t *testing.T, c *backlog.Client) {
-				got, err := c.Issue.Participants(ctx, "PRJ-1")
-				require.NoError(t, err)
-				assert.Equal(t, fixture.User.List, got)
-			},
-		},
-		"Participants/error": {
-			doFunc: mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			call: func(t *testing.T, c *backlog.Client) {
-				_, err := c.Issue.Participants(ctx, "PRJ-1")
-				var target *backlog.APIResponseError
-				assert.ErrorAs(t, err, &target)
-			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
 		},
 	}
 
@@ -368,11 +200,1357 @@ func TestIssueService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
-				return tc.doFunc(t, req)
-			})))
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
-			tc.call(t, c)
+
+			got, err := c.Issue.List(ctx, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueService_All(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Issue.Option
+
+	// pages returns a doFunc that serves the JSON bodies in order and checks
+	// the offset and count of each request. It fails on an extra request.
+	pages := func(perPage string, bodies ...string) func(*testing.T, *http.Request) (*http.Response, error) {
+		var calls atomic.Int32
+		return func(t *testing.T, req *http.Request) (*http.Response, error) {
+			n := int(calls.Add(1))
+			if n > len(bodies) {
+				t.Errorf("unexpected request #%d", n)
+				return nil, mock.ErrNetwork
+			}
+			assert.Equal(t, http.MethodGet, req.Method)
+			assert.Equal(t, "/api/v2/issues", req.URL.Path)
+			assert.Equal(t, url.Values{
+				"count":  {perPage},
+				"offset": {[]string{"0", "2", "4"}[n-1]},
+			}, req.URL.Query())
+			return mock.NewResponse(bodies[n-1]), nil
+		}
+	}
+
+	cases := map[string]struct {
+		perPage int
+		opts    []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+		// limit stops the iteration after that many issues when it is not 0.
+		limit int
+
+		want                  []*backlog.Issue
+		wantIDs               []int
+		assertError           assert.ErrorAssertionFunc
+		assertIterError       assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-single-page": {
+			perPage: 100,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/issues", req.URL.Path)
+				assert.Equal(t, url.Values{
+					"count":  {"100"},
+					"offset": {"0"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Issue.ListJSON), nil
+			},
+			want: fixture.Issue.List,
+		},
+		"success-multi-page": {
+			perPage: 2,
+			doFunc:  pages("2", fixture.Issue.ListJSON, fixture.Issue.LastPageJSON),
+			wantIDs: []int{1, 2, 3},
+		},
+		"success-exact-multiple-of-perPage": {
+			perPage: 2,
+			doFunc:  pages("2", fixture.Issue.ListJSON, `[]`),
+			wantIDs: []int{1, 2},
+		},
+		"success-break": {
+			perPage: 2,
+			doFunc:  pages("2", fixture.Issue.ListJSON),
+			limit:   1,
+			want:    fixture.Issue.List[:1],
+		},
+		"success-with-all-options": {
+			perPage: 10,
+			opts: []backlog.RequestOption{
+				o.WithProjectIDs([]int{1}),
+				o.WithIssueTypeIDs([]int{2}),
+				o.WithCategoryIDs([]int{3}),
+				o.WithVersionIDs([]int{4}),
+				o.WithMilestoneIDs([]int{5}),
+				o.WithStatusIDs([]int{1}),
+				o.WithPriorityIDs([]int{2}),
+				o.WithAssigneeIDs([]int{10}),
+				o.WithCreatedUserIDs([]int{11}),
+				o.WithResolutionIDs([]int{1}),
+				o.WithParentChild(backlog.IssueParentChildAll),
+				o.WithAttachment(true),
+				o.WithSharedFile(true),
+				o.WithCreatedSince("2024-01-01"),
+				o.WithCreatedUntil("2024-12-31"),
+				o.WithUpdatedSince("2024-02-01"),
+				o.WithUpdatedUntil("2024-11-30"),
+				o.WithStartDateSince("2024-03-01"),
+				o.WithStartDateUntil("2024-10-31"),
+				o.WithDueDateSince("2024-04-01"),
+				o.WithDueDateUntil("2024-09-30"),
+				o.WithHasDueDate(false),
+				o.WithIDs([]int{100}),
+				o.WithParentIssueIDs([]int{200}),
+				o.WithKeyword("test"),
+				o.WithSort(backlog.IssueSortCreated),
+				o.WithOrder(backlog.OrderAsc),
+				o.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}),
+			},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, url.Values{
+					"count":           {"10"},
+					"offset":          {"0"},
+					"projectId[]":     {"1"},
+					"issueTypeId[]":   {"2"},
+					"categoryId[]":    {"3"},
+					"versionId[]":     {"4"},
+					"milestoneId[]":   {"5"},
+					"statusId[]":      {"1"},
+					"priorityId[]":    {"2"},
+					"assigneeId[]":    {"10"},
+					"createdUserId[]": {"11"},
+					"resolutionId[]":  {"1"},
+					"parentChild":     {"0"},
+					"attachment":      {"true"},
+					"sharedFile":      {"true"},
+					"createdSince":    {"2024-01-01"},
+					"createdUntil":    {"2024-12-31"},
+					"updatedSince":    {"2024-02-01"},
+					"updatedUntil":    {"2024-11-30"},
+					"startDateSince":  {"2024-03-01"},
+					"startDateUntil":  {"2024-10-31"},
+					"dueDateSince":    {"2024-04-01"},
+					"dueDateUntil":    {"2024-09-30"},
+					"hasDueDate":      {"false"},
+					"id[]":            {"100"},
+					"parentIssueId[]": {"200"},
+					"keyword":         {"test"},
+					"sort":            {"created"},
+					"order":           {"asc"},
+					"expand[]":        {"childIssueSummary"},
+				}, req.URL.Query())
+				return mock.NewResponse(fixture.Issue.ListJSON), nil
+			},
+			want: fixture.Issue.List,
+		},
+
+		"error-validation-perPage-zero": {
+			perPage:               0,
+			wantValidationTargets: []string{"count"},
+		},
+		"error-validation-perPage-too-large": {
+			perPage:               101,
+			wantValidationTargets: []string{"count"},
+		},
+		"error-validation-opt": {
+			perPage:               10,
+			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
+			wantValidationTargets: []string{"projectId"},
+		},
+		"error-validation-all": {
+			perPage:               0,
+			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
+			wantValidationTargets: []string{"count", "projectId"},
+		},
+
+		"error-nil-option": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{o.WithSummary("summary")},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-offset": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{o.WithOffset(5)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-count": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{o.WithCount(50)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			perPage: 10,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertIterError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			perPage:         10,
+			doFunc:          mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
+			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			perPage: 10,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertIterError: mock.ErrorAs[*json.SyntaxError](),
+		},
+		"error-on-second-page": {
+			perPage: 2,
+			doFunc: func() func(*testing.T, *http.Request) (*http.Response, error) {
+				first := pages("2", fixture.Issue.ListJSON)
+				var calls atomic.Int32
+				return func(t *testing.T, req *http.Request) (*http.Response, error) {
+					if calls.Add(1) == 1 {
+						return first(t, req)
+					}
+					return mock.NewNotFoundResponse(), nil
+				}
+			}(),
+			wantIDs:         []int{1, 2},
+			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			seq, err := c.Issue.All(ctx, tc.perPage, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, seq)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, seq)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+
+			var got []*backlog.Issue
+			var iterErr error
+			for iss, err := range seq {
+				if err != nil {
+					assert.Nil(t, iss)
+					iterErr = err
+					break
+				}
+				got = append(got, iss)
+				if tc.limit > 0 && len(got) == tc.limit {
+					break
+				}
+			}
+
+			if tc.assertIterError != nil {
+				tc.assertIterError(t, iterErr)
+			} else {
+				require.NoError(t, iterErr)
+			}
+
+			if tc.want != nil {
+				assert.Equal(t, tc.want, got)
+				return
+			}
+			gotIDs := make([]int, len(got))
+			for i, iss := range got {
+				gotIDs[i] = iss.ID
+			}
+			if tc.wantIDs == nil {
+				tc.wantIDs = []int{}
+			}
+			assert.Equal(t, tc.wantIDs, gotIDs)
+		})
+	}
+}
+
+func TestIssueService_Count(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Issue.Option
+
+	cases := map[string]struct {
+		opts []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  int
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-no-option": {
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/issues/count", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(`{"count":42}`), nil
+			},
+			want: 42,
+		},
+		"success-with-options": {
+			opts: []backlog.RequestOption{
+				o.WithKeyword("bug"),
+				o.WithProjectIDs([]int{10, 20}),
+			},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/issues/count", req.URL.Path)
+				assert.Equal(t, url.Values{
+					"keyword":     {"bug"},
+					"projectId[]": {"10", "20"},
+				}, req.URL.Query())
+				return mock.NewResponse(`{"count":2}`), nil
+			},
+			want: 2,
+		},
+
+		"error-validation-opt": {
+			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
+			wantValidationTargets: []string{"projectId"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			opts:        []backlog.RequestOption{o.WithProjectIDs([]int{1}), nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			opts:        []backlog.RequestOption{o.WithProjectIDs([]int{0}), nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		// Count Issue does not accept count, offset, sort, order or expand[].
+		"error-option-not-allowed-count": {
+			opts:        []backlog.RequestOption{o.WithProjectIDs([]int{0}), o.WithCount(0)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-offset": {
+			opts:        []backlog.RequestOption{o.WithOffset(10)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-sort": {
+			opts:        []backlog.RequestOption{o.WithSort(backlog.IssueSortCreated)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-order": {
+			opts:        []backlog.RequestOption{o.WithOrder(backlog.OrderAsc)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-expand": {
+			opts:        []backlog.RequestOption{o.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary})},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Count(ctx, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Zero(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Zero(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueService_One(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Issue.Option
+
+	cases := map[string]struct {
+		issueIDOrKey string
+		opts         []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Issue
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-by-key": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-by-id": {
+			issueIDOrKey: "1",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/issues/1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-with-expand": {
+			issueIDOrKey: "PRJ-1",
+			opts:         []backlog.RequestOption{o.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary})},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
+				assert.Equal(t, url.Values{
+					"expand[]": {"childIssueSummary"},
+				}, req.URL.Query())
+				return mock.NewResponse(`{"id": 1, "childIssueSummary": {"total": 2, "closed": 2}}`), nil
+			},
+			want: &backlog.Issue{
+				ID:                1,
+				ChildIssueSummary: &backlog.ChildIssueSummary{Total: 2, Closed: 2},
+			},
+		},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-issueIDOrKey-zero": {
+			issueIDOrKey:          "0",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-opt": {
+			issueIDOrKey:          "PRJ-1",
+			opts:                  []backlog.RequestOption{o.WithExpand([]backlog.IssueExpand{""})},
+			wantValidationTargets: []string{"expand[]"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			opts:                  []backlog.RequestOption{o.WithExpand([]backlog.IssueExpand{""})},
+			wantValidationTargets: []string{"issueIDOrKey", "expand[]"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			issueIDOrKey: "PRJ-1",
+			opts:         []backlog.RequestOption{nil},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			issueIDOrKey: "",
+			opts:         []backlog.RequestOption{nil},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed-with-valid-values": {
+			issueIDOrKey: "PRJ-1",
+			opts:         []backlog.RequestOption{o.WithKeyword("foo")},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-with-invalid-values": {
+			issueIDOrKey: "",
+			opts:         []backlog.RequestOption{o.WithKeyword("foo")},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			issueIDOrKey: "PRJ-1",
+			opts:         []backlog.RequestOption{&failingSetOption{key: option.ParamExpand.Value()}},
+			assertError:  mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.One(ctx, tc.issueIDOrKey, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueService_Create(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Issue.Option
+
+	cases := map[string]struct {
+		projectID   int
+		summary     string
+		issueTypeID int
+		priorityID  int
+		opts        []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Issue
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-required-only": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodPost, req.Method)
+				assert.Equal(t, "/api/v2/issues", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"projectId":   {"10"},
+					"summary":     {"New issue"},
+					"issueTypeId": {"2"},
+					"priorityId":  {"3"},
+				}, req.PostForm)
+				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-with-all-options": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			opts: []backlog.RequestOption{
+				o.WithDescription("details here"),
+				o.WithStartDate("2025-01-01"),
+				o.WithDueDate("2025-01-31"),
+				o.WithEstimatedHours(1.5),
+				o.WithActualHours(2),
+				o.WithCategoryIDs([]int{4}),
+				o.WithVersionIDs([]int{5}),
+				o.WithMilestoneIDs([]int{6}),
+				o.WithAssigneeID(5),
+				o.WithParentIssueID(7),
+				o.WithNotifiedUserIDs([]int{8, 9}),
+				o.WithAttachmentIDs([]int{3, 4}),
+				o.WithCustomFieldNum(1, 1.5),
+				o.WithCustomFieldString(2, "text"),
+				o.WithCustomFieldDate(3, "2025-02-01"),
+				o.WithCustomFieldItems(4, []int{101, 202}),
+				o.WithCustomFieldOther(4, "other"),
+			},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"projectId":                {"10"},
+					"summary":                  {"New issue"},
+					"issueTypeId":              {"2"},
+					"priorityId":               {"3"},
+					"description":              {"details here"},
+					"startDate":                {"2025-01-01"},
+					"dueDate":                  {"2025-01-31"},
+					"estimatedHours":           {"1.5"},
+					"actualHours":              {"2"},
+					"categoryId[]":             {"4"},
+					"versionId[]":              {"5"},
+					"milestoneId[]":            {"6"},
+					"assigneeId":               {"5"},
+					"parentIssueId":            {"7"},
+					"notifiedUserId[]":         {"8", "9"},
+					"attachmentId[]":           {"3", "4"},
+					"customField_1":            {"1.5"},
+					"customField_2":            {"text"},
+					"customField_3":            {"2025-02-01"},
+					"customField_4":            {"101", "202"},
+					"customField_4_otherValue": {"other"},
+				}, req.PostForm)
+				return mock.NewCreatedResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+
+		"error-validation-projectID-zero": {
+			projectID:             0,
+			summary:               "New issue",
+			issueTypeID:           2,
+			priorityID:            3,
+			wantValidationTargets: []string{"projectID"},
+		},
+		"error-validation-summary-empty": {
+			projectID:             10,
+			summary:               "",
+			issueTypeID:           2,
+			priorityID:            3,
+			wantValidationTargets: []string{"summary"},
+		},
+		"error-validation-issueTypeID-zero": {
+			projectID:             10,
+			summary:               "New issue",
+			issueTypeID:           0,
+			priorityID:            3,
+			wantValidationTargets: []string{"issueTypeId"},
+		},
+		"error-validation-priorityID-zero": {
+			projectID:             10,
+			summary:               "New issue",
+			issueTypeID:           2,
+			priorityID:            0,
+			wantValidationTargets: []string{"priorityId"},
+		},
+		"error-validation-opt": {
+			projectID:             10,
+			summary:               "New issue",
+			issueTypeID:           2,
+			priorityID:            3,
+			opts:                  []backlog.RequestOption{o.WithAssigneeID(0)},
+			wantValidationTargets: []string{"assigneeId"},
+		},
+		"error-validation-all": {
+			projectID:             0,
+			summary:               "",
+			issueTypeID:           0,
+			priorityID:            0,
+			opts:                  []backlog.RequestOption{o.WithAssigneeID(0)},
+			wantValidationTargets: []string{"projectID", "summary", "issueTypeId", "priorityId", "assigneeId"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			opts:        []backlog.RequestOption{nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			projectID:   0,
+			summary:     "",
+			issueTypeID: 0,
+			priorityID:  0,
+			opts:        []backlog.RequestOption{nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed-with-valid-values": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			opts:        []backlog.RequestOption{o.WithStatusID(1)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-with-invalid-values": {
+			projectID:   0,
+			summary:     "",
+			issueTypeID: 0,
+			priorityID:  0,
+			opts:        []backlog.RequestOption{o.WithStatusID(1)},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamDescription.Value()}},
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Create(ctx, tc.projectID, tc.summary, tc.issueTypeID, tc.priorityID, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueService_Update(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Issue.Option
+
+	cases := map[string]struct {
+		issueIDOrKey string
+		opt          backlog.RequestOption
+		opts         []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Issue
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-by-key": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithSummary("Updated summary"),
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodPatch, req.Method)
+				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"summary": {"Updated summary"},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-by-id": {
+			issueIDOrKey: "1",
+			opt:          o.WithDescription("updated desc"),
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/issues/1", req.URL.Path)
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"description": {"updated desc"},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-with-all-options": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithSummary("Updated summary"),
+			opts: []backlog.RequestOption{
+				o.WithDescription("details here"),
+				o.WithIssueTypeID(2),
+				o.WithCategoryIDs([]int{4}),
+				o.WithVersionIDs([]int{5}),
+				o.WithMilestoneIDs([]int{6}),
+				o.WithStartDate(""),
+				o.WithDueDate("2025-01-31"),
+				o.WithEstimatedHours(1.5),
+				o.WithActualHours(2),
+				o.WithAssigneeID(5),
+				o.WithParentIssueID(7),
+				o.WithPriorityID(3),
+				o.WithStatusID(2),
+				o.WithResolutionID(1),
+				o.WithNotifiedUserIDs([]int{8, 9}),
+				o.WithAttachmentIDs([]int{3, 4}),
+				o.WithComment("fixed"),
+				o.WithCustomFieldNum(1, -3),
+				o.WithCustomFieldString(2, "text"),
+				o.WithCustomFieldDate(3, "2025-02-01"),
+				o.WithCustomFieldItems(4, []int{101}),
+				o.WithCustomFieldOther(4, "other"),
+			},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"summary":                  {"Updated summary"},
+					"description":              {"details here"},
+					"issueTypeId":              {"2"},
+					"categoryId[]":             {"4"},
+					"versionId[]":              {"5"},
+					"milestoneId[]":            {"6"},
+					"startDate":                {""},
+					"dueDate":                  {"2025-01-31"},
+					"estimatedHours":           {"1.5"},
+					"actualHours":              {"2"},
+					"assigneeId":               {"5"},
+					"parentIssueId":            {"7"},
+					"priorityId":               {"3"},
+					"statusId":                 {"2"},
+					"resolutionId":             {"1"},
+					"notifiedUserId[]":         {"8", "9"},
+					"attachmentId[]":           {"3", "4"},
+					"comment":                  {"fixed"},
+					"customField_1":            {"-3"},
+					"customField_2":            {"text"},
+					"customField_3":            {"2025-02-01"},
+					"customField_4":            {"101"},
+					"customField_4_otherValue": {"other"},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			opt:                   o.WithSummary("x"),
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-issueIDOrKey-zero": {
+			issueIDOrKey:          "0",
+			opt:                   o.WithSummary("x"),
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-opt-fixed": {
+			issueIDOrKey:          "PRJ-1",
+			opt:                   o.WithAssigneeID(0),
+			wantValidationTargets: []string{"assigneeId"},
+		},
+		"error-validation-opt-variadic": {
+			issueIDOrKey:          "PRJ-1",
+			opt:                   o.WithSummary("x"),
+			opts:                  []backlog.RequestOption{o.WithStatusID(0)},
+			wantValidationTargets: []string{"statusId"},
+		},
+		"error-validation-all": {
+			issueIDOrKey:          "",
+			opt:                   o.WithAssigneeID(0),
+			opts:                  []backlog.RequestOption{o.WithStatusID(0)},
+			wantValidationTargets: []string{"issueIDOrKey", "assigneeId", "statusId"},
+		},
+
+		"error-nil-option-with-valid-values": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithSummary("x"),
+			opts:         []backlog.RequestOption{nil},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-nil-option-with-invalid-values": {
+			issueIDOrKey: "",
+			opt:          o.WithSummary(""),
+			opts:         []backlog.RequestOption{nil},
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed-with-valid-values": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithKeyword("foo"),
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-not-allowed-with-invalid-values": {
+			issueIDOrKey: "",
+			opt:          o.WithKeyword("foo"),
+			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-set-failed": {
+			issueIDOrKey: "PRJ-1",
+			opt:          &failingSetOption{key: option.ParamSummary.Value()},
+			assertError:  mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithSummary("x"),
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithSummary("x"),
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithSummary("x"),
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Update(ctx, tc.issueIDOrKey, tc.opt, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueService_Delete(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		issueIDOrKey string
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  *backlog.Issue
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-by-key": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodDelete, req.Method)
+				assert.Equal(t, "/api/v2/issues/PRJ-1", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				body, err := io.ReadAll(req.Body)
+				require.NoError(t, err)
+				assert.Empty(t, body)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-by-id": {
+			issueIDOrKey: "1",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/issues/1", req.URL.Path)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-no-content": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewNoContentResponse(), nil
+			},
+			want: &backlog.Issue{},
+		},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-issueIDOrKey-zero": {
+			issueIDOrKey:          "0",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Delete(ctx, tc.issueIDOrKey)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueService_Delete_pathTraversal(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		issueIDOrKey string
+	}{
+		"parent-directory":  {issueIDOrKey: ".."},
+		"current-directory": {issueIDOrKey: "."},
+		"traversal":         {issueIDOrKey: "../projects/PRJ"},
+		"sub-resource":      {issueIDOrKey: "PRJ-1/comments/1"},
+		"backslash":         {issueIDOrKey: `..\projects\PRJ`},
+		"control-character": {issueIDOrKey: "PRJ-1\r\n"},
+		"encoded-traversal": {issueIDOrKey: "%2e%2e/projects/PRJ"},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			// mock.NewUnexpectedDoFunc fails the test if any request is sent.
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, mock.NewUnexpectedDoFunc(t))))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Delete(t.Context(), tc.issueIDOrKey)
+
+			assert.Nil(t, got)
+			var target *backlog.ValidationError
+			if assert.ErrorAs(t, err, &target) {
+				assert.Equal(t, []string{"issueIDOrKey"}, mock.JoinedValidationTargets(err))
+				assert.Contains(t, target.Message(), "invalid issueIDOrKey")
+			}
+		})
+	}
+}
+
+func TestIssueService_Participants(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	cases := map[string]struct {
+		issueIDOrKey string
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+
+		want                  []*backlog.User
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-by-key": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodGet, req.Method)
+				assert.Equal(t, "/api/v2/issues/PRJ-1/participants", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.User.ListJSON), nil
+			},
+			want: fixture.User.List,
+		},
+		"success-by-id": {
+			issueIDOrKey: "1",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, "/api/v2/issues/1/participants", req.URL.Path)
+				assert.Empty(t, req.URL.RawQuery)
+				return mock.NewResponse(fixture.User.ListJSON), nil
+			},
+			want: fixture.User.List,
+		},
+		"success-empty": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`[]`), nil
+			},
+			want: []*backlog.User{},
+		},
+
+		"error-validation-issueIDOrKey-empty": {
+			issueIDOrKey:          "",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+		"error-validation-issueIDOrKey-zero": {
+			issueIDOrKey:          "0",
+			wantValidationTargets: []string{"issueIDOrKey"},
+		},
+
+		"error-client-network": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-api-error": {
+			issueIDOrKey: "PRJ-1",
+			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
+			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-response-invalid-json": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertError: mock.ErrorAs[*json.SyntaxError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			got, err := c.Issue.Participants(ctx, tc.issueIDOrKey)
+
+			// usersFromModel returns an empty slice for nil, so an error comes
+			// with an empty, non-nil result until #755 is fixed.
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Empty(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Empty(t, got)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
