@@ -9,7 +9,6 @@ type ActivityType int
 // [ProjectWebhookOptionService.WithActivityTypeIDs], the Type field of [Activity]
 // and the ActivityTypeIDs field of [Webhook].
 // The Backlog API does not document the values 27 to 33.
-// 21 has no constant yet because the API docs and the official clients describe it differently.
 const (
 	// ActivityTypeIssueCreated is an issue being created.
 	ActivityTypeIssueCreated ActivityType = 1
@@ -51,6 +50,8 @@ const (
 	ActivityTypePullRequestUpdated ActivityType = 19
 	// ActivityTypePullRequestCommented is a comment being added to a pull request.
 	ActivityTypePullRequestCommented ActivityType = 20
+	// ActivityTypePullRequestDeleted is a pull request being deleted.
+	ActivityTypePullRequestDeleted ActivityType = 21
 	// ActivityTypeMilestoneCreated is a milestone being created.
 	ActivityTypeMilestoneCreated ActivityType = 22
 	// ActivityTypeMilestoneUpdated is a milestone being updated.
