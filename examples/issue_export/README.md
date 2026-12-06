@@ -13,7 +13,7 @@ Export issues in a project to TSV format on stdout.
 export BACKLOG_BASE_URL=https://example.backlog.com
 export BACKLOG_API_KEY=your_api_key
 
-go run . <PROJECT_KEY> [--status <id,...>]
+go run . [--status <id,...>] <PROJECT_KEY>
 ```
 
 ## Options
@@ -43,5 +43,5 @@ TSV with the following columns:
 
 ```
 go run . MYPROJECT > issues.tsv
-go run . MYPROJECT --status 1,2 > open_issues.tsv
+go run . --status 1,2 MYPROJECT > open_issues.tsv
 ```

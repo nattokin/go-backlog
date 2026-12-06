@@ -53,7 +53,7 @@ func main() {
 			targets = append(targets, &TargetWiki{w.ID, w.Name})
 		}
 	}
-	fmt.Printf("%d name of Wikis is matched.\n", len(targets))
+	fmt.Printf("%d wiki page(s) matched.\n", len(targets))
 
 	replacement := scanner(stdin, "replacement:")
 
@@ -61,13 +61,21 @@ func main() {
 		t.name = strings.Replace(t.name, old, replacement, 1)
 		fmt.Printf("wikiID=%d, name=%s\n", t.wikiID, t.name)
 	}
-	fmt.Printf("%d number of Wikis will be updated.\n", len(targets))
+	fmt.Printf("%d wiki page(s) will be renamed.\n", len(targets))
 
 	agree := scanner(stdin, "Execution[y/n]:")
 
 	if strings.EqualFold(agree, "y") || strings.EqualFold(agree, "yes") {
+		failed := 0
 		for _, t := range targets {
-			c.Wiki.Update(context.Background(), t.wikiID, c.Wiki.Option.WithName(t.name))
+			if _, err := c.Wiki.Update(context.Background(), t.wikiID, c.Wiki.Option.WithName(t.name)); err != nil {
+				fmt.Fprintf(os.Stderr, "failed to rename wikiID=%d: %v\n", t.wikiID, err)
+				failed++
+			}
+		}
+		fmt.Printf("%d of %d wiki page(s) renamed.\n", len(targets)-failed, len(targets))
+		if failed > 0 {
+			os.Exit(1)
 		}
 	} else {
 		fmt.Println("exit.")
