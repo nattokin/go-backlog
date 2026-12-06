@@ -167,14 +167,9 @@ func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, rep
 		ves = append(ves, ve)
 	}
 
-	countOpt := optSvc.WithCount(perPage)
-	if ve := countOpt.Check(); ve != nil {
-		ves = append(ves, ve)
-	}
-
 	baseQuery := url.Values{}
-	countOpt.Set(baseQuery)
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(baseQuery, pullRequestFilterValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	fixed := []*option.APIParamOption{optSvc.WithCount(perPage)}
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(baseQuery, pullRequestFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
