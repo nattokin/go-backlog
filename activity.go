@@ -28,7 +28,7 @@ type activityService struct {
 // ApplyOptions validates and applies opts to query.
 // Callers should call this before Fetch to separate option validation from HTTP.
 func (s *activityService) ApplyOptions(query url.Values, opts ...*option.APIParamOption) error {
-	return option.ApplyOptions(query, activityValidOptionTypes, opts...)
+	return option.ApplyOptions(query, activityValidOptionTypes, nil, opts...)
 }
 
 // Fetch executes the GET request with pre-built query values.

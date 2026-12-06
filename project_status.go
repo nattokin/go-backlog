@@ -127,7 +127,7 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 	if statusID < 1 {
 		ves = append(ves, validation.NewError("statusId", "statusId must not be less than 1"))
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectStatusUpdateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectStatusUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

@@ -102,7 +102,7 @@ type ProjectService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-list
 func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Project, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, projectListValidTypes, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(query, projectListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -160,7 +160,7 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 	optSvc := &option.OptionService{}
 	form := url.Values{}
 	fixed := []*option.APIParamOption{optSvc.WithKey(key), optSvc.WithName(name)}
-	if err := option.ApplyOptionsWithFixed(form, projectCreateValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(form, projectCreateValidTypes, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -199,7 +199,7 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectUpdateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

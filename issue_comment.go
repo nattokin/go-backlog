@@ -212,7 +212,7 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 	if ve := validate.ValidateCommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, validTypes, optSvc.WithNotifiedUserIDs(userIDs))); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, validTypes, nil, optSvc.WithNotifiedUserIDs(userIDs))); err != nil {
 		return nil, convertError(err)
 	}
 

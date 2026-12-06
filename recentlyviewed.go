@@ -66,7 +66,7 @@ type RecentlyViewedService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues
 func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedIssue, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -118,7 +118,7 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects
 func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedProject, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -146,7 +146,7 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis
 func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedWiki, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 

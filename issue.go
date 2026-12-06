@@ -230,7 +230,7 @@ type IssueService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list
 func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issue, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, issueListValidTypes, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(query, issueListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 	return s.list(ctx, query)
@@ -295,7 +295,7 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 
 	baseQuery := url.Values{}
 	countOpt.Set(baseQuery)
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(baseQuery, issueFilterValidTypes, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(baseQuery, issueFilterValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -315,7 +315,7 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-issue
 func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, issueCountValidTypes, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(query, issueCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return 0, convertError(err)
 	}
 
@@ -346,7 +346,7 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, issueOneValidTypes, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, issueOneValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -400,7 +400,7 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 	if ve := validate.ValidateProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, issueCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -456,7 +456,7 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueUpdateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

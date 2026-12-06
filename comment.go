@@ -27,7 +27,7 @@ type commentService struct {
 
 // ApplyListOptions validates and applies opts to query for List.
 func (s *commentService) ApplyListOptions(query url.Values, opts ...*option.APIParamOption) error {
-	return option.ApplyOptions(query, commentListValidTypes, opts...)
+	return option.ApplyOptions(query, commentListValidTypes, nil, opts...)
 }
 
 // FetchList executes the GET request for comment listing.
@@ -52,7 +52,7 @@ func (s *commentService) FetchList(ctx context.Context, spath string, query url.
 func (s *commentService) ApplyAddOptions(form url.Values, validTypes []option.APIParamOptionType, content string, opts ...*option.APIParamOption) error {
 	optSvc := &option.OptionService{}
 	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
-	return option.ApplyOptionsWithFixed(form, validTypes, fixed, opts...)
+	return option.ApplyOptions(form, validTypes, fixed, opts...)
 }
 
 // FetchAdd executes the POST request for adding a comment.

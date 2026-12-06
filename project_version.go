@@ -82,7 +82,7 @@ func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, projectVersionCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -122,7 +122,7 @@ func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey strin
 	if ve := validate.ValidateVersionID(versionID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionUpdateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

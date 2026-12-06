@@ -79,7 +79,7 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, projectIssueTypeCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -118,7 +118,7 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 	if issueTypeID < 1 {
 		ves = append(ves, validation.NewError("issueTypeId", "issueTypeId must not be less than 1"))
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeUpdateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

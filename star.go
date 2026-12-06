@@ -58,7 +58,7 @@ type StarService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star
 func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
 	form := url.Values{}
-	if err := option.ApplyOptions(form, starAddValidTypes, toInnerOption(opt)); err != nil {
+	if err := option.ApplyOptions(form, starAddValidTypes, nil, toInnerOption(opt)); err != nil {
 		return convertError(err)
 	}
 
