@@ -636,7 +636,7 @@ func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOpt
 // item IDs are sent as repeated values under the same key, which the Backlog API
 // interprets as a list.
 //
-// Returns an error if id is less than 1.
+// Returns an error if id or any of itemIDs is less than 1.
 func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) RequestOption {
 	return &requestOption{opt: s.base.WithCustomFieldItems(id, itemIDs)}
 }
@@ -665,7 +665,7 @@ func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestO
 //
 // The parameter name is dynamically generated as "customField_{id}".
 //
-// Returns an error if id is less than 1 or value is empty.
+// Returns an error if id is less than 1 or value is empty or whitespace-only.
 func (s *IssueOptionService) WithCustomFieldString(id int, value string) RequestOption {
 	return &requestOption{opt: s.base.WithCustomFieldString(id, value)}
 }
