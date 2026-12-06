@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
@@ -27,12 +28,12 @@ func customFieldOption[T string | float64](id int, value T) *APIParamOption {
 	return &APIParamOption{
 		Type: ParamCustomField,
 		CheckFunc: func() *validation.Error {
-			if ve := validate.ValidateCustomFieldID(id); ve != nil {
+			if ve := checkCustomFieldID(id); ve != nil {
 				return ve
 			}
 
-			if v, ok := any(value).(string); ok {
-				return validate.ValidateNonEmptyString("customFieldValue", v)
+			if v, ok := any(value).(string); ok && strings.TrimSpace(v) == "" {
+				return customFieldError("value of customField_%d must not be empty", id)
 			}
 			return nil
 		},
@@ -57,10 +58,13 @@ func (s *OptionService) WithCustomFieldDate(id int, date string) *APIParamOption
 	return &APIParamOption{
 		Type: ParamCustomField,
 		CheckFunc: func() *validation.Error {
-			if ve := validate.ValidateCustomFieldID(id); ve != nil {
+			if ve := checkCustomFieldID(id); ve != nil {
 				return ve
 			}
-			return validate.ValidateDateFormat("customFieldDate", date)
+			if validate.ValidateDateFormat("date", date) != nil {
+				return customFieldError("date of customField_%d must be formatted as yyyy-MM-dd, got %q", id, date)
+			}
+			return nil
 		},
 		SetFunc: func(vals url.Values) error {
 			vals.Set(fmt.Sprintf("customField_%d", id), date)
@@ -75,10 +79,15 @@ func (s *OptionService) WithCustomFieldItems(id int, itemIDs []int) *APIParamOpt
 	return &APIParamOption{
 		Type: ParamCustomField,
 		CheckFunc: func() *validation.Error {
-			if ve := validate.ValidateCustomFieldID(id); ve != nil {
+			if ve := checkCustomFieldID(id); ve != nil {
 				return ve
 			}
-			return validate.ValidatePositiveInts("customFieldItemIDs", itemIDs)
+			for _, itemID := range itemIDs {
+				if itemID < 1 {
+					return customFieldError("itemIDs of customField_%d: %d must not be less than 1", id, itemID)
+				}
+			}
+			return nil
 		},
 		SetFunc: func(vals url.Values) error {
 			key := fmt.Sprintf("customField_%d", id)
@@ -96,7 +105,7 @@ func (s *OptionService) WithCustomFieldOther(id int, value string) *APIParamOpti
 	return &APIParamOption{
 		Type: ParamCustomField,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidateCustomFieldID(id)
+			return checkCustomFieldID(id)
 		},
 		SetFunc: func(vals url.Values) error {
 			key := fmt.Sprintf("customField_%d_otherValue", id)
@@ -104,4 +113,20 @@ func (s *OptionService) WithCustomFieldOther(id int, value string) *APIParamOpti
 			return nil
 		},
 	}
+}
+
+// customFieldError returns a validation error for a custom field option.
+// Every custom field option reports its errors with the customField target,
+// and the message says which input of the option is invalid.
+func customFieldError(format string, args ...any) *validation.Error {
+	name := ParamCustomField.Value()
+	return validation.NewError(name, "invalid "+name+": "+fmt.Sprintf(format, args...))
+}
+
+// checkCustomFieldID validates that the custom field ID is at least 1.
+func checkCustomFieldID(id int) *validation.Error {
+	if id < 1 {
+		return customFieldError("id must not be less than 1")
+	}
+	return nil
 }
