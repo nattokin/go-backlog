@@ -3,6 +3,7 @@ package backlog_test
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	backlog "github.com/nattokin/go-backlog"
 )
@@ -119,6 +120,252 @@ func ExampleIssueOptionService_customField() {
 	fmt.Printf("ID: %d, Summary: %s\n", issue.ID, issue.Summary)
 	// Output:
 	// ID: 1, Summary: First issue
+}
+
+// ExampleIssueOptionService_dateRange demonstrates filtering issues by date
+// ranges. Dates are "yyyy-MM-dd" strings, and both ends of a range are included.
+func ExampleIssueOptionService_dateRange() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issues, err := c.Issue.List(
+		context.Background(),
+		c.Issue.Option.WithProjectIDs([]int{10}),
+		c.Issue.Option.WithCreatedSince("2024-01-01"),
+		c.Issue.Option.WithCreatedUntil("2024-01-31"),
+		c.Issue.Option.WithUpdatedSince("2024-02-01"),
+		c.Issue.Option.WithUpdatedUntil("2024-02-29"),
+		c.Issue.Option.WithStartDateSince("2024-02-01"),
+		c.Issue.Option.WithStartDateUntil("2024-02-15"),
+		c.Issue.Option.WithDueDateSince("2024-03-01"),
+		c.Issue.Option.WithDueDateUntil("2024-03-31"),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Count:", len(issues))
+	// Output:
+	// Count: 2
+}
+
+// ExampleIssueOptionService_filter demonstrates filtering issues by their
+// attributes, sorting them, and getting the second page of the results.
+func ExampleIssueOptionService_filter() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issues, err := c.Issue.List(
+		context.Background(),
+		c.Issue.Option.WithProjectIDs([]int{10}),
+		c.Issue.Option.WithIssueTypeIDs([]int{2}),
+		c.Issue.Option.WithCategoryIDs([]int{12}),
+		c.Issue.Option.WithVersionIDs([]int{3}),
+		c.Issue.Option.WithMilestoneIDs([]int{4}),
+		c.Issue.Option.WithStatusIDs([]int{backlog.IssueStatusOpen, backlog.IssueStatusInProgress}),
+		c.Issue.Option.WithPriorityIDs([]int{backlog.PriorityHigh}),
+		c.Issue.Option.WithAssigneeIDs([]int{1}),
+		c.Issue.Option.WithCreatedUserIDs([]int{2}),
+		c.Issue.Option.WithResolutionIDs([]int{backlog.ResolutionFixed}),
+
+		// Only issues that have attachments and linked shared files.
+		c.Issue.Option.WithAttachment(true),
+		c.Issue.Option.WithSharedFile(true),
+
+		// Sort by due date, the earliest first.
+		c.Issue.Option.WithSort(backlog.IssueSortDueDate),
+		c.Issue.Option.WithOrder(backlog.OrderAsc),
+
+		// Get the second page of 100 issues.
+		// IssueService.All pages through all the issues instead.
+		c.Issue.Option.WithCount(100),
+		c.Issue.Option.WithOffset(100),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Count:", len(issues))
+	// Output:
+	// Count: 2
+}
+
+// ExampleIssueOptionService_childIssues demonstrates getting the number of
+// child issues of an issue, and listing the child issues.
+func ExampleIssueOptionService_childIssues() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	parents, err := c.Issue.List(
+		context.Background(),
+		c.Issue.Option.WithIDs([]int{1}),
+		c.Issue.Option.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	summary := parents[0].ChildIssueSummary
+	fmt.Printf("Children: %d, Closed: %d\n", summary.Total, summary.Closed)
+
+	children, err := c.Issue.List(
+		context.Background(),
+		c.Issue.Option.WithParentIssueIDs([]int{1}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Listed:", len(children))
+	// Output:
+	// Children: 3, Closed: 1
+	// Listed: 2
+}
+
+// ExampleIssueOptionService_create demonstrates creating an issue with
+// optional fields. The project, summary, issue type and priority are arguments.
+func ExampleIssueOptionService_create() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issue, err := c.Issue.Create(
+		context.Background(),
+		10,
+		"First issue",
+		2,
+		backlog.PriorityHigh,
+		c.Issue.Option.WithDescription("Steps to reproduce: ..."),
+		c.Issue.Option.WithStartDate("2024-02-01"),
+		c.Issue.Option.WithDueDate("2024-02-15"),
+		c.Issue.Option.WithEstimatedHours(8),
+		c.Issue.Option.WithAssigneeID(1),
+		c.Issue.Option.WithParentIssueID(2),
+		c.Issue.Option.WithCategoryIDs([]int{12}),
+		c.Issue.Option.WithVersionIDs([]int{3}),
+		c.Issue.Option.WithMilestoneIDs([]int{4}),
+		c.Issue.Option.WithNotifiedUserIDs([]int{1, 2}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Key: %s, Summary: %s\n", issue.IssueKey, issue.Summary)
+	// Output:
+	// Key: PRJ-1, Summary: First issue
+}
+
+// ExampleIssueOptionService_update demonstrates changing the issue type and
+// priority of an issue and clearing its due date.
+func ExampleIssueOptionService_update() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issue, err := c.Issue.Update(
+		context.Background(),
+		"PRJ-1",
+		c.Issue.Option.WithIssueTypeID(3),
+		c.Issue.Option.WithPriorityID(backlog.PriorityLow),
+		// An empty string clears the due date.
+		c.Issue.Option.WithDueDate(""),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Key: %s, Summary: %s\n", issue.IssueKey, issue.Summary)
+	// Output:
+	// Key: PRJ-1, Summary: First issue
+}
+
+// ExampleIssueOptionService_close demonstrates closing an issue with a
+// resolution, the actual hours and a comment.
+func ExampleIssueOptionService_close() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issue, err := c.Issue.Update(
+		context.Background(),
+		"PRJ-1",
+		c.Issue.Option.WithStatusID(backlog.IssueStatusClosed),
+		c.Issue.Option.WithResolutionID(backlog.ResolutionFixed),
+		c.Issue.Option.WithActualHours(6.5),
+		c.Issue.Option.WithComment("Fixed in v1.2.0."),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Key: %s, Summary: %s\n", issue.IssueKey, issue.Summary)
+	// Output:
+	// Key: PRJ-1, Summary: First issue
+}
+
+// ExampleIssueOptionService_attach demonstrates attaching a file to an issue.
+// Upload the file first, then pass the ID of the uploaded file.
+func ExampleIssueOptionService_attach() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	attachment, err := c.Space.Attachment.Upload(context.Background(), "test.txt", strings.NewReader("hello"))
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issue, err := c.Issue.Update(
+		context.Background(),
+		"PRJ-1",
+		c.Issue.Option.WithAttachmentIDs([]int{attachment.ID}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Key: %s, Summary: %s\n", issue.IssueKey, issue.Summary)
+	// Output:
+	// Key: PRJ-1, Summary: First issue
 }
 
 // ExampleIssueCommentOptionService demonstrates fetching comments with count and order options.
