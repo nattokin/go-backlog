@@ -35,6 +35,9 @@ func activityFromModel(m *model.Activity) *Activity {
 }
 
 func activitiesFromModel(ms []*model.Activity) []*Activity {
+	if ms == nil {
+		return nil
+	}
 	result := make([]*Activity, len(ms))
 	for i, v := range ms {
 		result[i] = activityFromModel(v)
@@ -718,6 +721,9 @@ func repositoryFromModel(m *model.Repository) *Repository {
 }
 
 func repositoriesFromModel(ms []*model.Repository) []*Repository {
+	if ms == nil {
+		return nil
+	}
 	result := make([]*Repository, len(ms))
 	for i, v := range ms {
 		result[i] = repositoryFromModel(v)
@@ -840,6 +846,9 @@ func userFromModel(m *model.User) *User {
 }
 
 func usersFromModel(ms []*model.User) []*User {
+	if ms == nil {
+		return nil
+	}
 	result := make([]*User, len(ms))
 	for i, v := range ms {
 		result[i] = userFromModel(v)
@@ -911,6 +920,9 @@ func wikiFromModel(m *model.Wiki) *Wiki {
 }
 
 func wikisFromModel(ms []*model.Wiki) []*Wiki {
+	if ms == nil {
+		return nil
+	}
 	result := make([]*Wiki, len(ms))
 	for i, v := range ms {
 		result[i] = wikiFromModel(v)
@@ -933,6 +945,9 @@ func wikiHistoryFromModel(m *model.WikiHistory) *WikiHistory {
 }
 
 func wikiHistoriesFromModel(ms []*model.WikiHistory) []*WikiHistory {
+	if ms == nil {
+		return nil
+	}
 	result := make([]*WikiHistory, len(ms))
 	for i, v := range ms {
 		result[i] = wikiHistoryFromModel(v)

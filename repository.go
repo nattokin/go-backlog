@@ -52,13 +52,12 @@ func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string) ([]
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories")
 	resp, err := s.method.Get(ctx, spath, url.Values{})
 	if err != nil {
-		// repositoriesFromModel returns an empty slice for nil (#755).
-		return repositoriesFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	v := []*model.Repository{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
-		return repositoriesFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	return repositoriesFromModel(v), nil

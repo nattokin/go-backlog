@@ -177,9 +177,7 @@ func TestProjectUserService_List(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				// usersFromModel returns an empty slice for nil, so an error
-				// from the request comes with an empty, non-nil result (#755).
-				assert.Empty(t, got)
+				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
 			}
@@ -659,9 +657,7 @@ func TestProjectUserService_Admins(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				// usersFromModel returns an empty slice for nil, so an error
-				// from the request comes with an empty, non-nil result (#755).
-				assert.Empty(t, got)
+				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
 			}

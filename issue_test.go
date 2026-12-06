@@ -1537,10 +1537,8 @@ func TestIssueService_Participants(t *testing.T) {
 
 			got, err := c.Issue.Participants(ctx, tc.issueIDOrKey)
 
-			// usersFromModel returns an empty slice for nil, so an error comes
-			// with an empty, non-nil result until #755 is fixed.
 			if len(tc.wantValidationTargets) > 0 {
-				assert.Empty(t, got)
+				assert.Nil(t, got)
 				var target *backlog.ValidationError
 				if assert.ErrorAs(t, err, &target) {
 					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
@@ -1549,7 +1547,7 @@ func TestIssueService_Participants(t *testing.T) {
 			}
 
 			if tc.assertError != nil {
-				assert.Empty(t, got)
+				assert.Nil(t, got)
 				tc.assertError(t, err)
 				return
 			}

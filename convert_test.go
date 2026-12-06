@@ -781,6 +781,7 @@ func Test_fromModel_nil(t *testing.T) {
 		call func() any
 	}{
 		"activity":                 {call: func() any { return activityFromModel(nil) }},
+		"activities":               {call: func() any { return activitiesFromModel(nil) }},
 		"activity_content":         {call: func() any { return activityContentFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},
 		"attachment":               {call: func() any { return attachmentFromModel(nil) }},
@@ -815,6 +816,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"recently_viewed_wiki":     {call: func() any { return recentlyViewedWikiFromModel(nil) }},
 		"recently_viewed_wikis":    {call: func() any { return recentlyViewedWikisFromModel(nil) }},
 		"repository":               {call: func() any { return repositoryFromModel(nil) }},
+		"repositories":             {call: func() any { return repositoriesFromModel(nil) }},
 		"resolution":               {call: func() any { return resolutionFromModel(nil) }},
 		"resolutions":              {call: func() any { return resolutionsFromModel(nil) }},
 		"shared_file":              {call: func() any { return sharedFileFromModel(nil) }},
@@ -828,6 +830,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"tag":                      {call: func() any { return tagFromModel(nil) }},
 		"tags":                     {call: func() any { return tagsFromModel(nil) }},
 		"user":                     {call: func() any { return userFromModel(nil) }},
+		"users":                    {call: func() any { return usersFromModel(nil) }},
 		"version":                  {call: func() any { return versionFromModel(nil) }},
 		"versions":                 {call: func() any { return versionsFromModel(nil) }},
 		"watching":                 {call: func() any { return watchingFromModel(nil) }},
@@ -836,6 +839,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"webhooks":                 {call: func() any { return webhooksFromModel(nil) }},
 		"wiki":                     {call: func() any { return wikiFromModel(nil) }},
 		"wiki_history":             {call: func() any { return wikiHistoryFromModel(nil) }},
+		"wiki_histories":           {call: func() any { return wikiHistoriesFromModel(nil) }},
+		"wikis":                    {call: func() any { return wikisFromModel(nil) }},
 	}
 
 	for name, tc := range cases {

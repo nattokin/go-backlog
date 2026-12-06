@@ -43,13 +43,12 @@ type UserService struct {
 func (s *UserService) List(ctx context.Context) ([]*User, error) {
 	resp, err := s.method.Get(ctx, "users", nil)
 	if err != nil {
-		// usersFromModel returns an empty slice for nil (#755).
-		return usersFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	v := []*model.User{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
-		return usersFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	return usersFromModel(v), nil

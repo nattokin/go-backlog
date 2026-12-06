@@ -509,19 +509,18 @@ func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string) ([
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
-		// usersFromModel returns an empty slice for nil (#755).
-		return usersFromModel(nil), convertError(ves)
+		return nil, convertError(ves)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "participants")
 	resp, err := s.method.Get(ctx, spath, nil)
 	if err != nil {
-		return usersFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	v := []*model.User{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
-		return usersFromModel(nil), convertError(err)
+		return nil, convertError(err)
 	}
 
 	return usersFromModel(v), nil
