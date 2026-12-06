@@ -295,8 +295,8 @@ func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string) (*File
 //  ProjectOptionService
 // ──────────────────────────────────────────────────────────────
 
-// ProjectOptionService provides a domain-specific set of option builders
-// for operations within the ProjectService.
+// ProjectOptionService provides the option builders for the methods of
+// ProjectService.
 type ProjectOptionService struct{}
 
 // WithAll sets whether to include all projects.

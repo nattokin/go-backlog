@@ -131,8 +131,8 @@ func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey s
 	return s.base.update(ctx, spath, form)
 }
 
-// PullRequestCommentOptionService provides a domain-specific set of option builders
-// for operations within the PullRequestCommentService.
+// PullRequestCommentOptionService provides the option builders for the methods of
+// PullRequestCommentService.
 type PullRequestCommentOptionService struct{}
 
 // WithCount sets the number of comments to retrieve (1-100).

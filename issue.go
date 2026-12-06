@@ -553,8 +553,8 @@ func (s *IssueStarService) Remove(ctx context.Context, starID int) error {
 //  IssueOptionService
 // ──────────────────────────────────────────────────────────────
 
-// IssueOptionService provides a domain-specific set of option builders
-// for operations within the IssueService.
+// IssueOptionService provides the option builders for the methods of
+// IssueService.
 type IssueOptionService struct{}
 
 // WithActualHours sets the actual hours of the issue.

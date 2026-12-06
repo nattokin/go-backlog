@@ -96,8 +96,8 @@ func (s *StarService) Remove(ctx context.Context, starID int) error {
 //  StarOptionService
 // ──────────────────────────────────────────────────────────────
 
-// StarOptionService provides a domain-specific set of option builders
-// for operations within the StarService.
+// StarOptionService provides the option builders for the methods of
+// StarService.
 type StarOptionService struct{}
 
 // WithCommentID sets the comment ID to add a star to.

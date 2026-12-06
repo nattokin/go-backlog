@@ -79,8 +79,8 @@ func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...Reque
 	return wikiHistoriesFromModel(v), nil
 }
 
-// WikiHistoryOptionService provides a domain-specific set of option builders
-// for operations within the WikiHistoryService.
+// WikiHistoryOptionService provides the option builders for the methods of
+// WikiHistoryService.
 type WikiHistoryOptionService struct{}
 
 // WithCount sets the number of history entries to retrieve (1-100).

@@ -222,8 +222,8 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 	return commentFromModel(&v), nil
 }
 
-// IssueCommentOptionService provides a domain-specific set of option builders
-// for operations within the IssueCommentService.
+// IssueCommentOptionService provides the option builders for the methods of
+// IssueCommentService.
 type IssueCommentOptionService struct{}
 
 // WithCount sets the number of comments to retrieve (1-100).

@@ -294,8 +294,8 @@ func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOpt
 //  WikiOptionService
 // ──────────────────────────────────────────────────────────────
 
-// WikiOptionService provides a domain-specific set of option builders
-// for operations within the WikiService.
+// WikiOptionService provides the option builders for the methods of
+// WikiService.
 type WikiOptionService struct{}
 
 // WithKeyword filters wiki pages by keyword.

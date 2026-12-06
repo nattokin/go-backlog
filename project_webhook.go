@@ -214,8 +214,8 @@ func (s *ProjectWebhookService) Delete(ctx context.Context, projectIDOrKey strin
 //  ProjectWebhookOptionService
 // ──────────────────────────────────────────────────────────────
 
-// ProjectWebhookOptionService provides a domain-specific set of option builders
-// for operations within the ProjectWebhookService.
+// ProjectWebhookOptionService provides the option builders for the methods of
+// ProjectWebhookService.
 type ProjectWebhookOptionService struct{}
 
 // WithActivityTypeIDs sets the activity types for webhook events.

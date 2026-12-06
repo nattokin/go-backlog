@@ -198,8 +198,8 @@ func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int) (*Wiki,
 //  RecentlyViewedOptionService
 // ──────────────────────────────────────────────────────────────
 
-// RecentlyViewedOptionService provides a domain-specific set of option builders
-// for operations within the RecentlyViewedService.
+// RecentlyViewedOptionService provides the option builders for the methods of
+// RecentlyViewedService.
 type RecentlyViewedOptionService struct{}
 
 // WithCount sets the number of results to return (1-100).
