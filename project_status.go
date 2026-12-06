@@ -124,8 +124,8 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if statusID < 1 {
-		ves = append(ves, validation.NewError("statusId", "statusId must not be less than 1"))
+	if ve := validate.ValidateStatusID(statusID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectStatusUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
@@ -153,11 +153,11 @@ func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if statusID < 1 {
-		ves = append(ves, validation.NewError("statusId", "statusId must not be less than 1"))
+	if ve := validate.ValidateStatusID(statusID); ve != nil {
+		ves = append(ves, ve)
 	}
-	if substituteStatusID < 1 {
-		ves = append(ves, validation.NewError("substituteStatusId", "substituteStatusId must not be less than 1"))
+	if ve := validate.ValidatePositiveInt("substituteStatusID", substituteStatusID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, convertError(ves)
@@ -188,12 +188,12 @@ func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey s
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(statusIDs) == 0 {
-		ves = append(ves, validation.NewError("statusIDs", "statusIDs must not be empty"))
+	if ve := validate.ValidateNonEmptyInts("statusIDs", statusIDs); ve != nil {
+		ves = append(ves, ve)
 	}
 	for _, id := range statusIDs {
-		if id < 1 {
-			ves = append(ves, validation.NewError("statusId", "each statusId must not be less than 1"))
+		if ve := validate.ValidateStatusID(id); ve != nil {
+			ves = append(ves, ve)
 			break
 		}
 	}

@@ -164,6 +164,36 @@ func TestValidateNonEmptyString(t *testing.T) {
 	}
 }
 
+func TestValidateNonEmptyInts(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		values  []int
+		wantErr bool
+	}{
+		"valid-single":  {values: []int{1}},
+		"valid-has-0":   {values: []int{0}},
+		"invalid-nil":   {values: nil, wantErr: true},
+		"invalid-empty": {values: []int{}, wantErr: true},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ve := validate.ValidateNonEmptyInts("statusIDs", tc.values)
+			if tc.wantErr {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "statusIDs", ve.Target())
+					assert.Equal(t, "invalid statusIDs: must not be empty", ve.Message())
+				}
+				return
+			}
+			assert.Nil(t, ve)
+		})
+	}
+}
+
 func TestValidateNonNegativeInt(t *testing.T) {
 	t.Parallel()
 
@@ -579,13 +609,17 @@ func TestValidateIntIDs(t *testing.T) {
 	}{
 		"ValidateActivityID":     {fn: validate.ValidateActivityID, target: "activityID"},
 		"ValidateAttachmentID":   {fn: validate.ValidateAttachmentID, target: "attachmentID"},
+		"ValidateCategoryID":     {fn: validate.ValidateCategoryID, target: "categoryID"},
 		"ValidateCommentID":      {fn: validate.ValidateCommentID, target: "commentID"},
 		"ValidateCustomFieldID":  {fn: validate.ValidateCustomFieldID, target: "customFieldID"},
+		"ValidateIssueTypeID":    {fn: validate.ValidateIssueTypeID, target: "issueTypeID"},
+		"ValidateItemID":         {fn: validate.ValidateItemID, target: "itemID"},
 		"ValidateNotificationID": {fn: validate.ValidateNotificationID, target: "notificationID"},
 		"ValidatePRNumber":       {fn: validate.ValidatePRNumber, target: "prNumber"},
 		"ValidateProjectID":      {fn: validate.ValidateProjectID, target: "projectID"},
 		"ValidateSharedFileID":   {fn: validate.ValidateSharedFileID, target: "sharedFileID"},
 		"ValidateStarID":         {fn: validate.ValidateStarID, target: "starID"},
+		"ValidateStatusID":       {fn: validate.ValidateStatusID, target: "statusID"},
 		"ValidateUserID":         {fn: validate.ValidateUserID, target: "userID"},
 		"ValidateVersionID":      {fn: validate.ValidateVersionID, target: "versionID"},
 		"ValidateWatchingID":     {fn: validate.ValidateWatchingID, target: "watchingID"},

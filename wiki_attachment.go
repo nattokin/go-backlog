@@ -29,8 +29,8 @@ func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachme
 	if ve := validate.ValidateWikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(attachmentIDs) == 0 {
-		ves = append(ves, validation.NewError("attachmentIDs", "attachmentIDs must not be empty"))
+	if ve := validate.ValidateNonEmptyInts("attachmentIDs", attachmentIDs); ve != nil {
+		ves = append(ves, ve)
 	} else {
 		for _, id := range attachmentIDs {
 			if ve := validate.ValidateAttachmentID(id); ve != nil {

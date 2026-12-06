@@ -155,9 +155,9 @@ func TestRecentlyViewedService_AddIssue(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                 *backlog.Issue
-		assertError          assert.ErrorAssertionFunc
-		wantValidationTarget string
+		want                  *backlog.Issue
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			issueIDOrKey: "1",
@@ -183,12 +183,12 @@ func TestRecentlyViewedService_AddIssue(t *testing.T) {
 		},
 
 		"error-validation-issueIDOrKey-empty": {
-			issueIDOrKey:         "",
-			wantValidationTarget: "issueIDOrKey",
+			issueIDOrKey:          "",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 		"error-validation-issueIDOrKey-zero": {
-			issueIDOrKey:         "0",
-			wantValidationTarget: "issueIDOrKey",
+			issueIDOrKey:          "0",
+			wantValidationTargets: []string{"issueIDOrKey"},
 		},
 
 		"error-client-network": {
@@ -229,12 +229,11 @@ func TestRecentlyViewedService_AddIssue(t *testing.T) {
 
 			got, err := c.RecentlyViewed.AddIssue(ctx, tc.issueIDOrKey)
 
-			if tc.wantValidationTarget != "" {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
-				// AddIssue validates a single argument and returns its error as is, not joined (#756).
 				var target *backlog.ValidationError
 				if assert.ErrorAs(t, err, &target) {
-					assert.Equal(t, tc.wantValidationTarget, target.Target())
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
 				}
 				return
 			}
@@ -517,9 +516,9 @@ func TestRecentlyViewedService_AddWiki(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                 *backlog.Wiki
-		assertError          assert.ErrorAssertionFunc
-		wantValidationTarget string
+		want                  *backlog.Wiki
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			wikiID: 10,
@@ -536,12 +535,12 @@ func TestRecentlyViewedService_AddWiki(t *testing.T) {
 		},
 
 		"error-validation-wikiID-zero": {
-			wikiID:               0,
-			wantValidationTarget: "wikiID",
+			wikiID:                0,
+			wantValidationTargets: []string{"wikiID"},
 		},
 		"error-validation-wikiID-negative": {
-			wikiID:               -1,
-			wantValidationTarget: "wikiID",
+			wikiID:                -1,
+			wantValidationTargets: []string{"wikiID"},
 		},
 
 		"error-client-network": {
@@ -582,12 +581,11 @@ func TestRecentlyViewedService_AddWiki(t *testing.T) {
 
 			got, err := c.RecentlyViewed.AddWiki(ctx, tc.wikiID)
 
-			if tc.wantValidationTarget != "" {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
-				// AddWiki validates a single argument and returns its error as is, not joined (#756).
 				var target *backlog.ValidationError
 				if assert.ErrorAs(t, err, &target) {
-					assert.Equal(t, tc.wantValidationTarget, target.Target())
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
 				}
 				return
 			}

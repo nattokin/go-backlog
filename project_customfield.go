@@ -219,8 +219,8 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if customFieldID < 1 {
-		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	if ve := validate.ValidateCustomFieldID(customFieldID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
@@ -248,8 +248,8 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if customFieldID < 1 {
-		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	if ve := validate.ValidateCustomFieldID(customFieldID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, convertError(ves)
@@ -281,8 +281,8 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if customFieldID < 1 {
-		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	if ve := validate.ValidateCustomFieldID(customFieldID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, convertError(ves)
@@ -317,11 +317,11 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if customFieldID < 1 {
-		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	if ve := validate.ValidateCustomFieldID(customFieldID); ve != nil {
+		ves = append(ves, ve)
 	}
-	if itemID < 1 {
-		ves = append(ves, validation.NewError("itemId", "itemId must not be less than 1"))
+	if ve := validate.ValidateItemID(itemID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, convertError(ves)
@@ -352,11 +352,11 @@ func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectI
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if customFieldID < 1 {
-		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
+	if ve := validate.ValidateCustomFieldID(customFieldID); ve != nil {
+		ves = append(ves, ve)
 	}
-	if itemID < 1 {
-		ves = append(ves, validation.NewError("itemId", "itemId must not be less than 1"))
+	if ve := validate.ValidateItemID(itemID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, convertError(ves)

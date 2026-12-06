@@ -407,7 +407,7 @@ func TestProjectIssueTypeService_Update(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			issueTypeID:           0,
 			opt:                   o.WithName("Bug Updated"),
-			wantValidationTargets: []string{"issueTypeId"},
+			wantValidationTargets: []string{"issueTypeID"},
 		},
 		"error-validation-fixed-option": {
 			projectIDOrKey:        "TEST",
@@ -427,7 +427,7 @@ func TestProjectIssueTypeService_Update(t *testing.T) {
 			issueTypeID:           0,
 			opt:                   o.WithName(""),
 			opts:                  []backlog.RequestOption{o.WithColor("")},
-			wantValidationTargets: []string{"projectIDOrKey", "issueTypeId", "name", "color"},
+			wantValidationTargets: []string{"projectIDOrKey", "issueTypeID", "name", "color"},
 		},
 
 		"error-nil-fixed-option": {
@@ -580,19 +580,19 @@ func TestProjectIssueTypeService_Delete(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			issueTypeID:           0,
 			substituteIssueTypeID: 2,
-			wantValidationTargets: []string{"issueTypeId"},
+			wantValidationTargets: []string{"issueTypeID"},
 		},
 		"error-validation-substituteIssueTypeID-zero": {
 			projectIDOrKey:        "TEST",
 			issueTypeID:           1,
 			substituteIssueTypeID: 0,
-			wantValidationTargets: []string{"substituteIssueTypeId"},
+			wantValidationTargets: []string{"substituteIssueTypeID"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			issueTypeID:           0,
 			substituteIssueTypeID: 0,
-			wantValidationTargets: []string{"projectIDOrKey", "issueTypeId", "substituteIssueTypeId"},
+			wantValidationTargets: []string{"projectIDOrKey", "issueTypeID", "substituteIssueTypeID"},
 		},
 
 		"error-client-network": {
