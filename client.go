@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/option"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -80,7 +79,7 @@ type Client struct {
 //
 // A nil option is ignored.
 func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
-	httpClient, err := client.NewClient(baseURL, apiKey, innerClientOptions(opts)...)
+	httpClient, err := client.New(baseURL, apiKey, innerClientOptions(opts)...)
 	return newClient(httpClient, err)
 }
 
@@ -105,12 +104,12 @@ func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 //
 // A nil option is ignored.
 func NewOAuthClient(baseURL, accessToken string, opts ...*ClientOption) (*Client, error) {
-	httpClient, err := client.NewOAuthClient(baseURL, accessToken, innerClientOptions(opts)...)
+	httpClient, err := client.NewOAuth(baseURL, accessToken, innerClientOptions(opts)...)
 	return newClient(httpClient, err)
 }
 
-func innerClientOptions(opts []*ClientOption) []*client.ClientOption {
-	innerOpts := make([]*client.ClientOption, 0, len(opts))
+func innerClientOptions(opts []*ClientOption) []*client.Option {
+	innerOpts := make([]*client.Option, 0, len(opts))
 	for _, o := range opts {
 		if o != nil {
 			innerOpts = append(innerOpts, o.inner)
@@ -138,33 +137,31 @@ func newClient(httpClient *client.Client, err error) (*Client, error) {
 // ──────────────────────────────────────────────────────────────
 
 func initServices(c *Client) {
-	baseOptionService := &option.OptionService{}
+	c.Issue = newIssueService(c.httpClient.Method)
 
-	c.Issue = newIssueService(c.httpClient.Method, baseOptionService)
-
-	c.Notification = newNotificationService(c.httpClient.Method, baseOptionService)
+	c.Notification = newNotificationService(c.httpClient.Method)
 
 	c.Priority = newPriorityService(c.httpClient.Method)
 
-	c.Project = newProjectService(c.httpClient.Method, baseOptionService)
+	c.Project = newProjectService(c.httpClient.Method)
 
-	c.PullRequest = newPullRequestService(c.httpClient.Method, baseOptionService)
+	c.PullRequest = newPullRequestService(c.httpClient.Method)
 
-	c.RecentlyViewed = newRecentlyViewedService(c.httpClient.Method, baseOptionService)
+	c.RecentlyViewed = newRecentlyViewedService(c.httpClient.Method)
 
 	c.Repository = newRepositoryService(c.httpClient.Method)
 
 	c.Resolution = newResolutionService(c.httpClient.Method)
 
-	c.Space = newSpaceService(c.httpClient.Method, baseOptionService)
+	c.Space = newSpaceService(c.httpClient.Method)
 
-	c.Star = newStarService(c.httpClient.Method, baseOptionService)
+	c.Star = newStarService(c.httpClient.Method)
 
-	c.User = newUserService(c.httpClient.Method, baseOptionService)
+	c.User = newUserService(c.httpClient.Method)
 
-	c.Watching = newWatchingService(c.httpClient.Method, baseOptionService)
+	c.Watching = newWatchingService(c.httpClient.Method)
 
-	c.Wiki = newWikiService(c.httpClient.Method, baseOptionService)
+	c.Wiki = newWikiService(c.httpClient.Method)
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -174,7 +171,7 @@ func initServices(c *Client) {
 // ClientOption defines a functional option for configuring a Client.
 // It is used to change the default behavior of the Client.
 type ClientOption struct {
-	inner *client.ClientOption
+	inner *client.Option
 }
 
 // WithDoer returns a ClientOption that sets the HTTP client (Doer) for the Client.

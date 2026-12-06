@@ -40,7 +40,7 @@ type RecentlyViewedWiki struct {
 //  RecentlyViewedService
 // ──────────────────────────────────────────────────────────────
 
-var recentlyViewedListValidTypes = []option.APIParamOptionType{
+var recentlyViewedListValidTypes = []option.ParamType{
 	option.ParamCount,
 	option.ParamOffset,
 	option.ParamOrder,
@@ -66,7 +66,7 @@ type RecentlyViewedService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues
 func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedIssue, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -122,7 +122,7 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects
 func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedProject, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -150,7 +150,7 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis
 func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedWiki, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -200,39 +200,35 @@ func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int) (*Wiki,
 
 // RecentlyViewedOptionService provides a domain-specific set of option builders
 // for operations within the RecentlyViewedService.
-type RecentlyViewedOptionService struct {
-	base *option.OptionService
-}
+type RecentlyViewedOptionService struct{}
 
 // WithCount sets the number of results to return (1-100).
 func (s *RecentlyViewedOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithCount(count)}
+	return &requestOption{opt: option.WithCount(count)}
 }
 
 // WithOffset sets the number of items to skip.
 func (s *RecentlyViewedOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: s.base.WithOffset(offset)}
+	return &requestOption{opt: option.WithOffset(offset)}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *RecentlyViewedOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: s.base.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder(string(order))}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newRecentlyViewedService(method *client.Method, option *option.OptionService) *RecentlyViewedService {
+func newRecentlyViewedService(method *client.Method) *RecentlyViewedService {
 	return &RecentlyViewedService{
 		method: method,
-		Option: newRecentlyViewedOptionService(option),
+		Option: newRecentlyViewedOptionService(),
 	}
 }
 
-func newRecentlyViewedOptionService(option *option.OptionService) *RecentlyViewedOptionService {
-	return &RecentlyViewedOptionService{
-		base: option,
-	}
+func newRecentlyViewedOptionService() *RecentlyViewedOptionService {
+	return &RecentlyViewedOptionService{}
 }

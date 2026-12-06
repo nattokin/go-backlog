@@ -15,7 +15,7 @@ import (
 //  WatchingService
 // ──────────────────────────────────────────────────────────────
 
-var watchingListValidTypes = []option.APIParamOptionType{
+var watchingListValidTypes = []option.ParamType{
 	option.ParamOrder,
 	option.ParamSort,
 	option.ParamCount,
@@ -24,12 +24,12 @@ var watchingListValidTypes = []option.APIParamOptionType{
 	option.ParamIssueIDs,
 }
 
-var watchingCountValidTypes = []option.APIParamOptionType{
+var watchingCountValidTypes = []option.ParamType{
 	option.ParamResourceAlreadyRead,
 	option.ParamAlreadyRead,
 }
 
-var watchingAddValidTypes = []option.APIParamOptionType{
+var watchingAddValidTypes = []option.ParamType{
 	option.ParamNote,
 }
 
@@ -60,7 +60,7 @@ func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestO
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, watchingListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, watchingListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -96,7 +96,7 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, watchingCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, watchingCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return 0, convertError(err)
 	}
 
@@ -151,7 +151,7 @@ func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, watchingAddValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, watchingAddValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -251,67 +251,63 @@ func (s *WatchingService) MarkAsRead(ctx context.Context, watchingID int) error 
 
 // WatchingOptionService provides a domain-specific set of option builders
 // for operations within the WatchingService.
-type WatchingOptionService struct {
-	base *option.OptionService
-}
+type WatchingOptionService struct{}
 
 // WithAlreadyRead counts only watchings that are read (true) or unread (false)
 // since the user last checked them.
 func (s *WatchingOptionService) WithAlreadyRead(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithAlreadyRead(enabled)}
+	return &requestOption{opt: option.WithAlreadyRead(enabled)}
 }
 
 // WithCount sets the number of watchings to retrieve (1-100).
 func (s *WatchingOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithCount(count)}
+	return &requestOption{opt: option.WithCount(count)}
 }
 
 // WithIssueIDs filters results by issue IDs.
 func (s *WatchingOptionService) WithIssueIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithIssueIDs(ids)}
+	return &requestOption{opt: option.WithIssueIDs(ids)}
 }
 
 // WithNote sets the note of the watching.
 func (s *WatchingOptionService) WithNote(note string) RequestOption {
-	return &requestOption{opt: s.base.WithNote(note)}
+	return &requestOption{opt: option.WithNote(note)}
 }
 
 // WithOffset sets the number of watchings to skip.
 func (s *WatchingOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: s.base.WithOffset(offset)}
+	return &requestOption{opt: option.WithOffset(offset)}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *WatchingOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: s.base.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder(string(order))}
 }
 
 // WithResourceAlreadyRead filters results to watchings whose issue is read
 // (true) or unread (false).
 func (s *WatchingOptionService) WithResourceAlreadyRead(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithResourceAlreadyRead(enabled)}
+	return &requestOption{opt: option.WithResourceAlreadyRead(enabled)}
 }
 
 // WithSort sets the field to sort watching list results by.
 // Use the [WatchingSort] constants; other non-empty values are sent to the API as is.
 func (s *WatchingOptionService) WithSort(sort WatchingSort) RequestOption {
-	return &requestOption{opt: s.base.WithWatchingSort(string(sort))}
+	return &requestOption{opt: option.WithWatchingSort(string(sort))}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newWatchingService(method *client.Method, option *option.OptionService) *WatchingService {
+func newWatchingService(method *client.Method) *WatchingService {
 	return &WatchingService{
 		method: method,
-		Option: newWatchingOptionService(option),
+		Option: newWatchingOptionService(),
 	}
 }
 
-func newWatchingOptionService(option *option.OptionService) *WatchingOptionService {
-	return &WatchingOptionService{
-		base: option,
-	}
+func newWatchingOptionService() *WatchingOptionService {
+	return &WatchingOptionService{}
 }

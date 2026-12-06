@@ -63,15 +63,14 @@ func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-category
 func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey string, name string) (*Category, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+	fixed := []*option.Option{option.WithName(name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -93,9 +92,8 @@ func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey stri
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-category
 func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey string, categoryID int, name string) (*Category, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+	fixed := []*option.Option{option.WithName(name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -104,7 +102,7 @@ func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey stri
 	if ve := validation.CategoryID(categoryID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 

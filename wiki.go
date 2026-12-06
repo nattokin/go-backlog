@@ -35,21 +35,21 @@ type Wiki struct {
 //  WikiService
 // ──────────────────────────────────────────────────────────────
 
-var wikiListValidTypes = []option.APIParamOptionType{
+var wikiListValidTypes = []option.ParamType{
 	option.ParamKeyword,
 }
 
-var wikiCreateValidTypes = []option.APIParamOptionType{
+var wikiCreateValidTypes = []option.ParamType{
 	option.ParamMailNotify,
 }
 
-var wikiUpdateValidTypes = []option.APIParamOptionType{
+var wikiUpdateValidTypes = []option.ParamType{
 	option.ParamName,
 	option.ParamContent,
 	option.ParamMailNotify,
 }
 
-var wikiDeleteValidTypes = []option.APIParamOptionType{
+var wikiDeleteValidTypes = []option.ParamType{
 	option.ParamMailNotify,
 }
 
@@ -84,7 +84,7 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, wikiListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, wikiListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -189,15 +189,14 @@ func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-wiki-page
 func (s *WikiService) Create(ctx context.Context, projectID int, name, content string, opts ...RequestOption) (*Wiki, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithContent(content)}
+	fixed := []*option.Option{option.WithName(name), option.WithContent(content)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, wikiCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -230,13 +229,13 @@ func (s *WikiService) Create(ctx context.Context, projectID int, name, content s
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-wiki-page
 func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption, opts ...RequestOption) (*Wiki, error) {
 	form := url.Values{}
-	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	optErr := option.ApplyOptions(form, wikiUpdateValidTypes, nil, options...)
+	optErr := option.Apply(form, wikiUpdateValidTypes, nil, options...)
 	// Check that name or content is set only when the options are valid.
 	if optErr == nil && !form.Has(option.ParamName.Value()) && !form.Has(option.ParamContent.Value()) {
 		optErr = validation.Errors{validation.NewError("opt", "invalid opt: must include WithName or WithContent")}
@@ -273,7 +272,7 @@ func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOpt
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiDeleteValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, wikiDeleteValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -297,47 +296,43 @@ func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOpt
 
 // WikiOptionService provides a domain-specific set of option builders
 // for operations within the WikiService.
-type WikiOptionService struct {
-	base *option.OptionService
-}
+type WikiOptionService struct{}
 
 // WithKeyword filters wiki pages by keyword.
 func (s *WikiOptionService) WithKeyword(keyword string) RequestOption {
-	return &requestOption{opt: s.base.WithKeyword(keyword)}
+	return &requestOption{opt: option.WithKeyword(keyword)}
 }
 
 // WithContent sets the content of a wiki page.
 func (s *WikiOptionService) WithContent(content string) RequestOption {
-	return &requestOption{opt: s.base.WithContent(content)}
+	return &requestOption{opt: option.WithContent(content)}
 }
 
 // WithMailNotify sets whether to send a mail notification.
 func (s *WikiOptionService) WithMailNotify(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithMailNotify(enabled)}
+	return &requestOption{opt: option.WithMailNotify(enabled)}
 }
 
 // WithName sets the name of a wiki page.
 func (s *WikiOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: s.base.WithName(name)}
+	return &requestOption{opt: option.WithName(name)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newWikiService(method *client.Method, option *option.OptionService) *WikiService {
+func newWikiService(method *client.Method) *WikiService {
 	return &WikiService{
 		method:     method,
 		Attachment: newWikiAttachmentService(method),
-		History:    newWikiHistoryService(method, option),
-		Option:     newWikiOptionService(option),
+		History:    newWikiHistoryService(method),
+		Option:     newWikiOptionService(),
 		SharedFile: newWikiSharedFileService(method),
-		Star:       newWikiStarService(method, option),
+		Star:       newWikiStarService(method),
 	}
 }
 
-func newWikiOptionService(option *option.OptionService) *WikiOptionService {
-	return &WikiOptionService{
-		base: option,
-	}
+func newWikiOptionService() *WikiOptionService {
+	return &WikiOptionService{}
 }

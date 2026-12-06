@@ -17,14 +17,14 @@ import (
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-// TestAPIParamOptionType_Value pins every Param* constant to the literal
+// TestParamType_Value pins every Param* constant to the literal
 // parameter name documented in the Backlog API. Other tests usually compare
 // against option.ParamXxx.Value(), which cannot catch a constant whose value
 // is wrong; this table is the single place where the literal values are checked.
-func TestAPIParamOptionType_Value(t *testing.T) {
+func TestParamType_Value(t *testing.T) {
 	t.Parallel()
 
-	want := map[option.APIParamOptionType]string{
+	want := map[option.ParamType]string{
 		option.ParamActivityTypeIDs:                   "activityTypeId[]",
 		option.ParamActualHours:                       "actualHours",
 		option.ParamAlreadyRead:                       "alreadyRead",
@@ -138,7 +138,7 @@ func TestAPIParamOptionType_Value(t *testing.T) {
 	})
 }
 
-// declaredParamConstants returns the names of all APIParamOptionType constants
+// declaredParamConstants returns the names of all ParamType constants
 // declared in option.go, so that adding a constant without pinning it fails.
 func declaredParamConstants(t *testing.T) []string {
 	t.Helper()
@@ -158,7 +158,7 @@ func declaredParamConstants(t *testing.T) []string {
 				continue
 			}
 			ident, ok := vs.Type.(*ast.Ident)
-			if !ok || ident.Name != "APIParamOptionType" {
+			if !ok || ident.Name != "ParamType" {
 				continue
 			}
 			for _, n := range vs.Names {
@@ -169,21 +169,21 @@ func declaredParamConstants(t *testing.T) []string {
 	return names
 }
 
-func TestAPIParamOption_Key(t *testing.T) {
+func TestOption_Key(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
-		option  *option.APIParamOption
+		option  *option.Option
 		wantKey string
 	}{
 		"Type-only": {
-			option: &option.APIParamOption{
+			option: &option.Option{
 				Type: option.ParamKey,
 			},
 			wantKey: option.ParamKey.Value(),
 		},
 		"KeyFunc-overrides-Type": {
-			option: &option.APIParamOption{
+			option: &option.Option{
 				Type:    option.ParamKey,
 				KeyFunc: func() string { return "customKey" },
 			},
@@ -200,15 +200,15 @@ func TestAPIParamOption_Key(t *testing.T) {
 	}
 }
 
-func TestAPIParamOption(t *testing.T) {
+func TestOption(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
-		option      *option.APIParamOption
+		option      *option.Option
 		expectPanic bool
 	}{
 		"SetFunc-nil": {
-			option: &option.APIParamOption{
+			option: &option.Option{
 				Type:      option.ParamKey,
 				CheckFunc: func() *validation.Error { return nil },
 				SetFunc:   nil,
@@ -216,7 +216,7 @@ func TestAPIParamOption(t *testing.T) {
 			expectPanic: true,
 		},
 		"CheckFunc-nil": {
-			option: &option.APIParamOption{
+			option: &option.Option{
 				Type:      option.ParamKey,
 				CheckFunc: nil,
 				SetFunc:   func(_ url.Values) error { return nil },
@@ -241,42 +241,42 @@ func TestAPIParamOption(t *testing.T) {
 			}()
 
 			v := url.Values{}
-			option.ApplyOptions(v, []option.APIParamOptionType{option.ParamKey}, nil, tc.option)
+			option.Apply(v, []option.ParamType{option.ParamKey}, nil, tc.option)
 		})
 	}
 }
 
-func TestApplyOptions(t *testing.T) {
+func TestApply(t *testing.T) {
 	t.Parallel()
 
 	// validTypes lists the keys accepted from opts. It deliberately excludes
 	// the keys used for fixed (summary, description).
-	validTypes := []option.APIParamOptionType{option.ParamKey, option.ParamName}
+	validTypes := []option.ParamType{option.ParamKey, option.ParamName}
 
-	ok := func(typ option.APIParamOptionType, val string) *option.APIParamOption {
-		return &option.APIParamOption{
+	ok := func(typ option.ParamType, val string) *option.Option {
+		return &option.Option{
 			Type:    typ,
 			SetFunc: func(v url.Values) error { v.Set(typ.Value(), val); return nil },
 		}
 	}
-	failCheck := func(typ option.APIParamOptionType) *option.APIParamOption {
-		return &option.APIParamOption{
+	failCheck := func(typ option.ParamType) *option.Option {
+		return &option.Option{
 			Type:      typ,
 			CheckFunc: func() *validation.Error { return validation.NewError(typ.Value(), "invalid") },
 			SetFunc:   func(v url.Values) error { v.Set(typ.Value(), "x"); return nil },
 		}
 	}
 	errSet := errors.New("set failed")
-	failSet := func(typ option.APIParamOptionType) *option.APIParamOption {
-		return &option.APIParamOption{
+	failSet := func(typ option.ParamType) *option.Option {
+		return &option.Option{
 			Type:    typ,
 			SetFunc: func(url.Values) error { return errSet },
 		}
 	}
 
 	cases := map[string]struct {
-		fixed []*option.APIParamOption
-		opts  []*option.APIParamOption
+		fixed []*option.Option
+		opts  []*option.Option
 
 		want                  url.Values
 		assertError           assert.ErrorAssertionFunc
@@ -286,76 +286,76 @@ func TestApplyOptions(t *testing.T) {
 			want: url.Values{},
 		},
 		"success-opts-only": {
-			opts: []*option.APIParamOption{ok(option.ParamKey, "KEY"), ok(option.ParamName, "name")},
+			opts: []*option.Option{ok(option.ParamKey, "KEY"), ok(option.ParamName, "name")},
 			want: url.Values{"key": {"KEY"}, "name": {"name"}},
 		},
 		"success-fixed-only": {
-			fixed: []*option.APIParamOption{ok(option.ParamSummary, "summary")},
+			fixed: []*option.Option{ok(option.ParamSummary, "summary")},
 			want:  url.Values{"summary": {"summary"}},
 		},
 		"success-fixed-and-opts": {
-			fixed: []*option.APIParamOption{ok(option.ParamSummary, "summary"), ok(option.ParamDescription, "desc")},
-			opts:  []*option.APIParamOption{ok(option.ParamKey, "KEY")},
+			fixed: []*option.Option{ok(option.ParamSummary, "summary"), ok(option.ParamDescription, "desc")},
+			opts:  []*option.Option{ok(option.ParamKey, "KEY")},
 			want:  url.Values{"summary": {"summary"}, "description": {"desc"}, "key": {"KEY"}},
 		},
 
 		"error-nil-option": {
-			opts:        []*option.APIParamOption{nil},
-			assertError: mock.ErrorAs[*option.InvalidOptionError](),
+			opts:        []*option.Option{nil},
+			assertError: mock.ErrorAs[*option.InvalidError](),
 		},
 		"error-nil-option-second": {
-			opts:        []*option.APIParamOption{ok(option.ParamKey, "KEY"), nil},
-			assertError: mock.ErrorAs[*option.InvalidOptionError](),
+			opts:        []*option.Option{ok(option.ParamKey, "KEY"), nil},
+			assertError: mock.ErrorAs[*option.InvalidError](),
 		},
 		"error-nil-option-with-fixed": {
-			fixed:       []*option.APIParamOption{ok(option.ParamSummary, "summary")},
-			opts:        []*option.APIParamOption{nil},
-			assertError: mock.ErrorAs[*option.InvalidOptionError](),
+			fixed:       []*option.Option{ok(option.ParamSummary, "summary")},
+			opts:        []*option.Option{nil},
+			assertError: mock.ErrorAs[*option.InvalidError](),
 		},
 		"error-invalid-key": {
-			opts:        []*option.APIParamOption{ok(option.ParamOffset, "1")},
-			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
+			opts:        []*option.Option{ok(option.ParamOffset, "1")},
+			assertError: mock.ErrorAs[*option.InvalidKeyError](),
 		},
 		"error-invalid-key-fixed-key": {
-			fixed:       []*option.APIParamOption{ok(option.ParamSummary, "summary")},
-			opts:        []*option.APIParamOption{ok(option.ParamSummary, "other")},
-			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
+			fixed:       []*option.Option{ok(option.ParamSummary, "summary")},
+			opts:        []*option.Option{ok(option.ParamSummary, "other")},
+			assertError: mock.ErrorAs[*option.InvalidKeyError](),
 		},
 		"error-invalid-key-discards-validation-errors": {
-			fixed:       []*option.APIParamOption{failCheck(option.ParamSummary)},
-			opts:        []*option.APIParamOption{failCheck(option.ParamKey), ok(option.ParamSummary, "other")},
-			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
+			fixed:       []*option.Option{failCheck(option.ParamSummary)},
+			opts:        []*option.Option{failCheck(option.ParamKey), ok(option.ParamSummary, "other")},
+			assertError: mock.ErrorAs[*option.InvalidKeyError](),
 		},
 
 		"error-validation-opt-single": {
-			opts:                  []*option.APIParamOption{failCheck(option.ParamKey)},
+			opts:                  []*option.Option{failCheck(option.ParamKey)},
 			want:                  url.Values{},
 			wantValidationTargets: []string{"key"},
 		},
 		"error-validation-opt-multiple": {
-			opts:                  []*option.APIParamOption{failCheck(option.ParamKey), failCheck(option.ParamName)},
+			opts:                  []*option.Option{failCheck(option.ParamKey), failCheck(option.ParamName)},
 			want:                  url.Values{},
 			wantValidationTargets: []string{"key", "name"},
 		},
 		"error-validation-fixed-before-opts": {
-			fixed:                 []*option.APIParamOption{failCheck(option.ParamSummary), failCheck(option.ParamDescription)},
-			opts:                  []*option.APIParamOption{failCheck(option.ParamKey)},
+			fixed:                 []*option.Option{failCheck(option.ParamSummary), failCheck(option.ParamDescription)},
+			opts:                  []*option.Option{failCheck(option.ParamKey)},
 			want:                  url.Values{},
 			wantValidationTargets: []string{"summary", "description", "key"},
 		},
 		"error-validation-fixed-not-set": {
-			fixed:                 []*option.APIParamOption{ok(option.ParamSummary, "summary")},
-			opts:                  []*option.APIParamOption{failCheck(option.ParamKey)},
+			fixed:                 []*option.Option{ok(option.ParamSummary, "summary")},
+			opts:                  []*option.Option{failCheck(option.ParamKey)},
 			want:                  url.Values{},
 			wantValidationTargets: []string{"key"},
 		},
 
 		"error-opt-set-failed": {
-			opts:        []*option.APIParamOption{failSet(option.ParamKey)},
+			opts:        []*option.Option{failSet(option.ParamKey)},
 			assertError: mock.ErrorIs(errSet),
 		},
 		"error-fixed-set-failed": {
-			fixed:       []*option.APIParamOption{failSet(option.ParamSummary)},
+			fixed:       []*option.Option{failSet(option.ParamSummary)},
 			assertError: mock.ErrorIs(errSet),
 		},
 	}
@@ -365,7 +365,7 @@ func TestApplyOptions(t *testing.T) {
 			t.Parallel()
 
 			v := url.Values{}
-			err := option.ApplyOptions(v, validTypes, tc.fixed, tc.opts...)
+			err := option.Apply(v, validTypes, tc.fixed, tc.opts...)
 
 			if tc.wantValidationTargets != nil {
 				var ves validation.Errors
@@ -386,7 +386,7 @@ func TestApplyOptions(t *testing.T) {
 }
 
 // TestMergeValidationErrors covers every branch of MergeValidationErrors
-// directly, independent of any ApplyOptions call site. Some call sites
+// directly, independent of any Apply call site. Some call sites
 // (e.g. functions that build their options internally rather than
 // accepting them from the caller) can never actually produce a fail-fast
 // optErr in practice, so the fail-fast branch is only reachable through
@@ -396,7 +396,7 @@ func TestMergeValidationErrors(t *testing.T) {
 
 	fixedVe := validation.NewError("fixed", "fixed arg is invalid")
 	optVe := validation.NewError("opt", "opt is invalid")
-	failFastErr := option.NewInvalidOptionError("nil option is not allowed")
+	failFastErr := option.NewInvalidError("nil option is not allowed")
 
 	cases := map[string]struct {
 		ves    validation.Errors
@@ -463,8 +463,8 @@ func TestMergeValidationErrors(t *testing.T) {
 	}
 }
 
-func TestInvalidOptionKeyError_Error_form(t *testing.T) {
-	e := &option.InvalidOptionKeyError{
+func TestInvalidKeyError_Error_form(t *testing.T) {
+	e := &option.InvalidKeyError{
 		Invalid: option.ParamKey.Value(),
 		ValidList: []string{
 			option.ParamName.Value(),
@@ -475,8 +475,8 @@ func TestInvalidOptionKeyError_Error_form(t *testing.T) {
 	assert.EqualError(t, e, `invalid option key "key" (allowed: name, key, chartEnabled)`)
 }
 
-func TestInvalidOptionKeyError_Error_query(t *testing.T) {
-	e := &option.InvalidOptionKeyError{
+func TestInvalidKeyError_Error_query(t *testing.T) {
+	e := &option.InvalidKeyError{
 		Invalid: option.ParamActivityTypeIDs.Value(),
 		ValidList: []string{
 			option.ParamAll.Value(),
@@ -487,29 +487,29 @@ func TestInvalidOptionKeyError_Error_query(t *testing.T) {
 	assert.EqualError(t, e, `invalid option key "activityTypeId[]" (allowed: all, archived, order)`)
 }
 
-func TestInvalidOptionKeyError_errorsAs_query(t *testing.T) {
-	err := option.NewInvalidOptionKeyError(option.ParamActivityTypeIDs.Value(), []option.APIParamOptionType{option.ParamAll, option.ParamArchived})
+func TestInvalidKeyError_errorsAs_query(t *testing.T) {
+	err := option.NewInvalidKeyError(option.ParamActivityTypeIDs.Value(), []option.ParamType{option.ParamAll, option.ParamArchived})
 	wrapped := fmt.Errorf("wrap: %w", err)
 
-	var target *option.InvalidOptionKeyError
+	var target *option.InvalidKeyError
 	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, option.ParamActivityTypeIDs.Value(), target.Invalid)
 }
 
-func TestInvalidOptionKeyError_errorsAs_form(t *testing.T) {
-	err := option.NewInvalidOptionKeyError(option.ParamKey.Value(), []option.APIParamOptionType{option.ParamName, option.ParamChartEnabled})
+func TestInvalidKeyError_errorsAs_form(t *testing.T) {
+	err := option.NewInvalidKeyError(option.ParamKey.Value(), []option.ParamType{option.ParamName, option.ParamChartEnabled})
 	wrapped := fmt.Errorf("wrap: %w", err)
 
-	var target *option.InvalidOptionKeyError
+	var target *option.InvalidKeyError
 	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, option.ParamKey.Value(), target.Invalid)
 }
 
-func TestInvalidOptionError_errorsAs(t *testing.T) {
-	err := option.NewInvalidOptionError("nil option is not allowed")
+func TestInvalidError_errorsAs(t *testing.T) {
+	err := option.NewInvalidError("nil option is not allowed")
 	wrapped := fmt.Errorf("wrap: %w", err)
 
-	var target *option.InvalidOptionError
+	var target *option.InvalidError
 	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, "nil option is not allowed", target.Error())
 }

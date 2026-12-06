@@ -15,7 +15,7 @@ import (
 //  NotificationService
 // ──────────────────────────────────────────────────────────────
 
-var notificationListValidTypes = []option.APIParamOptionType{
+var notificationListValidTypes = []option.ParamType{
 	option.ParamMinID,
 	option.ParamMaxID,
 	option.ParamCount,
@@ -23,7 +23,7 @@ var notificationListValidTypes = []option.APIParamOptionType{
 	option.ParamSenderID,
 }
 
-var notificationCountValidTypes = []option.APIParamOptionType{
+var notificationCountValidTypes = []option.ParamType{
 	option.ParamAlreadyRead,
 	option.ParamResourceAlreadyRead,
 }
@@ -50,7 +50,7 @@ type NotificationService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-notification
 func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) ([]*Notification, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, notificationListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	if err := option.Apply(query, notificationListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -77,7 +77,7 @@ func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) (
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-notification
 func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, notificationCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	if err := option.Apply(query, notificationCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return 0, convertError(err)
 	}
 
@@ -135,62 +135,58 @@ func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int
 
 // NotificationOptionService provides a domain-specific set of option builders
 // for operations within the NotificationService.
-type NotificationOptionService struct {
-	base *option.OptionService
-}
+type NotificationOptionService struct{}
 
 // WithAlreadyRead filters notifications by whether they have been checked
 // in the notification list.
 func (s *NotificationOptionService) WithAlreadyRead(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithAlreadyRead(enabled)}
+	return &requestOption{opt: option.WithAlreadyRead(enabled)}
 }
 
 // WithCount sets the number of notifications to retrieve (1-100).
 func (s *NotificationOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithCount(count)}
+	return &requestOption{opt: option.WithCount(count)}
 }
 
 // WithMaxID sets the maximum notification ID to filter results.
 func (s *NotificationOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMaxID(id)}
+	return &requestOption{opt: option.WithMaxID(id)}
 }
 
 // WithMinID sets the minimum notification ID to filter results.
 func (s *NotificationOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMinID(id)}
+	return &requestOption{opt: option.WithMinID(id)}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *NotificationOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: s.base.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder(string(order))}
 }
 
 // WithResourceAlreadyRead filters notifications by whether their target has
 // been checked (see [NotificationService.MarkAsRead]).
 // When it is set, only notifications in projects the user participates in are counted.
 func (s *NotificationOptionService) WithResourceAlreadyRead(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithResourceAlreadyRead(enabled)}
+	return &requestOption{opt: option.WithResourceAlreadyRead(enabled)}
 }
 
 // WithSenderID filters notifications by the ID of the user who sent them.
 func (s *NotificationOptionService) WithSenderID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithSenderID(id)}
+	return &requestOption{opt: option.WithSenderID(id)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newNotificationService(method *client.Method, option *option.OptionService) *NotificationService {
+func newNotificationService(method *client.Method) *NotificationService {
 	return &NotificationService{
 		method: method,
-		Option: newNotificationOptionService(option),
+		Option: newNotificationOptionService(),
 	}
 }
 
-func newNotificationOptionService(option *option.OptionService) *NotificationOptionService {
-	return &NotificationOptionService{
-		base: option,
-	}
+func newNotificationOptionService() *NotificationOptionService {
+	return &NotificationOptionService{}
 }

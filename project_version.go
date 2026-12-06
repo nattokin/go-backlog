@@ -15,13 +15,13 @@ import (
 //  ProjectVersionService
 // ──────────────────────────────────────────────────────────────
 
-var projectVersionCreateValidTypes = []option.APIParamOptionType{
+var projectVersionCreateValidTypes = []option.ParamType{
 	option.ParamDescription,
 	option.ParamStartDate,
 	option.ParamReleaseDueDate,
 }
 
-var projectVersionUpdateValidTypes = []option.APIParamOptionType{
+var projectVersionUpdateValidTypes = []option.ParamType{
 	option.ParamName,
 	option.ParamDescription,
 	option.ParamStartDate,
@@ -73,15 +73,14 @@ func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string)
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-version-milestone/
 func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name string, opts ...RequestOption) (*Version, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+	fixed := []*option.Option{option.WithName(name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectVersionCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -112,7 +111,7 @@ func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-version-milestone/
 func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey string, versionID int, opt RequestOption, opts ...RequestOption) (*Version, error) {
 	form := url.Values{}
-	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -121,7 +120,7 @@ func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey strin
 	if ve := validation.VersionID(versionID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectVersionUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -174,23 +173,21 @@ func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey strin
 
 // ProjectVersionOptionService provides a domain-specific set of option builders
 // for operations within the ProjectVersionService.
-type ProjectVersionOptionService struct {
-	base *option.OptionService
-}
+type ProjectVersionOptionService struct{}
 
 // WithArchived sets whether the version is archived.
 func (s *ProjectVersionOptionService) WithArchived(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithArchived(enabled)}
+	return &requestOption{opt: option.WithArchived(enabled)}
 }
 
 // WithDescription sets the version description.
 func (s *ProjectVersionOptionService) WithDescription(description string) RequestOption {
-	return &requestOption{opt: s.base.WithDescription(description)}
+	return &requestOption{opt: option.WithDescription(description)}
 }
 
 // WithName sets the version name.
 func (s *ProjectVersionOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: s.base.WithName(name)}
+	return &requestOption{opt: option.WithName(name)}
 }
 
 // WithReleaseDueDate sets the release due date.
@@ -199,7 +196,7 @@ func (s *ProjectVersionOptionService) WithName(name string) RequestOption {
 // On update, passing an empty string clears the release due date. On create, an
 // empty string is equivalent to leaving the release due date unset.
 func (s *ProjectVersionOptionService) WithReleaseDueDate(date string) RequestOption {
-	return &requestOption{opt: s.base.WithReleaseDueDate(date)}
+	return &requestOption{opt: option.WithReleaseDueDate(date)}
 }
 
 // WithStartDate sets the version start date.
@@ -208,21 +205,21 @@ func (s *ProjectVersionOptionService) WithReleaseDueDate(date string) RequestOpt
 // On update, passing an empty string clears the start date. On create, an empty
 // string is equivalent to leaving the start date unset.
 func (s *ProjectVersionOptionService) WithStartDate(date string) RequestOption {
-	return &requestOption{opt: s.base.WithStartDate(date)}
+	return &requestOption{opt: option.WithStartDate(date)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectVersionService(method *client.Method, option *option.OptionService) *ProjectVersionService {
+func newProjectVersionService(method *client.Method) *ProjectVersionService {
 	return &ProjectVersionService{
 		method: method,
 
-		Option: newVersionOptionService(option),
+		Option: newVersionOptionService(),
 	}
 }
 
-func newVersionOptionService(option *option.OptionService) *ProjectVersionOptionService {
-	return &ProjectVersionOptionService{base: option}
+func newVersionOptionService() *ProjectVersionOptionService {
+	return &ProjectVersionOptionService{}
 }

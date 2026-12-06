@@ -80,7 +80,7 @@ func TestNewClient(t *testing.T) {
 		assert.Nil(t, c)
 	})
 
-	t.Run("error-client.NewClient", func(t *testing.T) {
+	t.Run("error-client.New", func(t *testing.T) {
 		c, err := NewClient("", "")
 		var target *InternalClientError
 		require.ErrorAs(t, err, &target)
@@ -163,7 +163,7 @@ func TestNewOAuthClient(t *testing.T) {
 		assert.Nil(t, c)
 	})
 
-	t.Run("error-client.NewOAuthClient", func(t *testing.T) {
+	t.Run("error-client.NewOAuth", func(t *testing.T) {
 		c, err := NewOAuthClient("", "")
 		var target *InternalClientError
 		require.ErrorAs(t, err, &target)

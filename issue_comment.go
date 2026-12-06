@@ -11,7 +11,7 @@ import (
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-var issueCommentAddValidTypes = []option.APIParamOptionType{
+var issueCommentAddValidTypes = []option.ParamType{
 	option.ParamNotifiedUserIDs,
 	option.ParamAttachmentIDs,
 }
@@ -41,7 +41,7 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -58,15 +58,14 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment
 func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, content string, opts ...RequestOption) (*Comment, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
+	fixed := []*option.Option{option.WithContent(content)}
 
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, issueCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -142,9 +141,8 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment
 func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string) (*Comment, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
+	fixed := []*option.Option{option.WithContent(content)}
 
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -153,7 +151,7 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -194,9 +192,8 @@ func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey st
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment-notification
 func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, commentID int, userIDs []int) (*Comment, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	validTypes := []option.APIParamOptionType{
+	validTypes := []option.ParamType{
 		option.ParamNotifiedUserIDs,
 	}
 
@@ -207,7 +204,7 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, validTypes, nil, optSvc.WithNotifiedUserIDs(userIDs))); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, validTypes, nil, option.WithNotifiedUserIDs(userIDs))); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -227,45 +224,43 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 
 // IssueCommentOptionService provides a domain-specific set of option builders
 // for operations within the IssueCommentService.
-type IssueCommentOptionService struct {
-	base *option.OptionService
-}
+type IssueCommentOptionService struct{}
 
 // WithCount sets the number of comments to retrieve (1-100).
 func (s *IssueCommentOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithCount(count)}
+	return &requestOption{opt: option.WithCount(count)}
 }
 
 // WithMaxID filters comments with ID at or below the given value.
 func (s *IssueCommentOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMaxID(id)}
+	return &requestOption{opt: option.WithMaxID(id)}
 }
 
 // WithMinID filters comments with ID at or above the given value.
 func (s *IssueCommentOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMinID(id)}
+	return &requestOption{opt: option.WithMinID(id)}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *IssueCommentOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: s.base.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder(string(order))}
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the comment.
 func (s *IssueCommentOptionService) WithNotifiedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithNotifiedUserIDs(ids)}
+	return &requestOption{opt: option.WithNotifiedUserIDs(ids)}
 }
 
 // WithAttachmentIDs sets the IDs of the attachments to attach to the comment.
 func (s *IssueCommentOptionService) WithAttachmentIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithAttachmentIDs(ids)}
+	return &requestOption{opt: option.WithAttachmentIDs(ids)}
 }
 
-func newIssueCommentService(method *client.Method, option *option.OptionService) *IssueCommentService {
+func newIssueCommentService(method *client.Method) *IssueCommentService {
 	return &IssueCommentService{
 		base:   newCommentService(method),
 		method: method,
-		Option: &IssueCommentOptionService{base: option},
+		Option: &IssueCommentOptionService{},
 	}
 }

@@ -86,8 +86,8 @@ func (mw *multipartWriter) Close() error                { return mw.wrapper.Clos
 // ──────────────────────────────────────────────────────────────
 
 // NewFailingCheckOption returns a RequestOption whose check function always fails.
-func NewFailingCheckOption(t option.APIParamOptionType) *option.APIParamOption {
-	return &option.APIParamOption{
+func NewFailingCheckOption(t option.ParamType) *option.Option {
+	return &option.Option{
 		Type: t,
 		CheckFunc: func() *validation.Error {
 			return validation.NewError("test", "check error")
@@ -101,8 +101,8 @@ var ErrSetFailed = errors.New("set error")
 
 // NewFailingSetOption returns a RequestOption whose set function always fails
 // with ErrSetFailed.
-func NewFailingSetOption(t option.APIParamOptionType) *option.APIParamOption {
-	return &option.APIParamOption{
+func NewFailingSetOption(t option.ParamType) *option.Option {
+	return &option.Option{
 		Type:      t,
 		CheckFunc: func() *validation.Error { return nil },
 		SetFunc: func(_ url.Values) error {
@@ -112,8 +112,8 @@ func NewFailingSetOption(t option.APIParamOptionType) *option.APIParamOption {
 }
 
 // NewInvalidTypeOption returns a RequestOption with an invalid type.
-func NewInvalidTypeOption() *option.APIParamOption {
-	return &option.APIParamOption{
+func NewInvalidTypeOption() *option.Option {
+	return &option.Option{
 		Type:      "invalid",
 		CheckFunc: func() *validation.Error { return nil },
 		SetFunc:   func(_ url.Values) error { return nil },
@@ -392,7 +392,7 @@ func NewClient(t testing.TB, doFunc func(*http.Request) (*http.Response, error))
 		}
 	}
 
-	c, err := client.NewClient(testBaseURL, testAPIKey, client.WithDoer(NewDoer(t, doFunc)))
+	c, err := client.New(testBaseURL, testAPIKey, client.WithDoer(NewDoer(t, doFunc)))
 	require.NoError(t, err)
 
 	return c

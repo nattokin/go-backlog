@@ -6,7 +6,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
-	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -64,9 +63,9 @@ func (s *WikiStarService) Remove(ctx context.Context, starID int) error {
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newWikiStarService(method *client.Method, option *option.OptionService) *WikiStarService {
+func newWikiStarService(method *client.Method) *WikiStarService {
 	return &WikiStarService{
 		method: method,
-		star:   newStarService(method, option),
+		star:   newStarService(method),
 	}
 }

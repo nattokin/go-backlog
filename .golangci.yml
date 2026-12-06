@@ -19,11 +19,9 @@ linters:
     revive:
       rules:
         # Require doc comments on exported identifiers, including those in
-        # internal packages. The stuttering check is disabled because names
-        # such as option.OptionService and client.ClientOption are intentional.
+        # internal packages, and report names that repeat their package
+        # name (stuttering).
         - name: exported
-          arguments:
-            - disableStutteringCheck
     thelper:
       # The begin check cannot tell helpers from the check and mock
       # closures in test tables, which must not call t.Helper() because

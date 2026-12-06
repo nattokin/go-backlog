@@ -6,7 +6,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
-	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -119,11 +118,11 @@ func (s *UserService) get(ctx context.Context, spath string) (*User, error) {
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newUserService(method *client.Method, option *option.OptionService) *UserService {
+func newUserService(method *client.Method) *UserService {
 	return &UserService{
 		method: method,
 
-		Activity: newUserActivityService(method, option),
-		Star:     newUserStarService(method, option),
+		Activity: newUserActivityService(method),
+		Star:     newUserStarService(method),
 	}
 }

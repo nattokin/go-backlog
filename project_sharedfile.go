@@ -16,7 +16,7 @@ import (
 //  ProjectSharedFileService
 // ──────────────────────────────────────────────────────────────
 
-var projectSharedFileListValidTypes = []option.APIParamOptionType{
+var projectSharedFileListValidTypes = []option.ParamType{
 	option.ParamOrder,
 	option.ParamOffset,
 	option.ParamCount,
@@ -53,7 +53,7 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 	}
 
 	query := url.Values{}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, projectSharedFileListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, projectSharedFileListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -114,40 +114,36 @@ func splitDirPath(dirPath string) []string {
 
 // ProjectSharedFileOptionService provides a domain-specific set of option builders
 // for operations within the ProjectSharedFileService.
-type ProjectSharedFileOptionService struct {
-	base *option.OptionService
-}
+type ProjectSharedFileOptionService struct{}
 
 // WithCount sets the number of shared files to retrieve (1-1000).
 func (s *ProjectSharedFileOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithSharedFileCount(count)}
+	return &requestOption{opt: option.WithSharedFileCount(count)}
 }
 
 // WithOffset sets the number of shared files to skip.
 func (s *ProjectSharedFileOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: s.base.WithOffset(offset)}
+	return &requestOption{opt: option.WithOffset(offset)}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *ProjectSharedFileOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: s.base.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder(string(order))}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectSharedFileService(method *client.Method, option *option.OptionService) *ProjectSharedFileService {
+func newProjectSharedFileService(method *client.Method) *ProjectSharedFileService {
 	return &ProjectSharedFileService{
 		method: method,
 
-		Option: newProjectSharedFileOptionService(option),
+		Option: newProjectSharedFileOptionService(),
 	}
 }
 
-func newProjectSharedFileOptionService(option *option.OptionService) *ProjectSharedFileOptionService {
-	return &ProjectSharedFileOptionService{
-		base: option,
-	}
+func newProjectSharedFileOptionService() *ProjectSharedFileOptionService {
+	return &ProjectSharedFileOptionService{}
 }

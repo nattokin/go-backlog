@@ -15,12 +15,12 @@ import (
 //  ProjectIssueTypeService
 // ──────────────────────────────────────────────────────────────
 
-var projectIssueTypeCreateValidTypes = []option.APIParamOptionType{
+var projectIssueTypeCreateValidTypes = []option.ParamType{
 	option.ParamTemplateSummary,
 	option.ParamTemplateDescription,
 }
 
-var projectIssueTypeUpdateValidTypes = []option.APIParamOptionType{
+var projectIssueTypeUpdateValidTypes = []option.ParamType{
 	option.ParamName,
 	option.ParamColor,
 	option.ParamTemplateSummary,
@@ -70,15 +70,14 @@ func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey strin
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue-type
 func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, name, color string, opts ...RequestOption) (*IssueType, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithColor(color)}
+	fixed := []*option.Option{option.WithName(name), option.WithColor(color)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectIssueTypeCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -108,7 +107,7 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-issue-type
 func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey string, issueTypeID int, opt RequestOption, opts ...RequestOption) (*IssueType, error) {
 	form := url.Values{}
-	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -117,7 +116,7 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 	if ve := validation.IssueTypeID(issueTypeID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectIssueTypeUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -176,38 +175,36 @@ func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey str
 
 // ProjectIssueTypeOptionService provides a domain-specific set of option builders
 // for operations within the ProjectIssueTypeService.
-type ProjectIssueTypeOptionService struct {
-	base *option.OptionService
-}
+type ProjectIssueTypeOptionService struct{}
 
 // WithColor sets the issue type color.
 func (s *ProjectIssueTypeOptionService) WithColor(color string) RequestOption {
-	return &requestOption{opt: s.base.WithColor(color)}
+	return &requestOption{opt: option.WithColor(color)}
 }
 
 // WithName sets the issue type name.
 func (s *ProjectIssueTypeOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: s.base.WithName(name)}
+	return &requestOption{opt: option.WithName(name)}
 }
 
 // WithTemplateDescription sets the default description template for new issues of this type.
 func (s *ProjectIssueTypeOptionService) WithTemplateDescription(description string) RequestOption {
-	return &requestOption{opt: s.base.WithTemplateDescription(description)}
+	return &requestOption{opt: option.WithTemplateDescription(description)}
 }
 
 // WithTemplateSummary sets the default summary template for new issues of this type.
 func (s *ProjectIssueTypeOptionService) WithTemplateSummary(summary string) RequestOption {
-	return &requestOption{opt: s.base.WithTemplateSummary(summary)}
+	return &requestOption{opt: option.WithTemplateSummary(summary)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectIssueTypeService(method *client.Method, option *option.OptionService) *ProjectIssueTypeService {
+func newProjectIssueTypeService(method *client.Method) *ProjectIssueTypeService {
 	return &ProjectIssueTypeService{
 		method: method,
 
-		Option: &ProjectIssueTypeOptionService{base: option},
+		Option: &ProjectIssueTypeOptionService{},
 	}
 }

@@ -28,9 +28,9 @@ type RequestOption interface {
 }
 
 // requestOption is the internal implementation of RequestOption that wraps
-// a *option.APIParamOption, converting *validation.Error to *ValidationError.
+// a *option.Option, converting *validation.Error to *ValidationError.
 type requestOption struct {
-	opt *option.APIParamOption
+	opt *option.Option
 }
 
 func (o *requestOption) Key() string { return o.opt.Key() }
@@ -47,54 +47,52 @@ func (o *requestOption) Set(v url.Values) error { return o.opt.Set(v) }
 // ──────────────────────────────────────────────────────────────
 
 // ActivityOptionService provides option builders for activity list operations.
-type ActivityOptionService struct {
-	base *option.OptionService
-}
+type ActivityOptionService struct{}
 
 // WithActivityTypeIDs filters activities by type.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
 func (s *ActivityOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
-	return &requestOption{opt: s.base.WithActivityTypeIDs(toInts(activityTypes))}
+	return &requestOption{opt: option.WithActivityTypeIDs(toInts(activityTypes))}
 }
 
 // WithMinID filters activities whose ID is greater than or equal to id.
 func (s *ActivityOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMinID(id)}
+	return &requestOption{opt: option.WithMinID(id)}
 }
 
 // WithMaxID filters activities whose ID is less than or equal to id.
 func (s *ActivityOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMaxID(id)}
+	return &requestOption{opt: option.WithMaxID(id)}
 }
 
 // WithCount sets the number of activities to retrieve (1-100).
 func (s *ActivityOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithCount(count)}
+	return &requestOption{opt: option.WithCount(count)}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *ActivityOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: s.base.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder(string(order))}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newActivityOptionService(option *option.OptionService) *ActivityOptionService {
-	return &ActivityOptionService{base: option}
+func newActivityOptionService() *ActivityOptionService {
+	return &ActivityOptionService{}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Helpers
 // ──────────────────────────────────────────────────────────────
 
-// toInnerOptions converts a slice of RequestOption to []*option.APIParamOption.
-// A nil RequestOption is passed through as a nil *option.APIParamOption so that
+// toInnerOptions converts a slice of RequestOption to []*option.Option.
+// A nil RequestOption is passed through as a nil *option.Option so that
 // the internal layer can detect it and return InvalidOptionError.
-func toInnerOptions(opts []RequestOption) []*option.APIParamOption {
-	innerOpts := make([]*option.APIParamOption, len(opts))
+func toInnerOptions(opts []RequestOption) []*option.Option {
+	innerOpts := make([]*option.Option, len(opts))
 	for i, o := range opts {
 		if o == nil {
 			innerOpts[i] = nil
@@ -115,14 +113,14 @@ func toInts[T ~int](values []T) []int {
 	return ints
 }
 
-// toInnerOption converts a backlog.RequestOption to *option.APIParamOption so it
-// can be applied with option.ApplyOptions. A nil opt gives nil, which
-// option.ApplyOptions reports as an InvalidOptionError.
-func toInnerOption(opt RequestOption) *option.APIParamOption {
+// toInnerOption converts a backlog.RequestOption to *option.Option so it
+// can be applied with option.Apply. A nil opt gives nil, which
+// option.Apply reports as an InvalidOptionError.
+func toInnerOption(opt RequestOption) *option.Option {
 	if opt == nil {
 		return nil
 	}
-	return &option.APIParamOption{
+	return &option.Option{
 		KeyFunc: opt.Key,
 		CheckFunc: func() *validation.Error {
 			if ve := opt.Check(); ve != nil {

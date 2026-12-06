@@ -15,7 +15,7 @@ import (
 //  ProjectUserService
 // ──────────────────────────────────────────────────────────────
 
-var projectUserListValidTypes = []option.APIParamOptionType{
+var projectUserListValidTypes = []option.ParamType{
 	option.ParamExcludeGroupMembers,
 }
 
@@ -41,7 +41,7 @@ func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, op
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, projectUserListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, projectUserListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -197,29 +197,25 @@ func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey str
 
 // ProjectUserOptionService provides a domain-specific set of option builders
 // for operations within the ProjectUserService.
-type ProjectUserOptionService struct {
-	base *option.OptionService
-}
+type ProjectUserOptionService struct{}
 
 // WithExcludeGroupMembers sets whether to exclude users who joined only via group membership.
 func (s *ProjectUserOptionService) WithExcludeGroupMembers(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithExcludeGroupMembers(enabled)}
+	return &requestOption{opt: option.WithExcludeGroupMembers(enabled)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectUserService(method *client.Method, option *option.OptionService) *ProjectUserService {
+func newProjectUserService(method *client.Method) *ProjectUserService {
 	return &ProjectUserService{
 		method: method,
 
-		Option: newProjectUserOptionService(option),
+		Option: newProjectUserOptionService(),
 	}
 }
 
-func newProjectUserOptionService(option *option.OptionService) *ProjectUserOptionService {
-	return &ProjectUserOptionService{
-		base: option,
-	}
+func newProjectUserOptionService() *ProjectUserOptionService {
+	return &ProjectUserOptionService{}
 }

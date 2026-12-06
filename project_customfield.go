@@ -69,7 +69,7 @@ type CustomFieldItem struct {
 //  ProjectCustomFieldService
 // ──────────────────────────────────────────────────────────────
 
-var projectCustomFieldCreateValidTypes = []option.APIParamOptionType{
+var projectCustomFieldCreateValidTypes = []option.ParamType{
 	option.ParamDescription,
 	option.ParamRequired,
 	option.ParamApplicableIssueTypeIDs,
@@ -85,7 +85,7 @@ var projectCustomFieldCreateValidTypes = []option.APIParamOptionType{
 	option.ParamAllowAddItem,
 }
 
-var projectCustomFieldUpdateValidTypes = []option.APIParamOptionType{
+var projectCustomFieldUpdateValidTypes = []option.ParamType{
 	option.ParamName,
 	option.ParamDescription,
 	option.ParamRequired,
@@ -162,15 +162,14 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-custom-field
 func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey string, fieldType CustomFieldType, name string, opts ...RequestOption) (*CustomField, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithFieldType(int(fieldType)), optSvc.WithName(name)}
+	fixed := []*option.Option{option.WithFieldType(int(fieldType)), option.WithName(name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectCustomFieldCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -212,7 +211,7 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-custom-field
 func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey string, customFieldID int, opt RequestOption, opts ...RequestOption) (*CustomField, error) {
 	form := url.Values{}
-	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -221,7 +220,7 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 	if ve := validation.CustomFieldID(customFieldID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectCustomFieldUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -272,9 +271,8 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field
 func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOrKey string, customFieldID int, name string) (*CustomField, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+	fixed := []*option.Option{option.WithName(name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -283,7 +281,7 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 	if ve := validation.CustomFieldID(customFieldID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -305,9 +303,8 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-list-item-for-list-type-custom-field
 func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, name string) (*CustomField, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+	fixed := []*option.Option{option.WithName(name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -319,7 +316,7 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 	if ve := validation.ItemID(itemID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -375,107 +372,105 @@ func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectI
 
 // ProjectCustomFieldOptionService provides a domain-specific set of option builders
 // for operations within the ProjectCustomFieldService.
-type ProjectCustomFieldOptionService struct {
-	base *option.OptionService
-}
+type ProjectCustomFieldOptionService struct{}
 
 // WithName sets the custom field name.
 func (s *ProjectCustomFieldOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: s.base.WithName(name)}
+	return &requestOption{opt: option.WithName(name)}
 }
 
 // WithDescription sets the custom field description.
 func (s *ProjectCustomFieldOptionService) WithDescription(description string) RequestOption {
-	return &requestOption{opt: s.base.WithDescription(description)}
+	return &requestOption{opt: option.WithDescription(description)}
 }
 
 // WithRequired sets whether the custom field is required.
 func (s *ProjectCustomFieldOptionService) WithRequired(required bool) RequestOption {
-	return &requestOption{opt: s.base.WithRequired(required)}
+	return &requestOption{opt: option.WithRequired(required)}
 }
 
 // WithApplicableIssueTypeIDs sets the issue type IDs to which the custom field applies.
 func (s *ProjectCustomFieldOptionService) WithApplicableIssueTypeIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithApplicableIssueTypeIDs(ids)}
+	return &requestOption{opt: option.WithApplicableIssueTypeIDs(ids)}
 }
 
 // WithMin sets the minimum value for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithMin(min float64) RequestOption {
-	return &requestOption{opt: s.base.WithMin(min)}
+	return &requestOption{opt: option.WithMin(min)}
 }
 
 // WithMax sets the maximum value for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithMax(max float64) RequestOption {
-	return &requestOption{opt: s.base.WithMax(max)}
+	return &requestOption{opt: option.WithMax(max)}
 }
 
 // WithInitialValue sets the initial value for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithInitialValue(value float64) RequestOption {
-	return &requestOption{opt: s.base.WithInitialValue(value)}
+	return &requestOption{opt: option.WithInitialValue(value)}
 }
 
 // WithUnit sets the unit string for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithUnit(unit string) RequestOption {
-	return &requestOption{opt: s.base.WithUnit(unit)}
+	return &requestOption{opt: option.WithUnit(unit)}
 }
 
 // WithInitialValueType sets how the initial value of a date type custom field is decided.
 // Use the [CustomFieldInitialValueType] constants; other positive values are sent to the API as is.
 func (s *ProjectCustomFieldOptionService) WithInitialValueType(initialValueType CustomFieldInitialValueType) RequestOption {
-	return &requestOption{opt: s.base.WithInitialValueType(int(initialValueType))}
+	return &requestOption{opt: option.WithInitialValueType(int(initialValueType))}
 }
 
 // WithInitialDate sets the initial date ("yyyy-MM-dd") for a date type custom field
 // when the initial value type is [CustomFieldInitialValueDate].
 func (s *ProjectCustomFieldOptionService) WithInitialDate(date string) RequestOption {
-	return &requestOption{opt: s.base.WithInitialDate(date)}
+	return &requestOption{opt: option.WithInitialDate(date)}
 }
 
 // WithInitialShift sets the number of days to shift from today for a date type custom field
 // when the initial value type is [CustomFieldInitialValueShift].
 func (s *ProjectCustomFieldOptionService) WithInitialShift(days int) RequestOption {
-	return &requestOption{opt: s.base.WithInitialShift(days)}
+	return &requestOption{opt: option.WithInitialShift(days)}
 }
 
 // WithMinDate sets the minimum date ("yyyy-MM-dd") for a date type custom field.
 // Use WithMin for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithMinDate(date string) RequestOption {
-	return &requestOption{opt: s.base.WithMinDate(date)}
+	return &requestOption{opt: option.WithMinDate(date)}
 }
 
 // WithMaxDate sets the maximum date ("yyyy-MM-dd") for a date type custom field.
 // Use WithMax for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithMaxDate(date string) RequestOption {
-	return &requestOption{opt: s.base.WithMaxDate(date)}
+	return &requestOption{opt: option.WithMaxDate(date)}
 }
 
 // WithItems sets the list items for a list type custom field.
 func (s *ProjectCustomFieldOptionService) WithItems(items []string) RequestOption {
-	return &requestOption{opt: s.base.WithItems(items)}
+	return &requestOption{opt: option.WithItems(items)}
 }
 
 // WithAllowInput sets whether free-text input is allowed for a list type custom field.
 func (s *ProjectCustomFieldOptionService) WithAllowInput(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithAllowInput(enabled)}
+	return &requestOption{opt: option.WithAllowInput(enabled)}
 }
 
 // WithAllowAddItem sets whether users can add new items to a list type custom field.
 func (s *ProjectCustomFieldOptionService) WithAllowAddItem(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithAllowAddItem(enabled)}
+	return &requestOption{opt: option.WithAllowAddItem(enabled)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectCustomFieldService(method *client.Method, option *option.OptionService) *ProjectCustomFieldService {
+func newProjectCustomFieldService(method *client.Method) *ProjectCustomFieldService {
 	return &ProjectCustomFieldService{
 		method: method,
 
-		Option: newProjectCustomFieldOptionService(option),
+		Option: newProjectCustomFieldOptionService(),
 	}
 }
 
-func newProjectCustomFieldOptionService(option *option.OptionService) *ProjectCustomFieldOptionService {
-	return &ProjectCustomFieldOptionService{base: option}
+func newProjectCustomFieldOptionService() *ProjectCustomFieldOptionService {
+	return &ProjectCustomFieldOptionService{}
 }
