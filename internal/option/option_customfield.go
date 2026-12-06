@@ -16,7 +16,7 @@ func (s *OptionService) WithCustomFieldNum(id int, value float64) *APIParamOptio
 }
 
 // WithCustomFieldString sets `customField_{id}` to value for a Text or
-// Sentence type custom field. value must not be empty.
+// Sentence type custom field. value must not be empty or whitespace-only.
 func (s *OptionService) WithCustomFieldString(id int, value string) *APIParamOption {
 	return customFieldOption(id, value)
 }
@@ -31,12 +31,8 @@ func customFieldOption[T string | float64](id int, value T) *APIParamOption {
 				return ve
 			}
 
-			name := ParamCustomField.Value()
-			switch v := any(value).(type) {
-			case string:
-				if v == "" {
-					return validation.NewError(name, fmt.Sprintf("%s value must not be empty", name))
-				}
+			if v, ok := any(value).(string); ok {
+				return validate.ValidateNonEmptyString("customFieldValue", v)
 			}
 			return nil
 		},
@@ -64,7 +60,7 @@ func (s *OptionService) WithCustomFieldDate(id int, date string) *APIParamOption
 			if ve := validate.ValidateCustomFieldID(id); ve != nil {
 				return ve
 			}
-			return validate.ValidateDateFormat(ParamCustomField.Value(), date)
+			return validate.ValidateDateFormat("customFieldDate", date)
 		},
 		SetFunc: func(vals url.Values) error {
 			vals.Set(fmt.Sprintf("customField_%d", id), date)
@@ -82,7 +78,7 @@ func (s *OptionService) WithCustomFieldItems(id int, itemIDs []int) *APIParamOpt
 			if ve := validate.ValidateCustomFieldID(id); ve != nil {
 				return ve
 			}
-			return validateItemIDs(itemIDs)
+			return validate.ValidatePositiveInts("customFieldItemIDs", itemIDs)
 		},
 		SetFunc: func(vals url.Values) error {
 			key := fmt.Sprintf("customField_%d", id)
@@ -108,14 +104,4 @@ func (s *OptionService) WithCustomFieldOther(id int, value string) *APIParamOpti
 			return nil
 		},
 	}
-}
-
-// validateItemIDs validates that every element of ids is at least 1.
-func validateItemIDs(ids []int) *validation.Error {
-	for _, id := range ids {
-		if id < 1 {
-			return validation.NewError("customField_itemID", fmt.Sprintf("customField itemID must not be less than 1, got %d", id))
-		}
-	}
-	return nil
 }
