@@ -193,7 +193,7 @@ func TestProjectStatusService_Create(t *testing.T) {
 			projectIDOrKey:        "",
 			name:                  "",
 			color:                 "",
-			wantValidationTargets: []string{"name", "color", "projectIDOrKey"},
+			wantValidationTargets: []string{"projectIDOrKey", "name", "color"},
 		},
 
 		"error-client-network": {

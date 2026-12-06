@@ -2,7 +2,6 @@ package backlog
 
 import (
 	"context"
-	"errors"
 	"net/url"
 	"strconv"
 
@@ -224,6 +223,9 @@ func (s *WikiService) Create(ctx context.Context, projectID int, name, content s
 
 // Update updates a wiki page.
 //
+// The options must include [WikiOptionService.WithName] or
+// [WikiOptionService.WithContent].
+//
 // This method supports options returned by methods in [WikiOptionService],
 // such as:
 //   - [WikiOptionService.WithContent]
@@ -239,19 +241,13 @@ func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption,
 	if ve := validate.ValidateWikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.ApplyOptions(form, wikiUpdateValidTypes, nil, options...); err != nil {
-		var optVes validation.Errors
-		if !errors.As(err, &optVes) {
-			return nil, convertError(err)
-		}
-		ves = append(ves, optVes...)
+	optErr := option.ApplyOptions(form, wikiUpdateValidTypes, nil, options...)
+	// Check that name or content is set only when the options are valid.
+	if optErr == nil && !form.Has(option.ParamName.Value()) && !form.Has(option.ParamContent.Value()) {
+		optErr = validation.Errors{validation.NewError("opt", "invalid opt: must include WithName or WithContent")}
 	}
-	// Only check name/content presence when there are no opt errors.
-	if len(ves) == 0 && !form.Has("name") && !form.Has("content") {
-		ves = append(ves, validation.NewError("", "requires an opt to modify wiki content or name (WithName or WithContent)"))
-	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	if err := option.MergeValidationErrors(ves, optErr); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID))
