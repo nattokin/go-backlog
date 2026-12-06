@@ -281,7 +281,7 @@ func TestProjectCategoryService_Update(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			categoryID:            0,
 			name:                  "Bug Fixed",
-			wantValidationTargets: []string{"categoryId"},
+			wantValidationTargets: []string{"categoryID"},
 		},
 		"error-validation-name-empty": {
 			projectIDOrKey:        "TEST",
@@ -293,7 +293,7 @@ func TestProjectCategoryService_Update(t *testing.T) {
 			projectIDOrKey:        "",
 			categoryID:            0,
 			name:                  "",
-			wantValidationTargets: []string{"name", "projectIDOrKey", "categoryId"},
+			wantValidationTargets: []string{"name", "projectIDOrKey", "categoryID"},
 		},
 
 		"error-client-network": {
@@ -399,12 +399,12 @@ func TestProjectCategoryService_Delete(t *testing.T) {
 		"error-validation-categoryID-zero": {
 			projectIDOrKey:        "TEST",
 			categoryID:            0,
-			wantValidationTargets: []string{"categoryId"},
+			wantValidationTargets: []string{"categoryID"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			categoryID:            0,
-			wantValidationTargets: []string{"projectIDOrKey", "categoryId"},
+			wantValidationTargets: []string{"projectIDOrKey", "categoryID"},
 		},
 
 		"error-client-network": {

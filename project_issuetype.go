@@ -117,8 +117,8 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if issueTypeID < 1 {
-		ves = append(ves, validation.NewError("issueTypeId", "issueTypeId must not be less than 1"))
+	if ve := validate.ValidateIssueTypeID(issueTypeID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
@@ -146,11 +146,11 @@ func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey str
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if issueTypeID < 1 {
-		ves = append(ves, validation.NewError("issueTypeId", "issueTypeId must not be less than 1"))
+	if ve := validate.ValidateIssueTypeID(issueTypeID); ve != nil {
+		ves = append(ves, ve)
 	}
-	if substituteIssueTypeID < 1 {
-		ves = append(ves, validation.NewError("substituteIssueTypeId", "substituteIssueTypeId must not be less than 1"))
+	if ve := validate.ValidatePositiveInt("substituteIssueTypeID", substituteIssueTypeID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, convertError(ves)

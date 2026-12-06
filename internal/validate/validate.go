@@ -48,6 +48,14 @@ func ValidateNonEmptyString(field, value string) *validation.Error {
 	return nil
 }
 
+// ValidateNonEmptyInts validates that values has at least one element.
+func ValidateNonEmptyInts(field string, values []int) *validation.Error {
+	if len(values) == 0 {
+		return validation.NewError(field, fmt.Sprintf("invalid %s: must not be empty", field))
+	}
+	return nil
+}
+
 // ValidateNonNegativeInt validates that value is not less than 0.
 func ValidateNonNegativeInt(field string, value int) *validation.Error {
 	if value < 0 {
@@ -117,6 +125,11 @@ func ValidateAttachmentID(attachmentID int) *validation.Error {
 	return ValidatePositiveInt("attachmentID", attachmentID)
 }
 
+// ValidateCategoryID validates that categoryID is at least 1.
+func ValidateCategoryID(categoryID int) *validation.Error {
+	return ValidatePositiveInt("categoryID", categoryID)
+}
+
 // ValidateCommentID validates that commentID is at least 1.
 func ValidateCommentID(commentID int) *validation.Error {
 	return ValidatePositiveInt("commentID", commentID)
@@ -148,6 +161,16 @@ func ValidateDirPath(dirPath string) *validation.Error {
 // ValidateIssueIDOrKey validates issueIDOrKey with ValidateIDOrKey.
 func ValidateIssueIDOrKey(issueIDOrKey string) *validation.Error {
 	return ValidateIDOrKey("issueIDOrKey", issueIDOrKey)
+}
+
+// ValidateIssueTypeID validates that issueTypeID is at least 1.
+func ValidateIssueTypeID(issueTypeID int) *validation.Error {
+	return ValidatePositiveInt("issueTypeID", issueTypeID)
+}
+
+// ValidateItemID validates that itemID is at least 1.
+func ValidateItemID(itemID int) *validation.Error {
+	return ValidatePositiveInt("itemID", itemID)
 }
 
 // ValidateNotificationID validates that notificationID is at least 1.
@@ -183,6 +206,11 @@ func ValidateSharedFileID(sharedFileID int) *validation.Error {
 // ValidateStarID validates that starID is at least 1.
 func ValidateStarID(starID int) *validation.Error {
 	return ValidatePositiveInt("starID", starID)
+}
+
+// ValidateStatusID validates that statusID is at least 1.
+func ValidateStatusID(statusID int) *validation.Error {
+	return ValidatePositiveInt("statusID", statusID)
 }
 
 // ValidateUserID validates that userID is at least 1.

@@ -311,7 +311,7 @@ func TestProjectStatusService_Update(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			statusID:              0,
 			opt:                   o.WithName("Open"),
-			wantValidationTargets: []string{"statusId"},
+			wantValidationTargets: []string{"statusID"},
 		},
 		"error-validation-fixed-option": {
 			projectIDOrKey:        "TEST",
@@ -331,7 +331,7 @@ func TestProjectStatusService_Update(t *testing.T) {
 			statusID:              0,
 			opt:                   o.WithName(""),
 			opts:                  []backlog.RequestOption{o.WithColor("")},
-			wantValidationTargets: []string{"projectIDOrKey", "statusId", "name", "color"},
+			wantValidationTargets: []string{"projectIDOrKey", "statusID", "name", "color"},
 		},
 
 		"error-nil-fixed-option": {
@@ -484,19 +484,19 @@ func TestProjectStatusService_Delete(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			statusID:              0,
 			substituteStatusID:    2,
-			wantValidationTargets: []string{"statusId"},
+			wantValidationTargets: []string{"statusID"},
 		},
 		"error-validation-substituteStatusID-zero": {
 			projectIDOrKey:        "TEST",
 			statusID:              1,
 			substituteStatusID:    0,
-			wantValidationTargets: []string{"substituteStatusId"},
+			wantValidationTargets: []string{"substituteStatusID"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			statusID:              0,
 			substituteStatusID:    0,
-			wantValidationTargets: []string{"projectIDOrKey", "statusId", "substituteStatusId"},
+			wantValidationTargets: []string{"projectIDOrKey", "statusID", "substituteStatusID"},
 		},
 
 		"error-client-network": {
@@ -613,12 +613,12 @@ func TestProjectStatusService_UpdateOrder(t *testing.T) {
 		"error-validation-statusID-zero": {
 			projectIDOrKey:        "TEST",
 			statusIDs:             []int{1, 0},
-			wantValidationTargets: []string{"statusId"},
+			wantValidationTargets: []string{"statusID"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			statusIDs:             []int{0},
-			wantValidationTargets: []string{"projectIDOrKey", "statusId"},
+			wantValidationTargets: []string{"projectIDOrKey", "statusID"},
 		},
 
 		"error-client-network": {

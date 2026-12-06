@@ -105,8 +105,8 @@ func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey stri
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if categoryID < 1 {
-		ves = append(ves, validation.NewError("categoryId", "categoryId must not be less than 1"))
+	if ve := validate.ValidateCategoryID(categoryID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, convertError(ves)
@@ -137,8 +137,8 @@ func (s *ProjectCategoryService) Delete(ctx context.Context, projectIDOrKey stri
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if categoryID < 1 {
-		ves = append(ves, validation.NewError("categoryId", "categoryId must not be less than 1"))
+	if ve := validate.ValidateCategoryID(categoryID); ve != nil {
+		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
 		return nil, convertError(ves)

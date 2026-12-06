@@ -39,8 +39,8 @@ func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, 
 	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(sharedFileIDs) == 0 {
-		ves = append(ves, validation.NewError("sharedFileIDs", "sharedFileIDs must not be empty"))
+	if ve := validate.ValidateNonEmptyInts("sharedFileIDs", sharedFileIDs); ve != nil {
+		ves = append(ves, ve)
 	} else {
 		for _, id := range sharedFileIDs {
 			if ve := validate.ValidateSharedFileID(id); ve != nil {
