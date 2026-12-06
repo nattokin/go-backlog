@@ -82,12 +82,18 @@ func main() {
 	}
 }
 
-// scanner returns the input string.
+// scanner prints msg and returns the first non-empty line read from stdin.
+// It exits the program if stdin ends or cannot be read before such a line.
 func scanner(stdin *bufio.Scanner, msg string) string {
 	s := ""
 	for s == "" {
 		fmt.Print(msg)
-		stdin.Scan()
+		if !stdin.Scan() {
+			if err := stdin.Err(); err != nil {
+				log.Fatalf("failed to read input: %v", err)
+			}
+			log.Fatalln("no input.")
+		}
 		s = stdin.Text()
 	}
 	return s
