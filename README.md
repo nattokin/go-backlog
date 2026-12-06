@@ -1,17 +1,18 @@
 go-backlog
 ====
 [![Go Reference](https://pkg.go.dev/badge/github.com/nattokin/go-backlog.svg)](https://pkg.go.dev/github.com/nattokin/go-backlog)
-[![Test](https://github.com/nattokin/go-backlog/workflows/Test/badge.svg)](https://github.com/nattokin/go-backlog/actions?query=workflow%3ATest+branch%3Amain)
+[![Test](https://github.com/nattokin/go-backlog/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/nattokin/go-backlog/actions/workflows/test.yml?query=branch%3Amain)
 [![codecov](https://codecov.io/gh/nattokin/go-backlog/branch/main/graph/badge.svg)](https://codecov.io/gh/nattokin/go-backlog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-[Go](https://golang.org) client library for [Nulab Backlog API](https://developer.nulab.com/docs/backlog)
+[Go](https://go.dev) client library for [Nulab Backlog API](https://developer.nulab.com/docs/backlog)
 
 ## Features
 
 - **Type-safe option builders** — Filter and configure requests using strongly-typed option methods (e.g. `WithKeyword`, `WithCount`, `WithOrder`), avoiding raw string/map parameters.
 - **Idiomatic Go structs** — API responses are mapped to Go structs with proper types (`Timestamp` values that embed `time.Time`, typed constants, etc.) instead of raw JSON.
 - **Context support** — Every API method accepts `context.Context` for cancellation and timeout control.
+- **Pagination iterators** — `Issue.All` and `PullRequest.All` return an iterator that fetches the results page by page, so you can range over every item without handling offsets.
 - **Structured error types** — Errors are returned as typed values (e.g. `*APIResponseError` for API errors, `*ValidationError` for invalid arguments), enabling precise handling with `errors.As`.
 
 ## Requirements
