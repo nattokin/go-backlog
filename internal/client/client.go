@@ -19,7 +19,7 @@ import (
 	"unicode"
 
 	"github.com/nattokin/go-backlog/internal/model"
-	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 const (
@@ -364,7 +364,7 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 		if segment == "" {
 			continue
 		}
-		if ve := validate.ValidatePathSegment("spath", segment); ve != nil {
+		if ve := validation.PathSegment("spath", segment); ve != nil {
 			return nil, ve
 		}
 	}

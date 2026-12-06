@@ -7,7 +7,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -124,7 +123,7 @@ func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Pr
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project
 func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Project, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -196,7 +195,7 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectUpdateValidTypes, nil, options...)); err != nil {
@@ -222,7 +221,7 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project
 func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string) (*Project, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -248,7 +247,7 @@ func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string) (*Pr
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage
 func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (*DiskUsageProject, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -276,7 +275,7 @@ func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-icon
 func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string) (*FileData, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

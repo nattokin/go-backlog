@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -46,7 +45,7 @@ func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestO
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, userStarListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -79,7 +78,7 @@ func (s *UserStarService) Count(ctx context.Context, userID int, opts ...Request
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, userStarCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {

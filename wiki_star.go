@@ -7,7 +7,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -26,7 +25,7 @@ type WikiStarService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star
 func (s *WikiStarService) List(ctx context.Context, wikiID int) ([]*Star, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

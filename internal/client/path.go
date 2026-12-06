@@ -6,7 +6,7 @@ import "strings"
 //
 // Unlike path.Join, the result is never cleaned: dot segments are not
 // resolved and no slash is added or removed. Caller-supplied segments must
-// be validated beforehand (see validate.ValidateIDOrKey); NewRequest rejects
+// be validated beforehand (see validation.IDOrKey); NewRequest rejects
 // any dot segment that still reaches it.
 //
 // Segments are not escaped here. NewRequest assigns the result to

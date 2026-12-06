@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -41,7 +40,7 @@ type ProjectIssueTypeService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-type-list
 func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey string) ([]*IssueType, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -76,7 +75,7 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithColor(color)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
@@ -112,10 +111,10 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateIssueTypeID(issueTypeID); ve != nil {
+	if ve := validation.IssueTypeID(issueTypeID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeUpdateValidTypes, nil, options...)); err != nil {
@@ -141,13 +140,13 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-type
 func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey string, issueTypeID, substituteIssueTypeID int) (*IssueType, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateIssueTypeID(issueTypeID); ve != nil {
+	if ve := validation.IssueTypeID(issueTypeID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePositiveInt("substituteIssueTypeID", substituteIssueTypeID); ve != nil {
+	if ve := validation.PositiveInt("substituteIssueTypeID", substituteIssueTypeID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

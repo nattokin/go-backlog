@@ -1,7 +1,6 @@
 package option
 
 import (
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -105,7 +104,7 @@ func dateFormatStringOption(paramType APIParamOptionType, date string) *APIParam
 	return &APIParamOption{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidateDateFormat(paramType.Value(), date)
+			return validation.DateFormat(paramType.Value(), date)
 		},
 		SetFunc: setStringFunc(paramType, date),
 	}
@@ -120,7 +119,7 @@ func clearableDateFormatStringOption(paramType APIParamOptionType, date string) 
 			if date == "" {
 				return nil
 			}
-			return validate.ValidateDateFormat(paramType.Value(), date)
+			return validation.DateFormat(paramType.Value(), date)
 		},
 		SetFunc: setStringFunc(paramType, date),
 	}

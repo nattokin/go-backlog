@@ -4,7 +4,6 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -151,7 +150,7 @@ func intRangeOption(paramType APIParamOptionType, value, min, max int) *APIParam
 	return &APIParamOption{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidateIntRange(paramType.Value(), value, min, max)
+			return validation.IntRange(paramType.Value(), value, min, max)
 		},
 		SetFunc: setIntFunc(paramType, value),
 	}
@@ -162,7 +161,7 @@ func nonNegativeIntOption(paramType APIParamOptionType, value int) *APIParamOpti
 	return &APIParamOption{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidateNonNegativeInt(paramType.Value(), value)
+			return validation.NonNegativeInt(paramType.Value(), value)
 		},
 		SetFunc: setIntFunc(paramType, value),
 	}
@@ -173,7 +172,7 @@ func positiveIntOption(paramType APIParamOptionType, value int) *APIParamOption 
 	return &APIParamOption{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidatePositiveInt(paramType.Value(), value)
+			return validation.PositiveInt(paramType.Value(), value)
 		},
 		SetFunc: setIntFunc(paramType, value),
 	}

@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -113,7 +112,7 @@ func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error)
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification
 func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int) error {
 	var ves validation.Errors
-	if ve := validate.ValidateNotificationID(notificationID); ve != nil {
+	if ve := validation.NotificationID(notificationID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

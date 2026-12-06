@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -23,7 +22,7 @@ type WikiSharedFileService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files-on-wiki
 func (s *WikiSharedFileService) List(ctx context.Context, wikiID int) ([]*SharedFile, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -39,14 +38,14 @@ func (s *WikiSharedFileService) List(ctx context.Context, wikiID int) ([]*Shared
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-wiki
 func (s *WikiSharedFileService) Link(ctx context.Context, wikiID int, sharedFileIDs []int) ([]*SharedFile, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateNonEmptyInts("sharedFileIDs", sharedFileIDs); ve != nil {
+	if ve := validation.NonEmptyInts("sharedFileIDs", sharedFileIDs); ve != nil {
 		ves = append(ves, ve)
 	} else {
 		for _, id := range sharedFileIDs {
-			if ve := validate.ValidateSharedFileID(id); ve != nil {
+			if ve := validation.SharedFileID(id); ve != nil {
 				ves = append(ves, ve)
 				break
 			}
@@ -65,10 +64,10 @@ func (s *WikiSharedFileService) Link(ctx context.Context, wikiID int, sharedFile
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-wiki
 func (s *WikiSharedFileService) Unlink(ctx context.Context, wikiID, sharedFileID int) (*SharedFile, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateSharedFileID(sharedFileID); ve != nil {
+	if ve := validation.SharedFileID(sharedFileID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

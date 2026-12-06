@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -90,7 +89,7 @@ func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOptio
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue
 func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey string) (*Issue, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -173,7 +172,7 @@ func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki
 func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int) (*Wiki, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

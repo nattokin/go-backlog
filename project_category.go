@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -39,7 +38,7 @@ type ProjectCategoryService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-category-list
 func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string) ([]*Category, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -69,7 +68,7 @@ func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey stri
 	fixed := []*option.APIParamOption{optSvc.WithName(name)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
@@ -99,10 +98,10 @@ func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey stri
 	fixed := []*option.APIParamOption{optSvc.WithName(name)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateCategoryID(categoryID); ve != nil {
+	if ve := validation.CategoryID(categoryID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
@@ -128,10 +127,10 @@ func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey stri
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-category
 func (s *ProjectCategoryService) Delete(ctx context.Context, projectIDOrKey string, categoryID int) (*Category, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateCategoryID(categoryID); ve != nil {
+	if ve := validation.CategoryID(categoryID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

@@ -9,7 +9,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -46,10 +45,10 @@ type ProjectSharedFileService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files
 func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dirPath string, opts ...RequestOption) ([]*SharedFile, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateDirPath(dirPath); ve != nil {
+	if ve := validation.DirPath(dirPath); ve != nil {
 		ves = append(ves, ve)
 	}
 
@@ -84,10 +83,10 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-file
 func (s *ProjectSharedFileService) Download(ctx context.Context, projectIDOrKey string, sharedFileID int) (*FileData, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateSharedFileID(sharedFileID); ve != nil {
+	if ve := validation.SharedFileID(sharedFileID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

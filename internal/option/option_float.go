@@ -4,7 +4,6 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -46,7 +45,7 @@ func positiveFloat64Option(paramType APIParamOptionType, value float64) *APIPara
 	return &APIParamOption{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidatePositiveFloat64(paramType.Value(), value)
+			return validation.PositiveFloat64(paramType.Value(), value)
 		},
 		SetFunc: setFloat64Func(paramType, value),
 	}

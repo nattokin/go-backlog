@@ -12,7 +12,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/pagination"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -332,7 +331,7 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, issueOneValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -386,7 +385,7 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 	}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectID(projectID); ve != nil {
+	if ve := validation.ProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
@@ -442,7 +441,7 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueUpdateValidTypes, nil, options...)); err != nil {
@@ -468,7 +467,7 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue
 func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string) (*Issue, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -494,7 +493,7 @@ func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string) (*Issue,
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list
 func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string) ([]*User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

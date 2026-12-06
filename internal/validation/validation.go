@@ -1,5 +1,7 @@
-// Package validation provides the Error/Errors vocabulary used by the
-// services of the root package and the internal packages they rely on.
+// Package validation provides the argument validation used by the services of
+// the root package and the internal packages they rely on: the Error and
+// Errors types, and validators such as ProjectIDOrKey and DateFormat that
+// return an *Error.
 package validation
 
 import "strings"
