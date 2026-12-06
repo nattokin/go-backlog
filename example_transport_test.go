@@ -268,6 +268,16 @@ func expiredTokenDoFunc(_ *http.Request) (*http.Response, error) {
 	return resp, nil
 }
 
+// userAgentPrinter is a Doer for ExampleWithUserAgent. It prints the first
+// product token of the User-Agent header, which does not depend on the
+// version of go-backlog, and responds with the space fixture.
+type userAgentPrinter struct{}
+
+func (userAgentPrinter) Do(req *http.Request) (*http.Response, error) {
+	fmt.Println(strings.Fields(req.Header.Get("User-Agent"))[0])
+	return jsonBody(fixture.Space.SpaceJSON)(req)
+}
+
 // respondFunc returns the response to a request sent by an Example function.
 type respondFunc = func(*http.Request) (*http.Response, error)
 
