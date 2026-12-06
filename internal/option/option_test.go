@@ -552,8 +552,8 @@ func TestInvalidError_errorsAs(t *testing.T) {
 func assertDuplicateKey(key string) assert.ErrorAssertionFunc {
 	return func(t assert.TestingT, err error, _ ...any) bool {
 		var target *option.DuplicateError
-		if !assert.ErrorAs(t, err, &target) {
-			return false
+		if !errors.As(err, &target) {
+			return assert.Fail(t, fmt.Sprintf("want *option.DuplicateError, got %v", err))
 		}
 		return assert.Equal(t, key, target.Key)
 	}
