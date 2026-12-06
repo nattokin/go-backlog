@@ -25,7 +25,8 @@ func WithCustomFieldString(id int, value string) *Option {
 // Text, Sentence and Number types.
 func customFieldOption[T string | float64](id int, value T) *Option {
 	return &Option{
-		Type: ParamCustomField,
+		Type:    ParamCustomField,
+		KeyFunc: func() string { return customFieldKey(id) },
 		CheckFunc: func() *validation.Error {
 			if ve := checkCustomFieldID(id); ve != nil {
 				return ve
@@ -37,7 +38,7 @@ func customFieldOption[T string | float64](id int, value T) *Option {
 			return nil
 		},
 		SetFunc: func(vals url.Values) error {
-			key := fmt.Sprintf("customField_%d", id)
+			key := customFieldKey(id)
 			var serialized string
 			switch v := any(value).(type) {
 			case string:
@@ -55,7 +56,8 @@ func customFieldOption[T string | float64](id int, value T) *Option {
 // field. The date must be formatted as yyyy-MM-dd.
 func WithCustomFieldDate(id int, date string) *Option {
 	return &Option{
-		Type: ParamCustomField,
+		Type:    ParamCustomField,
+		KeyFunc: func() string { return customFieldKey(id) },
 		CheckFunc: func() *validation.Error {
 			if ve := checkCustomFieldID(id); ve != nil {
 				return ve
@@ -66,7 +68,7 @@ func WithCustomFieldDate(id int, date string) *Option {
 			return nil
 		},
 		SetFunc: func(vals url.Values) error {
-			vals.Set(fmt.Sprintf("customField_%d", id), date)
+			vals.Set(customFieldKey(id), date)
 			return nil
 		},
 	}
@@ -76,7 +78,8 @@ func WithCustomFieldDate(id int, date string) *Option {
 // list-type custom field, repeating the key for each item.
 func WithCustomFieldItems(id int, itemIDs []int) *Option {
 	return &Option{
-		Type: ParamCustomField,
+		Type:    ParamCustomField,
+		KeyFunc: func() string { return customFieldKey(id) },
 		CheckFunc: func() *validation.Error {
 			if ve := checkCustomFieldID(id); ve != nil {
 				return ve
@@ -89,7 +92,7 @@ func WithCustomFieldItems(id int, itemIDs []int) *Option {
 			return nil
 		},
 		SetFunc: func(vals url.Values) error {
-			key := fmt.Sprintf("customField_%d", id)
+			key := customFieldKey(id)
 			for _, itemID := range itemIDs {
 				vals.Add(key, strconv.Itoa(itemID))
 			}
@@ -102,12 +105,13 @@ func WithCustomFieldItems(id int, itemIDs []int) *Option {
 // "Other" value of a list-type custom field where allowInput is enabled.
 func WithCustomFieldOther(id int, value string) *Option {
 	return &Option{
-		Type: ParamCustomField,
+		Type:    ParamCustomField,
+		KeyFunc: func() string { return customFieldKey(id) + "_otherValue" },
 		CheckFunc: func() *validation.Error {
 			return checkCustomFieldID(id)
 		},
 		SetFunc: func(vals url.Values) error {
-			key := fmt.Sprintf("customField_%d_otherValue", id)
+			key := customFieldKey(id) + "_otherValue"
 			vals.Set(key, value)
 			return nil
 		},
@@ -128,4 +132,9 @@ func checkCustomFieldID(id int) *validation.Error {
 		return customFieldError("id must not be less than 1")
 	}
 	return nil
+}
+
+// customFieldKey returns the request key of the custom field id.
+func customFieldKey(id int) string {
+	return fmt.Sprintf("customField_%d", id)
 }

@@ -105,7 +105,7 @@ func TestUserStarService_List(t *testing.T) {
 		"error-option-not-allowed": {
 			userID:      1,
 			opts:        []backlog.RequestOption{o.WithSince("2024-01-01")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			userID:      1,
@@ -249,7 +249,7 @@ func TestUserStarService_Count(t *testing.T) {
 		"error-option-not-allowed": {
 			userID:      1,
 			opts:        []backlog.RequestOption{o.WithCount(5)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			userID:      1,

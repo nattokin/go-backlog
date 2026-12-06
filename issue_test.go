@@ -171,7 +171,19 @@ func TestIssueService_List(t *testing.T) {
 		},
 		"error-option-not-allowed": {
 			opts:        []backlog.RequestOption{o.WithSummary("summary")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-duplicate": {
+			opts:        []backlog.RequestOption{o.WithKeyword("a"), o.WithProjectIDs([]int{1}), o.WithKeyword("b")},
+			assertError: mock.ErrorAs[*backlog.DuplicateOptionError](),
+		},
+		"error-option-duplicate-slice": {
+			opts:        []backlog.RequestOption{o.WithProjectIDs([]int{1}), o.WithProjectIDs([]int{2})},
+			assertError: mock.ErrorAs[*backlog.DuplicateOptionError](),
+		},
+		"error-option-duplicate-with-invalid-values": {
+			opts:        []backlog.RequestOption{o.WithProjectIDs([]int{0}), o.WithProjectIDs([]int{0})},
+			assertError: mock.ErrorAs[*backlog.DuplicateOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
@@ -403,17 +415,17 @@ func TestIssueService_All(t *testing.T) {
 		"error-option-not-allowed": {
 			perPage:     10,
 			opts:        []backlog.RequestOption{o.WithSummary("summary")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-offset": {
 			perPage:     10,
 			opts:        []backlog.RequestOption{o.WithOffset(5)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-count": {
 			perPage:     10,
 			opts:        []backlog.RequestOption{o.WithCount(50)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			perPage:     10,
@@ -586,23 +598,23 @@ func TestIssueService_Count(t *testing.T) {
 		// Count Issue does not accept count, offset, sort, order or expand[].
 		"error-option-not-allowed-count": {
 			opts:        []backlog.RequestOption{o.WithProjectIDs([]int{0}), o.WithCount(0)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-offset": {
 			opts:        []backlog.RequestOption{o.WithOffset(10)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-sort": {
 			opts:        []backlog.RequestOption{o.WithSort(backlog.IssueSortCreated)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-order": {
 			opts:        []backlog.RequestOption{o.WithOrder(backlog.OrderAsc)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-expand": {
 			opts:        []backlog.RequestOption{o.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary})},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
@@ -751,12 +763,12 @@ func TestIssueService_One(t *testing.T) {
 		"error-option-not-allowed-with-valid-values": {
 			issueIDOrKey: "PRJ-1",
 			opts:         []backlog.RequestOption{o.WithKeyword("foo")},
-			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			issueIDOrKey: "",
 			opts:         []backlog.RequestOption{o.WithKeyword("foo")},
-			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			issueIDOrKey: "PRJ-1",
@@ -986,7 +998,7 @@ func TestIssueService_Create(t *testing.T) {
 			issueTypeID: 2,
 			priorityID:  3,
 			opts:        []backlog.RequestOption{o.WithSummary("other")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-issueTypeId": {
 			projectID:   10,
@@ -994,7 +1006,7 @@ func TestIssueService_Create(t *testing.T) {
 			issueTypeID: 2,
 			priorityID:  3,
 			opts:        []backlog.RequestOption{o.WithIssueTypeID(9)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-priorityId": {
 			projectID:   10,
@@ -1002,7 +1014,7 @@ func TestIssueService_Create(t *testing.T) {
 			issueTypeID: 2,
 			priorityID:  3,
 			opts:        []backlog.RequestOption{o.WithPriorityID(9)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
 			projectID:   10,
@@ -1010,7 +1022,7 @@ func TestIssueService_Create(t *testing.T) {
 			issueTypeID: 2,
 			priorityID:  3,
 			opts:        []backlog.RequestOption{o.WithStatusID(1)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectID:   0,
@@ -1018,7 +1030,7 @@ func TestIssueService_Create(t *testing.T) {
 			issueTypeID: 0,
 			priorityID:  0,
 			opts:        []backlog.RequestOption{o.WithStatusID(1)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectID:   10,
@@ -1252,12 +1264,18 @@ func TestIssueService_Update(t *testing.T) {
 		"error-option-not-allowed-with-valid-values": {
 			issueIDOrKey: "PRJ-1",
 			opt:          o.WithKeyword("foo"),
-			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			issueIDOrKey: "",
 			opt:          o.WithKeyword("foo"),
-			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-duplicate-custom-field": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithCustomFieldString(2, "a"),
+			opts:         []backlog.RequestOption{o.WithCustomFieldNum(2, 1)},
+			assertError:  mock.ErrorAs[*backlog.DuplicateOptionError](),
 		},
 		"error-option-set-failed": {
 			issueIDOrKey: "PRJ-1",
@@ -1661,65 +1679,71 @@ func TestIssueOptionService(t *testing.T) {
 	date := "2024-01-01"
 
 	cases := map[string]struct {
-		option  backlog.RequestOption
-		wantKey string
+		option   backlog.RequestOption
+		wantType string
+		wantKey  string // the request key; empty means the same as wantType
 	}{
-		"WithActualHours":       {option: s.WithActualHours(1.0), wantKey: option.ParamActualHours.Value()},
-		"WithAssigneeID":        {option: s.WithAssigneeID(1), wantKey: option.ParamAssigneeID.Value()},
-		"WithAssigneeIDs":       {option: s.WithAssigneeIDs([]int{1}), wantKey: option.ParamAssigneeIDs.Value()},
-		"WithAttachment":        {option: s.WithAttachment(true), wantKey: option.ParamAttachment.Value()},
-		"WithAttachmentIDs":     {option: s.WithAttachmentIDs([]int{1}), wantKey: option.ParamAttachmentIDs.Value()},
-		"WithCategoryIDs":       {option: s.WithCategoryIDs([]int{1}), wantKey: option.ParamCategoryIDs.Value()},
-		"WithComment":           {option: s.WithComment("comment"), wantKey: option.ParamComment.Value()},
-		"WithCount":             {option: s.WithCount(20), wantKey: option.ParamCount.Value()},
-		"WithCreatedSince":      {option: s.WithCreatedSince(date), wantKey: option.ParamCreatedSince.Value()},
-		"WithCreatedUntil":      {option: s.WithCreatedUntil(date), wantKey: option.ParamCreatedUntil.Value()},
-		"WithCreatedUserIDs":    {option: s.WithCreatedUserIDs([]int{1}), wantKey: option.ParamCreatedUserIDs.Value()},
-		"WithCustomFieldDate":   {option: s.WithCustomFieldDate(1, date), wantKey: "customField"},
-		"WithCustomFieldItems":  {option: s.WithCustomFieldItems(1, []int{10}), wantKey: "customField"},
-		"WithCustomFieldNum":    {option: s.WithCustomFieldNum(1, 3.0), wantKey: "customField"},
-		"WithCustomFieldOther":  {option: s.WithCustomFieldOther(1, "other"), wantKey: "customField"},
-		"WithCustomFieldString": {option: s.WithCustomFieldString(1, "string"), wantKey: "customField"},
-		"WithDescription":       {option: s.WithDescription("desc"), wantKey: option.ParamDescription.Value()},
-		"WithDueDate":           {option: s.WithDueDate(date), wantKey: option.ParamDueDate.Value()},
-		"WithDueDateSince":      {option: s.WithDueDateSince(date), wantKey: option.ParamDueDateSince.Value()},
-		"WithDueDateUntil":      {option: s.WithDueDateUntil(date), wantKey: option.ParamDueDateUntil.Value()},
-		"WithEstimatedHours":    {option: s.WithEstimatedHours(1.0), wantKey: option.ParamEstimatedHours.Value()},
-		"WithExpand":            {option: s.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}), wantKey: option.ParamExpand.Value()},
-		"WithHasDueDate":        {option: s.WithHasDueDate(false), wantKey: option.ParamHasDueDate.Value()},
-		"WithIDs":               {option: s.WithIDs([]int{1}), wantKey: option.ParamIDs.Value()},
-		"WithIssueTypeID":       {option: s.WithIssueTypeID(1), wantKey: option.ParamIssueTypeID.Value()},
-		"WithIssueTypeIDs":      {option: s.WithIssueTypeIDs([]int{1}), wantKey: option.ParamIssueTypeIDs.Value()},
-		"WithKeyword":           {option: s.WithKeyword("bug"), wantKey: option.ParamKeyword.Value()},
-		"WithMilestoneIDs":      {option: s.WithMilestoneIDs([]int{1}), wantKey: option.ParamMilestoneIDs.Value()},
-		"WithNotifiedUserIDs":   {option: s.WithNotifiedUserIDs([]int{1}), wantKey: option.ParamNotifiedUserIDs.Value()},
-		"WithOffset":            {option: s.WithOffset(0), wantKey: option.ParamOffset.Value()},
-		"WithOrder":             {option: s.WithOrder(backlog.OrderAsc), wantKey: option.ParamOrder.Value()},
-		"WithParentChild":       {option: s.WithParentChild(backlog.IssueParentChildAll), wantKey: option.ParamParentChild.Value()},
-		"WithParentIssueID":     {option: s.WithParentIssueID(1), wantKey: option.ParamParentIssueID.Value()},
-		"WithParentIssueIDs":    {option: s.WithParentIssueIDs([]int{1}), wantKey: option.ParamParentIssueIDs.Value()},
-		"WithPriorityID":        {option: s.WithPriorityID(1), wantKey: option.ParamPriorityID.Value()},
-		"WithPriorityIDs":       {option: s.WithPriorityIDs([]int{1}), wantKey: option.ParamPriorityIDs.Value()},
-		"WithProjectIDs":        {option: s.WithProjectIDs([]int{1}), wantKey: option.ParamProjectIDs.Value()},
-		"WithResolutionID":      {option: s.WithResolutionID(1), wantKey: option.ParamResolutionID.Value()},
-		"WithResolutionIDs":     {option: s.WithResolutionIDs([]int{1}), wantKey: option.ParamResolutionIDs.Value()},
-		"WithSharedFile":        {option: s.WithSharedFile(true), wantKey: option.ParamSharedFile.Value()},
-		"WithSort":              {option: s.WithSort(backlog.IssueSortCreated), wantKey: option.ParamSort.Value()},
-		"WithStartDate":         {option: s.WithStartDate(date), wantKey: option.ParamStartDate.Value()},
-		"WithStartDateSince":    {option: s.WithStartDateSince(date), wantKey: option.ParamStartDateSince.Value()},
-		"WithStartDateUntil":    {option: s.WithStartDateUntil(date), wantKey: option.ParamStartDateUntil.Value()},
-		"WithStatusID":          {option: s.WithStatusID(1), wantKey: option.ParamStatusID.Value()},
-		"WithStatusIDs":         {option: s.WithStatusIDs([]int{backlog.IssueStatusOpen}), wantKey: option.ParamStatusIDs.Value()},
-		"WithSummary":           {option: s.WithSummary("summary"), wantKey: option.ParamSummary.Value()},
-		"WithUpdatedSince":      {option: s.WithUpdatedSince(date), wantKey: option.ParamUpdatedSince.Value()},
-		"WithUpdatedUntil":      {option: s.WithUpdatedUntil(date), wantKey: option.ParamUpdatedUntil.Value()},
-		"WithVersionIDs":        {option: s.WithVersionIDs([]int{1}), wantKey: option.ParamVersionIDs.Value()},
+		"WithActualHours":       {option: s.WithActualHours(1.0), wantType: option.ParamActualHours.Value()},
+		"WithAssigneeID":        {option: s.WithAssigneeID(1), wantType: option.ParamAssigneeID.Value()},
+		"WithAssigneeIDs":       {option: s.WithAssigneeIDs([]int{1}), wantType: option.ParamAssigneeIDs.Value()},
+		"WithAttachment":        {option: s.WithAttachment(true), wantType: option.ParamAttachment.Value()},
+		"WithAttachmentIDs":     {option: s.WithAttachmentIDs([]int{1}), wantType: option.ParamAttachmentIDs.Value()},
+		"WithCategoryIDs":       {option: s.WithCategoryIDs([]int{1}), wantType: option.ParamCategoryIDs.Value()},
+		"WithComment":           {option: s.WithComment("comment"), wantType: option.ParamComment.Value()},
+		"WithCount":             {option: s.WithCount(20), wantType: option.ParamCount.Value()},
+		"WithCreatedSince":      {option: s.WithCreatedSince(date), wantType: option.ParamCreatedSince.Value()},
+		"WithCreatedUntil":      {option: s.WithCreatedUntil(date), wantType: option.ParamCreatedUntil.Value()},
+		"WithCreatedUserIDs":    {option: s.WithCreatedUserIDs([]int{1}), wantType: option.ParamCreatedUserIDs.Value()},
+		"WithCustomFieldDate":   {option: s.WithCustomFieldDate(1, date), wantType: "customField", wantKey: "customField_1"},
+		"WithCustomFieldItems":  {option: s.WithCustomFieldItems(1, []int{10}), wantType: "customField", wantKey: "customField_1"},
+		"WithCustomFieldNum":    {option: s.WithCustomFieldNum(1, 3.0), wantType: "customField", wantKey: "customField_1"},
+		"WithCustomFieldOther":  {option: s.WithCustomFieldOther(1, "other"), wantType: "customField", wantKey: "customField_1_otherValue"},
+		"WithCustomFieldString": {option: s.WithCustomFieldString(1, "string"), wantType: "customField", wantKey: "customField_1"},
+		"WithDescription":       {option: s.WithDescription("desc"), wantType: option.ParamDescription.Value()},
+		"WithDueDate":           {option: s.WithDueDate(date), wantType: option.ParamDueDate.Value()},
+		"WithDueDateSince":      {option: s.WithDueDateSince(date), wantType: option.ParamDueDateSince.Value()},
+		"WithDueDateUntil":      {option: s.WithDueDateUntil(date), wantType: option.ParamDueDateUntil.Value()},
+		"WithEstimatedHours":    {option: s.WithEstimatedHours(1.0), wantType: option.ParamEstimatedHours.Value()},
+		"WithExpand":            {option: s.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}), wantType: option.ParamExpand.Value()},
+		"WithHasDueDate":        {option: s.WithHasDueDate(false), wantType: option.ParamHasDueDate.Value()},
+		"WithIDs":               {option: s.WithIDs([]int{1}), wantType: option.ParamIDs.Value()},
+		"WithIssueTypeID":       {option: s.WithIssueTypeID(1), wantType: option.ParamIssueTypeID.Value()},
+		"WithIssueTypeIDs":      {option: s.WithIssueTypeIDs([]int{1}), wantType: option.ParamIssueTypeIDs.Value()},
+		"WithKeyword":           {option: s.WithKeyword("bug"), wantType: option.ParamKeyword.Value()},
+		"WithMilestoneIDs":      {option: s.WithMilestoneIDs([]int{1}), wantType: option.ParamMilestoneIDs.Value()},
+		"WithNotifiedUserIDs":   {option: s.WithNotifiedUserIDs([]int{1}), wantType: option.ParamNotifiedUserIDs.Value()},
+		"WithOffset":            {option: s.WithOffset(0), wantType: option.ParamOffset.Value()},
+		"WithOrder":             {option: s.WithOrder(backlog.OrderAsc), wantType: option.ParamOrder.Value()},
+		"WithParentChild":       {option: s.WithParentChild(backlog.IssueParentChildAll), wantType: option.ParamParentChild.Value()},
+		"WithParentIssueID":     {option: s.WithParentIssueID(1), wantType: option.ParamParentIssueID.Value()},
+		"WithParentIssueIDs":    {option: s.WithParentIssueIDs([]int{1}), wantType: option.ParamParentIssueIDs.Value()},
+		"WithPriorityID":        {option: s.WithPriorityID(1), wantType: option.ParamPriorityID.Value()},
+		"WithPriorityIDs":       {option: s.WithPriorityIDs([]int{1}), wantType: option.ParamPriorityIDs.Value()},
+		"WithProjectIDs":        {option: s.WithProjectIDs([]int{1}), wantType: option.ParamProjectIDs.Value()},
+		"WithResolutionID":      {option: s.WithResolutionID(1), wantType: option.ParamResolutionID.Value()},
+		"WithResolutionIDs":     {option: s.WithResolutionIDs([]int{1}), wantType: option.ParamResolutionIDs.Value()},
+		"WithSharedFile":        {option: s.WithSharedFile(true), wantType: option.ParamSharedFile.Value()},
+		"WithSort":              {option: s.WithSort(backlog.IssueSortCreated), wantType: option.ParamSort.Value()},
+		"WithStartDate":         {option: s.WithStartDate(date), wantType: option.ParamStartDate.Value()},
+		"WithStartDateSince":    {option: s.WithStartDateSince(date), wantType: option.ParamStartDateSince.Value()},
+		"WithStartDateUntil":    {option: s.WithStartDateUntil(date), wantType: option.ParamStartDateUntil.Value()},
+		"WithStatusID":          {option: s.WithStatusID(1), wantType: option.ParamStatusID.Value()},
+		"WithStatusIDs":         {option: s.WithStatusIDs([]int{backlog.IssueStatusOpen}), wantType: option.ParamStatusIDs.Value()},
+		"WithSummary":           {option: s.WithSummary("summary"), wantType: option.ParamSummary.Value()},
+		"WithUpdatedSince":      {option: s.WithUpdatedSince(date), wantType: option.ParamUpdatedSince.Value()},
+		"WithUpdatedUntil":      {option: s.WithUpdatedUntil(date), wantType: option.ParamUpdatedUntil.Value()},
+		"WithVersionIDs":        {option: s.WithVersionIDs([]int{1}), wantType: option.ParamVersionIDs.Value()},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tc.wantKey, tc.option.Key())
+			assert.Equal(t, tc.wantType, tc.option.Type())
+			wantKey := tc.wantKey
+			if wantKey == "" {
+				wantKey = tc.wantType
+			}
+			assert.Equal(t, wantKey, tc.option.Key())
 		})
 	}
 }

@@ -111,7 +111,7 @@ func TestIssueCommentService_List(t *testing.T) {
 		"error-option-not-allowed": {
 			issueIDOrKey: "PRJ-1",
 			opts:         []backlog.RequestOption{o.WithNotifiedUserIDs([]int{1})},
-			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 
 		"error-client-network": {
@@ -274,13 +274,13 @@ func TestIssueCommentService_Add(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			content:      "x",
 			opts:         []backlog.RequestOption{&failingSetOption{key: option.ParamContent.Value()}},
-			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed": {
 			issueIDOrKey: "PRJ-1",
 			content:      "x",
 			opts:         []backlog.RequestOption{o.WithCount(10)},
-			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 
 		"error-client-network": {
@@ -1024,21 +1024,27 @@ func TestIssueCommentOptionService(t *testing.T) {
 	s := c.Issue.Comment.Option
 
 	cases := map[string]struct {
-		option  backlog.RequestOption
-		wantKey string
+		option   backlog.RequestOption
+		wantType string
+		wantKey  string // the request key; empty means the same as wantType
 	}{
-		"WithCount":           {option: s.WithCount(20), wantKey: option.ParamCount.Value()},
-		"WithMaxID":           {option: s.WithMaxID(100), wantKey: option.ParamMaxID.Value()},
-		"WithMinID":           {option: s.WithMinID(10), wantKey: option.ParamMinID.Value()},
-		"WithOrder":           {option: s.WithOrder(backlog.OrderAsc), wantKey: option.ParamOrder.Value()},
-		"WithNotifiedUserIDs": {option: s.WithNotifiedUserIDs([]int{1}), wantKey: option.ParamNotifiedUserIDs.Value()},
-		"WithAttachmentIDs":   {option: s.WithAttachmentIDs([]int{1}), wantKey: option.ParamAttachmentIDs.Value()},
+		"WithCount":           {option: s.WithCount(20), wantType: option.ParamCount.Value()},
+		"WithMaxID":           {option: s.WithMaxID(100), wantType: option.ParamMaxID.Value()},
+		"WithMinID":           {option: s.WithMinID(10), wantType: option.ParamMinID.Value()},
+		"WithOrder":           {option: s.WithOrder(backlog.OrderAsc), wantType: option.ParamOrder.Value()},
+		"WithNotifiedUserIDs": {option: s.WithNotifiedUserIDs([]int{1}), wantType: option.ParamNotifiedUserIDs.Value()},
+		"WithAttachmentIDs":   {option: s.WithAttachmentIDs([]int{1}), wantType: option.ParamAttachmentIDs.Value()},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tc.wantKey, tc.option.Key())
+			assert.Equal(t, tc.wantType, tc.option.Type())
+			wantKey := tc.wantKey
+			if wantKey == "" {
+				wantKey = tc.wantType
+			}
+			assert.Equal(t, wantKey, tc.option.Key())
 		})
 	}
 }

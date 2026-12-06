@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/nattokin/go-backlog/internal/validation"
@@ -122,19 +123,20 @@ func (t ParamType) Value() string {
 
 // Option is the option type used for all API request parameters.
 //
-// It pairs an API parameter key with optional validation (CheckFunc) and
-// the logic to write the value into url.Values (SetFunc).
+// It pairs the type of an API parameter with the request key it writes,
+// optional validation (CheckFunc) and the logic to write the value into
+// url.Values (SetFunc).
 // The builder functions of this package (WithName, WithCount, ...) return it.
 type Option struct {
-	Type      ParamType                // canonical API parameter key
-	KeyFunc   func() string            // optional; overrides key() when set
+	Type      ParamType                // the type of API parameter; Apply checks it against the supported types
+	KeyFunc   func() string            // optional; the request key the option writes, when it differs from Type
 	CheckFunc func() *validation.Error // optional validation; nil means no validation
 	SetFunc   func(url.Values) error   // applies the value to the request parameters
 }
 
-// Key returns the API parameter key. If KeyFunc is set it takes precedence over
-// the default derived from Type, allowing root-package RequestOption
-// implementations to be wrapped as *Option without losing their key.
+// Key returns the request key the option writes. It is KeyFunc() when KeyFunc
+// is set, such as "customField_5" for an option of type customField, and
+// Type.Value() otherwise. Apply rejects two options with the same key.
 func (o *Option) Key() string {
 	if o.KeyFunc != nil {
 		return o.KeyFunc()
@@ -160,29 +162,45 @@ func (o *Option) Set(v url.Values) error {
 	return o.SetFunc(v)
 }
 
-// InvalidKeyError represents an error for an invalid option key.
-type InvalidKeyError struct {
-	Invalid   string
-	ValidList []string
+// UnsupportedError reports an option whose type the operation does not
+// support.
+type UnsupportedError struct {
+	Type      string
+	Supported []string
 }
 
-// NewInvalidKeyError returns an *InvalidKeyError for the key
-// invalid, listing validList as the keys allowed for the operation.
-func NewInvalidKeyError(invalid string, validList []ParamType) *InvalidKeyError {
-	validKeys := []string{}
-	for _, v := range validList {
-		validKeys = append(validKeys, v.Value())
+// NewUnsupportedError returns an *UnsupportedError for the option type typ,
+// listing supported as the types the operation supports.
+func NewUnsupportedError(typ ParamType, supported []ParamType) *UnsupportedError {
+	types := make([]string, 0, len(supported))
+	for _, t := range supported {
+		types = append(types, t.Value())
 	}
 
-	return &InvalidKeyError{
-		Invalid:   invalid,
-		ValidList: validKeys,
+	return &UnsupportedError{
+		Type:      typ.Value(),
+		Supported: types,
 	}
 }
 
 // Error implements the error interface.
-func (e *InvalidKeyError) Error() string {
-	return fmt.Sprintf("invalid option key %q (allowed: %s)", e.Invalid, strings.Join(e.ValidList, ", "))
+func (e *UnsupportedError) Error() string {
+	return fmt.Sprintf("option %q is not supported (supported: %s)", e.Type, strings.Join(e.Supported, ", "))
+}
+
+// DuplicateError reports two options that write the same request key.
+type DuplicateError struct {
+	Key string
+}
+
+// NewDuplicateError returns a *DuplicateError for the request key key.
+func NewDuplicateError(key string) *DuplicateError {
+	return &DuplicateError{Key: key}
+}
+
+// Error implements the error interface.
+func (e *DuplicateError) Error() string {
+	return fmt.Sprintf("option key %q is specified more than once", e.Key)
 }
 
 // InvalidError represents an error for an invalid option, such as a
@@ -201,14 +219,12 @@ func (e *InvalidError) Error() string {
 	return e.message
 }
 
-// validateKey checks whether the given option key is permitted for the current API operation.
-func validateKey(optionKey string, validOptions []ParamType) error {
-	for _, valid := range validOptions {
-		if optionKey == valid.Value() {
-			return nil
-		}
+// validateType checks whether the operation supports the option type typ.
+func validateType(typ ParamType, supported []ParamType) error {
+	if slices.Contains(supported, typ) {
+		return nil
 	}
-	return NewInvalidKeyError(optionKey, validOptions)
+	return NewUnsupportedError(typ, supported)
 }
 
 // Apply validates and applies request options to the given url.Values.
@@ -217,46 +233,54 @@ func validateKey(optionKey string, validOptions []ParamType) error {
 // opts are the options supplied by the caller. Pass nil for fixed when the
 // method has no fixed arguments.
 //
-// fixed are checked first, in order, so their validation errors come before
-// those of opts. Each opt's key must be in validTypes, which must not contain
-// the keys of fixed: an option that tries to set a fixed argument's key is
-// rejected with an InvalidKeyError instead of overriding the argument.
+// Apply works in three steps:
 //
-// Validation errors from Check() are collected into validation.Errors and
-// returned together so callers can inspect all invalid inputs at once.
-// InvalidKeyError and nil options are returned immediately. fixed are
-// written to v only when every check passes.
+//  1. It checks how opts are used and returns the first mistake at once.
+//     First, for every option, it checks that the option is not nil
+//     (InvalidError) and that its Type is in validTypes (UnsupportedError).
+//     Then it checks that no two options have the same Key (DuplicateError).
+//     validTypes must not contain the types of fixed, so an option that
+//     tries to set a fixed argument is rejected as unsupported instead of
+//     overriding the argument.
+//  2. It calls Check on fixed and then on opts, and returns the validation
+//     errors together as validation.Errors.
+//  3. Only when every check passes, it calls Set on fixed and then on opts.
+//     An error from Set is returned at once.
+//
+// Nothing is written to v unless every check passes.
 func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Option) error {
-	var errs validation.Errors
-
-	for _, f := range fixed {
-		if ve := f.Check(); ve != nil {
-			errs = append(errs, ve)
-		}
-	}
-
 	for _, opt := range opts {
 		if opt == nil {
 			return NewInvalidError("nil option is not allowed")
 		}
-		if err := validateKey(opt.Key(), validTypes); err != nil {
-			return err
-		}
-		if ve := opt.Check(); ve != nil {
-			errs = append(errs, ve)
-			continue
-		}
-		if err := opt.Set(v); err != nil {
+		if err := validateType(opt.Type, validTypes); err != nil {
 			return err
 		}
 	}
 
+	keys := make(map[string]struct{}, len(opts))
+	for _, opt := range opts {
+		key := opt.Key()
+		if _, ok := keys[key]; ok {
+			return NewDuplicateError(key)
+		}
+		keys[key] = struct{}{}
+	}
+
+	all := slices.Concat(fixed, opts)
+
+	var errs validation.Errors
+	for _, o := range all {
+		if ve := o.Check(); ve != nil {
+			errs = append(errs, ve)
+		}
+	}
 	if len(errs) > 0 {
 		return errs
 	}
 
-	for _, f := range fixed {
-		if err := f.Set(v); err != nil {
+	for _, o := range all {
+		if err := o.Set(v); err != nil {
 			return err
 		}
 	}
@@ -270,9 +294,9 @@ func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Optio
 // If optErr is nil, MergeValidationErrors returns ves as an error only if it
 // is non-empty (nil otherwise). If optErr is itself a validation.Errors
 // value, its elements are appended to ves before that same check. If optErr
-// is any other error (InvalidError, InvalidKeyError, or a
+// is any other error (InvalidError, UnsupportedError, DuplicateError, or a
 // SetFunc failure), it is a fail-fast error: it is returned as-is and ves is
-// discarded, matching Apply' fail-fast semantics.
+// discarded, matching the fail-fast semantics of Apply.
 func MergeValidationErrors(ves validation.Errors, optErr error) error {
 	if optErr != nil {
 		var optVes validation.Errors

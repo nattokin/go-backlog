@@ -27,7 +27,8 @@ func Example_errorHandling() {
 			oauthErr      *backlog.OAuthError
 			apiErr        *backlog.APIResponseError
 			validationErr *backlog.ValidationError
-			optionKeyErr  *backlog.InvalidOptionKeyError
+			unsupported   *backlog.UnsupportedOptionError
+			duplicate     *backlog.DuplicateOptionError
 		)
 		switch {
 		case errors.As(err, &oauthErr):
@@ -39,8 +40,10 @@ func Example_errorHandling() {
 			}
 		case errors.As(err, &validationErr):
 			fmt.Printf("validation error: %s: %s\n", validationErr.Target(), validationErr.Message())
-		case errors.As(err, &optionKeyErr):
-			fmt.Println("invalid option:", optionKeyErr.InvalidKey())
+		case errors.As(err, &unsupported):
+			fmt.Println("unsupported option:", unsupported.Type())
+		case errors.As(err, &duplicate):
+			fmt.Println("duplicate option:", duplicate.Key())
 		case err != nil:
 			fmt.Println("error:", err)
 		}
@@ -56,14 +59,19 @@ func Example_errorHandling() {
 	_, err = c.Wiki.One(ctx, 0)
 	describe(err)
 
-	// The option is not accepted by this method, so no request is sent.
+	// The option is not supported by this method, so no request is sent.
 	_, err = c.Wiki.List(ctx, "MYPROJECT", c.Issue.Option.WithCount(10))
+	describe(err)
+
+	// The same option is passed twice, so no request is sent.
+	_, err = c.Wiki.List(ctx, "MYPROJECT", c.Wiki.Option.WithKeyword("a"), c.Wiki.Option.WithKeyword("b"))
 	describe(err)
 	// Output:
 	// API error: status 404
 	// message: No such resource.
 	// validation error: wikiID: invalid wikiID: must not be less than 1
-	// invalid option: count
+	// unsupported option: count
+	// duplicate option: keyword
 }
 
 // ExampleAPIResponseError_RateLimitStatus demonstrates reading the rate limit

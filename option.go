@@ -11,12 +11,22 @@ import (
 // It allows unified validation and application handling across different request-level options.
 // Callers can implement this interface to provide custom options (e.g. for mocking in tests).
 //
-// A method applies its options in order. For each option, it checks Key, then
-// calls Check, and calls Set only when Check reports no error.
+// A method applies its options in three steps, and sends no request if any
+// step fails:
+//
+//  1. For every option, it checks that the method supports its Type and that
+//     no other option has the same Key.
+//  2. It calls Check on every option and collects the validation errors.
+//  3. Only when every check passes, it calls Set on every option.
 type RequestOption interface {
-	// Key returns the name of the API parameter the option sets, such as
-	// "keyword" or "categoryId[]". If the key is not one the method accepts,
-	// the method returns an *InvalidOptionKeyError without sending a request.
+	// Type returns the type of the API parameter the option sets, such as
+	// "keyword", "categoryId[]" or "customField". If the method does not
+	// support it, the method returns an *UnsupportedOptionError.
+	Type() string
+	// Key returns the request key the option writes. It is the same as Type
+	// for most options, but can differ, such as "customField_5" for an option
+	// of type "customField". If two options have the same key, the method
+	// returns a *DuplicateOptionError.
 	Key() string
 	// Check validates the option's value and returns nil if it is valid.
 	// Validation errors from all options are collected and returned together;
@@ -33,7 +43,8 @@ type requestOption struct {
 	opt *option.Option
 }
 
-func (o *requestOption) Key() string { return o.opt.Key() }
+func (o *requestOption) Type() string { return o.opt.Type.Value() }
+func (o *requestOption) Key() string  { return o.opt.Key() }
 func (o *requestOption) Check() *ValidationError {
 	if ve := o.opt.Check(); ve != nil {
 		return &ValidationError{target: ve.Target(), message: ve.Message()}
@@ -121,6 +132,7 @@ func toInnerOption(opt RequestOption) *option.Option {
 		return nil
 	}
 	return &option.Option{
+		Type:    option.ParamType(opt.Type()),
 		KeyFunc: opt.Key,
 		CheckFunc: func() *validation.Error {
 			if ve := opt.Check(); ve != nil {

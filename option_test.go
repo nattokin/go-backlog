@@ -162,7 +162,8 @@ type failingCheckOption struct {
 	key string
 }
 
-func (o *failingCheckOption) Key() string { return o.key }
+func (o *failingCheckOption) Type() string { return o.key }
+func (o *failingCheckOption) Key() string  { return o.key }
 func (o *failingCheckOption) Check() *backlog.ValidationError {
 	return backlog.NewValidationError(o.key, "always fails")
 }
@@ -174,6 +175,7 @@ type failingSetOption struct {
 	key string
 }
 
+func (o *failingSetOption) Type() string                    { return o.key }
 func (o *failingSetOption) Key() string                     { return o.key }
 func (o *failingSetOption) Check() *backlog.ValidationError { return nil }
 func (o *failingSetOption) Set(url.Values) error            { return mock.ErrSetFailed }

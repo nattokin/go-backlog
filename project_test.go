@@ -72,11 +72,11 @@ func TestProjectService_List(t *testing.T) {
 		},
 		"error-nil-option-with-invalid-values": {
 			opts:        []backlog.RequestOption{o.WithTextFormattingRule(backlog.FormatBacklog), nil},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed": {
 			opts:        []backlog.RequestOption{o.WithTextFormattingRule(backlog.FormatBacklog)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamAll.Value()}},
@@ -339,25 +339,25 @@ func TestProjectService_Create(t *testing.T) {
 			key:         "TEST",
 			name:        "test",
 			opts:        []backlog.RequestOption{o.WithKey("OTHER")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-name": {
 			key:         "TEST",
 			name:        "test",
 			opts:        []backlog.RequestOption{o.WithName("other")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
 			key:         "TEST",
 			name:        "test",
 			opts:        []backlog.RequestOption{o.WithAll(true)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			key:         "",
 			name:        "",
 			opts:        []backlog.RequestOption{o.WithAll(true)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			key:         "TEST",
@@ -550,13 +550,13 @@ func TestProjectService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			opt:            o.WithName("test"),
 			opts:           []backlog.RequestOption{o.WithAll(true)},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			opt:            o.WithTextFormattingRule(""),
 			opts:           []backlog.RequestOption{o.WithAll(true)},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
@@ -939,51 +939,57 @@ func TestProjectOptionService(t *testing.T) {
 	s := c.Project.Option
 
 	cases := map[string]struct {
-		option  backlog.RequestOption
-		wantKey string
+		option   backlog.RequestOption
+		wantType string
+		wantKey  string // the request key; empty means the same as wantType
 	}{
 		"WithAll": {
-			option:  s.WithAll(true),
-			wantKey: option.ParamAll.Value(),
+			option:   s.WithAll(true),
+			wantType: option.ParamAll.Value(),
 		},
 		"WithArchived": {
-			option:  s.WithArchived(true),
-			wantKey: option.ParamArchived.Value(),
+			option:   s.WithArchived(true),
+			wantType: option.ParamArchived.Value(),
 		},
 		"WithChartEnabled": {
-			option:  s.WithChartEnabled(true),
-			wantKey: option.ParamChartEnabled.Value(),
+			option:   s.WithChartEnabled(true),
+			wantType: option.ParamChartEnabled.Value(),
 		},
 		"WithGrandchildIssueEnabled": {
-			option:  s.WithGrandchildIssueEnabled(true),
-			wantKey: option.ParamGrandchildIssueEnabled.Value(),
+			option:   s.WithGrandchildIssueEnabled(true),
+			wantType: option.ParamGrandchildIssueEnabled.Value(),
 		},
 		"WithKey": {
-			option:  s.WithKey("TEST"),
-			wantKey: option.ParamKey.Value(),
+			option:   s.WithKey("TEST"),
+			wantType: option.ParamKey.Value(),
 		},
 		"WithName": {
-			option:  s.WithName("test"),
-			wantKey: option.ParamName.Value(),
+			option:   s.WithName("test"),
+			wantType: option.ParamName.Value(),
 		},
 		"WithProjectLeaderCanEditProjectLeader": {
-			option:  s.WithProjectLeaderCanEditProjectLeader(true),
-			wantKey: option.ParamProjectLeaderCanEditProjectLeader.Value(),
+			option:   s.WithProjectLeaderCanEditProjectLeader(true),
+			wantType: option.ParamProjectLeaderCanEditProjectLeader.Value(),
 		},
 		"WithSubtaskingEnabled": {
-			option:  s.WithSubtaskingEnabled(true),
-			wantKey: option.ParamSubtaskingEnabled.Value(),
+			option:   s.WithSubtaskingEnabled(true),
+			wantType: option.ParamSubtaskingEnabled.Value(),
 		},
 		"WithTextFormattingRule": {
-			option:  s.WithTextFormattingRule(backlog.FormatBacklog),
-			wantKey: option.ParamTextFormattingRule.Value(),
+			option:   s.WithTextFormattingRule(backlog.FormatBacklog),
+			wantType: option.ParamTextFormattingRule.Value(),
 		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tc.wantKey, tc.option.Key())
+			assert.Equal(t, tc.wantType, tc.option.Type())
+			wantKey := tc.wantKey
+			if wantKey == "" {
+				wantKey = tc.wantType
+			}
+			assert.Equal(t, wantKey, tc.option.Key())
 		})
 	}
 }

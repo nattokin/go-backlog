@@ -251,7 +251,7 @@ func TestApply(t *testing.T) {
 
 	// validTypes lists the keys accepted from opts. It deliberately excludes
 	// the keys used for fixed (summary, description).
-	validTypes := []option.ParamType{option.ParamKey, option.ParamName}
+	validTypes := []option.ParamType{option.ParamKey, option.ParamName, option.ParamCustomField}
 
 	ok := func(typ option.ParamType, val string) *option.Option {
 		return &option.Option{
@@ -312,19 +312,55 @@ func TestApply(t *testing.T) {
 			opts:        []*option.Option{nil},
 			assertError: mock.ErrorAs[*option.InvalidError](),
 		},
-		"error-invalid-key": {
+		"error-unsupported-type": {
 			opts:        []*option.Option{ok(option.ParamOffset, "1")},
-			assertError: mock.ErrorAs[*option.InvalidKeyError](),
+			assertError: mock.ErrorAs[*option.UnsupportedError](),
 		},
-		"error-invalid-key-fixed-key": {
+		"error-unsupported-fixed-type": {
 			fixed:       []*option.Option{ok(option.ParamSummary, "summary")},
 			opts:        []*option.Option{ok(option.ParamSummary, "other")},
-			assertError: mock.ErrorAs[*option.InvalidKeyError](),
+			assertError: mock.ErrorAs[*option.UnsupportedError](),
 		},
-		"error-invalid-key-discards-validation-errors": {
+		"error-unsupported-discards-validation-errors": {
 			fixed:       []*option.Option{failCheck(option.ParamSummary)},
 			opts:        []*option.Option{failCheck(option.ParamKey), ok(option.ParamSummary, "other")},
-			assertError: mock.ErrorAs[*option.InvalidKeyError](),
+			assertError: mock.ErrorAs[*option.UnsupportedError](),
+		},
+		"error-unsupported-before-duplicate": {
+			opts:        []*option.Option{ok(option.ParamKey, "a"), ok(option.ParamKey, "b"), ok(option.ParamOffset, "1")},
+			assertError: mock.ErrorAs[*option.UnsupportedError](),
+		},
+
+		"error-duplicate": {
+			opts:        []*option.Option{ok(option.ParamKey, "a"), ok(option.ParamName, "n"), ok(option.ParamKey, "b")},
+			assertError: assertDuplicateKey("key"),
+		},
+		"error-duplicate-slice": {
+			opts:        []*option.Option{option.WithCustomFieldItems(5, []int{1}), option.WithCustomFieldItems(5, []int{2})},
+			assertError: assertDuplicateKey("customField_5"),
+		},
+		"error-duplicate-custom-field-same-id": {
+			opts:        []*option.Option{option.WithCustomFieldString(5, "a"), option.WithCustomFieldDate(5, "2026-01-01")},
+			assertError: assertDuplicateKey("customField_5"),
+		},
+		"error-duplicate-discards-validation-errors": {
+			fixed:       []*option.Option{failCheck(option.ParamSummary)},
+			opts:        []*option.Option{failCheck(option.ParamKey), failCheck(option.ParamKey)},
+			assertError: assertDuplicateKey("key"),
+		},
+		"success-custom-field-different-keys": {
+			opts: []*option.Option{
+				option.WithCustomFieldString(5, "a"),
+				option.WithCustomFieldString(6, "b"),
+				option.WithCustomFieldItems(7, []int{1}),
+				option.WithCustomFieldOther(7, "other"),
+			},
+			want: url.Values{
+				"customField_5":            {"a"},
+				"customField_6":            {"b"},
+				"customField_7":            {"1"},
+				"customField_7_otherValue": {"other"},
+			},
 		},
 
 		"error-validation-opt-single": {
@@ -342,6 +378,11 @@ func TestApply(t *testing.T) {
 			opts:                  []*option.Option{failCheck(option.ParamKey)},
 			want:                  url.Values{},
 			wantValidationTargets: []string{"summary", "description", "key"},
+		},
+		"error-validation-nothing-written": {
+			opts:                  []*option.Option{ok(option.ParamKey, "KEY"), failCheck(option.ParamName)},
+			want:                  url.Values{},
+			wantValidationTargets: []string{"name"},
 		},
 		"error-validation-fixed-not-set": {
 			fixed:                 []*option.Option{ok(option.ParamSummary, "summary")},
@@ -463,46 +504,38 @@ func TestMergeValidationErrors(t *testing.T) {
 	}
 }
 
-func TestInvalidKeyError_Error_form(t *testing.T) {
-	e := &option.InvalidKeyError{
-		Invalid: option.ParamKey.Value(),
-		ValidList: []string{
-			option.ParamName.Value(),
-			option.ParamKey.Value(),
-			option.ParamChartEnabled.Value(),
-		},
-	}
-	assert.EqualError(t, e, `invalid option key "key" (allowed: name, key, chartEnabled)`)
+func TestUnsupportedError_Error_form(t *testing.T) {
+	err := option.NewUnsupportedError(option.ParamKey, []option.ParamType{option.ParamName, option.ParamKey, option.ParamChartEnabled})
+	assert.EqualError(t, err, `option "key" is not supported (supported: name, key, chartEnabled)`)
 }
 
-func TestInvalidKeyError_Error_query(t *testing.T) {
-	e := &option.InvalidKeyError{
-		Invalid: option.ParamActivityTypeIDs.Value(),
-		ValidList: []string{
-			option.ParamAll.Value(),
-			option.ParamArchived.Value(),
-			option.ParamOrder.Value(),
-		},
-	}
-	assert.EqualError(t, e, `invalid option key "activityTypeId[]" (allowed: all, archived, order)`)
+func TestUnsupportedError_Error_query(t *testing.T) {
+	err := option.NewUnsupportedError(option.ParamActivityTypeIDs, []option.ParamType{option.ParamAll, option.ParamArchived, option.ParamOrder})
+	assert.EqualError(t, err, `option "activityTypeId[]" is not supported (supported: all, archived, order)`)
 }
 
-func TestInvalidKeyError_errorsAs_query(t *testing.T) {
-	err := option.NewInvalidKeyError(option.ParamActivityTypeIDs.Value(), []option.ParamType{option.ParamAll, option.ParamArchived})
+func TestUnsupportedError_errorsAs(t *testing.T) {
+	err := option.NewUnsupportedError(option.ParamActivityTypeIDs, []option.ParamType{option.ParamAll, option.ParamArchived})
 	wrapped := fmt.Errorf("wrap: %w", err)
 
-	var target *option.InvalidKeyError
+	var target *option.UnsupportedError
 	require.ErrorAs(t, wrapped, &target)
-	assert.Equal(t, option.ParamActivityTypeIDs.Value(), target.Invalid)
+	assert.Equal(t, option.ParamActivityTypeIDs.Value(), target.Type)
+	assert.Equal(t, []string{option.ParamAll.Value(), option.ParamArchived.Value()}, target.Supported)
 }
 
-func TestInvalidKeyError_errorsAs_form(t *testing.T) {
-	err := option.NewInvalidKeyError(option.ParamKey.Value(), []option.ParamType{option.ParamName, option.ParamChartEnabled})
+func TestDuplicateError_Error(t *testing.T) {
+	err := option.NewDuplicateError("customField_5")
+	assert.EqualError(t, err, `option key "customField_5" is specified more than once`)
+}
+
+func TestDuplicateError_errorsAs(t *testing.T) {
+	err := option.NewDuplicateError("dueDate")
 	wrapped := fmt.Errorf("wrap: %w", err)
 
-	var target *option.InvalidKeyError
+	var target *option.DuplicateError
 	require.ErrorAs(t, wrapped, &target)
-	assert.Equal(t, option.ParamKey.Value(), target.Invalid)
+	assert.Equal(t, "dueDate", target.Key)
 }
 
 func TestInvalidError_errorsAs(t *testing.T) {
@@ -512,4 +545,16 @@ func TestInvalidError_errorsAs(t *testing.T) {
 	var target *option.InvalidError
 	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, "nil option is not allowed", target.Error())
+}
+
+// assertDuplicateKey returns an assertion that the error is an
+// *option.DuplicateError for key.
+func assertDuplicateKey(key string) assert.ErrorAssertionFunc {
+	return func(t assert.TestingT, err error, _ ...any) bool {
+		var target *option.DuplicateError
+		if !errors.As(err, &target) {
+			return assert.Fail(t, fmt.Sprintf("want *option.DuplicateError, got %v", err))
+		}
+		return assert.Equal(t, key, target.Key)
+	}
 }

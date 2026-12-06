@@ -51,7 +51,9 @@
 //	)
 //
 // The doc comment of each method lists the options it accepts. Passing any
-// other option returns an [*InvalidOptionKeyError] without sending a request.
+// other option returns an [*UnsupportedOptionError], and passing two options
+// that write the same parameter returns a [*DuplicateOptionError], without
+// sending a request.
 //
 // # Pagination
 //
@@ -88,8 +90,10 @@
 //     The returned error joins one *ValidationError per failure, even when
 //     only one fails. [errors.As] finds only the first; the Unwrap() []error
 //     method of the returned error gives all of them.
-//   - [*InvalidOptionKeyError]: the method does not accept the option. No
+//   - [*UnsupportedOptionError]: the method does not support the option. No
 //     request is sent.
+//   - [*DuplicateOptionError]: two options write the same parameter, such as
+//     the same option passed twice. No request is sent.
 //   - [*InvalidOptionError]: the option itself is invalid, such as nil.
 //   - [*ConfigError]: the client is misconfigured, such as with an
 //     empty API key or a malformed base URL.

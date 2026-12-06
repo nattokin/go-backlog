@@ -116,12 +116,12 @@ func TestProjectUserService_List(t *testing.T) {
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",

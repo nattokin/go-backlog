@@ -82,7 +82,7 @@ func TestRecentlyViewedService_Issues(t *testing.T) {
 		},
 		"error-option-not-allowed": {
 			opts:        []backlog.RequestOption{oc.Notification.Option.WithAlreadyRead(true)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamCount.Value()}},
@@ -315,7 +315,7 @@ func TestRecentlyViewedService_Projects(t *testing.T) {
 		},
 		"error-option-not-allowed": {
 			opts:        []backlog.RequestOption{oc.Notification.Option.WithAlreadyRead(true)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamCount.Value()}},
@@ -443,7 +443,7 @@ func TestRecentlyViewedService_Wikis(t *testing.T) {
 		},
 		"error-option-not-allowed": {
 			opts:        []backlog.RequestOption{oc.Notification.Option.WithAlreadyRead(true)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamCount.Value()}},
