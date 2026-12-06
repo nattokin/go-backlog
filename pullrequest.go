@@ -74,13 +74,6 @@ var pullRequestListValidTypes = slices.Concat(pullRequestFilterValidTypes,
 		option.ParamCount,
 	})
 
-var pullRequestCountValidTypes = []option.APIParamOptionType{
-	option.ParamStatusIDs,
-	option.ParamAssigneeIDs,
-	option.ParamIssueIDs,
-	option.ParamCreatedUserIDs,
-}
-
 var pullRequestCreateValidTypes = []option.APIParamOptionType{
 	option.ParamIssueID,
 	option.ParamAssigneeID,
@@ -212,7 +205,7 @@ func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, r
 	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, pullRequestCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, pullRequestFilterValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return 0, convertError(err)
 	}
 

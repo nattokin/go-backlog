@@ -31,8 +31,7 @@ func (s *WikiSharedFileService) List(ctx context.Context, wikiID int) ([]*Shared
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "sharedFiles")
-	v, err := s.base.List(ctx, spath)
-	return sharedFilesFromModel(v), convertError(err)
+	return s.base.list(ctx, spath)
 }
 
 // Link links shared files to the wiki page.
@@ -58,8 +57,7 @@ func (s *WikiSharedFileService) Link(ctx context.Context, wikiID int, sharedFile
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "sharedFiles")
-	v, err := s.base.Link(ctx, spath, sharedFileIDs)
-	return sharedFilesFromModel(v), convertError(err)
+	return s.base.link(ctx, spath, sharedFileIDs)
 }
 
 // Unlink removes a shared file link from the wiki page.
@@ -78,8 +76,7 @@ func (s *WikiSharedFileService) Unlink(ctx context.Context, wikiID, sharedFileID
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "sharedFiles", strconv.Itoa(sharedFileID))
-	v, err := s.base.Unlink(ctx, spath)
-	return sharedFileFromModel(v), convertError(err)
+	return s.base.unlink(ctx, spath)
 }
 
 // ──────────────────────────────────────────────────────────────

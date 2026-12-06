@@ -27,8 +27,7 @@ func (s *IssueAttachmentService) List(ctx context.Context, issueIDOrKey string) 
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "attachments")
-	v, err := s.base.List(ctx, spath)
-	return attachmentsFromModel(v), convertError(err)
+	return s.base.list(ctx, spath)
 }
 
 // Delete deletes a file attached to the issue.
@@ -47,8 +46,7 @@ func (s *IssueAttachmentService) Delete(ctx context.Context, issueIDOrKey string
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "attachments", strconv.Itoa(attachmentID))
-	v, err := s.base.Delete(ctx, spath)
-	return attachmentFromModel(v), convertError(err)
+	return s.base.delete(ctx, spath)
 }
 
 // Download downloads a file attached to the issue.
@@ -69,8 +67,7 @@ func (s *IssueAttachmentService) Download(ctx context.Context, issueIDOrKey stri
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "attachments", strconv.Itoa(attachmentID))
-	v, err := s.base.Download(ctx, spath)
-	return fileDataFromModel(v), convertError(err)
+	return s.base.download(ctx, spath)
 }
 
 func newIssueAttachmentService(method *client.Method) *IssueAttachmentService {

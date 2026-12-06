@@ -45,13 +45,12 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, s.base.ApplyListOptions(query, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments")
-	v, err := s.base.FetchList(ctx, spath, query)
-	return commentsFromModel(v), convertError(err)
+	return s.base.list(ctx, spath, query)
 }
 
 // Add adds a comment to a pull request.
@@ -62,7 +61,9 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request-comment
 func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, content string, opts ...RequestOption) (*Comment, error) {
+	optSvc := &option.OptionService{}
 	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -74,13 +75,12 @@ func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey stri
 	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, s.base.ApplyAddOptions(form, pullRequestCommentAddValidTypes, content, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, pullRequestCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments")
-	v, err := s.base.FetchAdd(ctx, spath, form)
-	return commentFromModel(v), convertError(err)
+	return s.base.add(ctx, spath, form)
 }
 
 // Count returns the number of comments on a pull request.
@@ -102,14 +102,17 @@ func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey st
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments", "count")
-	count, err := s.base.Count(ctx, spath)
-	return count, convertError(err)
+	return s.base.count(ctx, spath)
 }
 
 // Update updates a comment on a pull request.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request-comment-information
 func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, commentID int, content string) (*Comment, error) {
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
+
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -123,18 +126,12 @@ func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey s
 	if ve := validate.ValidateCommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-
-	form := url.Values{}
-	if ve := s.base.ApplyUpdateOptions(form, content); ve != nil {
-		ves = append(ves, ve)
-	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments", strconv.Itoa(commentID))
-	v, err := s.base.FetchUpdate(ctx, spath, form)
-	return commentFromModel(v), convertError(err)
+	return s.base.update(ctx, spath, form)
 }
 
 // PullRequestCommentOptionService provides a domain-specific set of option builders

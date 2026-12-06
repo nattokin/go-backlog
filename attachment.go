@@ -7,52 +7,56 @@ import (
 	"github.com/nattokin/go-backlog/internal/model"
 )
 
-// attachmentService holds HTTP logic shared by the attachment services of
-// issues, pull requests and wikis. It is spath-agnostic: callers supply the
-// full sub-path and are responsible for validation and path construction.
+// attachmentService holds the requests shared by [IssueAttachmentService],
+// [PullRequestAttachmentService] and [WikiAttachmentService].
 type attachmentService struct {
 	method *client.Method
 }
 
-// List returns the attachments at spath.
-func (s *attachmentService) List(ctx context.Context, spath string) ([]*model.Attachment, error) {
+// list returns the attachments at spath.
+func (s *attachmentService) list(ctx context.Context, spath string) ([]*Attachment, error) {
 	resp, err := s.method.Get(ctx, spath, nil)
 	if err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
 	v := []*model.Attachment{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
-	return v, nil
+	return attachmentsFromModel(v), nil
 }
 
-// Delete deletes the attachment at spath and returns it.
-func (s *attachmentService) Delete(ctx context.Context, spath string) (*model.Attachment, error) {
+// delete deletes the attachment at spath and returns it.
+func (s *attachmentService) delete(ctx context.Context, spath string) (*Attachment, error) {
 	resp, err := s.method.Delete(ctx, spath, nil)
 	if err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
-	v := &model.Attachment{}
-	if err := client.DecodeResponse(resp, v); err != nil {
-		return nil, err
+	v := model.Attachment{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
 	}
 
-	return v, nil
+	return attachmentFromModel(&v), nil
 }
 
-// Download streams the attachment at spath.
+// download streams the attachment at spath.
 // The caller is responsible for closing FileData.Body after use.
-func (s *attachmentService) Download(ctx context.Context, spath string) (*model.FileData, error) {
+func (s *attachmentService) download(ctx context.Context, spath string) (*FileData, error) {
 	resp, err := s.method.Download(ctx, spath, nil)
 	if err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
-	return client.DownloadResponse(resp)
+	v, err := client.DownloadResponse(resp)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	return fileDataFromModel(v), nil
 }
 
 // newAttachmentService returns a *attachmentService that sends requests through method.

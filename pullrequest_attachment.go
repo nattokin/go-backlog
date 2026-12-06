@@ -37,8 +37,7 @@ func (s *PullRequestAttachmentService) List(ctx context.Context, projectIDOrKey 
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "attachments")
-	v, err := s.base.List(ctx, spath)
-	return attachmentsFromModel(v), convertError(err)
+	return s.base.list(ctx, spath)
 }
 
 // Delete deletes a file attached to the pull request.
@@ -63,8 +62,7 @@ func (s *PullRequestAttachmentService) Delete(ctx context.Context, projectIDOrKe
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "attachments", strconv.Itoa(attachmentID))
-	v, err := s.base.Delete(ctx, spath)
-	return attachmentFromModel(v), convertError(err)
+	return s.base.delete(ctx, spath)
 }
 
 // Download downloads a file attached to the pull request.
@@ -91,8 +89,7 @@ func (s *PullRequestAttachmentService) Download(ctx context.Context, projectIDOr
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "attachments", strconv.Itoa(attachmentID))
-	v, err := s.base.Download(ctx, spath)
-	return fileDataFromModel(v), convertError(err)
+	return s.base.download(ctx, spath)
 }
 
 // ──────────────────────────────────────────────────────────────

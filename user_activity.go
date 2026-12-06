@@ -41,13 +41,12 @@ func (s *UserActivityService) List(ctx context.Context, userID int, opts ...Requ
 	if ve := validate.ValidateUserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, s.base.ApplyOptions(query, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, activityValidOptionTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "activities")
-	v, err := s.base.Fetch(ctx, spath, query)
-	return activitiesFromModel(v), convertError(err)
+	return s.base.list(ctx, spath, query)
 }
 
 // ──────────────────────────────────────────────────────────────
