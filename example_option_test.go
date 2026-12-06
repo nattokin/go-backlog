@@ -678,6 +678,117 @@ func ExampleProjectCustomFieldOptionService() {
 	// ID: 1, Name: Sprint
 }
 
+// ExampleProjectCustomFieldOptionService_number demonstrates creating a
+// Number type custom field with a range, an initial value and a unit.
+func ExampleProjectCustomFieldOptionService_number() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	field, err := c.Project.CustomField.Create(
+		context.Background(),
+		"TEST",
+		backlog.CustomFieldTypeNumber,
+		"Story points",
+		c.Project.CustomField.Option.WithMin(0),
+		c.Project.CustomField.Option.WithMax(100),
+		c.Project.CustomField.Option.WithInitialValue(1),
+		c.Project.CustomField.Option.WithUnit("pt"),
+		// Show the field only for these issue types.
+		c.Project.CustomField.Option.WithApplicableIssueTypeIDs([]int{1, 2}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("ID:", field.ID)
+	// Output:
+	// ID: 1
+}
+
+// ExampleProjectCustomFieldOptionService_date demonstrates creating a Date
+// type custom field whose initial value is a week from today, and changing
+// the initial value to a fixed date. Dates are "yyyy-MM-dd" strings.
+func ExampleProjectCustomFieldOptionService_date() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	field, err := c.Project.CustomField.Create(
+		context.Background(),
+		"TEST",
+		backlog.CustomFieldTypeDate,
+		"Review date",
+		c.Project.CustomField.Option.WithMinDate("2024-01-01"),
+		c.Project.CustomField.Option.WithMaxDate("2024-12-31"),
+		c.Project.CustomField.Option.WithInitialValueType(backlog.CustomFieldInitialValueShift),
+		c.Project.CustomField.Option.WithInitialShift(7),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Created:", field.ID)
+
+	field, err = c.Project.CustomField.Update(
+		context.Background(),
+		"TEST",
+		field.ID,
+		c.Project.CustomField.Option.WithInitialValueType(backlog.CustomFieldInitialValueDate),
+		c.Project.CustomField.Option.WithInitialDate("2024-04-01"),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Updated:", field.ID)
+	// Output:
+	// Created: 1
+	// Updated: 1
+}
+
+// ExampleProjectCustomFieldOptionService_list demonstrates creating a Single
+// list type custom field with its items.
+func ExampleProjectCustomFieldOptionService_list() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	field, err := c.Project.CustomField.Create(
+		context.Background(),
+		"TEST",
+		backlog.CustomFieldTypeSingleList,
+		"Component",
+		c.Project.CustomField.Option.WithItems([]string{"Frontend", "Backend", "Infrastructure"}),
+		// Allow adding items to the list.
+		c.Project.CustomField.Option.WithAllowAddItem(true),
+		// Allow an "Other" value entered as free text.
+		c.Project.CustomField.Option.WithAllowInput(true),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("ID:", field.ID)
+	// Output:
+	// ID: 1
+}
+
 // ExampleProjectIssueTypeOptionService demonstrates updating an issue type using multiple options.
 func ExampleProjectIssueTypeOptionService() {
 	c, err := backlog.NewClient(
