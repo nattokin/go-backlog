@@ -24,6 +24,7 @@ func ExampleWikiOptionService() {
 		34,
 		c.Wiki.Option.WithName("Minimum Wiki Page"),
 		c.Wiki.Option.WithContent("Updated content."),
+		c.Wiki.Option.WithMailNotify(true),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -368,7 +369,8 @@ func ExampleIssueOptionService_attach() {
 	// Key: PRJ-1, Summary: First issue
 }
 
-// ExampleIssueCommentOptionService demonstrates fetching comments with count and order options.
+// ExampleIssueCommentOptionService demonstrates fetching comments in a range of
+// comment IDs with count and order options.
 func ExampleIssueCommentOptionService() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -382,6 +384,8 @@ func ExampleIssueCommentOptionService() {
 	comments, err := c.Issue.Comment.List(
 		context.Background(),
 		"PRJ-1",
+		c.Issue.Comment.Option.WithMinID(100),
+		c.Issue.Comment.Option.WithMaxID(200),
 		c.Issue.Comment.Option.WithCount(20),
 		c.Issue.Comment.Option.WithOrder(backlog.OrderDesc),
 	)
@@ -419,7 +423,8 @@ func ExampleProjectOptionService() {
 	// Count: 3, ProjectKey: TEST
 }
 
-// ExampleRecentlyViewedOptionService demonstrates listing recently viewed issues with count and order.
+// ExampleRecentlyViewedOptionService demonstrates getting the second page of
+// recently viewed issues.
 func ExampleRecentlyViewedOptionService() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -433,6 +438,7 @@ func ExampleRecentlyViewedOptionService() {
 	issues, err := c.RecentlyViewed.Issues(
 		context.Background(),
 		c.RecentlyViewed.Option.WithCount(20),
+		c.RecentlyViewed.Option.WithOffset(20),
 		c.RecentlyViewed.Option.WithOrder(backlog.OrderDesc),
 	)
 	if err != nil {
@@ -444,7 +450,8 @@ func ExampleRecentlyViewedOptionService() {
 	// IssueKey: TEST-1
 }
 
-// ExampleUserStarOptionService demonstrates listing received stars with count and order.
+// ExampleUserStarOptionService demonstrates listing received stars in a range of
+// star IDs with count and order.
 func ExampleUserStarOptionService() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -458,6 +465,8 @@ func ExampleUserStarOptionService() {
 	stars, err := c.User.Star.List(
 		context.Background(),
 		1,
+		c.User.Star.Option.WithMinID(100),
+		c.User.Star.Option.WithMaxID(200),
 		c.User.Star.Option.WithCount(20),
 		c.User.Star.Option.WithOrder(backlog.OrderDesc),
 	)
@@ -497,7 +506,8 @@ func ExampleWatchingOptionService() {
 	// ID: 1, IssueKey: PRJ-1
 }
 
-// ExamplePullRequestOptionService demonstrates filtering pull requests by status and count.
+// ExamplePullRequestOptionService demonstrates filtering pull requests by status,
+// assignee, creator and related issue, and getting the second page.
 func ExamplePullRequestOptionService() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -513,7 +523,12 @@ func ExamplePullRequestOptionService() {
 		"TEST",
 		"myrepo",
 		c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatusType{backlog.PullRequestStatusTypeOpen}),
+		c.PullRequest.Option.WithAssigneeIDs([]int{1}),
+		c.PullRequest.Option.WithCreatedUserIDs([]int{2}),
+		c.PullRequest.Option.WithIssueIDs([]int{1}),
+		// Get the second page of 50 pull requests.
 		c.PullRequest.Option.WithCount(50),
+		c.PullRequest.Option.WithOffset(50),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -524,7 +539,8 @@ func ExamplePullRequestOptionService() {
 	// Count: 2, ID: 2, Summary: test PR
 }
 
-// ExamplePullRequestCommentOptionService demonstrates fetching pull request comments with count and order.
+// ExamplePullRequestCommentOptionService demonstrates fetching pull request comments
+// in a range of comment IDs with count and order.
 func ExamplePullRequestCommentOptionService() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -540,6 +556,8 @@ func ExamplePullRequestCommentOptionService() {
 		"TEST",
 		"myrepo",
 		1,
+		c.PullRequest.Comment.Option.WithMinID(100),
+		c.PullRequest.Comment.Option.WithMaxID(200),
 		c.PullRequest.Comment.Option.WithCount(20),
 		c.PullRequest.Comment.Option.WithOrder(backlog.OrderDesc),
 	)
@@ -573,7 +591,8 @@ func ExampleStarOptionService() {
 	// ok
 }
 
-// ExampleActivityOptionService_spaceWithOptions demonstrates filtering space activities by type and count.
+// ExampleActivityOptionService_spaceWithOptions demonstrates filtering space activities
+// by type and a range of activity IDs.
 func ExampleActivityOptionService_spaceWithOptions() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -587,6 +606,8 @@ func ExampleActivityOptionService_spaceWithOptions() {
 	activities, err := c.Space.Activity.List(
 		context.Background(),
 		c.Space.Activity.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
+		c.Space.Activity.Option.WithMinID(3000),
+		c.Space.Activity.Option.WithMaxID(4000),
 		c.Space.Activity.Option.WithCount(20),
 	)
 	if err != nil {
@@ -806,6 +827,9 @@ func ExampleProjectIssueTypeOptionService() {
 		1,
 		c.Project.IssueType.Option.WithName("Bug"),
 		c.Project.IssueType.Option.WithColor("#e30000"),
+		// Text filled in when an issue of this type is created.
+		c.Project.IssueType.Option.WithTemplateSummary("[Bug] "),
+		c.Project.IssueType.Option.WithTemplateDescription("Steps to reproduce:\n\nExpected result:\n"),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -860,6 +884,8 @@ func ExampleProjectVersionOptionService() {
 		1,
 		c.Project.Version.Option.WithName("Version 1.0"),
 		c.Project.Version.Option.WithDescription("First stable release"),
+		c.Project.Version.Option.WithStartDate("2024-01-01"),
+		c.Project.Version.Option.WithReleaseDueDate("2024-03-31"),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -898,7 +924,7 @@ func ExampleProjectWebhookOptionService() {
 }
 
 // ExampleNotificationOptionService demonstrates listing notifications from a
-// sender that are older than a given notification ID.
+// sender in a range of notification IDs.
 func ExampleNotificationOptionService() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -912,6 +938,7 @@ func ExampleNotificationOptionService() {
 	notifications, err := c.Notification.List(
 		context.Background(),
 		c.Notification.Option.WithSenderID(2),
+		c.Notification.Option.WithMinID(200),
 		c.Notification.Option.WithMaxID(300),
 		c.Notification.Option.WithCount(20),
 	)
@@ -1031,4 +1058,362 @@ func ExampleProjectUserOptionService() {
 	fmt.Printf("ID: %d, UserID: %s\n", users[0].ID, users[0].UserID)
 	// Output:
 	// ID: 1, UserID: admin
+}
+
+// ExampleIssueCommentOptionService_add demonstrates adding a comment that
+// notifies users and attaches an uploaded file.
+func ExampleIssueCommentOptionService_add() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	attachment, err := c.Space.Attachment.Upload(context.Background(), "test.txt", strings.NewReader("hello"))
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	comment, err := c.Issue.Comment.Add(
+		context.Background(),
+		"PRJ-1",
+		"This is a comment.",
+		c.Issue.Comment.Option.WithNotifiedUserIDs([]int{1, 2}),
+		c.Issue.Comment.Option.WithAttachmentIDs([]int{attachment.ID}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Content: %s\n", comment.ID, comment.Content)
+	// Output:
+	// ID: 1, Content: This is a comment.
+}
+
+// ExamplePullRequestOptionService_create demonstrates creating a pull request
+// with a related issue, an assignee, notified users and an attachment.
+func ExamplePullRequestOptionService_create() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	attachment, err := c.Space.Attachment.Upload(context.Background(), "test.txt", strings.NewReader("hello"))
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	pr, err := c.PullRequest.Create(
+		context.Background(),
+		"TEST",
+		"myrepo",
+		"test PR",
+		"Fixes the login error.",
+		"main",
+		"feature/login",
+		c.PullRequest.Option.WithIssueID(1),
+		c.PullRequest.Option.WithAssigneeID(1),
+		c.PullRequest.Option.WithNotifiedUserIDs([]int{1, 2}),
+		c.PullRequest.Option.WithAttachmentIDs([]int{attachment.ID}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Number: %d, Summary: %s\n", pr.Number, pr.Summary)
+	// Output:
+	// Number: 1, Summary: test PR
+}
+
+// ExamplePullRequestOptionService_update demonstrates updating the description
+// of a pull request and leaving a comment about the change.
+func ExamplePullRequestOptionService_update() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	pr, err := c.PullRequest.Update(
+		context.Background(),
+		"TEST",
+		"myrepo",
+		1,
+		c.PullRequest.Option.WithDescription("Fixes the login error.\n\nAlso adds a test."),
+		c.PullRequest.Option.WithComment("Added a test."),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Number: %d, Summary: %s\n", pr.Number, pr.Summary)
+	// Output:
+	// Number: 1, Summary: test PR
+}
+
+// ExamplePullRequestCommentOptionService_add demonstrates adding a comment to a
+// pull request and notifying users.
+func ExamplePullRequestCommentOptionService_add() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	comment, err := c.PullRequest.Comment.Add(
+		context.Background(),
+		"TEST",
+		"myrepo",
+		1,
+		"This is a comment.",
+		c.PullRequest.Comment.Option.WithNotifiedUserIDs([]int{1, 2}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Content: %s\n", comment.ID, comment.Content)
+	// Output:
+	// ID: 1, Content: This is a comment.
+}
+
+// ExampleUserStarOptionService_count demonstrates counting the stars a user
+// received in a period. Dates are "yyyy-MM-dd" strings.
+func ExampleUserStarOptionService_count() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	count, err := c.User.Star.Count(
+		context.Background(),
+		1,
+		c.User.Star.Option.WithSince("2024-01-01"),
+		c.User.Star.Option.WithUntil("2024-12-31"),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Stars:", count)
+	// Output:
+	// Stars: 42
+}
+
+// ExampleWatchingOptionService_issues demonstrates getting the second page of
+// a user's watchings of the given issues.
+func ExampleWatchingOptionService_issues() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	watchings, err := c.Watching.List(
+		context.Background(),
+		1,
+		c.Watching.Option.WithIssueIDs([]int{1, 2, 3}),
+		c.Watching.Option.WithCount(100),
+		c.Watching.Option.WithOffset(100),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, IssueKey: %s\n", watchings[0].ID, watchings[0].Issue.IssueKey)
+	// Output:
+	// ID: 1, IssueKey: PRJ-1
+}
+
+// ExampleWatchingOptionService_count demonstrates counting the watchings that
+// have not been checked in the watching list.
+func ExampleWatchingOptionService_count() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	count, err := c.Watching.Count(
+		context.Background(),
+		1,
+		c.Watching.Option.WithAlreadyRead(false),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Unread:", count)
+	// Output:
+	// Unread: 138
+}
+
+// ExampleProjectOptionService_create demonstrates creating a project with its
+// settings. The project key and name are arguments.
+func ExampleProjectOptionService_create() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	project, err := c.Project.Create(
+		context.Background(),
+		"TEST",
+		"test",
+		c.Project.Option.WithTextFormattingRule(backlog.FormatMarkdown),
+		c.Project.Option.WithChartEnabled(true),
+		c.Project.Option.WithSubtaskingEnabled(true),
+		c.Project.Option.WithGrandchildIssueEnabled(true),
+		c.Project.Option.WithProjectLeaderCanEditProjectLeader(true),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ProjectKey: %s, Name: %s\n", project.ProjectKey, project.Name)
+	// Output:
+	// ProjectKey: TEST, Name: test
+}
+
+// ExampleProjectOptionService_update demonstrates changing the key of a
+// project.
+func ExampleProjectOptionService_update() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	project, err := c.Project.Update(
+		context.Background(),
+		"TEST",
+		c.Project.Option.WithKey("NEWKEY"),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("ID:", project.ID)
+	// Output:
+	// ID: 6
+}
+
+// ExampleProjectVersionOptionService_archive demonstrates archiving a version.
+func ExampleProjectVersionOptionService_archive() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	version, err := c.Project.Version.Update(
+		context.Background(),
+		"TEST",
+		1,
+		c.Project.Version.Option.WithArchived(true),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", version.ID, version.Name)
+	// Output:
+	// ID: 1, Name: Version 1.0
+}
+
+// ExampleProjectWebhookOptionService_activityTypes demonstrates changing a
+// webhook to send only some kinds of events to a new URL.
+func ExampleProjectWebhookOptionService_activityTypes() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	wh, err := c.Project.Webhook.Update(
+		context.Background(),
+		"TEST",
+		1,
+		c.Project.Webhook.Option.WithHookURL("https://example.com/hook"),
+		c.Project.Webhook.Option.WithDescription("Notifies the team of new and updated issues."),
+		c.Project.Webhook.Option.WithAllEvent(false),
+		c.Project.Webhook.Option.WithActivityTypeIDs([]backlog.ActivityType{
+			backlog.ActivityTypeIssueCreated,
+			backlog.ActivityTypeIssueUpdated,
+		}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", wh.ID, wh.Name)
+	// Output:
+	// ID: 1, Name: Example Webhook
+}
+
+// ExampleStarOptionService_targets demonstrates adding stars to targets other
+// than issues. Pass exactly one target option to each call.
+func ExampleStarOptionService_targets() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	targets := []backlog.RequestOption{
+		c.Star.Option.WithCommentID(1),
+		c.Star.Option.WithWikiID(34),
+		c.Star.Option.WithPullRequestID(2),
+		c.Star.Option.WithPullRequestCommentID(3),
+	}
+	for _, target := range targets {
+		if err := c.Star.Add(context.Background(), target); err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+	}
+	fmt.Println("ok")
+	// Output:
+	// ok
 }
