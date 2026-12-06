@@ -928,7 +928,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			projectIDOrKey:        "",
 			customFieldID:         0,
 			name:                  "",
-			wantValidationTargets: []string{"name", "projectIDOrKey", "customFieldID"},
+			wantValidationTargets: []string{"projectIDOrKey", "customFieldID", "name"},
 		},
 
 		"error-client-network": {
@@ -1064,7 +1064,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			customFieldID:         0,
 			itemID:                0,
 			name:                  "",
-			wantValidationTargets: []string{"name", "projectIDOrKey", "customFieldID", "itemID"},
+			wantValidationTargets: []string{"projectIDOrKey", "customFieldID", "itemID", "name"},
 		},
 
 		"error-client-network": {

@@ -286,16 +286,9 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list
 func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*Issue, error], error) {
 	optSvc := &option.OptionService{}
-
-	var ves validation.Errors
-	countOpt := optSvc.WithCount(perPage)
-	if ve := countOpt.Check(); ve != nil {
-		ves = append(ves, ve)
-	}
-
 	baseQuery := url.Values{}
-	countOpt.Set(baseQuery)
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(baseQuery, issueFilterValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	fixed := []*option.APIParamOption{optSvc.WithCount(perPage)}
+	if err := option.ApplyOptions(baseQuery, issueFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 

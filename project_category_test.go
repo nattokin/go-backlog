@@ -173,7 +173,7 @@ func TestProjectCategoryService_Create(t *testing.T) {
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			name:                  "",
-			wantValidationTargets: []string{"name", "projectIDOrKey"},
+			wantValidationTargets: []string{"projectIDOrKey", "name"},
 		},
 
 		"error-client-network": {
@@ -293,7 +293,7 @@ func TestProjectCategoryService_Update(t *testing.T) {
 			projectIDOrKey:        "",
 			categoryID:            0,
 			name:                  "",
-			wantValidationTargets: []string{"name", "projectIDOrKey", "categoryID"},
+			wantValidationTargets: []string{"projectIDOrKey", "categoryID", "name"},
 		},
 
 		"error-client-network": {

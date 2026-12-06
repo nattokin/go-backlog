@@ -794,7 +794,12 @@ func TestWikiService_Update(t *testing.T) {
 		"error-validation-no-name-or-content": {
 			wikiID:                34,
 			opt:                   o.WithMailNotify(true),
-			wantValidationTargets: []string{""},
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-wikiID-and-no-name-or-content": {
+			wikiID:                0,
+			opt:                   o.WithMailNotify(true),
+			wantValidationTargets: []string{"wikiID", "opt"},
 		},
 
 		"error-nil-fixed-option": {
