@@ -30,6 +30,8 @@ No arguments required. The program prompts for the following values:
 | `replacement:` | String that replaces the prefix |
 | `Execution[y/n]:` | Enter `y` or `yes` (case-insensitive) to apply the changes. Any other input exits without changes |
 
+If the input ends before a value is entered, the program exits with status 1 without changing anything.
+
 If renaming a page fails, the error is printed to stderr and the program continues with the other pages. It exits with status 1 if any page failed.
 
 ## Output
