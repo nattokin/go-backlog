@@ -42,13 +42,12 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, s.base.ApplyListOptions(query, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments")
-	v, err := s.base.FetchList(ctx, spath, query)
-	return commentsFromModel(v), convertError(err)
+	return s.base.list(ctx, spath, query)
 }
 
 // Add adds a comment to an issue.
@@ -60,19 +59,20 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment
 func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, content string, opts ...RequestOption) (*Comment, error) {
+	optSvc := &option.OptionService{}
 	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
 
 	var ves validation.Errors
 	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, s.base.ApplyAddOptions(form, issueCommentAddValidTypes, content, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments")
-	v, err := s.base.FetchAdd(ctx, spath, form)
-	return commentFromModel(v), convertError(err)
+	return s.base.add(ctx, spath, form)
 }
 
 // Count returns the number of comments on an issue.
@@ -88,8 +88,7 @@ func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string) (i
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", "count")
-	count, err := s.base.Count(ctx, spath)
-	return count, convertError(err)
+	return s.base.count(ctx, spath)
 }
 
 // One returns information about a specific comment.
@@ -108,8 +107,7 @@ func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, comm
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
-	v, err := s.base.One(ctx, spath)
-	return commentFromModel(v), convertError(err)
+	return s.base.one(ctx, spath)
 }
 
 // Delete deletes a comment from an issue.
@@ -145,6 +143,10 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment
 func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string) (*Comment, error) {
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
+
 	var ves validation.Errors
 	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -152,18 +154,12 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 	if ve := validate.ValidateCommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-
-	form := url.Values{}
-	if ve := s.base.ApplyUpdateOptions(form, content); ve != nil {
-		ves = append(ves, ve)
-	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
-	v, err := s.base.FetchUpdate(ctx, spath, form)
-	return commentFromModel(v), convertError(err)
+	return s.base.update(ctx, spath, form)
 }
 
 // Notifications returns a list of notifications on a comment.

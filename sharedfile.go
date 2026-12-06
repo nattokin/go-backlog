@@ -9,31 +9,30 @@ import (
 	"github.com/nattokin/go-backlog/internal/model"
 )
 
-// sharedFileService holds HTTP logic shared by the shared file services of
-// issues and wikis. It is spath-agnostic: callers supply the full sub-path and
-// are responsible for validation and path construction.
+// sharedFileService holds the requests shared by [IssueSharedFileService] and
+// [WikiSharedFileService].
 type sharedFileService struct {
 	method *client.Method
 }
 
-// List returns the shared files linked at spath.
-func (s *sharedFileService) List(ctx context.Context, spath string) ([]*model.SharedFile, error) {
+// list returns the shared files linked at spath.
+func (s *sharedFileService) list(ctx context.Context, spath string) ([]*SharedFile, error) {
 	resp, err := s.method.Get(ctx, spath, nil)
 	if err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
 	v := []*model.SharedFile{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
-	return v, nil
+	return sharedFilesFromModel(v), nil
 }
 
-// Link links the shared files identified by sharedFileIDs at spath and returns
+// link links the shared files identified by sharedFileIDs at spath and returns
 // the linked files.
-func (s *sharedFileService) Link(ctx context.Context, spath string, sharedFileIDs []int) ([]*model.SharedFile, error) {
+func (s *sharedFileService) link(ctx context.Context, spath string, sharedFileIDs []int) ([]*SharedFile, error) {
 	form := url.Values{}
 	for _, id := range sharedFileIDs {
 		form.Add("fileId[]", strconv.Itoa(id))
@@ -41,30 +40,30 @@ func (s *sharedFileService) Link(ctx context.Context, spath string, sharedFileID
 
 	resp, err := s.method.Post(ctx, spath, form)
 	if err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
 	v := []*model.SharedFile{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
-	return v, nil
+	return sharedFilesFromModel(v), nil
 }
 
-// Unlink removes the shared file link at spath and returns the unlinked file.
-func (s *sharedFileService) Unlink(ctx context.Context, spath string) (*model.SharedFile, error) {
+// unlink removes the shared file link at spath and returns the unlinked file.
+func (s *sharedFileService) unlink(ctx context.Context, spath string) (*SharedFile, error) {
 	resp, err := s.method.Delete(ctx, spath, nil)
 	if err != nil {
-		return nil, err
+		return nil, convertError(err)
 	}
 
-	v := &model.SharedFile{}
-	if err := client.DecodeResponse(resp, v); err != nil {
-		return nil, err
+	v := model.SharedFile{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
 	}
 
-	return v, nil
+	return sharedFileFromModel(&v), nil
 }
 
 // newSharedFileService returns a *sharedFileService that sends requests through method.

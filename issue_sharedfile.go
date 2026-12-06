@@ -27,8 +27,7 @@ func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string) 
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "sharedFiles")
-	v, err := s.base.List(ctx, spath)
-	return sharedFilesFromModel(v), convertError(err)
+	return s.base.list(ctx, spath)
 }
 
 // Link links shared files to the issue.
@@ -54,8 +53,7 @@ func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, 
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "sharedFiles")
-	v, err := s.base.Link(ctx, spath, sharedFileIDs)
-	return sharedFilesFromModel(v), convertError(err)
+	return s.base.link(ctx, spath, sharedFileIDs)
 }
 
 // Unlink removes a shared file link from the issue.
@@ -74,8 +72,7 @@ func (s *IssueSharedFileService) Unlink(ctx context.Context, issueIDOrKey string
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "sharedFiles", strconv.Itoa(sharedFileID))
-	v, err := s.base.Unlink(ctx, spath)
-	return sharedFileFromModel(v), convertError(err)
+	return s.base.unlink(ctx, spath)
 }
 
 func newIssueSharedFileService(method *client.Method) *IssueSharedFileService {

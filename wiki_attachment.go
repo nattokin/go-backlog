@@ -75,8 +75,7 @@ func (s *WikiAttachmentService) List(ctx context.Context, wikiID int) ([]*Attach
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "attachments")
-	v, err := s.base.List(ctx, spath)
-	return attachmentsFromModel(v), convertError(err)
+	return s.base.list(ctx, spath)
 }
 
 // Delete deletes a file attached to the wiki page.
@@ -95,8 +94,7 @@ func (s *WikiAttachmentService) Delete(ctx context.Context, wikiID, attachmentID
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "attachments", strconv.Itoa(attachmentID))
-	v, err := s.base.Delete(ctx, spath)
-	return attachmentFromModel(v), convertError(err)
+	return s.base.delete(ctx, spath)
 }
 
 // Download downloads a file attached to the wiki page.
@@ -117,8 +115,7 @@ func (s *WikiAttachmentService) Download(ctx context.Context, wikiID, attachment
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "attachments", strconv.Itoa(attachmentID))
-	v, err := s.base.Download(ctx, spath)
-	return fileDataFromModel(v), convertError(err)
+	return s.base.download(ctx, spath)
 }
 
 // ──────────────────────────────────────────────────────────────

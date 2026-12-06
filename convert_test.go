@@ -790,6 +790,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"change_log":               {call: func() any { return changeLogFromModel(nil) }},
 		"child_issue_summary":      {call: func() any { return childIssueSummaryFromModel(nil) }},
 		"comment":                  {call: func() any { return commentFromModel(nil) }},
+		"comments":                 {call: func() any { return commentsFromModel(nil) }},
 		"custom_field":             {call: func() any { return customFieldFromModel(nil) }},
 		"custom_fields":            {call: func() any { return customFieldsFromModel(nil) }},
 		"custom_field_item":        {call: func() any { return customFieldItemFromModel(nil) }},
