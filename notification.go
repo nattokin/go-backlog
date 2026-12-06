@@ -133,8 +133,8 @@ func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int
 //  NotificationOptionService
 // ──────────────────────────────────────────────────────────────
 
-// NotificationOptionService provides a domain-specific set of option builders
-// for operations within the NotificationService.
+// NotificationOptionService provides the option builders for the methods of
+// NotificationService.
 type NotificationOptionService struct{}
 
 // WithAlreadyRead filters notifications by whether they have been checked

@@ -95,8 +95,8 @@ func (s *UserStarService) Count(ctx context.Context, userID int, opts ...Request
 	return v, convertError(err)
 }
 
-// UserStarOptionService provides a domain-specific set of option builders
-// for operations within the UserStarService.
+// UserStarOptionService provides the option builders for the methods of
+// UserStarService.
 type UserStarOptionService struct{}
 
 // WithCount sets the number of stars to retrieve (1-100).

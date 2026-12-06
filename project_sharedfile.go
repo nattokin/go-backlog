@@ -112,8 +112,8 @@ func splitDirPath(dirPath string) []string {
 //  ProjectSharedFileOptionService
 // ──────────────────────────────────────────────────────────────
 
-// ProjectSharedFileOptionService provides a domain-specific set of option builders
-// for operations within the ProjectSharedFileService.
+// ProjectSharedFileOptionService provides the option builders for the methods of
+// ProjectSharedFileService.
 type ProjectSharedFileOptionService struct{}
 
 // WithCount sets the number of shared files to retrieve (1-1000).

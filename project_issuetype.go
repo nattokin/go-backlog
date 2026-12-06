@@ -173,8 +173,8 @@ func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey str
 //  ProjectIssueTypeOptionService
 // ──────────────────────────────────────────────────────────────
 
-// ProjectIssueTypeOptionService provides a domain-specific set of option builders
-// for operations within the ProjectIssueTypeService.
+// ProjectIssueTypeOptionService provides the option builders for the methods of
+// ProjectIssueTypeService.
 type ProjectIssueTypeOptionService struct{}
 
 // WithColor sets the issue type color.

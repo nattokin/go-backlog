@@ -375,8 +375,8 @@ func (s *PullRequestStarService) Remove(ctx context.Context, starID int) error {
 //  PullRequestOptionService
 // ──────────────────────────────────────────────────────────────
 
-// PullRequestOptionService provides a domain-specific set of option builders
-// for operations within the PullRequestService.
+// PullRequestOptionService provides the option builders for the methods of
+// PullRequestService.
 type PullRequestOptionService struct{}
 
 // WithAssigneeID sets the ID of the user assigned to the pull request.

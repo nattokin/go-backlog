@@ -171,8 +171,8 @@ func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey strin
 //  ProjectVersionOptionService
 // ──────────────────────────────────────────────────────────────
 
-// ProjectVersionOptionService provides a domain-specific set of option builders
-// for operations within the ProjectVersionService.
+// ProjectVersionOptionService provides the option builders for the methods of
+// ProjectVersionService.
 type ProjectVersionOptionService struct{}
 
 // WithArchived sets whether the version is archived.

@@ -212,8 +212,8 @@ func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey s
 //  ProjectStatusOptionService
 // ──────────────────────────────────────────────────────────────
 
-// ProjectStatusOptionService provides a domain-specific set of option builders
-// for operations within the ProjectStatusService.
+// ProjectStatusOptionService provides the option builders for the methods of
+// ProjectStatusService.
 type ProjectStatusOptionService struct{}
 
 // WithColor sets the status color.

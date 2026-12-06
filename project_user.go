@@ -195,8 +195,8 @@ func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey str
 //  ProjectUserOptionService
 // ──────────────────────────────────────────────────────────────
 
-// ProjectUserOptionService provides a domain-specific set of option builders
-// for operations within the ProjectUserService.
+// ProjectUserOptionService provides the option builders for the methods of
+// ProjectUserService.
 type ProjectUserOptionService struct{}
 
 // WithExcludeGroupMembers sets whether to exclude users who joined only via group membership.

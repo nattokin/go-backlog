@@ -370,8 +370,8 @@ func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectI
 //  ProjectCustomFieldOptionService
 // ──────────────────────────────────────────────────────────────
 
-// ProjectCustomFieldOptionService provides a domain-specific set of option builders
-// for operations within the ProjectCustomFieldService.
+// ProjectCustomFieldOptionService provides the option builders for the methods of
+// ProjectCustomFieldService.
 type ProjectCustomFieldOptionService struct{}
 
 // WithName sets the custom field name.

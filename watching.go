@@ -249,8 +249,8 @@ func (s *WatchingService) MarkAsRead(ctx context.Context, watchingID int) error 
 //  WatchingOptionService
 // ──────────────────────────────────────────────────────────────
 
-// WatchingOptionService provides a domain-specific set of option builders
-// for operations within the WatchingService.
+// WatchingOptionService provides the option builders for the methods of
+// WatchingService.
 type WatchingOptionService struct{}
 
 // WithAlreadyRead counts only watchings that are read (true) or unread (false)
