@@ -103,7 +103,7 @@ func TestStarService_Add(t *testing.T) {
 
 		"error-option-not-allowed": {
 			opt:         oc.Issue.Comment.Option.WithNotifiedUserIDs([]int{1}),
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opt:         &failingSetOption{key: option.ParamIssueID.Value()},

@@ -1,7 +1,9 @@
 package option_test
 
 import (
+	"maps"
 	"net/url"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -151,7 +153,7 @@ func TestOptionService_customField(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			assert.Equal(t, "customField", tc.option.Key())
+			assert.Equal(t, option.ParamCustomField, tc.option.Type)
 
 			ve := tc.option.Check()
 			if tc.wantTarget != "" {
@@ -165,6 +167,8 @@ func TestOptionService_customField(t *testing.T) {
 			got := url.Values{}
 			require.NoError(t, tc.option.Set(got))
 			assert.Equal(t, tc.want, got)
+			// Key is the request key the option writes.
+			assert.Equal(t, []string{tc.option.Key()}, slices.Collect(maps.Keys(got)))
 		})
 	}
 }

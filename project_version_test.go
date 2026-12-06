@@ -224,19 +224,19 @@ func TestProjectVersionService_Create(t *testing.T) {
 			projectIDOrKey: "TEST",
 			name:           "v1",
 			opts:           []backlog.RequestOption{o.WithName("other")},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			name:           "v1",
 			opts:           []backlog.RequestOption{o.WithArchived(true)},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			name:           "",
 			opts:           []backlog.RequestOption{o.WithArchived(true)},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
@@ -425,13 +425,13 @@ func TestProjectVersionService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			versionID:      1,
 			opt:            &failingSetOption{key: "invalid"},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			versionID:      0,
 			opt:            &failingSetOption{key: "invalid"},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",

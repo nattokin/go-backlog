@@ -324,28 +324,28 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
 			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamTypeID.Value()}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-name": {
 			projectIDOrKey: "TEST",
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
 			opts:           []backlog.RequestOption{o.WithName("other")},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
 			opts:           []backlog.RequestOption{&failingSetOption{key: "invalid"}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			fieldType:      0,
 			name:           "",
 			opts:           []backlog.RequestOption{&failingSetOption{key: "invalid"}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
@@ -620,13 +620,13 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			opt:            &failingSetOption{key: "invalid"},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			customFieldID:  0,
 			opt:            &failingSetOption{key: "invalid"},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
@@ -1266,79 +1266,85 @@ func TestProjectCustomFieldOptionService(t *testing.T) {
 	s := c.Project.CustomField.Option
 
 	cases := map[string]struct {
-		option  backlog.RequestOption
-		wantKey string
+		option   backlog.RequestOption
+		wantType string
+		wantKey  string // the request key; empty means the same as wantType
 	}{
 		"WithName": {
-			option:  s.WithName("Sprint"),
-			wantKey: option.ParamName.Value(),
+			option:   s.WithName("Sprint"),
+			wantType: option.ParamName.Value(),
 		},
 		"WithDescription": {
-			option:  s.WithDescription("sprint number"),
-			wantKey: option.ParamDescription.Value(),
+			option:   s.WithDescription("sprint number"),
+			wantType: option.ParamDescription.Value(),
 		},
 		"WithRequired": {
-			option:  s.WithRequired(true),
-			wantKey: option.ParamRequired.Value(),
+			option:   s.WithRequired(true),
+			wantType: option.ParamRequired.Value(),
 		},
 		"WithApplicableIssueTypeIDs": {
-			option:  s.WithApplicableIssueTypeIDs([]int{1, 2}),
-			wantKey: option.ParamApplicableIssueTypeIDs.Value(),
+			option:   s.WithApplicableIssueTypeIDs([]int{1, 2}),
+			wantType: option.ParamApplicableIssueTypeIDs.Value(),
 		},
 		"WithMin": {
-			option:  s.WithMin(0.5),
-			wantKey: option.ParamMin.Value(),
+			option:   s.WithMin(0.5),
+			wantType: option.ParamMin.Value(),
 		},
 		"WithMax": {
-			option:  s.WithMax(100.0),
-			wantKey: option.ParamMax.Value(),
+			option:   s.WithMax(100.0),
+			wantType: option.ParamMax.Value(),
 		},
 		"WithInitialValue": {
-			option:  s.WithInitialValue(1.0),
-			wantKey: option.ParamInitialValue.Value(),
+			option:   s.WithInitialValue(1.0),
+			wantType: option.ParamInitialValue.Value(),
 		},
 		"WithUnit": {
-			option:  s.WithUnit("pt"),
-			wantKey: option.ParamUnit.Value(),
+			option:   s.WithUnit("pt"),
+			wantType: option.ParamUnit.Value(),
 		},
 		"WithInitialValueType": {
-			option:  s.WithInitialValueType(backlog.CustomFieldInitialValueToday),
-			wantKey: option.ParamInitialValueType.Value(),
+			option:   s.WithInitialValueType(backlog.CustomFieldInitialValueToday),
+			wantType: option.ParamInitialValueType.Value(),
 		},
 		"WithInitialDate": {
-			option:  s.WithInitialDate("2024-03-15"),
-			wantKey: option.ParamInitialDate.Value(),
+			option:   s.WithInitialDate("2024-03-15"),
+			wantType: option.ParamInitialDate.Value(),
 		},
 		"WithInitialShift": {
-			option:  s.WithInitialShift(7),
-			wantKey: option.ParamInitialShift.Value(),
+			option:   s.WithInitialShift(7),
+			wantType: option.ParamInitialShift.Value(),
 		},
 		"WithMinDate": {
-			option:  s.WithMinDate("2024-01-01"),
-			wantKey: option.ParamMin.Value(),
+			option:   s.WithMinDate("2024-01-01"),
+			wantType: option.ParamMin.Value(),
 		},
 		"WithMaxDate": {
-			option:  s.WithMaxDate("2024-12-31"),
-			wantKey: option.ParamMax.Value(),
+			option:   s.WithMaxDate("2024-12-31"),
+			wantType: option.ParamMax.Value(),
 		},
 		"WithItems": {
-			option:  s.WithItems([]string{"High", "Low"}),
-			wantKey: option.ParamItems.Value(),
+			option:   s.WithItems([]string{"High", "Low"}),
+			wantType: option.ParamItems.Value(),
 		},
 		"WithAllowInput": {
-			option:  s.WithAllowInput(true),
-			wantKey: option.ParamAllowInput.Value(),
+			option:   s.WithAllowInput(true),
+			wantType: option.ParamAllowInput.Value(),
 		},
 		"WithAllowAddItem": {
-			option:  s.WithAllowAddItem(true),
-			wantKey: option.ParamAllowAddItem.Value(),
+			option:   s.WithAllowAddItem(true),
+			wantType: option.ParamAllowAddItem.Value(),
 		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tc.wantKey, tc.option.Key())
+			assert.Equal(t, tc.wantType, tc.option.Type())
+			wantKey := tc.wantKey
+			if wantKey == "" {
+				wantKey = tc.wantType
+			}
+			assert.Equal(t, wantKey, tc.option.Key())
 		})
 	}
 }

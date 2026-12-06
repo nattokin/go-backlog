@@ -134,32 +134,52 @@ func TestOAuthError_rateLimitStatusThroughUnwrap(t *testing.T) {
 }
 
 // ──────────────────────────────────────────────────────────────
-//  InvalidOptionKeyError
+//  UnsupportedOptionError
 // ──────────────────────────────────────────────────────────────
 
-func TestInvalidOptionKeyError_Error(t *testing.T) {
-	err := callWikiAllWithInvalidOption(t)
+func TestUnsupportedOptionError_Error(t *testing.T) {
+	err := callWikiListWithUnsupportedOption(t)
 
-	var target *backlog.InvalidOptionKeyError
+	var target *backlog.UnsupportedOptionError
 	require.ErrorAs(t, err, &target)
-	assert.True(t, strings.HasPrefix(target.Error(), `backlog: invalid option key "content" (allowed: `), target.Error())
+	assert.True(t, strings.HasPrefix(target.Error(), `backlog: option "content" is not supported (supported: `), target.Error())
 }
 
-func TestInvalidOptionKeyError_InvalidKey(t *testing.T) {
-	err := callWikiAllWithInvalidOption(t)
+func TestUnsupportedOptionError_Type(t *testing.T) {
+	err := callWikiListWithUnsupportedOption(t)
 
-	var target *backlog.InvalidOptionKeyError
+	var target *backlog.UnsupportedOptionError
 	require.ErrorAs(t, err, &target)
-	assert.Equal(t, option.ParamContent.Value(), target.InvalidKey())
+	assert.Equal(t, option.ParamContent.Value(), target.Type())
 }
 
-func TestInvalidOptionKeyError_AllowKeys(t *testing.T) {
-	err := callWikiAllWithInvalidOption(t)
+func TestUnsupportedOptionError_SupportedTypes(t *testing.T) {
+	err := callWikiListWithUnsupportedOption(t)
 
-	var target *backlog.InvalidOptionKeyError
+	var target *backlog.UnsupportedOptionError
 	require.ErrorAs(t, err, &target)
-	assert.NotEmpty(t, target.AllowKeys())
-	assert.Contains(t, target.AllowKeys(), option.ParamKeyword.Value())
+	assert.NotEmpty(t, target.SupportedTypes())
+	assert.Contains(t, target.SupportedTypes(), option.ParamKeyword.Value())
+}
+
+// ──────────────────────────────────────────────────────────────
+//  DuplicateOptionError
+// ──────────────────────────────────────────────────────────────
+
+func TestDuplicateOptionError_Error(t *testing.T) {
+	err := callWikiListWithDuplicateOption(t)
+
+	var target *backlog.DuplicateOptionError
+	require.ErrorAs(t, err, &target)
+	assert.Equal(t, `backlog: option key "keyword" is specified more than once`, target.Error())
+}
+
+func TestDuplicateOptionError_Key(t *testing.T) {
+	err := callWikiListWithDuplicateOption(t)
+
+	var target *backlog.DuplicateOptionError
+	require.ErrorAs(t, err, &target)
+	assert.Equal(t, option.ParamKeyword.Value(), target.Key())
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -354,13 +374,22 @@ func callWikiListWithResponse(t *testing.T, statusCode int, header http.Header) 
 	return err
 }
 
-// callWikiAllWithInvalidOption drives convertError via an invalid option key.
-// WithContent is not valid for Wiki.All, triggering InvalidOptionKeyError.
-func callWikiAllWithInvalidOption(t *testing.T) error {
+// callWikiListWithUnsupportedOption drives convertError via an unsupported option.
+// WithContent is not supported by Wiki.List, triggering UnsupportedOptionError.
+func callWikiListWithUnsupportedOption(t *testing.T) error {
 	t.Helper()
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	_, err = c.Wiki.List(t.Context(), "PROJECT", c.Wiki.Option.WithContent("x"))
+	return err
+}
+
+// callWikiListWithDuplicateOption passes the same option twice to trigger DuplicateOptionError.
+func callWikiListWithDuplicateOption(t *testing.T) error {
+	t.Helper()
+	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	_, err = c.Wiki.List(t.Context(), "PROJECT", c.Wiki.Option.WithKeyword("a"), c.Wiki.Option.WithKeyword("b"))
 	return err
 }
 

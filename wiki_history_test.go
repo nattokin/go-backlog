@@ -105,7 +105,7 @@ func TestWikiHistoryService_List(t *testing.T) {
 		"error-option-not-allowed": {
 			wikiID:      34,
 			opts:        []backlog.RequestOption{oc.Wiki.Option.WithKeyword("test")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			wikiID:      34,

@@ -93,7 +93,7 @@ func TestNotificationService_List(t *testing.T) {
 		},
 		"error-option-not-allowed": {
 			opts:        []backlog.RequestOption{o.WithAlreadyRead(true)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamCount.Value()}},
@@ -203,7 +203,7 @@ func TestNotificationService_Count(t *testing.T) {
 		},
 		"error-option-not-allowed": {
 			opts:        []backlog.RequestOption{o.WithCount(5)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamAlreadyRead.Value()}},

@@ -146,13 +146,13 @@ func TestPullRequestService_List(t *testing.T) {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			opts:               []backlog.RequestOption{o.WithSummary("summary")},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey:     "",
 			repositoryIDOrName: "",
 			opts:               []backlog.RequestOption{o.WithSummary("summary")},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey:     "PRJ",
@@ -373,21 +373,21 @@ func TestPullRequestService_All(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			perPage:            10,
 			opts:               []backlog.RequestOption{o.WithSummary("summary")},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-offset": {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			perPage:            10,
 			opts:               []backlog.RequestOption{o.WithOffset(5)},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-count": {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			perPage:            10,
 			opts:               []backlog.RequestOption{o.WithCount(50)},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey:     "PRJ",
@@ -602,13 +602,13 @@ func TestPullRequestService_Count(t *testing.T) {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			opts:               []backlog.RequestOption{o.WithCount(10)},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey:     "",
 			repositoryIDOrName: "",
 			opts:               []backlog.RequestOption{o.WithCount(10)},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey:     "PRJ",
@@ -967,7 +967,7 @@ func TestPullRequestService_Create(t *testing.T) {
 			base:               "main",
 			branch:             "feature/foo",
 			opts:               []backlog.RequestOption{o.WithSummary("other")},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-description": {
 			projectIDOrKey:     "PRJ",
@@ -977,7 +977,7 @@ func TestPullRequestService_Create(t *testing.T) {
 			base:               "main",
 			branch:             "feature/foo",
 			opts:               []backlog.RequestOption{o.WithDescription("other")},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-base": {
 			projectIDOrKey:     "PRJ",
@@ -987,7 +987,7 @@ func TestPullRequestService_Create(t *testing.T) {
 			base:               "main",
 			branch:             "feature/foo",
 			opts:               []backlog.RequestOption{&failingSetOption{key: option.ParamBase.Value()}},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-branch": {
 			projectIDOrKey:     "PRJ",
@@ -997,7 +997,7 @@ func TestPullRequestService_Create(t *testing.T) {
 			base:               "main",
 			branch:             "feature/foo",
 			opts:               []backlog.RequestOption{&failingSetOption{key: option.ParamBranch.Value()}},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey:     "PRJ",
@@ -1007,7 +1007,7 @@ func TestPullRequestService_Create(t *testing.T) {
 			base:               "main",
 			branch:             "feature/foo",
 			opts:               []backlog.RequestOption{o.WithComment("note")},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey:     "",
@@ -1017,7 +1017,7 @@ func TestPullRequestService_Create(t *testing.T) {
 			base:               "",
 			branch:             "",
 			opts:               []backlog.RequestOption{o.WithComment("note")},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey:     "PRJ",
@@ -1266,14 +1266,14 @@ func TestPullRequestService_Update(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
 			opt:                &failingSetOption{key: option.ParamBase.Value()},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey:     "",
 			repositoryIDOrName: "",
 			prNumber:           0,
 			opt:                &failingSetOption{key: option.ParamBase.Value()},
-			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:        mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey:     "PRJ",
@@ -1428,28 +1428,34 @@ func TestPullRequestOptionService(t *testing.T) {
 	s := c.PullRequest.Option
 
 	cases := map[string]struct {
-		option  backlog.RequestOption
-		wantKey string
+		option   backlog.RequestOption
+		wantType string
+		wantKey  string // the request key; empty means the same as wantType
 	}{
-		"WithAssigneeID":      {option: s.WithAssigneeID(1), wantKey: option.ParamAssigneeID.Value()},
-		"WithAssigneeIDs":     {option: s.WithAssigneeIDs([]int{1}), wantKey: option.ParamAssigneeIDs.Value()},
-		"WithAttachmentIDs":   {option: s.WithAttachmentIDs([]int{1}), wantKey: option.ParamAttachmentIDs.Value()},
-		"WithComment":         {option: s.WithComment("note"), wantKey: option.ParamComment.Value()},
-		"WithCount":           {option: s.WithCount(20), wantKey: option.ParamCount.Value()},
-		"WithCreatedUserIDs":  {option: s.WithCreatedUserIDs([]int{1}), wantKey: option.ParamCreatedUserIDs.Value()},
-		"WithDescription":     {option: s.WithDescription("desc"), wantKey: option.ParamDescription.Value()},
-		"WithIssueID":         {option: s.WithIssueID(1), wantKey: option.ParamIssueID.Value()},
-		"WithIssueIDs":        {option: s.WithIssueIDs([]int{1}), wantKey: option.ParamIssueIDs.Value()},
-		"WithNotifiedUserIDs": {option: s.WithNotifiedUserIDs([]int{1}), wantKey: option.ParamNotifiedUserIDs.Value()},
-		"WithOffset":          {option: s.WithOffset(0), wantKey: option.ParamOffset.Value()},
-		"WithStatusIDs":       {option: s.WithStatusIDs([]backlog.PullRequestStatusType{backlog.PullRequestStatusTypeOpen}), wantKey: option.ParamStatusIDs.Value()},
-		"WithSummary":         {option: s.WithSummary("summary"), wantKey: option.ParamSummary.Value()},
+		"WithAssigneeID":      {option: s.WithAssigneeID(1), wantType: option.ParamAssigneeID.Value()},
+		"WithAssigneeIDs":     {option: s.WithAssigneeIDs([]int{1}), wantType: option.ParamAssigneeIDs.Value()},
+		"WithAttachmentIDs":   {option: s.WithAttachmentIDs([]int{1}), wantType: option.ParamAttachmentIDs.Value()},
+		"WithComment":         {option: s.WithComment("note"), wantType: option.ParamComment.Value()},
+		"WithCount":           {option: s.WithCount(20), wantType: option.ParamCount.Value()},
+		"WithCreatedUserIDs":  {option: s.WithCreatedUserIDs([]int{1}), wantType: option.ParamCreatedUserIDs.Value()},
+		"WithDescription":     {option: s.WithDescription("desc"), wantType: option.ParamDescription.Value()},
+		"WithIssueID":         {option: s.WithIssueID(1), wantType: option.ParamIssueID.Value()},
+		"WithIssueIDs":        {option: s.WithIssueIDs([]int{1}), wantType: option.ParamIssueIDs.Value()},
+		"WithNotifiedUserIDs": {option: s.WithNotifiedUserIDs([]int{1}), wantType: option.ParamNotifiedUserIDs.Value()},
+		"WithOffset":          {option: s.WithOffset(0), wantType: option.ParamOffset.Value()},
+		"WithStatusIDs":       {option: s.WithStatusIDs([]backlog.PullRequestStatusType{backlog.PullRequestStatusTypeOpen}), wantType: option.ParamStatusIDs.Value()},
+		"WithSummary":         {option: s.WithSummary("summary"), wantType: option.ParamSummary.Value()},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tc.wantKey, tc.option.Key())
+			assert.Equal(t, tc.wantType, tc.option.Type())
+			wantKey := tc.wantKey
+			if wantKey == "" {
+				wantKey = tc.wantType
+			}
+			assert.Equal(t, wantKey, tc.option.Key())
 		})
 	}
 }

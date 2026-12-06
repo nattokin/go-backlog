@@ -358,13 +358,13 @@ func TestProjectStatusService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			statusID:       1,
 			opt:            &failingSetOption{key: "invalid"},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			statusID:       0,
 			opt:            &failingSetOption{key: "invalid"},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",

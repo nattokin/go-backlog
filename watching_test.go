@@ -110,7 +110,7 @@ func TestWatchingService_List(t *testing.T) {
 		"error-option-not-allowed": {
 			userID:      1,
 			opts:        []backlog.RequestOption{o.WithAlreadyRead(true)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			userID:      1,
@@ -254,7 +254,7 @@ func TestWatchingService_Count(t *testing.T) {
 		"error-option-not-allowed": {
 			userID:      1,
 			opts:        []backlog.RequestOption{o.WithCount(10)},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			userID:      1,
@@ -490,7 +490,7 @@ func TestWatchingService_Add(t *testing.T) {
 		"error-option-not-allowed": {
 			issueIDOrKey: "PRJ-1",
 			opts:         []backlog.RequestOption{o.WithCount(10)},
-			assertError:  mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			issueIDOrKey: "PRJ-1",

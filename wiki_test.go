@@ -100,12 +100,12 @@ func TestWikiService_List(t *testing.T) {
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			opts:           []backlog.RequestOption{o.WithMailNotify(true)},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			opts:           []backlog.RequestOption{o.WithMailNotify(true)},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
@@ -582,28 +582,28 @@ func TestWikiService_Create(t *testing.T) {
 			name:        "Test Wiki",
 			content:     "content",
 			opts:        []backlog.RequestOption{o.WithName("other")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-content": {
 			projectID:   56,
 			name:        "Test Wiki",
 			content:     "content",
 			opts:        []backlog.RequestOption{o.WithContent("other")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
 			projectID:   56,
 			name:        "Test Wiki",
 			content:     "content",
 			opts:        []backlog.RequestOption{o.WithKeyword("test")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectID:   0,
 			name:        "",
 			content:     "",
 			opts:        []backlog.RequestOption{o.WithKeyword("test")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectID:   56,
@@ -823,13 +823,13 @@ func TestWikiService_Update(t *testing.T) {
 			wikiID:      34,
 			opt:         o.WithName("x"),
 			opts:        []backlog.RequestOption{o.WithKeyword("test")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			wikiID:      0,
 			opt:         o.WithName(""),
 			opts:        []backlog.RequestOption{o.WithKeyword("test")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			wikiID:      34,
@@ -980,12 +980,12 @@ func TestWikiService_Delete(t *testing.T) {
 		"error-option-not-allowed-with-valid-values": {
 			wikiID:      34,
 			opts:        []backlog.RequestOption{o.WithKeyword("test")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			wikiID:      0,
 			opts:        []backlog.RequestOption{o.WithKeyword("test")},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			wikiID:      34,
@@ -1060,31 +1060,37 @@ func TestWikiOptionService(t *testing.T) {
 	s := c.Wiki.Option
 
 	cases := map[string]struct {
-		option  backlog.RequestOption
-		wantKey string
+		option   backlog.RequestOption
+		wantType string
+		wantKey  string // the request key; empty means the same as wantType
 	}{
 		"WithKeyword": {
-			option:  s.WithKeyword("backlog"),
-			wantKey: option.ParamKeyword.Value(),
+			option:   s.WithKeyword("backlog"),
+			wantType: option.ParamKeyword.Value(),
 		},
 		"WithContent": {
-			option:  s.WithContent("Wiki page content"),
-			wantKey: option.ParamContent.Value(),
+			option:   s.WithContent("Wiki page content"),
+			wantType: option.ParamContent.Value(),
 		},
 		"WithName": {
-			option:  s.WithName("How to Use Backlog"),
-			wantKey: option.ParamName.Value(),
+			option:   s.WithName("How to Use Backlog"),
+			wantType: option.ParamName.Value(),
 		},
 		"WithMailNotify": {
-			option:  s.WithMailNotify(true),
-			wantKey: option.ParamMailNotify.Value(),
+			option:   s.WithMailNotify(true),
+			wantType: option.ParamMailNotify.Value(),
 		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tc.wantKey, tc.option.Key())
+			assert.Equal(t, tc.wantType, tc.option.Type())
+			wantKey := tc.wantKey
+			if wantKey == "" {
+				wantKey = tc.wantType
+			}
+			assert.Equal(t, wantKey, tc.option.Key())
 		})
 	}
 }

@@ -180,13 +180,13 @@ func TestProjectSharedFileService_List(t *testing.T) {
 			projectIDOrKey: "TEST",
 			dirPath:        "/design/",
 			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			dirPath:        "",
 			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamKeyword.Value()}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",

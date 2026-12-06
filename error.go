@@ -111,21 +111,37 @@ func (e *OAuthError) StatusCode() int { return e.inner.Response.StatusCode }
 // Unwrap returns the underlying *APIResponseError.
 func (e *OAuthError) Unwrap() error { return e.resp }
 
-// InvalidOptionKeyError is returned when an option method is called with a key
-// that is not valid for the target service method.
-// Use [errors.As] to check whether a returned error is an *InvalidOptionKeyError.
-type InvalidOptionKeyError struct {
-	opt *option.InvalidKeyError
+// UnsupportedOptionError is returned when a method does not support an
+// option, that is, the [RequestOption.Type] of the option is not one of the
+// types the method supports. No request is sent.
+// Use [errors.As] to check whether a returned error is an *UnsupportedOptionError.
+type UnsupportedOptionError struct {
+	opt *option.UnsupportedError
 }
 
 // Error implements the error interface.
-func (e *InvalidOptionKeyError) Error() string { return errPrefix + e.opt.Error() }
+func (e *UnsupportedOptionError) Error() string { return errPrefix + e.opt.Error() }
 
-// InvalidKey returns the invalid option key that was provided.
-func (e *InvalidOptionKeyError) InvalidKey() string { return e.opt.Invalid }
+// Type returns the type of the unsupported option, such as "keyword".
+func (e *UnsupportedOptionError) Type() string { return e.opt.Type }
 
-// AllowKeys returns the list of allowed option keys.
-func (e *InvalidOptionKeyError) AllowKeys() []string { return e.opt.ValidList }
+// SupportedTypes returns the option types the method supports.
+func (e *UnsupportedOptionError) SupportedTypes() []string { return e.opt.Supported }
+
+// DuplicateOptionError is returned when two options passed to a method write
+// the same request key, that is, they have the same [RequestOption.Key].
+// No request is sent.
+// Use [errors.As] to check whether a returned error is a *DuplicateOptionError.
+type DuplicateOptionError struct {
+	opt *option.DuplicateError
+}
+
+// Error implements the error interface.
+func (e *DuplicateOptionError) Error() string { return errPrefix + e.opt.Error() }
+
+// Key returns the request key written by more than one option, such as
+// "dueDate" or "customField_5".
+func (e *DuplicateOptionError) Key() string { return e.opt.Key }
 
 // InvalidOptionError is returned when an option itself is invalid, such as a
 // nil option being passed.
@@ -201,8 +217,10 @@ func convertError(err error) error {
 		return &OAuthError{inner: e, resp: &APIResponseError{inner: e.Response}}
 	case *client.APIResponseError:
 		return &APIResponseError{inner: e}
-	case *option.InvalidKeyError:
-		return &InvalidOptionKeyError{opt: e}
+	case *option.UnsupportedError:
+		return &UnsupportedOptionError{opt: e}
+	case *option.DuplicateError:
+		return &DuplicateOptionError{opt: e}
 	case *option.InvalidError:
 		return &InvalidOptionError{opt: e}
 	case validation.Errors:

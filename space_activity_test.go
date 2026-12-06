@@ -125,7 +125,7 @@ func TestSpaceActivityService_List(t *testing.T) {
 		},
 		"error-option-not-allowed": {
 			opts:        []backlog.RequestOption{oc.Issue.Comment.Option.WithNotifiedUserIDs([]int{1})},
-			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamCount.Value()}},

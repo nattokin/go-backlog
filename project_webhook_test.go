@@ -286,35 +286,35 @@ func TestProjectWebhookService_Create(t *testing.T) {
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []backlog.RequestOption{o.WithName("other")},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-hookUrl": {
 			projectIDOrKey: "TEST",
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []backlog.RequestOption{o.WithHookURL("https://example.com/other")},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []backlog.RequestOption{&failingSetOption{key: "invalid"}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			name:           "",
 			hookURL:        "",
 			opts:           []backlog.RequestOption{&failingSetOption{key: "invalid"}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-activity-list-key-rejected": {
 			projectIDOrKey: "TEST",
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamActivityTypeIDs.Value()}},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
@@ -658,19 +658,19 @@ func TestProjectWebhookService_Update(t *testing.T) {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			opt:            &failingSetOption{key: "invalid"},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectIDOrKey: "",
 			webhookID:      0,
 			opt:            &failingSetOption{key: "invalid"},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-activity-list-key-rejected": {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			opt:            &failingSetOption{key: option.ParamActivityTypeIDs.Value()},
-			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
 			projectIDOrKey: "TEST",
@@ -866,35 +866,41 @@ func TestProjectWebhookOptionService(t *testing.T) {
 	s := c.Project.Webhook.Option
 
 	cases := map[string]struct {
-		option  backlog.RequestOption
-		wantKey string
+		option   backlog.RequestOption
+		wantType string
+		wantKey  string // the request key; empty means the same as wantType
 	}{
 		"WithAllEvent": {
-			option:  s.WithAllEvent(true),
-			wantKey: option.ParamAllEvent.Value(),
+			option:   s.WithAllEvent(true),
+			wantType: option.ParamAllEvent.Value(),
 		},
 		"WithActivityTypeIDs": {
-			option:  s.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
-			wantKey: "activityTypeIds[]",
+			option:   s.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
+			wantType: "activityTypeIds[]",
 		},
 		"WithHookURL": {
-			option:  s.WithHookURL("https://example.com/webhook"),
-			wantKey: option.ParamHookURL.Value(),
+			option:   s.WithHookURL("https://example.com/webhook"),
+			wantType: option.ParamHookURL.Value(),
 		},
 		"WithName": {
-			option:  s.WithName("notify"),
-			wantKey: option.ParamName.Value(),
+			option:   s.WithName("notify"),
+			wantType: option.ParamName.Value(),
 		},
 		"WithDescription": {
-			option:  s.WithDescription("desc"),
-			wantKey: option.ParamDescription.Value(),
+			option:   s.WithDescription("desc"),
+			wantType: option.ParamDescription.Value(),
 		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tc.wantKey, tc.option.Key())
+			assert.Equal(t, tc.wantType, tc.option.Type())
+			wantKey := tc.wantKey
+			if wantKey == "" {
+				wantKey = tc.wantType
+			}
+			assert.Equal(t, wantKey, tc.option.Key())
 		})
 	}
 }
