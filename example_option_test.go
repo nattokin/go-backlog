@@ -538,3 +538,139 @@ func ExampleProjectWebhookOptionService() {
 	// Output:
 	// ID: 1, Name: Example Webhook
 }
+
+// ExampleNotificationOptionService demonstrates listing notifications from a
+// sender that are older than a given notification ID.
+func ExampleNotificationOptionService() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	notifications, err := c.Notification.List(
+		context.Background(),
+		c.Notification.Option.WithSenderID(2),
+		c.Notification.Option.WithMaxID(300),
+		c.Notification.Option.WithCount(20),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	for _, n := range notifications {
+		fmt.Printf("ID: %d, Sender: %s\n", n.ID, n.Sender.Name)
+	}
+	// Output:
+	// ID: 299, Sender: eguchi
+}
+
+// ExampleNotificationOptionService_count demonstrates counting notifications
+// that have not been checked in the notification list.
+func ExampleNotificationOptionService_count() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	count, err := c.Notification.Count(
+		context.Background(),
+		c.Notification.Option.WithAlreadyRead(false),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Unread:", count)
+	// Output:
+	// Unread: 138
+}
+
+// ExampleWikiHistoryOptionService demonstrates listing the oldest versions of
+// a wiki page first.
+func ExampleWikiHistoryOptionService() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	entries, err := c.Wiki.History.List(
+		context.Background(),
+		34,
+		c.Wiki.History.Option.WithCount(10),
+		c.Wiki.History.Option.WithOrder(backlog.OrderAsc),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Count: %d, PageID: %d\n", len(entries), entries[0].PageID)
+	// Output:
+	// Count: 2, PageID: 34
+}
+
+// ExampleProjectSharedFileOptionService demonstrates getting the second page
+// of shared files in a directory.
+func ExampleProjectSharedFileOptionService() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	files, err := c.Project.SharedFile.List(
+		context.Background(),
+		"TEST",
+		"/design/",
+		c.Project.SharedFile.Option.WithCount(100),
+		c.Project.SharedFile.Option.WithOffset(100),
+		c.Project.SharedFile.Option.WithOrder(backlog.OrderAsc),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", files[0].ID, files[0].Name)
+	// Output:
+	// ID: 454403, Name: 01_buz.png
+}
+
+// ExampleProjectUserOptionService demonstrates listing project members
+// without the users who join only through a group.
+func ExampleProjectUserOptionService() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	users, err := c.Project.User.List(
+		context.Background(),
+		"TEST",
+		c.Project.User.Option.WithExcludeGroupMembers(true),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, UserID: %s\n", users[0].ID, users[0].UserID)
+	// Output:
+	// ID: 1, UserID: admin
+}
