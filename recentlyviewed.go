@@ -181,7 +181,7 @@ func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int) (*Wiki,
 	}
 
 	form := url.Values{}
-	form.Set("wikiId", strconv.Itoa(wikiID))
+	form.Set(option.ParamWikiID.Value(), strconv.Itoa(wikiID))
 	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedWikis", form)
 	if err != nil {
 		return nil, convertError(err)

@@ -107,14 +107,8 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 		return 0, convertError(err)
 	}
 
-	var v struct {
-		Count int `json:"count"`
-	}
-	if err := client.DecodeResponse(resp, &v); err != nil {
-		return 0, convertError(err)
-	}
-
-	return v.Count, nil
+	v, err := client.DecodeCount(resp)
+	return v, convertError(err)
 }
 
 // One returns the watching with the given ID.
@@ -189,7 +183,7 @@ func (s *WatchingService) Update(ctx context.Context, watchingID int, note strin
 	}
 
 	form := url.Values{}
-	form.Set("note", note)
+	form.Set(option.ParamNote.Value(), note)
 	spath := client.PathJoin("watchings", strconv.Itoa(watchingID))
 	resp, err := s.method.Patch(ctx, spath, form)
 	if err != nil {

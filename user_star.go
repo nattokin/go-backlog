@@ -92,14 +92,8 @@ func (s *UserStarService) Count(ctx context.Context, userID int, opts ...Request
 		return 0, convertError(err)
 	}
 
-	var v struct {
-		Count int `json:"count"`
-	}
-	if err := client.DecodeResponse(resp, &v); err != nil {
-		return 0, convertError(err)
-	}
-
-	return v.Count, nil
+	v, err := client.DecodeCount(resp)
+	return v, convertError(err)
 }
 
 // UserStarOptionService provides a domain-specific set of option builders

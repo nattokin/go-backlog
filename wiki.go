@@ -125,12 +125,8 @@ func (s *WikiService) Count(ctx context.Context, projectIDOrKey string) (int, er
 		return 0, convertError(err)
 	}
 
-	v := map[string]int{}
-	if err := client.DecodeResponse(resp, &v); err != nil {
-		return 0, convertError(err)
-	}
-
-	return v["count"], nil
+	v, err := client.DecodeCount(resp)
+	return v, convertError(err)
 }
 
 // Tags returns a list of tags used in the project's wiki pages.
