@@ -300,6 +300,28 @@ func TestNewClient_initialization(t *testing.T) {
 	})
 }
 
+// newDefaultDoerWithOwnTransport returns a copy of DefaultDoer that uses its
+// own Transport. DefaultDoer uses http.DefaultTransport, and
+// httptest.Server.Close closes the idle connections of http.DefaultTransport,
+// which can break a request of another parallel test that is reusing one of
+// them ("http: CloseIdleConnections called"). The copy keeps the redirect
+// policy and the timeout of DefaultDoer.
+func newDefaultDoerWithOwnTransport(t *testing.T) *http.Client {
+	t.Helper()
+
+	d, ok := client.DefaultDoer.(*http.Client)
+	require.True(t, ok, "DefaultDoer must be an *http.Client")
+
+	tr, ok := http.DefaultTransport.(*http.Transport)
+	require.True(t, ok, "http.DefaultTransport must be an *http.Transport")
+	own := tr.Clone()
+	t.Cleanup(own.CloseIdleConnections)
+
+	c := *d
+	c.Transport = own
+	return &c
+}
+
 func TestDefaultDoer_redirect(t *testing.T) {
 	t.Parallel()
 
@@ -338,7 +360,7 @@ func TestDefaultDoer_redirect(t *testing.T) {
 			}))
 			defer origin.Close()
 
-			c, err := client.NewClient(origin.URL, "apiKey")
+			c, err := client.NewClient(origin.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 			require.NoError(t, err)
 
 			resp, err := tc.send(c)
@@ -1117,7 +1139,7 @@ func TestClient_method_context(t *testing.T) {
 				ctx, cancel := context.WithCancel(t.Context())
 				cancel()
 
-				c, err := client.NewClient(server.URL, "apiKey")
+				c, err := client.NewClient(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 				require.NoError(t, err)
 
 				resp, err := call(ctx, c)
@@ -1354,7 +1376,7 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		}))
 		defer server.Close()
 
-		c, err := client.NewClient(server.URL, "apiKey")
+		c, err := client.NewClient(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 		require.NoError(t, err)
 
 		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", strings.NewReader("dummyfiledata"))
@@ -1377,7 +1399,7 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		}))
 		defer server.Close()
 
-		c, err := client.NewClient(server.URL, "apiKey")
+		c, err := client.NewClient(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 		require.NoError(t, err)
 
 		errRead := errors.New("read error")
