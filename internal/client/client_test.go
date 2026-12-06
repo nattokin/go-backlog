@@ -127,7 +127,7 @@ func TestNewClient_validation(t *testing.T) {
 			c, err := client.NewClient(tc.baseURL, tc.apiKey)
 
 			if tc.wantError {
-				var target *client.InternalClientError
+				var target *client.ConfigError
 				require.ErrorAs(t, err, &target)
 				assert.Nil(t, c)
 				if tc.errMsg != "" {
@@ -245,7 +245,7 @@ func TestNewOAuthClient_validation(t *testing.T) {
 			c, err := client.NewOAuthClient(tc.baseURL, tc.accessToken)
 
 			if tc.wantError {
-				var target *client.InternalClientError
+				var target *client.ConfigError
 				require.ErrorAs(t, err, &target)
 				assert.Nil(t, c)
 				if tc.errMsg != "" {
@@ -782,7 +782,7 @@ func TestNewClient_userAgent(t *testing.T) {
 
 			if tc.wantErrMsg != "" {
 				assert.Nil(t, c)
-				var target *client.InternalClientError
+				var target *client.ConfigError
 				if assert.ErrorAs(t, err, &target) {
 					assert.Equal(t, tc.wantErrMsg, target.Error())
 				}
@@ -2342,11 +2342,11 @@ func TestAPIResponseError_errorsAs(t *testing.T) {
 	assert.Equal(t, 404, target.StatusCode)
 }
 
-func TestInternalClientError_errorsAs(t *testing.T) {
-	err := client.NewInternalClientError("missing API key")
+func TestConfigError_errorsAs(t *testing.T) {
+	err := client.NewConfigError("missing API key")
 	wrapped := fmt.Errorf("wrap: %w", err)
 
-	var target *client.InternalClientError
+	var target *client.ConfigError
 	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, "missing API key", target.Error())
 }
