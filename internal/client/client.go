@@ -246,7 +246,7 @@ type Method struct {
 //
 // The API key must not contain characters that are not allowed in a header
 // field value, such as a trailing newline left by os.ReadFile. Otherwise
-// NewClient returns an *ConfigError.
+// NewClient returns a *ConfigError.
 func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 	if apiKey == "" {
 		return nil, NewConfigError("missing API key")
@@ -261,7 +261,7 @@ func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 //
 // The access token must not contain characters that are not allowed in a
 // header field value, such as a trailing newline left by os.ReadFile.
-// Otherwise NewOAuthClient returns an *ConfigError.
+// Otherwise NewOAuthClient returns a *ConfigError.
 func NewOAuthClient(baseURL, accessToken string, opts ...*ClientOption) (*Client, error) {
 	if accessToken == "" {
 		return nil, NewConfigError("missing access token")
