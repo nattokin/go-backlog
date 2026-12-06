@@ -61,7 +61,7 @@ func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestO
 	if ve := validate.ValidateUserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, watchingListValidTypes, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, watchingListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -97,7 +97,7 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 	if ve := validate.ValidateUserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, watchingCountValidTypes, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, watchingCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return 0, convertError(err)
 	}
 
@@ -158,7 +158,7 @@ func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...
 	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, watchingAddValidTypes, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, watchingAddValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

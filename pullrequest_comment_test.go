@@ -332,6 +332,14 @@ func TestPullRequestCommentService_Add(t *testing.T) {
 			opts:               []backlog.RequestOption{nil},
 			assertError:        mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
+		"error-option-fixed-arg-content": {
+			projectIDOrKey:     "TEST",
+			repositoryIDOrName: "repo",
+			prNumber:           1,
+			content:            "x",
+			opts:               []backlog.RequestOption{&failingSetOption{key: option.ParamContent.Value()}},
+			assertError:        mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
 		"error-option-not-allowed": {
 			projectIDOrKey:     "TEST",
 			repositoryIDOrName: "repo",

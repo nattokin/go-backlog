@@ -215,11 +215,28 @@ func ValidateOption(optionKey string, validOptions []APIParamOptionType) error {
 }
 
 // ApplyOptions validates and applies request options to the given url.Values.
-// Validation errors from Check() are collected into validation.Errors and returned
-// together so callers can inspect all invalid inputs at once.
-// InvalidOptionKeyError and nil options are returned immediately.
-func ApplyOptions(v url.Values, validTypes []APIParamOptionType, opts ...*APIParamOption) error {
+//
+// fixed are the options built from a method's fixed (required) arguments, and
+// opts are the options supplied by the caller. Pass nil for fixed when the
+// method has no fixed arguments.
+//
+// fixed are checked first, in order, so their validation errors come before
+// those of opts. Each opt's key must be in validTypes, which must not contain
+// the keys of fixed: an option that tries to set a fixed argument's key is
+// rejected with an InvalidOptionKeyError instead of overriding the argument.
+//
+// Validation errors from Check() are collected into validation.Errors and
+// returned together so callers can inspect all invalid inputs at once.
+// InvalidOptionKeyError and nil options are returned immediately. fixed are
+// written to v only when every check passes.
+func ApplyOptions(v url.Values, validTypes []APIParamOptionType, fixed []*APIParamOption, opts ...*APIParamOption) error {
 	var errs validation.Errors
+
+	for _, f := range fixed {
+		if ve := f.Check(); ve != nil {
+			errs = append(errs, ve)
+		}
+	}
 
 	for _, opt := range opts {
 		if opt == nil {
@@ -239,6 +256,12 @@ func ApplyOptions(v url.Values, validTypes []APIParamOptionType, opts ...*APIPar
 
 	if len(errs) > 0 {
 		return errs
+	}
+
+	for _, f := range fixed {
+		if err := f.Set(v); err != nil {
+			return err
+		}
 	}
 	return nil
 }

@@ -52,7 +52,7 @@ type NotificationService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-notification
 func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) ([]*Notification, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, notificationListValidTypes, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(query, notificationListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -79,7 +79,7 @@ func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) (
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-notification
 func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, notificationCountValidTypes, toInnerOptions(opts)...); err != nil {
+	if err := option.ApplyOptions(query, notificationCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return 0, convertError(err)
 	}
 

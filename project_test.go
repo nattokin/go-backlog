@@ -335,6 +335,18 @@ func TestProjectService_Create(t *testing.T) {
 			opts:        []backlog.RequestOption{nil},
 			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
+		"error-option-fixed-arg-key": {
+			key:         "TEST",
+			name:        "test",
+			opts:        []backlog.RequestOption{o.WithKey("OTHER")},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-fixed-arg-name": {
+			key:         "TEST",
+			name:        "test",
+			opts:        []backlog.RequestOption{o.WithName("other")},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
 		"error-option-not-allowed-with-valid-values": {
 			key:         "TEST",
 			name:        "test",

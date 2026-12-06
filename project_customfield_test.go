@@ -319,6 +319,20 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			opts:           []backlog.RequestOption{nil},
 			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
+		"error-option-fixed-arg-typeId": {
+			projectIDOrKey: "TEST",
+			fieldType:      backlog.CustomFieldTypeText,
+			name:           "Sprint",
+			opts:           []backlog.RequestOption{&failingSetOption{key: option.ParamTypeID.Value()}},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-fixed-arg-name": {
+			projectIDOrKey: "TEST",
+			fieldType:      backlog.CustomFieldTypeText,
+			name:           "Sprint",
+			opts:           []backlog.RequestOption{o.WithName("other")},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			fieldType:      backlog.CustomFieldTypeText,

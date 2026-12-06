@@ -220,6 +220,12 @@ func TestProjectVersionService_Create(t *testing.T) {
 			opts:           []backlog.RequestOption{nil},
 			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
+		"error-option-fixed-arg-name": {
+			projectIDOrKey: "TEST",
+			name:           "v1",
+			opts:           []backlog.RequestOption{o.WithName("other")},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			name:           "v1",

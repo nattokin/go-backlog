@@ -54,7 +54,7 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 	}
 
 	query := url.Values{}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, projectSharedFileListValidTypes, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, projectSharedFileListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

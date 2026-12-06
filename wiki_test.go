@@ -577,6 +577,20 @@ func TestWikiService_Create(t *testing.T) {
 			opts:        []backlog.RequestOption{nil},
 			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
+		"error-option-fixed-arg-name": {
+			projectID:   56,
+			name:        "Test Wiki",
+			content:     "content",
+			opts:        []backlog.RequestOption{o.WithName("other")},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-fixed-arg-content": {
+			projectID:   56,
+			name:        "Test Wiki",
+			content:     "content",
+			opts:        []backlog.RequestOption{o.WithContent("other")},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
 		"error-option-not-allowed-with-valid-values": {
 			projectID:   56,
 			name:        "Test Wiki",

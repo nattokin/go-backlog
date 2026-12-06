@@ -71,8 +71,6 @@ type CustomFieldItem struct {
 // ──────────────────────────────────────────────────────────────
 
 var projectCustomFieldCreateValidTypes = []option.APIParamOptionType{
-	option.ParamTypeID,
-	option.ParamName,
 	option.ParamDescription,
 	option.ParamRequired,
 	option.ParamApplicableIssueTypeIDs,
@@ -167,13 +165,13 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey string, fieldType CustomFieldType, name string, opts ...RequestOption) (*CustomField, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append([]*option.APIParamOption{optSvc.WithFieldType(int(fieldType)), optSvc.WithName(name)}, toInnerOptions(opts)...)
+	fixed := []*option.APIParamOption{optSvc.WithFieldType(int(fieldType)), optSvc.WithName(name)}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldCreateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -224,7 +222,7 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 	if customFieldID < 1 {
 		ves = append(ves, validation.NewError("customFieldId", "customFieldId must not be less than 1"))
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldUpdateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectCustomFieldUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

@@ -42,8 +42,6 @@ var wikiListValidTypes = []option.APIParamOptionType{
 }
 
 var wikiCreateValidTypes = []option.APIParamOptionType{
-	option.ParamName,
-	option.ParamContent,
 	option.ParamMailNotify,
 }
 
@@ -88,7 +86,7 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, wikiListValidTypes, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, wikiListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -199,13 +197,13 @@ func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
 func (s *WikiService) Create(ctx context.Context, projectID int, name, content string, opts ...RequestOption) (*Wiki, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append([]*option.APIParamOption{optSvc.WithName(name), optSvc.WithContent(content)}, toInnerOptions(opts)...)
+	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithContent(content)}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiCreateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -241,7 +239,7 @@ func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption,
 	if ve := validate.ValidateWikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.ApplyOptions(form, wikiUpdateValidTypes, options...); err != nil {
+	if err := option.ApplyOptions(form, wikiUpdateValidTypes, nil, options...); err != nil {
 		var optVes validation.Errors
 		if !errors.As(err, &optVes) {
 			return nil, convertError(err)
@@ -284,7 +282,7 @@ func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOpt
 	if ve := validate.ValidateWikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiDeleteValidTypes, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiDeleteValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

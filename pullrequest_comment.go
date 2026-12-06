@@ -12,7 +12,6 @@ import (
 )
 
 var pullRequestCommentAddValidTypes = []option.APIParamOptionType{
-	option.ParamContent,
 	option.ParamNotifiedUserIDs,
 }
 

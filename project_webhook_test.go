@@ -281,6 +281,20 @@ func TestProjectWebhookService_Create(t *testing.T) {
 			opts:           []backlog.RequestOption{nil},
 			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
+		"error-option-fixed-arg-name": {
+			projectIDOrKey: "TEST",
+			name:           "webhook",
+			hookURL:        "https://example.com/webhook",
+			opts:           []backlog.RequestOption{o.WithName("other")},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-fixed-arg-hookUrl": {
+			projectIDOrKey: "TEST",
+			name:           "webhook",
+			hookURL:        "https://example.com/webhook",
+			opts:           []backlog.RequestOption{o.WithHookURL("https://example.com/other")},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			name:           "webhook",
