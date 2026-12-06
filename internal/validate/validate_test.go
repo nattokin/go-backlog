@@ -1,6 +1,8 @@
 package validate_test
 
 import (
+	"io"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -186,6 +188,34 @@ func TestValidateNonEmptyInts(t *testing.T) {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "statusIDs", ve.Target())
 					assert.Equal(t, "invalid statusIDs: must not be empty", ve.Message())
+				}
+				return
+			}
+			assert.Nil(t, ve)
+		})
+	}
+}
+
+func TestValidateNonNilReader(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		r       io.Reader
+		wantErr bool
+	}{
+		"valid":       {r: strings.NewReader("")},
+		"invalid-nil": {r: nil, wantErr: true},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ve := validate.ValidateNonNilReader("r", tc.r)
+			if tc.wantErr {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "r", ve.Target())
+					assert.Equal(t, "invalid r: must not be nil", ve.Message())
 				}
 				return
 			}

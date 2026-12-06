@@ -3,6 +3,7 @@ package validate
 
 import (
 	"fmt"
+	"io"
 	"regexp"
 	"strings"
 	"unicode"
@@ -52,6 +53,14 @@ func ValidateNonEmptyString(field, value string) *validation.Error {
 func ValidateNonEmptyInts(field string, values []int) *validation.Error {
 	if len(values) == 0 {
 		return validation.NewError(field, fmt.Sprintf("invalid %s: must not be empty", field))
+	}
+	return nil
+}
+
+// ValidateNonNilReader validates that r is not nil.
+func ValidateNonNilReader(field string, r io.Reader) *validation.Error {
+	if r == nil {
+		return validation.NewError(field, fmt.Sprintf("invalid %s: must not be nil", field))
 	}
 	return nil
 }

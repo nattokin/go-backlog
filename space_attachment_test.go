@@ -29,11 +29,13 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 
 	cases := map[string]struct {
 		fileName string
+		nilR     bool
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want        *backlog.Attachment
-		assertError assert.ErrorAssertionFunc
+		want                  *backlog.Attachment
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			fileName: "testfile",
@@ -62,9 +64,23 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 			want: fixture.Attachment.Upload,
 		},
 
-		"error-fileName-empty": {
-			fileName:    "",
-			assertError: mock.ErrorAs[*backlog.InternalClientError](),
+		"error-validation-fileName-empty": {
+			fileName:              "",
+			wantValidationTargets: []string{"fileName"},
+		},
+		"error-validation-fileName-blank": {
+			fileName:              "  ",
+			wantValidationTargets: []string{"fileName"},
+		},
+		"error-validation-r-nil": {
+			fileName:              "testfile",
+			nilR:                  true,
+			wantValidationTargets: []string{"r"},
+		},
+		"error-validation-all": {
+			fileName:              "",
+			nilR:                  true,
+			wantValidationTargets: []string{"fileName", "r"},
 		},
 
 		"error-client-network": {
@@ -105,7 +121,20 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
-			got, err := c.Space.Attachment.Upload(ctx, tc.fileName, strings.NewReader(string(content)))
+			var r io.Reader = strings.NewReader(string(content))
+			if tc.nilR {
+				r = nil
+			}
+			got, err := c.Space.Attachment.Upload(ctx, tc.fileName, r)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, got)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)

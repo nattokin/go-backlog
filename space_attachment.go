@@ -6,6 +6,8 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/validate"
+	"github.com/nattokin/go-backlog/internal/validation"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -19,7 +21,7 @@ type SpaceAttachmentService struct {
 
 // Upload uploads any file to the space.
 //
-// The file name must not be empty.
+// fileName must not be empty and r must not be nil.
 //
 // The content of r is streamed while it is read, so the whole file is not held
 // in memory, and r is no longer read once Upload returns. An error returned by
@@ -32,6 +34,17 @@ type SpaceAttachmentService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/post-attachment-file
 func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r io.Reader) (*Attachment, error) {
+	var ves validation.Errors
+	if ve := validate.ValidateNonEmptyString("fileName", fileName); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validate.ValidateNonNilReader("r", r); ve != nil {
+		ves = append(ves, ve)
+	}
+	if len(ves) > 0 {
+		return nil, convertError(ves)
+	}
+
 	resp, err := s.method.Upload(ctx, "space/attachment", fileName, r)
 	if err != nil {
 		return nil, convertError(err)
