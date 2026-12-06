@@ -75,21 +75,21 @@ func TestNewClient(t *testing.T) {
 
 	t.Run("error-invalid-user-agent", func(t *testing.T) {
 		c, err := NewClient(baseURL, apiKey, WithUserAgent(""))
-		var target *InternalClientError
+		var target *ConfigError
 		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
 
 	t.Run("error-client.New", func(t *testing.T) {
 		c, err := NewClient("", "")
-		var target *InternalClientError
+		var target *ConfigError
 		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
 
 	t.Run("error-invalid-baseURL", func(t *testing.T) {
 		c, err := NewClient("example.backlog.com", "credential")
-		var target *InternalClientError
+		var target *ConfigError
 		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
@@ -158,21 +158,21 @@ func TestNewOAuthClient(t *testing.T) {
 
 	t.Run("error-invalid-user-agent", func(t *testing.T) {
 		c, err := NewOAuthClient(baseURL, accessToken, WithUserAgent(""))
-		var target *InternalClientError
+		var target *ConfigError
 		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
 
 	t.Run("error-client.NewOAuth", func(t *testing.T) {
 		c, err := NewOAuthClient("", "")
-		var target *InternalClientError
+		var target *ConfigError
 		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
 
 	t.Run("error-invalid-baseURL", func(t *testing.T) {
 		c, err := NewOAuthClient("example.backlog.com", "credential")
-		var target *InternalClientError
+		var target *ConfigError
 		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})

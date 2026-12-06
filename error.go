@@ -165,16 +165,16 @@ func (e *ValidationError) Target() string { return e.target }
 // prefix that Error adds.
 func (e *ValidationError) Message() string { return e.message }
 
-// InternalClientError represents client-side configuration or usage errors.
-// It is distinct from API-level errors and indicates issues like a missing API key
-// or access token, or a malformed base URL.
-// Use [errors.As] to check whether a returned error is an *InternalClientError.
-type InternalClientError struct {
-	inner *client.InternalClientError
+// ConfigError is returned by [NewClient] and [NewOAuthClient] when the
+// client configuration is invalid, such as a missing API key or access token,
+// a malformed base URL or an invalid user agent set with [WithUserAgent].
+// Use [errors.As] to check whether a returned error is a *ConfigError.
+type ConfigError struct {
+	inner *client.ConfigError
 }
 
 // Error implements the error interface.
-func (e *InternalClientError) Error() string { return errPrefix + e.inner.Error() }
+func (e *ConfigError) Error() string { return errPrefix + e.inner.Error() }
 
 // ErrNoContent is returned by download methods, such as
 // [WikiAttachmentService.Download] and [ProjectService.Icon], when the API
@@ -211,8 +211,8 @@ func convertError(err error) error {
 			converted[i] = &ValidationError{target: ve.Target(), message: ve.Message()}
 		}
 		return errors.Join(converted...)
-	case *client.InternalClientError:
-		return &InternalClientError{inner: e}
+	case *client.ConfigError:
+		return &ConfigError{inner: e}
 	default:
 		return err
 	}

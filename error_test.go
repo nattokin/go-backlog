@@ -225,14 +225,14 @@ func TestValidationErrors_Error(t *testing.T) {
 }
 
 // ──────────────────────────────────────────────────────────────
-//  InternalClientError
+//  ConfigError
 // ──────────────────────────────────────────────────────────────
 
-func TestInternalClientError_Error(t *testing.T) {
-	// An empty baseURL triggers InternalClientError from NewClient.
+func TestConfigError_Error(t *testing.T) {
+	// An empty baseURL triggers ConfigError from NewClient.
 	_, err := backlog.NewClient("", "apiKey")
 
-	var target *backlog.InternalClientError
+	var target *backlog.ConfigError
 	require.ErrorAs(t, err, &target)
 	assert.Equal(t, "backlog: missing baseURL", target.Error())
 }

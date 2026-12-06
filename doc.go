@@ -91,7 +91,7 @@
 //   - [*InvalidOptionKeyError]: the method does not accept the option. No
 //     request is sent.
 //   - [*InvalidOptionError]: the option itself is invalid, such as nil.
-//   - [*InternalClientError]: the client is misconfigured, such as with an
+//   - [*ConfigError]: the client is misconfigured, such as with an
 //     empty API key or a malformed base URL.
 //
 // Download methods return [ErrNoContent] when the API responds with 204 No

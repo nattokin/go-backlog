@@ -163,21 +163,21 @@ func (e *OAuthError) Unwrap() error {
 	return e.Response
 }
 
-// InternalClientError represents client-side configuration or usage errors.
-// It is distinct from API-level errors and indicates issues like a missing
-// credential or a malformed base URL.
-type InternalClientError struct {
+// ConfigError reports an invalid client configuration, such as a missing
+// credential, a malformed base URL or an invalid user agent. It is returned
+// when a Client is created, before any request is sent.
+type ConfigError struct {
 	msg string
 }
 
 // Error implements the error interface.
-func (e *InternalClientError) Error() string {
+func (e *ConfigError) Error() string {
 	return e.msg
 }
 
-// NewInternalClientError returns an *InternalClientError with the given message.
-func NewInternalClientError(msg string) *InternalClientError {
-	return &InternalClientError{msg: msg}
+// NewConfigError returns a *ConfigError with the given message.
+func NewConfigError(msg string) *ConfigError {
+	return &ConfigError{msg: msg}
 }
 
 // ErrNoContent is returned by DownloadResponse when the API responds with
@@ -246,10 +246,10 @@ type Method struct {
 //
 // The API key must not contain characters that are not allowed in a header
 // field value, such as a trailing newline left by os.ReadFile. Otherwise
-// New returns an *InternalClientError.
+// New returns a *ConfigError.
 func New(baseURL, apiKey string, opts ...*Option) (*Client, error) {
 	if apiKey == "" {
-		return nil, NewInternalClientError("missing API key")
+		return nil, NewConfigError("missing API key")
 	}
 	if err := validateCredentialValue("API key", apiKey); err != nil {
 		return nil, err
@@ -261,10 +261,10 @@ func New(baseURL, apiKey string, opts ...*Option) (*Client, error) {
 //
 // The access token must not contain characters that are not allowed in a
 // header field value, such as a trailing newline left by os.ReadFile.
-// Otherwise NewOAuth returns an *InternalClientError.
+// Otherwise NewOAuth returns a *ConfigError.
 func NewOAuth(baseURL, accessToken string, opts ...*Option) (*Client, error) {
 	if accessToken == "" {
-		return nil, NewInternalClientError("missing access token")
+		return nil, NewConfigError("missing access token")
 	}
 	if err := validateCredentialValue("access token", accessToken); err != nil {
 		return nil, err
@@ -276,7 +276,7 @@ func NewOAuth(baseURL, accessToken string, opts ...*Option) (*Client, error) {
 // field value. The message names the credential but never includes its value.
 func validateCredentialValue(field, value string) error {
 	if strings.IndexFunc(value, unicode.IsControl) >= 0 {
-		return NewInternalClientError(fmt.Sprintf("invalid %s: must not contain control characters", field))
+		return NewConfigError(fmt.Sprintf("invalid %s: must not contain control characters", field))
 	}
 
 	return nil
@@ -284,20 +284,20 @@ func validateCredentialValue(field, value string) error {
 
 func newClient(baseURL string, credential Credential, opts ...*Option) (*Client, error) {
 	if baseURL == "" {
-		return nil, NewInternalClientError("missing baseURL")
+		return nil, NewConfigError("missing baseURL")
 	}
 
 	u, err := url.ParseRequestURI(baseURL)
 	if err != nil {
-		return nil, NewInternalClientError(fmt.Sprintf("invalid baseURL: %v", err))
+		return nil, NewConfigError(fmt.Sprintf("invalid baseURL: %v", err))
 	}
 
 	if u.Scheme != "http" && u.Scheme != "https" {
-		return nil, NewInternalClientError(fmt.Sprintf("invalid baseURL %q: scheme must be http or https", baseURL))
+		return nil, NewConfigError(fmt.Sprintf("invalid baseURL %q: scheme must be http or https", baseURL))
 	}
 
 	if u.Hostname() == "" {
-		return nil, NewInternalClientError(fmt.Sprintf("invalid baseURL %q: missing host", baseURL))
+		return nil, NewConfigError(fmt.Sprintf("invalid baseURL %q: missing host", baseURL))
 	}
 
 	config := &clientConfig{}
@@ -315,9 +315,9 @@ func newClient(baseURL string, credential Credential, opts ...*Option) (*Client,
 	if ua := config.UserAgent; ua != nil {
 		switch {
 		case strings.TrimSpace(*ua) == "":
-			return nil, NewInternalClientError(fmt.Sprintf("invalid user agent %q: must not be empty", *ua))
+			return nil, NewConfigError(fmt.Sprintf("invalid user agent %q: must not be empty", *ua))
 		case strings.IndexFunc(*ua, unicode.IsControl) >= 0:
-			return nil, NewInternalClientError(fmt.Sprintf("invalid user agent %q: must not contain control characters", *ua))
+			return nil, NewConfigError(fmt.Sprintf("invalid user agent %q: must not contain control characters", *ua))
 		}
 		userAgent = *ua + " " + UserAgent
 	}
@@ -348,7 +348,7 @@ func newClient(baseURL string, credential Credential, opts ...*Option) (*Client,
 // any segment that would change the path structure, such as "..".
 func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*RequestOption) (*http.Request, error) {
 	if spath == "" {
-		return nil, NewInternalClientError("spath must not be empty")
+		return nil, errors.New("spath must not be empty")
 	}
 
 	config := &httpRequestConfig{}
@@ -470,10 +470,10 @@ func (c *Client) Delete(ctx context.Context, spath string, form url.Values) (*ht
 // may already have been sent. Upload returns only after it stops reading r.
 func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
 	if fileName == "" {
-		return nil, NewInternalClientError("fileName is required")
+		return nil, errors.New("fileName is required")
 	}
 	if r == nil {
-		return nil, NewInternalClientError("r is required")
+		return nil, errors.New("r is required")
 	}
 
 	pr, pw := io.Pipe()

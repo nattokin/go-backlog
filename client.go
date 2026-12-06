@@ -71,7 +71,7 @@ type Client struct {
 // The base URL must use the http or https scheme and include a host.
 // With an http base URL, the API key is sent in plain text.
 //
-// It returns an [*InternalClientError] if the base URL or API key is invalid.
+// It returns a [*ConfigError] if the base URL or API key is invalid.
 //
 // Supported options:
 //   - [WithDoer]
@@ -96,7 +96,7 @@ func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 // The base URL must use the http or https scheme and include a host.
 // With an http base URL, the access token is sent in plain text.
 //
-// It returns an [*InternalClientError] if the base URL or access token is invalid.
+// It returns a [*ConfigError] if the base URL or access token is invalid.
 //
 // Supported options:
 //   - [WithDoer]
@@ -216,7 +216,7 @@ func WithDoer(doer Doer) *ClientOption {
 // To replace the User-Agent header entirely, set the header in the [Doer]
 // given with [WithDoer].
 //
-// [NewClient] and [NewOAuthClient] return an [*InternalClientError] if
+// [NewClient] and [NewOAuthClient] return a [*ConfigError] if
 // userAgent is empty or contains control characters.
 func WithUserAgent(userAgent string) *ClientOption {
 	return &ClientOption{inner: client.WithUserAgent(userAgent)}
