@@ -82,10 +82,6 @@ var pullRequestCountValidTypes = []option.APIParamOptionType{
 }
 
 var pullRequestCreateValidTypes = []option.APIParamOptionType{
-	option.ParamSummary,
-	option.ParamDescription,
-	option.ParamBase,
-	option.ParamBranch,
 	option.ParamIssueID,
 	option.ParamAssigneeID,
 	option.ParamNotifiedUserIDs,
@@ -279,15 +275,12 @@ func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, rep
 func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, summary string, description string, base string, branch string, opts ...RequestOption) (*PullRequest, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append(
-		[]*option.APIParamOption{
-			optSvc.WithSummary(summary),
-			optSvc.WithDescription(description),
-			optSvc.WithBase(base),
-			optSvc.WithBranch(branch),
-		},
-		toInnerOptions(opts)...,
-	)
+	fixed := []*option.APIParamOption{
+		optSvc.WithSummary(summary),
+		optSvc.WithDescription(description),
+		optSvc.WithBase(base),
+		optSvc.WithBranch(branch),
+	}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -296,7 +289,7 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, pullRequestCreateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, pullRequestCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

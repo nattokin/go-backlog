@@ -235,6 +235,20 @@ func TestProjectIssueTypeService_Create(t *testing.T) {
 			opts:           []backlog.RequestOption{nil},
 			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
+		"error-option-fixed-arg-name": {
+			projectIDOrKey: "TEST",
+			name:           "Bug",
+			color:          "#e30000",
+			opts:           []backlog.RequestOption{o.WithName("other")},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
+		"error-option-fixed-arg-color": {
+			projectIDOrKey: "TEST",
+			name:           "Bug",
+			color:          "#e30000",
+			opts:           []backlog.RequestOption{o.WithColor("#ffffff")},
+			assertError:    mock.ErrorAs[*backlog.InvalidOptionKeyError](),
+		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
 			name:           "Bug",

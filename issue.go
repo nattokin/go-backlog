@@ -147,9 +147,6 @@ var issueOneValidTypes = []option.APIParamOptionType{
 }
 
 var issueCreateValidTypes = []option.APIParamOptionType{
-	option.ParamSummary,
-	option.ParamIssueTypeID,
-	option.ParamPriorityID,
 	option.ParamDescription,
 	option.ParamStartDate,
 	option.ParamDueDate,
@@ -165,7 +162,13 @@ var issueCreateValidTypes = []option.APIParamOptionType{
 	option.ParamCustomField,
 }
 
-var issueUpdateValidTypes = slices.Concat(issueCreateValidTypes,
+var issueUpdateValidTypes = slices.Concat(
+	[]option.APIParamOptionType{
+		option.ParamSummary,
+		option.ParamIssueTypeID,
+		option.ParamPriorityID,
+	},
+	issueCreateValidTypes,
 	[]option.APIParamOptionType{
 		option.ParamStatusID,
 		option.ParamResolutionID,
@@ -387,20 +390,17 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 func (s *IssueService) Create(ctx context.Context, projectID int, summary string, issueTypeID int, priorityID int, opts ...RequestOption) (*Issue, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append(
-		[]*option.APIParamOption{
-			optSvc.WithSummary(summary),
-			optSvc.WithIssueTypeID(issueTypeID),
-			optSvc.WithPriorityID(priorityID),
-		},
-		toInnerOptions(opts)...,
-	)
+	fixed := []*option.APIParamOption{
+		optSvc.WithSummary(summary),
+		optSvc.WithIssueTypeID(issueTypeID),
+		optSvc.WithPriorityID(priorityID),
+	}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueCreateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, issueCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

@@ -17,8 +17,6 @@ import (
 // ──────────────────────────────────────────────────────────────
 
 var projectIssueTypeCreateValidTypes = []option.APIParamOptionType{
-	option.ParamName,
-	option.ParamColor,
 	option.ParamTemplateSummary,
 	option.ParamTemplateDescription,
 }
@@ -75,13 +73,13 @@ func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey strin
 func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, name, color string, opts ...RequestOption) (*IssueType, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append([]*option.APIParamOption{optSvc.WithName(name), optSvc.WithColor(color)}, toInnerOptions(opts)...)
+	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithColor(color)}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectIssueTypeCreateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, projectIssueTypeCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

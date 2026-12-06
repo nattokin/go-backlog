@@ -378,6 +378,97 @@ func TestApplyOptions_multipleValidationErrors(t *testing.T) {
 	assert.Equal(t, "name", ves[1].Target())
 }
 
+func TestApplyOptionsWithFixed(t *testing.T) {
+	t.Parallel()
+
+	// validTypes deliberately excludes the fixed keys (key, name).
+	validTypes := []option.APIParamOptionType{option.ParamDescription}
+
+	setter := func(typ option.APIParamOptionType, val string) func(url.Values) error {
+		return func(v url.Values) error { v.Set(typ.Value(), val); return nil }
+	}
+	fixedOK := func(typ option.APIParamOptionType, val string) *option.APIParamOption {
+		return &option.APIParamOption{Type: typ, SetFunc: setter(typ, val)}
+	}
+	failCheck := func(typ option.APIParamOptionType) *option.APIParamOption {
+		return &option.APIParamOption{
+			Type:      typ,
+			CheckFunc: func() *validation.Error { return validation.NewError(typ.Value(), "invalid") },
+			SetFunc:   setter(typ, "x"),
+		}
+	}
+	errSet := errors.New("set failed")
+
+	cases := map[string]struct {
+		fixed []*option.APIParamOption
+		opts  []*option.APIParamOption
+
+		want                  url.Values
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success": {
+			fixed: []*option.APIParamOption{fixedOK(option.ParamKey, "KEY"), fixedOK(option.ParamName, "name")},
+			opts:  []*option.APIParamOption{fixedOK(option.ParamDescription, "desc")},
+			want:  url.Values{"key": {"KEY"}, "name": {"name"}, "description": {"desc"}},
+		},
+		"success-no-opts": {
+			fixed: []*option.APIParamOption{fixedOK(option.ParamKey, "KEY")},
+			want:  url.Values{"key": {"KEY"}},
+		},
+		"error-opt-with-fixed-key": {
+			fixed:       []*option.APIParamOption{fixedOK(option.ParamName, "name")},
+			opts:        []*option.APIParamOption{fixedOK(option.ParamName, "other")},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
+		},
+		"error-opt-with-fixed-key-discards-fixed-validation": {
+			fixed:       []*option.APIParamOption{failCheck(option.ParamName)},
+			opts:        []*option.APIParamOption{fixedOK(option.ParamName, "other")},
+			assertError: mock.ErrorAs[*option.InvalidOptionKeyError](),
+		},
+		"error-nil-opt": {
+			fixed:       []*option.APIParamOption{fixedOK(option.ParamName, "name")},
+			opts:        []*option.APIParamOption{nil},
+			assertError: mock.ErrorAs[*option.InvalidOptionError](),
+		},
+		"error-validation-fixed-before-opts": {
+			fixed:                 []*option.APIParamOption{failCheck(option.ParamKey), failCheck(option.ParamName)},
+			opts:                  []*option.APIParamOption{failCheck(option.ParamDescription)},
+			wantValidationTargets: []string{"key", "name", "description"},
+		},
+		"error-fixed-set-failed": {
+			fixed: []*option.APIParamOption{{
+				Type:    option.ParamName,
+				SetFunc: func(url.Values) error { return errSet },
+			}},
+			assertError: mock.ErrorIs(errSet),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			v := url.Values{}
+			err := option.ApplyOptionsWithFixed(v, validTypes, tc.fixed, tc.opts...)
+
+			if tc.wantValidationTargets != nil {
+				var ves validation.Errors
+				require.ErrorAs(t, err, &ves)
+				assert.Equal(t, tc.wantValidationTargets, mock.ValidationTargets(ves))
+				return
+			}
+			if tc.assertError != nil {
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, v)
+		})
+	}
+}
+
 // TestMergeValidationErrors covers every branch of MergeValidationErrors
 // directly, independent of any ApplyOptions call site. Some call sites
 // (e.g. functions that build their options internally rather than

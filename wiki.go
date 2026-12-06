@@ -42,8 +42,6 @@ var wikiListValidTypes = []option.APIParamOptionType{
 }
 
 var wikiCreateValidTypes = []option.APIParamOptionType{
-	option.ParamName,
-	option.ParamContent,
 	option.ParamMailNotify,
 }
 
@@ -199,13 +197,13 @@ func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
 func (s *WikiService) Create(ctx context.Context, projectID int, name, content string, opts ...RequestOption) (*Wiki, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append([]*option.APIParamOption{optSvc.WithName(name), optSvc.WithContent(content)}, toInnerOptions(opts)...)
+	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithContent(content)}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiCreateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, wikiCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

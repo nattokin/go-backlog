@@ -243,6 +243,33 @@ func ApplyOptions(v url.Values, validTypes []APIParamOptionType, opts ...*APIPar
 	return nil
 }
 
+// ApplyOptionsWithFixed validates and applies the options built from a
+// method's fixed (required) arguments together with the caller-supplied opts.
+//
+// fixed are checked first, in order, so their validation errors come before
+// those of opts. opts are applied with [ApplyOptions] against validTypes,
+// which must not contain the keys of fixed: an option that tries to set a
+// fixed argument's key is therefore rejected with an InvalidOptionKeyError
+// instead of silently overriding the argument. fixed are written to v only
+// when every check passes.
+func ApplyOptionsWithFixed(v url.Values, validTypes []APIParamOptionType, fixed []*APIParamOption, opts ...*APIParamOption) error {
+	var errs validation.Errors
+	for _, f := range fixed {
+		if ve := f.Check(); ve != nil {
+			errs = append(errs, ve)
+		}
+	}
+	if err := MergeValidationErrors(errs, ApplyOptions(v, validTypes, opts...)); err != nil {
+		return err
+	}
+	for _, f := range fixed {
+		if err := f.Set(v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // MergeValidationErrors merges the error returned by ApplyOptions (optErr)
 // into an already-collected validation.Errors value (ves) and returns a
 // single error to propagate to the caller.

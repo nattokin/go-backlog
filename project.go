@@ -47,8 +47,6 @@ var projectListValidTypes = []option.APIParamOptionType{
 }
 
 var projectCreateValidTypes = []option.APIParamOptionType{
-	option.ParamKey,
-	option.ParamName,
 	option.ParamChartEnabled,
 	option.ParamSubtaskingEnabled,
 	option.ParamProjectLeaderCanEditProjectLeader,
@@ -161,8 +159,8 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Proje
 func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...RequestOption) (*Project, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append([]*option.APIParamOption{optSvc.WithKey(key), optSvc.WithName(name)}, toInnerOptions(opts)...)
-	if err := option.ApplyOptions(form, projectCreateValidTypes, options...); err != nil {
+	fixed := []*option.APIParamOption{optSvc.WithKey(key), optSvc.WithName(name)}
+	if err := option.ApplyOptionsWithFixed(form, projectCreateValidTypes, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 

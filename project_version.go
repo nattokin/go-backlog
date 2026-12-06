@@ -17,7 +17,6 @@ import (
 // ──────────────────────────────────────────────────────────────
 
 var projectVersionCreateValidTypes = []option.APIParamOptionType{
-	option.ParamName,
 	option.ParamDescription,
 	option.ParamStartDate,
 	option.ParamReleaseDueDate,
@@ -77,13 +76,13 @@ func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string)
 func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name string, opts ...RequestOption) (*Version, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append([]*option.APIParamOption{optSvc.WithName(name)}, toInnerOptions(opts)...)
+	fixed := []*option.APIParamOption{optSvc.WithName(name)}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionCreateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, projectVersionCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

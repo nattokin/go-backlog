@@ -13,7 +13,6 @@ import (
 )
 
 var issueCommentAddValidTypes = []option.APIParamOptionType{
-	option.ParamContent,
 	option.ParamNotifiedUserIDs,
 	option.ParamAttachmentIDs,
 }

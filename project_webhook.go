@@ -31,9 +31,7 @@ type Webhook struct {
 // ──────────────────────────────────────────────────────────────
 
 var projectWebhookCreateValidTypes = []option.APIParamOptionType{
-	option.ParamName,
 	option.ParamDescription,
-	option.ParamHookURL,
 	option.ParamAllEvent,
 	option.ParamWebhookActivityTypeIDs,
 }
@@ -92,13 +90,13 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string)
 func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name, hookURL string, opts ...RequestOption) (*Webhook, error) {
 	optSvc := &option.OptionService{}
 	form := url.Values{}
-	options := append([]*option.APIParamOption{optSvc.WithName(name), optSvc.WithHookURL(hookURL)}, toInnerOptions(opts)...)
+	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithHookURL(hookURL)}
 
 	var ves validation.Errors
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectWebhookCreateValidTypes, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyOptionsWithFixed(form, projectWebhookCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
