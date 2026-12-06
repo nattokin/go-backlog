@@ -1990,7 +1990,7 @@ func TestDecodeCount(t *testing.T) {
 			got, err := client.DecodeCount(tc.resp)
 
 			if tc.wantErr {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Zero(t, got)
 				return
 			}
