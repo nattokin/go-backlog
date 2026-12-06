@@ -1148,6 +1148,7 @@ func TestClient_methodUpload_errors(t *testing.T) {
 	type testCase struct {
 		spath    string
 		fileName string
+		nilR     bool
 		wrapper  client.Wrapper
 		doFunc   func(*http.Request) (*http.Response, error)
 		wantErr  error
@@ -1157,6 +1158,12 @@ func TestClient_methodUpload_errors(t *testing.T) {
 		"empty_fileName": {
 			spath:    "spath",
 			fileName: "",
+		},
+
+		"nil_reader": {
+			spath:    "spath",
+			fileName: "filename",
+			nilR:     true,
 		},
 
 		"empty_spath": {
@@ -1199,7 +1206,11 @@ func TestClient_methodUpload_errors(t *testing.T) {
 				c.Wrapper = tc.wrapper
 			}
 
-			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, strings.NewReader("dummy"))
+			var r io.Reader = strings.NewReader("dummy")
+			if tc.nilR {
+				r = nil
+			}
+			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, r)
 
 			require.Error(t, err)
 			assert.Nil(t, resp)

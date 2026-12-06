@@ -459,7 +459,8 @@ func (c *Client) Delete(ctx context.Context, spath string, form url.Values) (*ht
 }
 
 // Upload sends a POST request with the content of r as a multipart form
-// file named fileName in the "file" field. fileName must not be empty.
+// file named fileName in the "file" field. fileName must not be empty and r
+// must not be nil.
 //
 // The body is streamed while r is read, so the whole file is not held in
 // memory, and the request is sent without a Content-Length. A body that
@@ -470,6 +471,9 @@ func (c *Client) Delete(ctx context.Context, spath string, form url.Values) (*ht
 func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
 	if fileName == "" {
 		return nil, NewInternalClientError("fileName is required")
+	}
+	if r == nil {
+		return nil, NewInternalClientError("r is required")
 	}
 
 	pr, pw := io.Pipe()
