@@ -1,5 +1,5 @@
 // Package client provides the HTTP client and request/response primitives
-// used by all service packages.
+// used by the services of the root package.
 package client
 
 import (

@@ -30,7 +30,7 @@ No arguments required. The program prompts for the following values:
 | `replacement:` | String that replaces the prefix |
 | `Execution[y/n]:` | Enter `y` or `yes` (case-insensitive) to apply the changes. Any other input exits without changes |
 
-Errors from the individual update requests are not reported, so check the result in Backlog afterwards.
+If renaming a page fails, the error is printed to stderr and the program continues with the other pages. It exits with status 1 if any page failed.
 
 ## Output
 
@@ -40,10 +40,11 @@ project name:MYPROJECT
 search string:Draft/
 wikiID=123, name=Draft/Design
 wikiID=456, name=Draft/Roadmap
-2 name of Wikis is matched.
+2 wiki page(s) matched.
 replacement:Docs/
 wikiID=123, name=Docs/Design
 wikiID=456, name=Docs/Roadmap
-2 number of Wikis will be updated.
+2 wiki page(s) will be renamed.
 Execution[y/n]:y
+2 of 2 wiki page(s) renamed.
 ```

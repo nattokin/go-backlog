@@ -13,7 +13,7 @@ List pull requests in a repository with comment counts.
 export BACKLOG_BASE_URL=https://example.backlog.com
 export BACKLOG_API_KEY=your_api_key
 
-go run . <PROJECT_KEY> <REPO_NAME> [--status open|closed|merged|draft]
+go run . [--status open|closed|merged|draft] <PROJECT_KEY> <REPO_NAME>
 ```
 
 ## Options

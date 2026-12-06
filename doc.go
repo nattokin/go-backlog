@@ -98,8 +98,9 @@
 //   - [*ConfigError]: the client is misconfigured, such as with an
 //     empty API key or a malformed base URL.
 //
-// Download methods return [ErrNoContent] when the API responds with 204 No
-// Content. Use [errors.Is] to check for it.
+// Methods that download a file, such as [WikiAttachmentService.Download] and
+// [ProjectService.Icon], return [ErrNoContent] when the API responds with 204
+// No Content. Use [errors.Is] to check for it.
 //
 // The messages of these errors start with "backlog: ", such as
 // "backlog: 404 Not Found: No project. (code 6)". Errors that come from

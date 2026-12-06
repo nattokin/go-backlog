@@ -29,7 +29,7 @@ func main() {
 
 	args := flag.Args()
 	if len(args) < 1 {
-		log.Fatalln("Usage: go run . <PROJECT_KEY> [--status <id,...>]")
+		log.Fatalln("Usage: go run . [--status <id,...>] <PROJECT_KEY>")
 	}
 	projectKey := args[0]
 
