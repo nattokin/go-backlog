@@ -3,6 +3,7 @@ package backlog_test
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"strings"
 
 	backlog "github.com/nattokin/go-backlog"
@@ -1416,4 +1417,52 @@ func ExampleStarOptionService_targets() {
 	fmt.Println("ok")
 	// Output:
 	// ok
+}
+
+// trimmedKeyword is a custom RequestOption that sets the "keyword" parameter
+// with the surrounding spaces removed, and rejects a blank keyword.
+type trimmedKeyword string
+
+func (k trimmedKeyword) Type() string { return "keyword" }
+
+func (k trimmedKeyword) Key() string { return "keyword" }
+
+func (k trimmedKeyword) Check() *backlog.ValidationError {
+	if strings.TrimSpace(string(k)) == "" {
+		return backlog.NewValidationError("keyword", "invalid keyword: must not be blank")
+	}
+	return nil
+}
+
+func (k trimmedKeyword) Set(v url.Values) error {
+	v.Set("keyword", strings.TrimSpace(string(k)))
+	return nil
+}
+
+// ExampleRequestOption demonstrates a custom option. A method accepts it if
+// it supports the option's Type, the same as the options of the option
+// services. Use NewValidationError to report an invalid value from Check.
+func ExampleRequestOption() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	wikis, err := c.Wiki.List(context.Background(), "TEST", trimmedKeyword("  design  "))
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Count:", len(wikis))
+
+	// Check fails, so no request is sent.
+	_, err = c.Wiki.List(context.Background(), "TEST", trimmedKeyword("   "))
+	fmt.Println("error:", err)
+	// Output:
+	// Count: 2
+	// error: backlog: invalid keyword: must not be blank
 }

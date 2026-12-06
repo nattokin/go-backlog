@@ -140,3 +140,26 @@ func ExampleActivityType_ID() {
 	// Output:
 	// issue updated
 }
+
+// ExampleWithUserAgent demonstrates identifying the application in the
+// User-Agent header. go-backlog appends its own product token after it.
+func ExampleWithUserAgent() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+		backlog.WithUserAgent("myapp/1.2.0"),
+		// userAgentPrinter prints the first product token of the User-Agent
+		// header of each request.
+		backlog.WithDoer(userAgentPrinter{}),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	if _, err := c.Space.Info(context.Background()); err != nil {
+		fmt.Println("error:", err)
+	}
+	// Output:
+	// myapp/1.2.0
+}
