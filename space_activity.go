@@ -37,7 +37,7 @@ type SpaceActivityService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-recent-updates
 func (s *SpaceActivityService) List(ctx context.Context, opts ...RequestOption) ([]*Activity, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, activityValidOptionTypes, nil, toInnerOptions(opts)...); err != nil {
+	if err := option.Apply(query, activityValidOptionTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -74,10 +74,10 @@ func (s *SpaceActivityService) One(ctx context.Context, activityID int) (*Activi
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newSpaceActivityService(method *client.Method, option *option.OptionService) *SpaceActivityService {
+func newSpaceActivityService(method *client.Method) *SpaceActivityService {
 	return &SpaceActivityService{
 		base:   newActivityService(method),
 		method: method,
-		Option: newActivityOptionService(option),
+		Option: newActivityOptionService(),
 	}
 }

@@ -115,7 +115,7 @@ func (e *OAuthError) Unwrap() error { return e.resp }
 // that is not valid for the target service method.
 // Use [errors.As] to check whether a returned error is an *InvalidOptionKeyError.
 type InvalidOptionKeyError struct {
-	opt *option.InvalidOptionKeyError
+	opt *option.InvalidKeyError
 }
 
 // Error implements the error interface.
@@ -131,7 +131,7 @@ func (e *InvalidOptionKeyError) AllowKeys() []string { return e.opt.ValidList }
 // nil option being passed.
 // Use [errors.As] to check whether a returned error is an *InvalidOptionError.
 type InvalidOptionError struct {
-	opt *option.InvalidOptionError
+	opt *option.InvalidError
 }
 
 // Error implements the error interface.
@@ -201,9 +201,9 @@ func convertError(err error) error {
 		return &OAuthError{inner: e, resp: &APIResponseError{inner: e.Response}}
 	case *client.APIResponseError:
 		return &APIResponseError{inner: e}
-	case *option.InvalidOptionKeyError:
+	case *option.InvalidKeyError:
 		return &InvalidOptionKeyError{opt: e}
-	case *option.InvalidOptionError:
+	case *option.InvalidError:
 		return &InvalidOptionError{opt: e}
 	case validation.Errors:
 		converted := make([]error, len(e))

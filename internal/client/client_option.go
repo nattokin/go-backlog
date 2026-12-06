@@ -6,8 +6,8 @@ import (
 	"net/url"
 )
 
-// ClientOption configures a Client when it is created.
-type ClientOption struct {
+// Option configures a Client when it is created.
+type Option struct {
 	set func(config *clientConfig)
 }
 
@@ -18,8 +18,8 @@ type clientConfig struct {
 
 // WithDoer sets the Doer that sends requests. DefaultDoer is used when it is
 // not set.
-func WithDoer(doer Doer) *ClientOption {
-	return &ClientOption{
+func WithDoer(doer Doer) *Option {
+	return &Option{
 		set: func(config *clientConfig) {
 			config.Doer = doer
 		},
@@ -28,16 +28,16 @@ func WithDoer(doer Doer) *ClientOption {
 
 // WithUserAgent sets the product token of the application, which is placed
 // before UserAgent in the User-Agent header.
-func WithUserAgent(userAgent string) *ClientOption {
-	return &ClientOption{
+func WithUserAgent(userAgent string) *Option {
+	return &Option{
 		set: func(config *clientConfig) {
 			config.UserAgent = &userAgent
 		},
 	}
 }
 
-// HttpRequestOption configures a request built by Client.NewRequest.
-type HttpRequestOption struct {
+// RequestOption configures a request built by Client.NewRequest.
+type RequestOption struct {
 	set func(config *httpRequestConfig)
 }
 
@@ -49,8 +49,8 @@ type httpRequestConfig struct {
 
 // WithHeader sets the request headers. The header is cloned, so later
 // changes to it do not affect the request.
-func WithHeader(header http.Header) *HttpRequestOption {
-	return &HttpRequestOption{
+func WithHeader(header http.Header) *RequestOption {
+	return &RequestOption{
 		set: func(config *httpRequestConfig) {
 			config.Header = header
 		},
@@ -58,8 +58,8 @@ func WithHeader(header http.Header) *HttpRequestOption {
 }
 
 // WithBody sets the request body.
-func WithBody(body io.Reader) *HttpRequestOption {
-	return &HttpRequestOption{
+func WithBody(body io.Reader) *RequestOption {
+	return &RequestOption{
 		set: func(config *httpRequestConfig) {
 			config.Body = body
 		},
@@ -67,8 +67,8 @@ func WithBody(body io.Reader) *HttpRequestOption {
 }
 
 // WithQuery sets the query string of the request URL.
-func WithQuery(query url.Values) *HttpRequestOption {
-	return &HttpRequestOption{
+func WithQuery(query url.Values) *RequestOption {
+	return &RequestOption{
 		set: func(config *httpRequestConfig) {
 			config.Query = query
 		},

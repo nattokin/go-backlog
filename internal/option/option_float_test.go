@@ -14,55 +14,53 @@ import (
 func TestOptionService_float(t *testing.T) {
 	t.Parallel()
 
-	o := &option.OptionService{}
-
 	cases := map[string]struct {
-		option    *option.APIParamOption
+		option    *option.Option
 		key       string
 		wantValue float64
 	}{
 		"WithMin-positive": {
-			option:    o.WithMin(1.5),
+			option:    option.WithMin(1.5),
 			key:       option.ParamMin.Value(),
 			wantValue: 1.5,
 		},
 		"WithMin-zero": {
-			option:    o.WithMin(0),
+			option:    option.WithMin(0),
 			key:       option.ParamMin.Value(),
 			wantValue: 0,
 		},
 		"WithMin-negative": {
-			option:    o.WithMin(-10),
+			option:    option.WithMin(-10),
 			key:       option.ParamMin.Value(),
 			wantValue: -10,
 		},
 		"WithMax-positive": {
-			option:    o.WithMax(100.5),
+			option:    option.WithMax(100.5),
 			key:       option.ParamMax.Value(),
 			wantValue: 100.5,
 		},
 		"WithMax-zero": {
-			option:    o.WithMax(0),
+			option:    option.WithMax(0),
 			key:       option.ParamMax.Value(),
 			wantValue: 0,
 		},
 		"WithMax-negative": {
-			option:    o.WithMax(-1),
+			option:    option.WithMax(-1),
 			key:       option.ParamMax.Value(),
 			wantValue: -1,
 		},
 		"WithInitialValue-positive": {
-			option:    o.WithInitialValue(3.14),
+			option:    option.WithInitialValue(3.14),
 			key:       option.ParamInitialValue.Value(),
 			wantValue: 3.14,
 		},
 		"WithInitialValue-zero": {
-			option:    o.WithInitialValue(0),
+			option:    option.WithInitialValue(0),
 			key:       option.ParamInitialValue.Value(),
 			wantValue: 0,
 		},
 		"WithInitialValue-negative": {
-			option:    o.WithInitialValue(-5.5),
+			option:    option.WithInitialValue(-5.5),
 			key:       option.ParamInitialValue.Value(),
 			wantValue: -5.5,
 		},

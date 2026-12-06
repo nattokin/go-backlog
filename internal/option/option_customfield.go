@@ -11,20 +11,20 @@ import (
 
 // WithCustomFieldNum sets `customField_{id}` to value for a Number type
 // custom field.
-func (s *OptionService) WithCustomFieldNum(id int, value float64) *APIParamOption {
+func WithCustomFieldNum(id int, value float64) *Option {
 	return customFieldOption(id, value)
 }
 
 // WithCustomFieldString sets `customField_{id}` to value for a Text or
 // Sentence type custom field. value must not be empty or whitespace-only.
-func (s *OptionService) WithCustomFieldString(id int, value string) *APIParamOption {
+func WithCustomFieldString(id int, value string) *Option {
 	return customFieldOption(id, value)
 }
 
 // customFieldOption returns an option that sets a custom field value for
 // Text, Sentence and Number types.
-func customFieldOption[T string | float64](id int, value T) *APIParamOption {
-	return &APIParamOption{
+func customFieldOption[T string | float64](id int, value T) *Option {
+	return &Option{
 		Type: ParamCustomField,
 		CheckFunc: func() *validation.Error {
 			if ve := checkCustomFieldID(id); ve != nil {
@@ -53,8 +53,8 @@ func customFieldOption[T string | float64](id int, value T) *APIParamOption {
 
 // WithCustomFieldDate sets `customField_{id}` to date for a Date type custom
 // field. The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithCustomFieldDate(id int, date string) *APIParamOption {
-	return &APIParamOption{
+func WithCustomFieldDate(id int, date string) *Option {
+	return &Option{
 		Type: ParamCustomField,
 		CheckFunc: func() *validation.Error {
 			if ve := checkCustomFieldID(id); ve != nil {
@@ -74,8 +74,8 @@ func (s *OptionService) WithCustomFieldDate(id int, date string) *APIParamOption
 
 // WithCustomFieldItems sets `customField_{id}` to the selected items of a
 // list-type custom field, repeating the key for each item.
-func (s *OptionService) WithCustomFieldItems(id int, itemIDs []int) *APIParamOption {
-	return &APIParamOption{
+func WithCustomFieldItems(id int, itemIDs []int) *Option {
+	return &Option{
 		Type: ParamCustomField,
 		CheckFunc: func() *validation.Error {
 			if ve := checkCustomFieldID(id); ve != nil {
@@ -100,8 +100,8 @@ func (s *OptionService) WithCustomFieldItems(id int, itemIDs []int) *APIParamOpt
 
 // WithCustomFieldOther sets `customField_{id}_otherValue`, the free-text
 // "Other" value of a list-type custom field where allowInput is enabled.
-func (s *OptionService) WithCustomFieldOther(id int, value string) *APIParamOption {
-	return &APIParamOption{
+func WithCustomFieldOther(id int, value string) *Option {
+	return &Option{
 		Type: ParamCustomField,
 		CheckFunc: func() *validation.Error {
 			return checkCustomFieldID(id)

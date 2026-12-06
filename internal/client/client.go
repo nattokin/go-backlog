@@ -242,12 +242,12 @@ type Method struct {
 	Download func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
 }
 
-// NewClient creates a Client that authenticates with an API key.
+// New creates a Client that authenticates with an API key.
 //
 // The API key must not contain characters that are not allowed in a header
 // field value, such as a trailing newline left by os.ReadFile. Otherwise
-// NewClient returns a *ConfigError.
-func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
+// New returns a *ConfigError.
+func New(baseURL, apiKey string, opts ...*Option) (*Client, error) {
 	if apiKey == "" {
 		return nil, NewConfigError("missing API key")
 	}
@@ -257,12 +257,12 @@ func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 	return newClient(baseURL, Credential{Type: CredentialAPIKey, Value: apiKey}, opts...)
 }
 
-// NewOAuthClient creates a Client that authenticates with an OAuth 2.0 access token.
+// NewOAuth creates a Client that authenticates with an OAuth 2.0 access token.
 //
 // The access token must not contain characters that are not allowed in a
 // header field value, such as a trailing newline left by os.ReadFile.
-// Otherwise NewOAuthClient returns a *ConfigError.
-func NewOAuthClient(baseURL, accessToken string, opts ...*ClientOption) (*Client, error) {
+// Otherwise NewOAuth returns a *ConfigError.
+func NewOAuth(baseURL, accessToken string, opts ...*Option) (*Client, error) {
 	if accessToken == "" {
 		return nil, NewConfigError("missing access token")
 	}
@@ -282,7 +282,7 @@ func validateCredentialValue(field, value string) error {
 	return nil
 }
 
-func newClient(baseURL string, credential Credential, opts ...*ClientOption) (*Client, error) {
+func newClient(baseURL string, credential Credential, opts ...*Option) (*Client, error) {
 	if baseURL == "" {
 		return nil, NewConfigError("missing baseURL")
 	}
@@ -346,7 +346,7 @@ func newClient(baseURL string, credential Credential, opts ...*ClientOption) (*C
 // NewRequest builds a request for spath, a path relative to /api/v2/, with
 // the User-Agent and credential headers set. It rejects an empty spath and
 // any segment that would change the path structure, such as "..".
-func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*HttpRequestOption) (*http.Request, error) {
+func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*RequestOption) (*http.Request, error) {
 	if spath == "" {
 		return nil, errors.New("spath must not be empty")
 	}
@@ -399,7 +399,7 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 
 // Do executes the given HTTP request using the injected Doer.
 // All HTTP calls pass through this function, ensuring consistent error handling.
-func (c *Client) Do(ctx context.Context, Method, spath string, opts ...*HttpRequestOption) (*http.Response, error) {
+func (c *Client) Do(ctx context.Context, Method, spath string, opts ...*RequestOption) (*http.Response, error) {
 	req, err := c.NewRequest(ctx, Method, spath, opts...)
 	if err != nil {
 		return nil, err

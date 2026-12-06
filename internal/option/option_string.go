@@ -8,25 +8,25 @@ import (
 
 // WithBase sets `base`.
 // The value must not be empty or whitespace-only.
-func (s *OptionService) WithBase(base string) *APIParamOption {
+func WithBase(base string) *Option {
 	return nonEmptyStringOption(ParamBase, base)
 }
 
 // WithBranch sets `branch`.
 // The value must not be empty or whitespace-only.
-func (s *OptionService) WithBranch(branch string) *APIParamOption {
+func WithBranch(branch string) *Option {
 	return nonEmptyStringOption(ParamBranch, branch)
 }
 
 // WithColor sets `color`.
 // The value must not be empty or whitespace-only.
-func (s *OptionService) WithColor(color string) *APIParamOption {
+func WithColor(color string) *Option {
 	return nonEmptyStringOption(ParamColor, color)
 }
 
 // WithComment sets `comment`.
-func (s *OptionService) WithComment(comment string) *APIParamOption {
-	return &APIParamOption{
+func WithComment(comment string) *Option {
+	return &Option{
 		Type:    ParamComment,
 		SetFunc: setStringFunc(ParamComment, comment),
 	}
@@ -34,13 +34,13 @@ func (s *OptionService) WithComment(comment string) *APIParamOption {
 
 // WithContent sets `content`.
 // The value must not be empty or whitespace-only.
-func (s *OptionService) WithContent(content string) *APIParamOption {
+func WithContent(content string) *Option {
 	return nonEmptyStringOption(ParamContent, content)
 }
 
 // WithDescription sets `description`.
-func (s *OptionService) WithDescription(description string) *APIParamOption {
-	return &APIParamOption{
+func WithDescription(description string) *Option {
+	return &Option{
 		Type:    ParamDescription,
 		SetFunc: setStringFunc(ParamDescription, description),
 	}
@@ -48,19 +48,19 @@ func (s *OptionService) WithDescription(description string) *APIParamOption {
 
 // WithHookURL sets `hookUrl`.
 // The value must not be empty or whitespace-only.
-func (s *OptionService) WithHookURL(hookURL string) *APIParamOption {
+func WithHookURL(hookURL string) *Option {
 	return nonEmptyStringOption(ParamHookURL, hookURL)
 }
 
 // WithKey sets `key`.
 // The value must not be empty or whitespace-only.
-func (s *OptionService) WithKey(key string) *APIParamOption {
+func WithKey(key string) *Option {
 	return nonEmptyStringOption(ParamKey, key)
 }
 
 // WithKeyword sets `keyword`.
-func (s *OptionService) WithKeyword(keyword string) *APIParamOption {
-	return &APIParamOption{
+func WithKeyword(keyword string) *Option {
+	return &Option{
 		Type:    ParamKeyword,
 		SetFunc: setStringFunc(ParamKeyword, keyword),
 	}
@@ -69,19 +69,19 @@ func (s *OptionService) WithKeyword(keyword string) *APIParamOption {
 // WithIssueSort sets `sort` for the issue list endpoints.
 // Only empty or whitespace-only values are rejected; the known sort keys are not checked
 // so that values added to the API later can be used.
-func (s *OptionService) WithIssueSort(sort string) *APIParamOption {
+func WithIssueSort(sort string) *Option {
 	return nonEmptyStringOption(ParamSort, sort)
 }
 
 // WithName sets `name`.
 // The value must not be empty or whitespace-only.
-func (s *OptionService) WithName(name string) *APIParamOption {
+func WithName(name string) *Option {
 	return nonEmptyStringOption(ParamName, name)
 }
 
 // WithNote sets `note`.
-func (s *OptionService) WithNote(note string) *APIParamOption {
-	return &APIParamOption{
+func WithNote(note string) *Option {
+	return &Option{
 		Type:    ParamNote,
 		SetFunc: setStringFunc(ParamNote, note),
 	}
@@ -90,27 +90,27 @@ func (s *OptionService) WithNote(note string) *APIParamOption {
 // WithOrder sets `order`.
 // Only empty or whitespace-only values are rejected; the known orders are not checked
 // so that values added to the API later can be used.
-func (s *OptionService) WithOrder(order string) *APIParamOption {
+func WithOrder(order string) *Option {
 	return nonEmptyStringOption(ParamOrder, order)
 }
 
 // WithSummary sets `summary`.
 // The value must not be empty or whitespace-only.
-func (s *OptionService) WithSummary(summary string) *APIParamOption {
+func WithSummary(summary string) *Option {
 	return nonEmptyStringOption(ParamSummary, summary)
 }
 
 // WithTemplateDescription sets `templateDescription`.
-func (s *OptionService) WithTemplateDescription(description string) *APIParamOption {
-	return &APIParamOption{
+func WithTemplateDescription(description string) *Option {
+	return &Option{
 		Type:    ParamTemplateDescription,
 		SetFunc: setStringFunc(ParamTemplateDescription, description),
 	}
 }
 
 // WithTemplateSummary sets `templateSummary`.
-func (s *OptionService) WithTemplateSummary(summary string) *APIParamOption {
-	return &APIParamOption{
+func WithTemplateSummary(summary string) *Option {
+	return &Option{
 		Type:    ParamTemplateSummary,
 		SetFunc: setStringFunc(ParamTemplateSummary, summary),
 	}
@@ -119,13 +119,13 @@ func (s *OptionService) WithTemplateSummary(summary string) *APIParamOption {
 // WithTextFormattingRule sets `textFormattingRule`.
 // Only empty or whitespace-only values are rejected; the known formatting rules are not checked
 // so that values added to the API later can be used.
-func (s *OptionService) WithTextFormattingRule(format string) *APIParamOption {
+func WithTextFormattingRule(format string) *Option {
 	return nonEmptyStringOption(ParamTextFormattingRule, format)
 }
 
 // WithUnit sets `unit` for Number type custom fields.
-func (s *OptionService) WithUnit(unit string) *APIParamOption {
-	return &APIParamOption{
+func WithUnit(unit string) *Option {
+	return &Option{
 		Type:    ParamUnit,
 		SetFunc: setStringFunc(ParamUnit, unit),
 	}
@@ -134,13 +134,13 @@ func (s *OptionService) WithUnit(unit string) *APIParamOption {
 // WithWatchingSort sets `sort` for the watching list endpoint.
 // Only empty or whitespace-only values are rejected; the known sort keys are not checked
 // so that values added to the API later can be used.
-func (s *OptionService) WithWatchingSort(sort string) *APIParamOption {
+func WithWatchingSort(sort string) *Option {
 	return nonEmptyStringOption(ParamSort, sort)
 }
 
-// nonEmptyStringOption builds a *APIParamOption that rejects empty or whitespace-only strings.
-func nonEmptyStringOption(paramType APIParamOptionType, value string) *APIParamOption {
-	return &APIParamOption{
+// nonEmptyStringOption builds a *Option that rejects empty or whitespace-only strings.
+func nonEmptyStringOption(paramType ParamType, value string) *Option {
+	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
 			return validation.NonEmptyString(paramType.Value(), value)
@@ -149,7 +149,7 @@ func nonEmptyStringOption(paramType APIParamOptionType, value string) *APIParamO
 	}
 }
 
-func setStringFunc(key APIParamOptionType, value string) func(url.Values) error {
+func setStringFunc(key ParamType, value string) func(url.Values) error {
 	return func(v url.Values) error {
 		v.Set(key.Value(), value)
 		return nil

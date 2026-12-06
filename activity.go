@@ -10,7 +10,7 @@ import (
 )
 
 // activityValidOptionTypes are the option types accepted by activity list endpoints.
-var activityValidOptionTypes = []option.APIParamOptionType{
+var activityValidOptionTypes = []option.ParamType{
 	option.ParamActivityTypeIDs,
 	option.ParamMinID,
 	option.ParamMaxID,

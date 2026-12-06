@@ -39,7 +39,7 @@ func (s *ProjectActivityService) List(ctx context.Context, projectIDOrKey string
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, activityValidOptionTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, activityValidOptionTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -51,9 +51,9 @@ func (s *ProjectActivityService) List(ctx context.Context, projectIDOrKey string
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectActivityService(method *client.Method, option *option.OptionService) *ProjectActivityService {
+func newProjectActivityService(method *client.Method) *ProjectActivityService {
 	return &ProjectActivityService{
 		base:   newActivityService(method),
-		Option: newActivityOptionService(option),
+		Option: newActivityOptionService(),
 	}
 }

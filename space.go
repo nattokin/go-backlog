@@ -60,7 +60,7 @@ type SpaceNotification struct {
 //  SpaceService
 // ──────────────────────────────────────────────────────────────
 
-var spaceUpdateNotificationValidTypes = []option.APIParamOptionType{
+var spaceUpdateNotificationValidTypes = []option.ParamType{
 	option.ParamContent,
 }
 
@@ -132,8 +132,8 @@ func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, er
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-space-notification
 func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (*SpaceNotification, error) {
 	form := url.Values{}
-	opt := (&option.OptionService{}).WithContent(content)
-	if err := option.ApplyOptions(form, spaceUpdateNotificationValidTypes, nil, opt); err != nil {
+	opt := option.WithContent(content)
+	if err := option.Apply(form, spaceUpdateNotificationValidTypes, nil, opt); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -169,10 +169,10 @@ func (s *SpaceService) Icon(ctx context.Context) (*FileData, error) {
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newSpaceService(method *client.Method, option *option.OptionService) *SpaceService {
+func newSpaceService(method *client.Method) *SpaceService {
 	return &SpaceService{
 		method:     method,
-		Activity:   newSpaceActivityService(method, option),
+		Activity:   newSpaceActivityService(method),
 		Attachment: newSpaceAttachmentService(method),
 	}
 }

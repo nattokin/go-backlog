@@ -6,98 +6,98 @@ import (
 )
 
 // WithAll sets `all`.
-func (s *OptionService) WithAll(enabled bool) *APIParamOption {
+func WithAll(enabled bool) *Option {
 	return boolOption(ParamAll, enabled)
 }
 
 // WithAllEvent sets `allEvent`.
-func (s *OptionService) WithAllEvent(enabled bool) *APIParamOption {
+func WithAllEvent(enabled bool) *Option {
 	return boolOption(ParamAllEvent, enabled)
 }
 
 // WithAllowAddItem sets `allowAddItem`.
-func (s *OptionService) WithAllowAddItem(allowAddItem bool) *APIParamOption {
+func WithAllowAddItem(allowAddItem bool) *Option {
 	return boolOption(ParamAllowAddItem, allowAddItem)
 }
 
 // WithAllowInput sets `allowInput`.
-func (s *OptionService) WithAllowInput(allowInput bool) *APIParamOption {
+func WithAllowInput(allowInput bool) *Option {
 	return boolOption(ParamAllowInput, allowInput)
 }
 
 // WithAlreadyRead sets `alreadyRead`.
-func (s *OptionService) WithAlreadyRead(enabled bool) *APIParamOption {
+func WithAlreadyRead(enabled bool) *Option {
 	return boolOption(ParamAlreadyRead, enabled)
 }
 
 // WithArchived sets `archived`.
-func (s *OptionService) WithArchived(enabled bool) *APIParamOption {
+func WithArchived(enabled bool) *Option {
 	return boolOption(ParamArchived, enabled)
 }
 
 // WithAttachment sets `attachment`.
-func (s *OptionService) WithAttachment(enabled bool) *APIParamOption {
+func WithAttachment(enabled bool) *Option {
 	return boolOption(ParamAttachment, enabled)
 }
 
 // WithChartEnabled sets `chartEnabled`.
-func (s *OptionService) WithChartEnabled(enabled bool) *APIParamOption {
+func WithChartEnabled(enabled bool) *Option {
 	return boolOption(ParamChartEnabled, enabled)
 }
 
 // WithExcludeGroupMembers sets `excludeGroupMembers`.
-func (s *OptionService) WithExcludeGroupMembers(enabled bool) *APIParamOption {
+func WithExcludeGroupMembers(enabled bool) *Option {
 	return boolOption(ParamExcludeGroupMembers, enabled)
 }
 
 // WithGrandchildIssueEnabled sets `grandchildIssueEnabled`.
-func (s *OptionService) WithGrandchildIssueEnabled(enabled bool) *APIParamOption {
+func WithGrandchildIssueEnabled(enabled bool) *Option {
 	return boolOption(ParamGrandchildIssueEnabled, enabled)
 }
 
 // WithHasDueDate sets `hasDueDate`.
-func (s *OptionService) WithHasDueDate(enabled bool) *APIParamOption {
+func WithHasDueDate(enabled bool) *Option {
 	return boolOption(ParamHasDueDate, enabled)
 }
 
 // WithMailNotify sets `mailNotify`.
-func (s *OptionService) WithMailNotify(enabled bool) *APIParamOption {
+func WithMailNotify(enabled bool) *Option {
 	return boolOption(ParamMailNotify, enabled)
 }
 
 // WithProjectLeaderCanEditProjectLeader sets `projectLeaderCanEditProjectLeader`.
-func (s *OptionService) WithProjectLeaderCanEditProjectLeader(enabled bool) *APIParamOption {
+func WithProjectLeaderCanEditProjectLeader(enabled bool) *Option {
 	return boolOption(ParamProjectLeaderCanEditProjectLeader, enabled)
 }
 
 // WithRequired sets `required`.
-func (s *OptionService) WithRequired(required bool) *APIParamOption {
+func WithRequired(required bool) *Option {
 	return boolOption(ParamRequired, required)
 }
 
 // WithResourceAlreadyRead sets `resourceAlreadyRead`.
-func (s *OptionService) WithResourceAlreadyRead(enabled bool) *APIParamOption {
+func WithResourceAlreadyRead(enabled bool) *Option {
 	return boolOption(ParamResourceAlreadyRead, enabled)
 }
 
 // WithSharedFile sets `sharedFile`.
-func (s *OptionService) WithSharedFile(enabled bool) *APIParamOption {
+func WithSharedFile(enabled bool) *Option {
 	return boolOption(ParamSharedFile, enabled)
 }
 
 // WithSubtaskingEnabled sets `subtaskingEnabled`.
-func (s *OptionService) WithSubtaskingEnabled(enabled bool) *APIParamOption {
+func WithSubtaskingEnabled(enabled bool) *Option {
 	return boolOption(ParamSubtaskingEnabled, enabled)
 }
 
-func boolOption(paramType APIParamOptionType, enabled bool) *APIParamOption {
-	return &APIParamOption{
+func boolOption(paramType ParamType, enabled bool) *Option {
+	return &Option{
 		Type:    paramType,
 		SetFunc: setBoolFunc(paramType, enabled),
 	}
 }
 
-func setBoolFunc(key APIParamOptionType, value bool) func(url.Values) error {
+func setBoolFunc(key ParamType, value bool) func(url.Values) error {
 	return func(v url.Values) error {
 		v.Set(key.Value(), strconv.FormatBool(value))
 		return nil

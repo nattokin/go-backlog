@@ -29,13 +29,13 @@ type Webhook struct {
 //  ProjectWebhookService
 // ──────────────────────────────────────────────────────────────
 
-var projectWebhookCreateValidTypes = []option.APIParamOptionType{
+var projectWebhookCreateValidTypes = []option.ParamType{
 	option.ParamDescription,
 	option.ParamAllEvent,
 	option.ParamWebhookActivityTypeIDs,
 }
 
-var projectWebhookUpdateValidTypes = []option.APIParamOptionType{
+var projectWebhookUpdateValidTypes = []option.ParamType{
 	option.ParamName,
 	option.ParamDescription,
 	option.ParamHookURL,
@@ -87,15 +87,14 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string)
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-webhook
 func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name, hookURL string, opts ...RequestOption) (*Webhook, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithHookURL(hookURL)}
+	fixed := []*option.Option{option.WithName(name), option.WithHookURL(hookURL)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectWebhookCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectWebhookCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -155,7 +154,7 @@ func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-webhook
 func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey string, webhookID int, opt RequestOption, opts ...RequestOption) (*Webhook, error) {
 	form := url.Values{}
-	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -164,7 +163,7 @@ func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey strin
 	if ve := validation.WebhookID(webhookID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectWebhookUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectWebhookUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -217,48 +216,46 @@ func (s *ProjectWebhookService) Delete(ctx context.Context, projectIDOrKey strin
 
 // ProjectWebhookOptionService provides a domain-specific set of option builders
 // for operations within the ProjectWebhookService.
-type ProjectWebhookOptionService struct {
-	base *option.OptionService
-}
+type ProjectWebhookOptionService struct{}
 
 // WithActivityTypeIDs sets the activity types for webhook events.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
 func (s *ProjectWebhookOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
-	return &requestOption{opt: s.base.WithWebhookActivityTypeIDs(toInts(activityTypes))}
+	return &requestOption{opt: option.WithWebhookActivityTypeIDs(toInts(activityTypes))}
 }
 
 // WithAllEvent sets whether the webhook receives all events.
 func (s *ProjectWebhookOptionService) WithAllEvent(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithAllEvent(enabled)}
+	return &requestOption{opt: option.WithAllEvent(enabled)}
 }
 
 // WithDescription sets the webhook description.
 func (s *ProjectWebhookOptionService) WithDescription(description string) RequestOption {
-	return &requestOption{opt: s.base.WithDescription(description)}
+	return &requestOption{opt: option.WithDescription(description)}
 }
 
 // WithHookURL sets the webhook URL.
 func (s *ProjectWebhookOptionService) WithHookURL(hookURL string) RequestOption {
-	return &requestOption{opt: s.base.WithHookURL(hookURL)}
+	return &requestOption{opt: option.WithHookURL(hookURL)}
 }
 
 // WithName sets the webhook name.
 func (s *ProjectWebhookOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: s.base.WithName(name)}
+	return &requestOption{opt: option.WithName(name)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectWebhookService(method *client.Method, option *option.OptionService) *ProjectWebhookService {
+func newProjectWebhookService(method *client.Method) *ProjectWebhookService {
 	return &ProjectWebhookService{
 		method: method,
 
-		Option: newWebhookOptionService(option),
+		Option: newWebhookOptionService(),
 	}
 }
 
-func newWebhookOptionService(option *option.OptionService) *ProjectWebhookOptionService {
-	return &ProjectWebhookOptionService{base: option}
+func newWebhookOptionService() *ProjectWebhookOptionService {
+	return &ProjectWebhookOptionService{}
 }

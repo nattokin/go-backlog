@@ -29,7 +29,7 @@ type WikiHistory struct {
 //  WikiHistoryService
 // ──────────────────────────────────────────────────────────────
 
-var wikiHistoryListValidTypes = []option.APIParamOptionType{
+var wikiHistoryListValidTypes = []option.ParamType{
 	option.ParamMinID,
 	option.ParamMaxID,
 	option.ParamCount,
@@ -61,7 +61,7 @@ func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...Reque
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, wikiHistoryListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, wikiHistoryListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -81,44 +81,40 @@ func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...Reque
 
 // WikiHistoryOptionService provides a domain-specific set of option builders
 // for operations within the WikiHistoryService.
-type WikiHistoryOptionService struct {
-	base *option.OptionService
-}
+type WikiHistoryOptionService struct{}
 
 // WithCount sets the number of history entries to retrieve (1-100).
 func (s *WikiHistoryOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithCount(count)}
+	return &requestOption{opt: option.WithCount(count)}
 }
 
 // WithMaxID sets the maximum ID to filter results.
 func (s *WikiHistoryOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMaxID(id)}
+	return &requestOption{opt: option.WithMaxID(id)}
 }
 
 // WithMinID sets the minimum ID to filter results.
 func (s *WikiHistoryOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMinID(id)}
+	return &requestOption{opt: option.WithMinID(id)}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *WikiHistoryOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: s.base.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder(string(order))}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newWikiHistoryService(method *client.Method, option *option.OptionService) *WikiHistoryService {
+func newWikiHistoryService(method *client.Method) *WikiHistoryService {
 	return &WikiHistoryService{
 		method: method,
-		Option: newWikiHistoryOptionService(option),
+		Option: newWikiHistoryOptionService(),
 	}
 }
 
-func newWikiHistoryOptionService(option *option.OptionService) *WikiHistoryOptionService {
-	return &WikiHistoryOptionService{
-		base: option,
-	}
+func newWikiHistoryOptionService() *WikiHistoryOptionService {
+	return &WikiHistoryOptionService{}
 }

@@ -40,12 +40,12 @@ type Project struct {
 //  ProjectService
 // ──────────────────────────────────────────────────────────────
 
-var projectListValidTypes = []option.APIParamOptionType{
+var projectListValidTypes = []option.ParamType{
 	option.ParamAll,
 	option.ParamArchived,
 }
 
-var projectCreateValidTypes = []option.APIParamOptionType{
+var projectCreateValidTypes = []option.ParamType{
 	option.ParamChartEnabled,
 	option.ParamSubtaskingEnabled,
 	option.ParamProjectLeaderCanEditProjectLeader,
@@ -53,7 +53,7 @@ var projectCreateValidTypes = []option.APIParamOptionType{
 	option.ParamGrandchildIssueEnabled,
 }
 
-var projectUpdateValidTypes = []option.APIParamOptionType{
+var projectUpdateValidTypes = []option.ParamType{
 	option.ParamKey,
 	option.ParamName,
 	option.ParamChartEnabled,
@@ -101,7 +101,7 @@ type ProjectService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-list
 func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Project, error) {
 	query := url.Values{}
-	if err := option.ApplyOptions(query, projectListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	if err := option.Apply(query, projectListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -156,10 +156,9 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Proje
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project
 func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...RequestOption) (*Project, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithKey(key), optSvc.WithName(name)}
-	if err := option.ApplyOptions(form, projectCreateValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+	fixed := []*option.Option{option.WithKey(key), option.WithName(name)}
+	if err := option.Apply(form, projectCreateValidTypes, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -192,13 +191,13 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-project
 func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt RequestOption, opts ...RequestOption) (*Project, error) {
 	form := url.Values{}
-	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -298,80 +297,76 @@ func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string) (*File
 
 // ProjectOptionService provides a domain-specific set of option builders
 // for operations within the ProjectService.
-type ProjectOptionService struct {
-	base *option.OptionService
-}
+type ProjectOptionService struct{}
 
 // WithAll sets whether to include all projects.
 func (s *ProjectOptionService) WithAll(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithAll(enabled)}
+	return &requestOption{opt: option.WithAll(enabled)}
 }
 
 // WithArchived sets whether to include archived projects.
 func (s *ProjectOptionService) WithArchived(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithArchived(enabled)}
+	return &requestOption{opt: option.WithArchived(enabled)}
 }
 
 // WithChartEnabled sets whether the project uses a chart.
 func (s *ProjectOptionService) WithChartEnabled(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithChartEnabled(enabled)}
+	return &requestOption{opt: option.WithChartEnabled(enabled)}
 }
 
 // WithGrandchildIssueEnabled sets whether issues can have a third level of subtasks
 // (grandchild issues). It takes effect only when subtasking is enabled.
 func (s *ProjectOptionService) WithGrandchildIssueEnabled(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithGrandchildIssueEnabled(enabled)}
+	return &requestOption{opt: option.WithGrandchildIssueEnabled(enabled)}
 }
 
 // WithKey sets the project key.
 func (s *ProjectOptionService) WithKey(key string) RequestOption {
-	return &requestOption{opt: s.base.WithKey(key)}
+	return &requestOption{opt: option.WithKey(key)}
 }
 
 // WithName sets the project name.
 func (s *ProjectOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: s.base.WithName(name)}
+	return &requestOption{opt: option.WithName(name)}
 }
 
 // WithProjectLeaderCanEditProjectLeader sets whether a project leader can edit other project leaders.
 func (s *ProjectOptionService) WithProjectLeaderCanEditProjectLeader(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithProjectLeaderCanEditProjectLeader(enabled)}
+	return &requestOption{opt: option.WithProjectLeaderCanEditProjectLeader(enabled)}
 }
 
 // WithSubtaskingEnabled sets whether subtasking is enabled.
 func (s *ProjectOptionService) WithSubtaskingEnabled(enabled bool) RequestOption {
-	return &requestOption{opt: s.base.WithSubtaskingEnabled(enabled)}
+	return &requestOption{opt: option.WithSubtaskingEnabled(enabled)}
 }
 
 // WithTextFormattingRule sets the text formatting rule.
 // Use the [Format] constants; other non-empty values are sent to the API as is.
 func (s *ProjectOptionService) WithTextFormattingRule(format Format) RequestOption {
-	return &requestOption{opt: s.base.WithTextFormattingRule(string(format))}
+	return &requestOption{opt: option.WithTextFormattingRule(string(format))}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectService(method *client.Method, option *option.OptionService) *ProjectService {
+func newProjectService(method *client.Method) *ProjectService {
 	return &ProjectService{
 		method: method,
 
-		Activity:    newProjectActivityService(method, option),
+		Activity:    newProjectActivityService(method),
 		Category:    newProjectCategoryService(method),
-		CustomField: newProjectCustomFieldService(method, option),
-		IssueType:   newProjectIssueTypeService(method, option),
-		Status:      newProjectStatusService(method, option),
-		User:        newProjectUserService(method, option),
-		SharedFile:  newProjectSharedFileService(method, option),
-		Webhook:     newProjectWebhookService(method, option),
-		Version:     newProjectVersionService(method, option),
-		Option:      newProjectOptionService(option),
+		CustomField: newProjectCustomFieldService(method),
+		IssueType:   newProjectIssueTypeService(method),
+		Status:      newProjectStatusService(method),
+		User:        newProjectUserService(method),
+		SharedFile:  newProjectSharedFileService(method),
+		Webhook:     newProjectWebhookService(method),
+		Version:     newProjectVersionService(method),
+		Option:      newProjectOptionService(),
 	}
 }
 
-func newProjectOptionService(option *option.OptionService) *ProjectOptionService {
-	return &ProjectOptionService{
-		base: option,
-	}
+func newProjectOptionService() *ProjectOptionService {
+	return &ProjectOptionService{}
 }

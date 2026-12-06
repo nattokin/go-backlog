@@ -11,14 +11,14 @@ import (
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-var userStarListValidTypes = []option.APIParamOptionType{
+var userStarListValidTypes = []option.ParamType{
 	option.ParamMinID,
 	option.ParamMaxID,
 	option.ParamCount,
 	option.ParamOrder,
 }
 
-var userStarCountValidTypes = []option.APIParamOptionType{
+var userStarCountValidTypes = []option.ParamType{
 	option.ParamSince,
 	option.ParamUntil,
 }
@@ -48,7 +48,7 @@ func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestO
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, userStarListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, userStarListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -81,7 +81,7 @@ func (s *UserStarService) Count(ctx context.Context, userID int, opts ...Request
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, userStarCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, userStarCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return 0, convertError(err)
 	}
 
@@ -97,52 +97,48 @@ func (s *UserStarService) Count(ctx context.Context, userID int, opts ...Request
 
 // UserStarOptionService provides a domain-specific set of option builders
 // for operations within the UserStarService.
-type UserStarOptionService struct {
-	base *option.OptionService
-}
+type UserStarOptionService struct{}
 
 // WithCount sets the number of stars to retrieve (1-100).
 func (s *UserStarOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithCount(count)}
+	return &requestOption{opt: option.WithCount(count)}
 }
 
 // WithMaxID sets the maximum ID to filter results.
 func (s *UserStarOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMaxID(id)}
+	return &requestOption{opt: option.WithMaxID(id)}
 }
 
 // WithMinID sets the minimum ID to filter results.
 func (s *UserStarOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithMinID(id)}
+	return &requestOption{opt: option.WithMinID(id)}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *UserStarOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: s.base.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder(string(order))}
 }
 
 // WithSince counts only stars received on or after the given date.
 // The date must be in "yyyy-MM-dd" format.
 func (s *UserStarOptionService) WithSince(date string) RequestOption {
-	return &requestOption{opt: s.base.WithSince(date)}
+	return &requestOption{opt: option.WithSince(date)}
 }
 
 // WithUntil counts only stars received on or before the given date.
 // The date must be in "yyyy-MM-dd" format.
 func (s *UserStarOptionService) WithUntil(date string) RequestOption {
-	return &requestOption{opt: s.base.WithUntil(date)}
+	return &requestOption{opt: option.WithUntil(date)}
 }
 
-func newUserStarService(method *client.Method, option *option.OptionService) *UserStarService {
+func newUserStarService(method *client.Method) *UserStarService {
 	return &UserStarService{
 		method: method,
-		Option: newUserStarOptionService(option),
+		Option: newUserStarOptionService(),
 	}
 }
 
-func newUserStarOptionService(option *option.OptionService) *UserStarOptionService {
-	return &UserStarOptionService{
-		base: option,
-	}
+func newUserStarOptionService() *UserStarOptionService {
+	return &UserStarOptionService{}
 }

@@ -25,7 +25,7 @@ import (
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-func TestNewClient_validation(t *testing.T) {
+func TestNew_validation(t *testing.T) {
 	cases := map[string]struct {
 		baseURL   string
 		apiKey    string
@@ -124,7 +124,7 @@ func TestNewClient_validation(t *testing.T) {
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			c, err := client.NewClient(tc.baseURL, tc.apiKey)
+			c, err := client.New(tc.baseURL, tc.apiKey)
 
 			if tc.wantError {
 				var target *client.ConfigError
@@ -144,7 +144,7 @@ func TestNewClient_validation(t *testing.T) {
 	}
 }
 
-func TestNewOAuthClient_validation(t *testing.T) {
+func TestNewOAuth_validation(t *testing.T) {
 	cases := map[string]struct {
 		baseURL     string
 		accessToken string
@@ -242,7 +242,7 @@ func TestNewOAuthClient_validation(t *testing.T) {
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			c, err := client.NewOAuthClient(tc.baseURL, tc.accessToken)
+			c, err := client.NewOAuth(tc.baseURL, tc.accessToken)
 
 			if tc.wantError {
 				var target *client.ConfigError
@@ -262,7 +262,7 @@ func TestNewOAuthClient_validation(t *testing.T) {
 	}
 }
 
-func TestNewClient_initialization(t *testing.T) {
+func TestNew_initialization(t *testing.T) {
 	t.Parallel()
 
 	baseURL := "https://example.com"
@@ -272,7 +272,7 @@ func TestNewClient_initialization(t *testing.T) {
 		t.Parallel()
 
 		mockDoer := mock.NewDoer(t, func(_ *http.Request) (*http.Response, error) { return nil, errors.New("mockDoer error") })
-		c, err := client.NewClient(baseURL, apiKey, client.WithDoer(mockDoer))
+		c, err := client.New(baseURL, apiKey, client.WithDoer(mockDoer))
 		require.NoError(t, err)
 
 		{
@@ -288,7 +288,7 @@ func TestNewClient_initialization(t *testing.T) {
 	t.Run("without-Doer", func(t *testing.T) {
 		t.Parallel()
 
-		c, err := client.NewClient(baseURL, apiKey)
+		c, err := client.New(baseURL, apiKey)
 		require.NoError(t, err)
 		assert.NotNil(t, c)
 
@@ -360,7 +360,7 @@ func TestDefaultDoer_redirect(t *testing.T) {
 			}))
 			defer origin.Close()
 
-			c, err := client.NewClient(origin.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
+			c, err := client.New(origin.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 			require.NoError(t, err)
 
 			resp, err := tc.send(c)
@@ -680,11 +680,11 @@ func TestClient_NewRequest_credential(t *testing.T) {
 		wantAuthorize string
 	}{
 		"api-key": {
-			newClient:  func() (*client.Client, error) { return client.NewClient("https://example.com", "apiKey") },
+			newClient:  func() (*client.Client, error) { return client.New("https://example.com", "apiKey") },
 			wantAPIKey: "apiKey",
 		},
 		"access-token": {
-			newClient:     func() (*client.Client, error) { return client.NewOAuthClient("https://example.com", "accessToken") },
+			newClient:     func() (*client.Client, error) { return client.NewOAuth("https://example.com", "accessToken") },
 			wantAuthorize: "Bearer accessToken",
 		},
 	}
@@ -733,11 +733,11 @@ func TestClient_NewRequest_userAgent(t *testing.T) {
 	}
 }
 
-func TestNewClient_userAgent(t *testing.T) {
+func TestNew_userAgent(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
-		opts       []*client.ClientOption
+		opts       []*client.Option
 		want       string
 		wantErrMsg string
 	}{
@@ -745,31 +745,31 @@ func TestNewClient_userAgent(t *testing.T) {
 			want: client.UserAgent,
 		},
 		"product-token": {
-			opts: []*client.ClientOption{client.WithUserAgent("myapp/1.2.0")},
+			opts: []*client.Option{client.WithUserAgent("myapp/1.2.0")},
 			want: "myapp/1.2.0 " + client.UserAgent,
 		},
 		"product-token-and-comment": {
-			opts: []*client.ClientOption{client.WithUserAgent("myapp/1.2.0 (+https://example.com)")},
+			opts: []*client.Option{client.WithUserAgent("myapp/1.2.0 (+https://example.com)")},
 			want: "myapp/1.2.0 (+https://example.com) " + client.UserAgent,
 		},
 		"last-option-wins": {
-			opts: []*client.ClientOption{client.WithUserAgent("first/1.0"), client.WithUserAgent("second/2.0")},
+			opts: []*client.Option{client.WithUserAgent("first/1.0"), client.WithUserAgent("second/2.0")},
 			want: "second/2.0 " + client.UserAgent,
 		},
 		"empty": {
-			opts:       []*client.ClientOption{client.WithUserAgent("")},
+			opts:       []*client.Option{client.WithUserAgent("")},
 			wantErrMsg: `invalid user agent "": must not be empty`,
 		},
 		"whitespace-only": {
-			opts:       []*client.ClientOption{client.WithUserAgent("  ")},
+			opts:       []*client.Option{client.WithUserAgent("  ")},
 			wantErrMsg: `invalid user agent "  ": must not be empty`,
 		},
 		"crlf": {
-			opts:       []*client.ClientOption{client.WithUserAgent("myapp/1.2.0\r\nX-Injected: 1")},
+			opts:       []*client.Option{client.WithUserAgent("myapp/1.2.0\r\nX-Injected: 1")},
 			wantErrMsg: `invalid user agent "myapp/1.2.0\r\nX-Injected: 1": must not contain control characters`,
 		},
 		"tab": {
-			opts:       []*client.ClientOption{client.WithUserAgent("myapp/1.2.0\t")},
+			opts:       []*client.Option{client.WithUserAgent("myapp/1.2.0\t")},
 			wantErrMsg: `invalid user agent "myapp/1.2.0\t": must not contain control characters`,
 		},
 	}
@@ -778,7 +778,7 @@ func TestNewClient_userAgent(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			c, err := client.NewClient("https://example.com", "apiKey", tc.opts...)
+			c, err := client.New("https://example.com", "apiKey", tc.opts...)
 
 			if tc.wantErrMsg != "" {
 				assert.Nil(t, c)
@@ -1119,7 +1119,7 @@ func TestClient_method_context(t *testing.T) {
 					assert.Same(t, sentinel, req.Context().Value(ctxKey{}))
 					return nil, errors.New("stop")
 				})
-				c, err := client.NewClient("https://example.com", "apiKey", client.WithDoer(doer))
+				c, err := client.New("https://example.com", "apiKey", client.WithDoer(doer))
 				require.NoError(t, err)
 
 				call(ctx, c) //nolint:errcheck
@@ -1139,7 +1139,7 @@ func TestClient_method_context(t *testing.T) {
 				ctx, cancel := context.WithCancel(t.Context())
 				cancel()
 
-				c, err := client.NewClient(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
+				c, err := client.New(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 				require.NoError(t, err)
 
 				resp, err := call(ctx, c)
@@ -1376,7 +1376,7 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		}))
 		defer server.Close()
 
-		c, err := client.NewClient(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
+		c, err := client.New(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 		require.NoError(t, err)
 
 		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", strings.NewReader("dummyfiledata"))
@@ -1399,7 +1399,7 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		}))
 		defer server.Close()
 
-		c, err := client.NewClient(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
+		c, err := client.New(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 		require.NoError(t, err)
 
 		errRead := errors.New("read error")

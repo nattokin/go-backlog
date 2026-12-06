@@ -6,102 +6,102 @@ import (
 
 // WithCreatedSince sets `createdSince`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithCreatedSince(date string) *APIParamOption {
+func WithCreatedSince(date string) *Option {
 	return dateFormatStringOption(ParamCreatedSince, date)
 }
 
 // WithCreatedUntil sets `createdUntil`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithCreatedUntil(date string) *APIParamOption {
+func WithCreatedUntil(date string) *Option {
 	return dateFormatStringOption(ParamCreatedUntil, date)
 }
 
 // WithDueDate sets `dueDate`.
 // The date must be formatted as yyyy-MM-dd; an empty string clears the date.
-func (s *OptionService) WithDueDate(date string) *APIParamOption {
+func WithDueDate(date string) *Option {
 	return clearableDateFormatStringOption(ParamDueDate, date)
 }
 
 // WithDueDateSince sets `dueDateSince`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithDueDateSince(date string) *APIParamOption {
+func WithDueDateSince(date string) *Option {
 	return dateFormatStringOption(ParamDueDateSince, date)
 }
 
 // WithDueDateUntil sets `dueDateUntil`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithDueDateUntil(date string) *APIParamOption {
+func WithDueDateUntil(date string) *Option {
 	return dateFormatStringOption(ParamDueDateUntil, date)
 }
 
 // WithInitialDate sets `initialDate` for Date type custom fields.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithInitialDate(date string) *APIParamOption {
+func WithInitialDate(date string) *Option {
 	return dateFormatStringOption(ParamInitialDate, date)
 }
 
 // WithMaxDate sets `max` for Date type custom fields.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithMaxDate(date string) *APIParamOption {
+func WithMaxDate(date string) *Option {
 	return dateFormatStringOption(ParamMax, date)
 }
 
 // WithMinDate sets `min` for Date type custom fields.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithMinDate(date string) *APIParamOption {
+func WithMinDate(date string) *Option {
 	return dateFormatStringOption(ParamMin, date)
 }
 
 // WithReleaseDueDate sets `releaseDueDate`.
 // The date must be formatted as yyyy-MM-dd; an empty string clears the date.
-func (s *OptionService) WithReleaseDueDate(date string) *APIParamOption {
+func WithReleaseDueDate(date string) *Option {
 	return clearableDateFormatStringOption(ParamReleaseDueDate, date)
 }
 
 // WithSince sets `since`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithSince(date string) *APIParamOption {
+func WithSince(date string) *Option {
 	return dateFormatStringOption(ParamSince, date)
 }
 
 // WithStartDate sets `startDate`.
 // The date must be formatted as yyyy-MM-dd; an empty string clears the date.
-func (s *OptionService) WithStartDate(date string) *APIParamOption {
+func WithStartDate(date string) *Option {
 	return clearableDateFormatStringOption(ParamStartDate, date)
 }
 
 // WithStartDateSince sets `startDateSince`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithStartDateSince(date string) *APIParamOption {
+func WithStartDateSince(date string) *Option {
 	return dateFormatStringOption(ParamStartDateSince, date)
 }
 
 // WithStartDateUntil sets `startDateUntil`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithStartDateUntil(date string) *APIParamOption {
+func WithStartDateUntil(date string) *Option {
 	return dateFormatStringOption(ParamStartDateUntil, date)
 }
 
 // WithUntil sets `until`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithUntil(date string) *APIParamOption {
+func WithUntil(date string) *Option {
 	return dateFormatStringOption(ParamUntil, date)
 }
 
 // WithUpdatedSince sets `updatedSince`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithUpdatedSince(date string) *APIParamOption {
+func WithUpdatedSince(date string) *Option {
 	return dateFormatStringOption(ParamUpdatedSince, date)
 }
 
 // WithUpdatedUntil sets `updatedUntil`.
 // The date must be formatted as yyyy-MM-dd.
-func (s *OptionService) WithUpdatedUntil(date string) *APIParamOption {
+func WithUpdatedUntil(date string) *Option {
 	return dateFormatStringOption(ParamUpdatedUntil, date)
 }
 
-func dateFormatStringOption(paramType APIParamOptionType, date string) *APIParamOption {
-	return &APIParamOption{
+func dateFormatStringOption(paramType ParamType, date string) *Option {
+	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
 			return validation.DateFormat(paramType.Value(), date)
@@ -112,8 +112,8 @@ func dateFormatStringOption(paramType APIParamOptionType, date string) *APIParam
 
 // clearableDateFormatStringOption is like dateFormatStringOption but also
 // accepts an empty string, which the Backlog API interprets as clearing the date.
-func clearableDateFormatStringOption(paramType APIParamOptionType, date string) *APIParamOption {
-	return &APIParamOption{
+func clearableDateFormatStringOption(paramType ParamType, date string) *Option {
+	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
 			if date == "" {

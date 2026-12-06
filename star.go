@@ -28,7 +28,7 @@ type Star struct {
 //  StarService
 // ──────────────────────────────────────────────────────────────
 
-var starAddValidTypes = []option.APIParamOptionType{
+var starAddValidTypes = []option.ParamType{
 	option.ParamIssueID,
 	option.ParamCommentID,
 	option.ParamWikiID,
@@ -57,7 +57,7 @@ type StarService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star
 func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
 	form := url.Values{}
-	if err := option.ApplyOptions(form, starAddValidTypes, nil, toInnerOption(opt)); err != nil {
+	if err := option.Apply(form, starAddValidTypes, nil, toInnerOption(opt)); err != nil {
 		return convertError(err)
 	}
 
@@ -98,42 +98,40 @@ func (s *StarService) Remove(ctx context.Context, starID int) error {
 
 // StarOptionService provides a domain-specific set of option builders
 // for operations within the StarService.
-type StarOptionService struct {
-	base *option.OptionService
-}
+type StarOptionService struct{}
 
 // WithCommentID sets the comment ID to add a star to.
 func (s *StarOptionService) WithCommentID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithCommentID(id)}
+	return &requestOption{opt: option.WithCommentID(id)}
 }
 
 // WithIssueID sets the issue ID to add a star to.
 func (s *StarOptionService) WithIssueID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithIssueID(id)}
+	return &requestOption{opt: option.WithIssueID(id)}
 }
 
 // WithPullRequestCommentID sets the pull request comment ID to add a star to.
 func (s *StarOptionService) WithPullRequestCommentID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithPullRequestCommentID(id)}
+	return &requestOption{opt: option.WithPullRequestCommentID(id)}
 }
 
 // WithPullRequestID sets the pull request ID to add a star to.
 func (s *StarOptionService) WithPullRequestID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithPullRequestID(id)}
+	return &requestOption{opt: option.WithPullRequestID(id)}
 }
 
 // WithWikiID sets the wiki page ID to add a star to.
 func (s *StarOptionService) WithWikiID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithWikiID(id)}
+	return &requestOption{opt: option.WithWikiID(id)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructor
 // ──────────────────────────────────────────────────────────────
 
-func newStarService(method *client.Method, option *option.OptionService) *StarService {
+func newStarService(method *client.Method) *StarService {
 	return &StarService{
 		method: method,
-		Option: &StarOptionService{base: option},
+		Option: &StarOptionService{},
 	}
 }

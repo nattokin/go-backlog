@@ -13,260 +13,258 @@ import (
 func TestOptionService_string(t *testing.T) {
 	t.Parallel()
 
-	o := &option.OptionService{}
-
 	cases := map[string]struct {
-		option        *option.APIParamOption
+		option        *option.Option
 		key           string
 		wantValue     string
 		wantErrTarget string
 		wantErrMsg    string
 	}{
 		"WithBase-empty": {
-			option:        o.WithBase(""),
+			option:        option.WithBase(""),
 			key:           option.ParamBase.Value(),
 			wantErrTarget: "base",
 			wantErrMsg:    "invalid base: must not be empty",
 		},
 		"WithBase-whitespace": {
-			option:        o.WithBase("   "),
+			option:        option.WithBase("   "),
 			key:           option.ParamBase.Value(),
 			wantErrTarget: "base",
 			wantErrMsg:    "invalid base: must not be empty",
 		},
 		"WithBase-valid": {
-			option:    o.WithBase("main"),
+			option:    option.WithBase("main"),
 			key:       option.ParamBase.Value(),
 			wantValue: "main",
 		},
 		"WithBranch-empty": {
-			option:        o.WithBranch(""),
+			option:        option.WithBranch(""),
 			key:           option.ParamBranch.Value(),
 			wantErrTarget: "branch",
 			wantErrMsg:    "invalid branch: must not be empty",
 		},
 		"WithBranch-whitespace": {
-			option:        o.WithBranch("   "),
+			option:        option.WithBranch("   "),
 			key:           option.ParamBranch.Value(),
 			wantErrTarget: "branch",
 			wantErrMsg:    "invalid branch: must not be empty",
 		},
 		"WithBranch-valid": {
-			option:    o.WithBranch("feature/foo"),
+			option:    option.WithBranch("feature/foo"),
 			key:       option.ParamBranch.Value(),
 			wantValue: "feature/foo",
 		},
 		"WithColor-empty": {
-			option:        o.WithColor(""),
+			option:        option.WithColor(""),
 			key:           option.ParamColor.Value(),
 			wantErrTarget: "color",
 			wantErrMsg:    "invalid color: must not be empty",
 		},
 		"WithColor-whitespace": {
-			option:        o.WithColor("   "),
+			option:        option.WithColor("   "),
 			key:           option.ParamColor.Value(),
 			wantErrTarget: "color",
 			wantErrMsg:    "invalid color: must not be empty",
 		},
 		"WithColor-valid": {
-			option:    o.WithColor("#e30000"),
+			option:    option.WithColor("#e30000"),
 			key:       option.ParamColor.Value(),
 			wantValue: "#e30000",
 		},
 		"WithComment-empty": {
-			option:    o.WithComment(""),
+			option:    option.WithComment(""),
 			key:       option.ParamComment.Value(),
 			wantValue: "",
 		},
 		"WithComment-valid": {
-			option:    o.WithComment("looks good"),
+			option:    option.WithComment("looks good"),
 			key:       option.ParamComment.Value(),
 			wantValue: "looks good",
 		},
 		"WithContent-empty": {
-			option:        o.WithContent(""),
+			option:        option.WithContent(""),
 			key:           option.ParamContent.Value(),
 			wantErrTarget: "content",
 			wantErrMsg:    "invalid content: must not be empty",
 		},
 		"WithContent-whitespace": {
-			option:        o.WithContent("   "),
+			option:        option.WithContent("   "),
 			key:           option.ParamContent.Value(),
 			wantErrTarget: "content",
 			wantErrMsg:    "invalid content: must not be empty",
 		},
 		"WithContent-valid": {
-			option:    o.WithContent("Hello"),
+			option:    option.WithContent("Hello"),
 			key:       option.ParamContent.Value(),
 			wantValue: "Hello",
 		},
 		"WithDescription-empty": {
-			option:    o.WithDescription(""),
+			option:    option.WithDescription(""),
 			key:       option.ParamDescription.Value(),
 			wantValue: "",
 		},
 		"WithDescription-non-empty": {
-			option:    o.WithDescription("desc"),
+			option:    option.WithDescription("desc"),
 			key:       option.ParamDescription.Value(),
 			wantValue: "desc",
 		},
 		"WithHookURL-empty": {
-			option:        o.WithHookURL(""),
+			option:        option.WithHookURL(""),
 			key:           option.ParamHookURL.Value(),
 			wantErrTarget: "hookUrl",
 			wantErrMsg:    "invalid hookUrl: must not be empty",
 		},
 		"WithHookURL-whitespace": {
-			option:        o.WithHookURL("   "),
+			option:        option.WithHookURL("   "),
 			key:           option.ParamHookURL.Value(),
 			wantErrTarget: "hookUrl",
 			wantErrMsg:    "invalid hookUrl: must not be empty",
 		},
 		"WithHookURL-valid": {
-			option:    o.WithHookURL("https://example.com/webhook"),
+			option:    option.WithHookURL("https://example.com/webhook"),
 			key:       option.ParamHookURL.Value(),
 			wantValue: "https://example.com/webhook",
 		},
 		"WithKey-empty": {
-			option:        o.WithKey(""),
+			option:        option.WithKey(""),
 			key:           option.ParamKey.Value(),
 			wantErrTarget: "key",
 			wantErrMsg:    "invalid key: must not be empty",
 		},
 		"WithKey-whitespace": {
-			option:        o.WithKey("   "),
+			option:        option.WithKey("   "),
 			key:           option.ParamKey.Value(),
 			wantErrTarget: "key",
 			wantErrMsg:    "invalid key: must not be empty",
 		},
 		"WithKey-valid": {
-			option:    o.WithKey("ABC"),
+			option:    option.WithKey("ABC"),
 			key:       option.ParamKey.Value(),
 			wantValue: "ABC",
 		},
 		"WithKeyword-empty": {
-			option:    o.WithKeyword(""),
+			option:    option.WithKeyword(""),
 			key:       option.ParamKeyword.Value(),
 			wantValue: "",
 		},
 		"WithKeyword-non-empty": {
-			option:    o.WithKeyword("backlog"),
+			option:    option.WithKeyword("backlog"),
 			key:       option.ParamKeyword.Value(),
 			wantValue: "backlog",
 		},
 		"WithName-empty": {
-			option:        o.WithName(""),
+			option:        option.WithName(""),
 			key:           option.ParamName.Value(),
 			wantErrTarget: "name",
 			wantErrMsg:    "invalid name: must not be empty",
 		},
 		"WithName-whitespace": {
-			option:        o.WithName("   "),
+			option:        option.WithName("   "),
 			key:           option.ParamName.Value(),
 			wantErrTarget: "name",
 			wantErrMsg:    "invalid name: must not be empty",
 		},
 		"WithName-valid": {
-			option:    o.WithName("testname"),
+			option:    option.WithName("testname"),
 			key:       option.ParamName.Value(),
 			wantValue: "testname",
 		},
 		"WithSummary-empty": {
-			option:        o.WithSummary(""),
+			option:        option.WithSummary(""),
 			key:           option.ParamSummary.Value(),
 			wantErrTarget: "summary",
 			wantErrMsg:    "invalid summary: must not be empty",
 		},
 		"WithSummary-whitespace": {
-			option:        o.WithSummary("   "),
+			option:        option.WithSummary("   "),
 			key:           option.ParamSummary.Value(),
 			wantErrTarget: "summary",
 			wantErrMsg:    "invalid summary: must not be empty",
 		},
 		"WithSummary-valid": {
-			option:    o.WithSummary("summary"),
+			option:    option.WithSummary("summary"),
 			key:       option.ParamSummary.Value(),
 			wantValue: "summary",
 		},
 		"WithTemplateDescription-empty": {
-			option:    o.WithTemplateDescription(""),
+			option:    option.WithTemplateDescription(""),
 			key:       option.ParamTemplateDescription.Value(),
 			wantValue: "",
 		},
 		"WithTemplateDescription-non-empty": {
-			option:    o.WithTemplateDescription("default description"),
+			option:    option.WithTemplateDescription("default description"),
 			key:       option.ParamTemplateDescription.Value(),
 			wantValue: "default description",
 		},
 		"WithTemplateSummary-empty": {
-			option:    o.WithTemplateSummary(""),
+			option:    option.WithTemplateSummary(""),
 			key:       option.ParamTemplateSummary.Value(),
 			wantValue: "",
 		},
 		"WithTemplateSummary-non-empty": {
-			option:    o.WithTemplateSummary("default summary"),
+			option:    option.WithTemplateSummary("default summary"),
 			key:       option.ParamTemplateSummary.Value(),
 			wantValue: "default summary",
 		},
 		"WithUnit-empty": {
-			option:    o.WithUnit(""),
+			option:    option.WithUnit(""),
 			key:       option.ParamUnit.Value(),
 			wantValue: "",
 		},
 		"WithUnit-valid": {
-			option:    o.WithUnit("kg"),
+			option:    option.WithUnit("kg"),
 			key:       option.ParamUnit.Value(),
 			wantValue: "kg",
 		},
 		"WithNote-empty": {
-			option:    o.WithNote(""),
+			option:    option.WithNote(""),
 			key:       option.ParamNote.Value(),
 			wantValue: "",
 		},
 		"WithNote-non-empty": {
-			option:    o.WithNote("check later"),
+			option:    option.WithNote("check later"),
 			key:       option.ParamNote.Value(),
 			wantValue: "check later",
 		},
 		"WithOrder-asc": {
-			option:    o.WithOrder("asc"),
+			option:    option.WithOrder("asc"),
 			key:       option.ParamOrder.Value(),
 			wantValue: "asc",
 		},
 		"WithOrder-desc": {
-			option:    o.WithOrder("desc"),
+			option:    option.WithOrder("desc"),
 			key:       option.ParamOrder.Value(),
 			wantValue: "desc",
 		},
 		"WithOrder-empty": {
-			option:        o.WithOrder(""),
+			option:        option.WithOrder(""),
 			key:           option.ParamOrder.Value(),
 			wantErrTarget: "order",
 			wantErrMsg:    "invalid order: must not be empty",
 		},
 		"WithOrder-unknown": {
-			option:    o.WithOrder("unknown"),
+			option:    option.WithOrder("unknown"),
 			key:       option.ParamOrder.Value(),
 			wantValue: "unknown",
 		},
 		"WithTextFormattingRule-invalid-empty": {
-			option:        o.WithTextFormattingRule(""),
+			option:        option.WithTextFormattingRule(""),
 			key:           option.ParamTextFormattingRule.Value(),
 			wantErrTarget: "textFormattingRule",
 			wantErrMsg:    "invalid textFormattingRule: must not be empty",
 		},
 		"WithTextFormattingRule-valid-backlog": {
-			option:    o.WithTextFormattingRule("backlog"),
+			option:    option.WithTextFormattingRule("backlog"),
 			key:       option.ParamTextFormattingRule.Value(),
 			wantValue: "backlog",
 		},
 		"WithTextFormattingRule-valid-markdown": {
-			option:    o.WithTextFormattingRule("markdown"),
+			option:    option.WithTextFormattingRule("markdown"),
 			key:       option.ParamTextFormattingRule.Value(),
 			wantValue: "markdown",
 		},
 		"WithTextFormattingRule-unknown": {
-			option:    o.WithTextFormattingRule("unknown"),
+			option:    option.WithTextFormattingRule("unknown"),
 			key:       option.ParamTextFormattingRule.Value(),
 			wantValue: "unknown",
 		},
@@ -326,7 +324,7 @@ func TestOptionService_string(t *testing.T) {
 			t.Run(name, func(t *testing.T) {
 				t.Parallel()
 
-				opt := o.WithIssueSort(tc.sort)
+				opt := option.WithIssueSort(tc.sort)
 				q := url.Values{}
 				ve := opt.Check()
 				if tc.wantErrMsg != "" {
@@ -362,7 +360,7 @@ func TestOptionService_string(t *testing.T) {
 			t.Run(name, func(t *testing.T) {
 				t.Parallel()
 
-				opt := o.WithWatchingSort(tc.sort)
+				opt := option.WithWatchingSort(tc.sort)
 				q := url.Values{}
 				ve := opt.Check()
 				if tc.wantErrMsg != "" {

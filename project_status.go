@@ -28,7 +28,7 @@ type Status struct {
 //  ProjectStatusService
 // ──────────────────────────────────────────────────────────────
 
-var projectStatusUpdateValidTypes = []option.APIParamOptionType{
+var projectStatusUpdateValidTypes = []option.ParamType{
 	option.ParamName,
 	option.ParamColor,
 }
@@ -71,15 +71,14 @@ func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string) 
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-status
 func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name, color string) (*Status, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithColor(color)}
+	fixed := []*option.Option{option.WithName(name), option.WithColor(color)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -107,7 +106,7 @@ func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name,
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-status
 func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string, statusID int, opt RequestOption, opts ...RequestOption) (*Status, error) {
 	form := url.Values{}
-	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -116,7 +115,7 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 	if ve := validation.StatusID(statusID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectStatusUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, projectStatusUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -215,32 +214,30 @@ func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey s
 
 // ProjectStatusOptionService provides a domain-specific set of option builders
 // for operations within the ProjectStatusService.
-type ProjectStatusOptionService struct {
-	base *option.OptionService
-}
+type ProjectStatusOptionService struct{}
 
 // WithColor sets the status color.
 func (s *ProjectStatusOptionService) WithColor(color string) RequestOption {
-	return &requestOption{opt: s.base.WithColor(color)}
+	return &requestOption{opt: option.WithColor(color)}
 }
 
 // WithName sets the status name.
 func (s *ProjectStatusOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: s.base.WithName(name)}
+	return &requestOption{opt: option.WithName(name)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newProjectStatusService(method *client.Method, option *option.OptionService) *ProjectStatusService {
+func newProjectStatusService(method *client.Method) *ProjectStatusService {
 	return &ProjectStatusService{
 		method: method,
 
-		Option: newProjectStatusOptionService(option),
+		Option: newProjectStatusOptionService(),
 	}
 }
 
-func newProjectStatusOptionService(option *option.OptionService) *ProjectStatusOptionService {
-	return &ProjectStatusOptionService{base: option}
+func newProjectStatusOptionService() *ProjectStatusOptionService {
+	return &ProjectStatusOptionService{}
 }

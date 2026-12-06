@@ -60,7 +60,7 @@ func (s *PullRequestStatus) Is(t PullRequestStatusType) bool {
 //  PullRequestService
 // ──────────────────────────────────────────────────────────────
 
-var pullRequestFilterValidTypes = []option.APIParamOptionType{
+var pullRequestFilterValidTypes = []option.ParamType{
 	option.ParamStatusIDs,
 	option.ParamAssigneeIDs,
 	option.ParamIssueIDs,
@@ -68,19 +68,19 @@ var pullRequestFilterValidTypes = []option.APIParamOptionType{
 }
 
 var pullRequestListValidTypes = slices.Concat(pullRequestFilterValidTypes,
-	[]option.APIParamOptionType{
+	[]option.ParamType{
 		option.ParamOffset,
 		option.ParamCount,
 	})
 
-var pullRequestCreateValidTypes = []option.APIParamOptionType{
+var pullRequestCreateValidTypes = []option.ParamType{
 	option.ParamIssueID,
 	option.ParamAssigneeID,
 	option.ParamNotifiedUserIDs,
 	option.ParamAttachmentIDs,
 }
 
-var pullRequestUpdateValidTypes = []option.APIParamOptionType{
+var pullRequestUpdateValidTypes = []option.ParamType{
 	option.ParamSummary,
 	option.ParamDescription,
 	option.ParamIssueID,
@@ -126,7 +126,7 @@ func (s *PullRequestService) List(ctx context.Context, projectIDOrKey string, re
 	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, pullRequestListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, pullRequestListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -156,7 +156,6 @@ func (s *PullRequestService) List(ctx context.Context, projectIDOrKey string, re
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-list
 func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, perPage int, opts ...RequestOption) (iter.Seq2[*PullRequest, error], error) {
-	optSvc := &option.OptionService{}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -167,8 +166,8 @@ func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, rep
 	}
 
 	baseQuery := url.Values{}
-	fixed := []*option.APIParamOption{optSvc.WithCount(perPage)}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(baseQuery, pullRequestFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	fixed := []*option.Option{option.WithCount(perPage)}
+	if err := option.MergeValidationErrors(ves, option.Apply(baseQuery, pullRequestFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -199,7 +198,7 @@ func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, r
 	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, pullRequestFilterValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, pullRequestFilterValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return 0, convertError(err)
 	}
 
@@ -256,13 +255,12 @@ func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, rep
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request
 func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, summary string, description string, base string, branch string, opts ...RequestOption) (*PullRequest, error) {
-	optSvc := &option.OptionService{}
 	form := url.Values{}
-	fixed := []*option.APIParamOption{
-		optSvc.WithSummary(summary),
-		optSvc.WithDescription(description),
-		optSvc.WithBase(base),
-		optSvc.WithBranch(branch),
+	fixed := []*option.Option{
+		option.WithSummary(summary),
+		option.WithDescription(description),
+		option.WithBase(base),
+		option.WithBranch(branch),
 	}
 
 	var ves validation.Errors
@@ -272,7 +270,7 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, pullRequestCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, pullRequestCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -304,7 +302,7 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request
 func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opt RequestOption, opts ...RequestOption) (*PullRequest, error) {
 	form := url.Values{}
-	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -316,7 +314,7 @@ func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, 
 	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, pullRequestUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, pullRequestUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -379,98 +377,94 @@ func (s *PullRequestStarService) Remove(ctx context.Context, starID int) error {
 
 // PullRequestOptionService provides a domain-specific set of option builders
 // for operations within the PullRequestService.
-type PullRequestOptionService struct {
-	base *option.OptionService
-}
+type PullRequestOptionService struct{}
 
 // WithAssigneeID sets the ID of the user assigned to the pull request.
 func (s *PullRequestOptionService) WithAssigneeID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithAssigneeID(id)}
+	return &requestOption{opt: option.WithAssigneeID(id)}
 }
 
 // WithAssigneeIDs filters pull requests by assignee user IDs.
 func (s *PullRequestOptionService) WithAssigneeIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithAssigneeIDs(ids)}
+	return &requestOption{opt: option.WithAssigneeIDs(ids)}
 }
 
 // WithAttachmentIDs sets the IDs of the attachments to attach to the pull request.
 func (s *PullRequestOptionService) WithAttachmentIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithAttachmentIDs(ids)}
+	return &requestOption{opt: option.WithAttachmentIDs(ids)}
 }
 
 // WithComment sets the comment added along with the pull request update.
 func (s *PullRequestOptionService) WithComment(comment string) RequestOption {
-	return &requestOption{opt: s.base.WithComment(comment)}
+	return &requestOption{opt: option.WithComment(comment)}
 }
 
 // WithCount sets the number of pull requests to retrieve (1-100).
 func (s *PullRequestOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: s.base.WithCount(count)}
+	return &requestOption{opt: option.WithCount(count)}
 }
 
 // WithCreatedUserIDs filters pull requests by created user IDs.
 func (s *PullRequestOptionService) WithCreatedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithCreatedUserIDs(ids)}
+	return &requestOption{opt: option.WithCreatedUserIDs(ids)}
 }
 
 // WithDescription sets the description of the pull request.
 func (s *PullRequestOptionService) WithDescription(description string) RequestOption {
-	return &requestOption{opt: s.base.WithDescription(description)}
+	return &requestOption{opt: option.WithDescription(description)}
 }
 
 // WithIssueID sets the ID of the issue related to the pull request.
 func (s *PullRequestOptionService) WithIssueID(id int) RequestOption {
-	return &requestOption{opt: s.base.WithIssueID(id)}
+	return &requestOption{opt: option.WithIssueID(id)}
 }
 
 // WithIssueIDs filters pull requests by issue IDs.
 func (s *PullRequestOptionService) WithIssueIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithIssueIDs(ids)}
+	return &requestOption{opt: option.WithIssueIDs(ids)}
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the pull request.
 func (s *PullRequestOptionService) WithNotifiedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: s.base.WithNotifiedUserIDs(ids)}
+	return &requestOption{opt: option.WithNotifiedUserIDs(ids)}
 }
 
 // WithOffset sets the number of pull requests to skip.
 func (s *PullRequestOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: s.base.WithOffset(offset)}
+	return &requestOption{opt: option.WithOffset(offset)}
 }
 
 // WithStatusIDs filters pull requests by status.
 // Use the [PullRequestStatusType] constants; other positive values are sent to the API as is.
 func (s *PullRequestOptionService) WithStatusIDs(statuses []PullRequestStatusType) RequestOption {
-	return &requestOption{opt: s.base.WithStatusIDs(toInts(statuses))}
+	return &requestOption{opt: option.WithStatusIDs(toInts(statuses))}
 }
 
 // WithSummary sets the summary of the pull request.
 func (s *PullRequestOptionService) WithSummary(summary string) RequestOption {
-	return &requestOption{opt: s.base.WithSummary(summary)}
+	return &requestOption{opt: option.WithSummary(summary)}
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newPullRequestService(method *client.Method, option *option.OptionService) *PullRequestService {
+func newPullRequestService(method *client.Method) *PullRequestService {
 	return &PullRequestService{
 		method: method,
 
 		Attachment: newPullRequestAttachmentService(method),
-		Comment:    newPullRequestCommentService(method, option),
-		Star:       newPullRequestStarService(method, option),
+		Comment:    newPullRequestCommentService(method),
+		Star:       newPullRequestStarService(method),
 
-		Option: newPullRequestOptionService(option),
+		Option: newPullRequestOptionService(),
 	}
 }
 
-func newPullRequestStarService(method *client.Method, option *option.OptionService) *PullRequestStarService {
-	return &PullRequestStarService{star: newStarService(method, option)}
+func newPullRequestStarService(method *client.Method) *PullRequestStarService {
+	return &PullRequestStarService{star: newStarService(method)}
 }
 
-func newPullRequestOptionService(option *option.OptionService) *PullRequestOptionService {
-	return &PullRequestOptionService{
-		base: option,
-	}
+func newPullRequestOptionService() *PullRequestOptionService {
+	return &PullRequestOptionService{}
 }

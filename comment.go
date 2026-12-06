@@ -10,7 +10,7 @@ import (
 )
 
 // commentListValidTypes are the option types accepted by comment list endpoints.
-var commentListValidTypes = []option.APIParamOptionType{
+var commentListValidTypes = []option.ParamType{
 	option.ParamMinID,
 	option.ParamMaxID,
 	option.ParamCount,

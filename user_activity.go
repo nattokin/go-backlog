@@ -40,7 +40,7 @@ func (s *UserActivityService) List(ctx context.Context, userID int, opts ...Requ
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, activityValidOptionTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(query, activityValidOptionTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -52,9 +52,9 @@ func (s *UserActivityService) List(ctx context.Context, userID int, opts ...Requ
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newUserActivityService(method *client.Method, option *option.OptionService) *UserActivityService {
+func newUserActivityService(method *client.Method) *UserActivityService {
 	return &UserActivityService{
 		base:   newActivityService(method),
-		Option: newActivityOptionService(option),
+		Option: newActivityOptionService(),
 	}
 }

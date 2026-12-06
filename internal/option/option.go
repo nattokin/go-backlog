@@ -1,5 +1,6 @@
-// Package option provides the request-option builder mechanism (APIParamOption,
-// OptionService, ApplyOptions) used by the services of the root package.
+// Package option provides the request options used by the services of the
+// root package: the Option type, the builder functions (WithName, WithCount,
+// ...) that return them, and Apply, which validates and applies them.
 package option
 
 import (
@@ -14,122 +15,118 @@ import (
 // Backlog API request parameter keys. Keys ending in "[]" are array
 // parameters that may be repeated.
 const (
-	ParamActivityTypeIDs                   APIParamOptionType = "activityTypeId[]"
-	ParamActualHours                       APIParamOptionType = "actualHours"
-	ParamAlreadyRead                       APIParamOptionType = "alreadyRead"
-	ParamAll                               APIParamOptionType = "all"
-	ParamAllEvent                          APIParamOptionType = "allEvent"
-	ParamAllowAddItem                      APIParamOptionType = "allowAddItem"
-	ParamAllowInput                        APIParamOptionType = "allowInput"
-	ParamApplicableIssueTypeIDs            APIParamOptionType = "applicableIssueTypes[]"
-	ParamArchived                          APIParamOptionType = "archived"
-	ParamAssigneeID                        APIParamOptionType = "assigneeId"
-	ParamAssigneeIDs                       APIParamOptionType = "assigneeId[]"
-	ParamAttachment                        APIParamOptionType = "attachment"
-	ParamAttachmentIDs                     APIParamOptionType = "attachmentId[]"
-	ParamBase                              APIParamOptionType = "base"
-	ParamBranch                            APIParamOptionType = "branch"
-	ParamCategoryIDs                       APIParamOptionType = "categoryId[]"
-	ParamChartEnabled                      APIParamOptionType = "chartEnabled"
-	ParamColor                             APIParamOptionType = "color"
-	ParamComment                           APIParamOptionType = "comment"
-	ParamCommentID                         APIParamOptionType = "commentId"
-	ParamContent                           APIParamOptionType = "content"
-	ParamCount                             APIParamOptionType = "count"
-	ParamCreatedSince                      APIParamOptionType = "createdSince"
-	ParamCreatedUntil                      APIParamOptionType = "createdUntil"
-	ParamCreatedUserIDs                    APIParamOptionType = "createdUserId[]"
-	ParamCustomField                       APIParamOptionType = "customField"
-	ParamDescription                       APIParamOptionType = "description"
-	ParamDueDate                           APIParamOptionType = "dueDate"
-	ParamDueDateSince                      APIParamOptionType = "dueDateSince"
-	ParamDueDateUntil                      APIParamOptionType = "dueDateUntil"
-	ParamEstimatedHours                    APIParamOptionType = "estimatedHours"
-	ParamExcludeGroupMembers               APIParamOptionType = "excludeGroupMembers"
-	ParamExpand                            APIParamOptionType = "expand[]"
-	ParamGrandchildIssueEnabled            APIParamOptionType = "grandchildIssueEnabled"
-	ParamHasDueDate                        APIParamOptionType = "hasDueDate"
-	ParamHookURL                           APIParamOptionType = "hookUrl"
-	ParamIDs                               APIParamOptionType = "id[]"
-	ParamInitialDate                       APIParamOptionType = "initialDate"
-	ParamInitialShift                      APIParamOptionType = "initialShift"
-	ParamInitialValue                      APIParamOptionType = "initialValue"
-	ParamInitialValueType                  APIParamOptionType = "initialValueType"
-	ParamIssueID                           APIParamOptionType = "issueId"
-	ParamIssueIDs                          APIParamOptionType = "issueId[]"
-	ParamIssueTypeID                       APIParamOptionType = "issueTypeId"
-	ParamIssueTypeIDs                      APIParamOptionType = "issueTypeId[]"
-	ParamItems                             APIParamOptionType = "items[]"
-	ParamKey                               APIParamOptionType = "key"
-	ParamKeyword                           APIParamOptionType = "keyword"
-	ParamMailNotify                        APIParamOptionType = "mailNotify"
-	ParamMax                               APIParamOptionType = "max"
-	ParamMaxID                             APIParamOptionType = "maxId"
-	ParamMilestoneIDs                      APIParamOptionType = "milestoneId[]"
-	ParamMin                               APIParamOptionType = "min"
-	ParamMinID                             APIParamOptionType = "minId"
-	ParamName                              APIParamOptionType = "name"
-	ParamNote                              APIParamOptionType = "note"
-	ParamNotifiedUserIDs                   APIParamOptionType = "notifiedUserId[]"
-	ParamOffset                            APIParamOptionType = "offset"
-	ParamOrder                             APIParamOptionType = "order"
-	ParamParentChild                       APIParamOptionType = "parentChild"
-	ParamParentIssueID                     APIParamOptionType = "parentIssueId"
-	ParamParentIssueIDs                    APIParamOptionType = "parentIssueId[]"
-	ParamPriorityID                        APIParamOptionType = "priorityId"
-	ParamPriorityIDs                       APIParamOptionType = "priorityId[]"
-	ParamProjectIDs                        APIParamOptionType = "projectId[]"
-	ParamProjectLeaderCanEditProjectLeader APIParamOptionType = "projectLeaderCanEditProjectLeader"
-	ParamPullRequestCommentID              APIParamOptionType = "pullRequestCommentId"
-	ParamPullRequestID                     APIParamOptionType = "pullRequestId"
-	ParamReleaseDueDate                    APIParamOptionType = "releaseDueDate"
-	ParamRequired                          APIParamOptionType = "required"
-	ParamResolutionID                      APIParamOptionType = "resolutionId"
-	ParamResolutionIDs                     APIParamOptionType = "resolutionId[]"
-	ParamResourceAlreadyRead               APIParamOptionType = "resourceAlreadyRead"
-	ParamSenderID                          APIParamOptionType = "senderId"
-	ParamSharedFile                        APIParamOptionType = "sharedFile"
-	ParamSince                             APIParamOptionType = "since"
-	ParamSort                              APIParamOptionType = "sort"
-	ParamStartDate                         APIParamOptionType = "startDate"
-	ParamStartDateSince                    APIParamOptionType = "startDateSince"
-	ParamStartDateUntil                    APIParamOptionType = "startDateUntil"
-	ParamStatusID                          APIParamOptionType = "statusId"
-	ParamStatusIDs                         APIParamOptionType = "statusId[]"
-	ParamSubtaskingEnabled                 APIParamOptionType = "subtaskingEnabled"
-	ParamSummary                           APIParamOptionType = "summary"
-	ParamTemplateDescription               APIParamOptionType = "templateDescription"
-	ParamTemplateSummary                   APIParamOptionType = "templateSummary"
-	ParamTextFormattingRule                APIParamOptionType = "textFormattingRule"
-	ParamTypeID                            APIParamOptionType = "typeId"
-	ParamUnit                              APIParamOptionType = "unit"
-	ParamUntil                             APIParamOptionType = "until"
-	ParamUpdatedSince                      APIParamOptionType = "updatedSince"
-	ParamUpdatedUntil                      APIParamOptionType = "updatedUntil"
-	ParamVersionIDs                        APIParamOptionType = "versionId[]"
-	ParamWebhookActivityTypeIDs            APIParamOptionType = "activityTypeIds[]"
-	ParamWikiID                            APIParamOptionType = "wikiId"
+	ParamActivityTypeIDs                   ParamType = "activityTypeId[]"
+	ParamActualHours                       ParamType = "actualHours"
+	ParamAlreadyRead                       ParamType = "alreadyRead"
+	ParamAll                               ParamType = "all"
+	ParamAllEvent                          ParamType = "allEvent"
+	ParamAllowAddItem                      ParamType = "allowAddItem"
+	ParamAllowInput                        ParamType = "allowInput"
+	ParamApplicableIssueTypeIDs            ParamType = "applicableIssueTypes[]"
+	ParamArchived                          ParamType = "archived"
+	ParamAssigneeID                        ParamType = "assigneeId"
+	ParamAssigneeIDs                       ParamType = "assigneeId[]"
+	ParamAttachment                        ParamType = "attachment"
+	ParamAttachmentIDs                     ParamType = "attachmentId[]"
+	ParamBase                              ParamType = "base"
+	ParamBranch                            ParamType = "branch"
+	ParamCategoryIDs                       ParamType = "categoryId[]"
+	ParamChartEnabled                      ParamType = "chartEnabled"
+	ParamColor                             ParamType = "color"
+	ParamComment                           ParamType = "comment"
+	ParamCommentID                         ParamType = "commentId"
+	ParamContent                           ParamType = "content"
+	ParamCount                             ParamType = "count"
+	ParamCreatedSince                      ParamType = "createdSince"
+	ParamCreatedUntil                      ParamType = "createdUntil"
+	ParamCreatedUserIDs                    ParamType = "createdUserId[]"
+	ParamCustomField                       ParamType = "customField"
+	ParamDescription                       ParamType = "description"
+	ParamDueDate                           ParamType = "dueDate"
+	ParamDueDateSince                      ParamType = "dueDateSince"
+	ParamDueDateUntil                      ParamType = "dueDateUntil"
+	ParamEstimatedHours                    ParamType = "estimatedHours"
+	ParamExcludeGroupMembers               ParamType = "excludeGroupMembers"
+	ParamExpand                            ParamType = "expand[]"
+	ParamGrandchildIssueEnabled            ParamType = "grandchildIssueEnabled"
+	ParamHasDueDate                        ParamType = "hasDueDate"
+	ParamHookURL                           ParamType = "hookUrl"
+	ParamIDs                               ParamType = "id[]"
+	ParamInitialDate                       ParamType = "initialDate"
+	ParamInitialShift                      ParamType = "initialShift"
+	ParamInitialValue                      ParamType = "initialValue"
+	ParamInitialValueType                  ParamType = "initialValueType"
+	ParamIssueID                           ParamType = "issueId"
+	ParamIssueIDs                          ParamType = "issueId[]"
+	ParamIssueTypeID                       ParamType = "issueTypeId"
+	ParamIssueTypeIDs                      ParamType = "issueTypeId[]"
+	ParamItems                             ParamType = "items[]"
+	ParamKey                               ParamType = "key"
+	ParamKeyword                           ParamType = "keyword"
+	ParamMailNotify                        ParamType = "mailNotify"
+	ParamMax                               ParamType = "max"
+	ParamMaxID                             ParamType = "maxId"
+	ParamMilestoneIDs                      ParamType = "milestoneId[]"
+	ParamMin                               ParamType = "min"
+	ParamMinID                             ParamType = "minId"
+	ParamName                              ParamType = "name"
+	ParamNote                              ParamType = "note"
+	ParamNotifiedUserIDs                   ParamType = "notifiedUserId[]"
+	ParamOffset                            ParamType = "offset"
+	ParamOrder                             ParamType = "order"
+	ParamParentChild                       ParamType = "parentChild"
+	ParamParentIssueID                     ParamType = "parentIssueId"
+	ParamParentIssueIDs                    ParamType = "parentIssueId[]"
+	ParamPriorityID                        ParamType = "priorityId"
+	ParamPriorityIDs                       ParamType = "priorityId[]"
+	ParamProjectIDs                        ParamType = "projectId[]"
+	ParamProjectLeaderCanEditProjectLeader ParamType = "projectLeaderCanEditProjectLeader"
+	ParamPullRequestCommentID              ParamType = "pullRequestCommentId"
+	ParamPullRequestID                     ParamType = "pullRequestId"
+	ParamReleaseDueDate                    ParamType = "releaseDueDate"
+	ParamRequired                          ParamType = "required"
+	ParamResolutionID                      ParamType = "resolutionId"
+	ParamResolutionIDs                     ParamType = "resolutionId[]"
+	ParamResourceAlreadyRead               ParamType = "resourceAlreadyRead"
+	ParamSenderID                          ParamType = "senderId"
+	ParamSharedFile                        ParamType = "sharedFile"
+	ParamSince                             ParamType = "since"
+	ParamSort                              ParamType = "sort"
+	ParamStartDate                         ParamType = "startDate"
+	ParamStartDateSince                    ParamType = "startDateSince"
+	ParamStartDateUntil                    ParamType = "startDateUntil"
+	ParamStatusID                          ParamType = "statusId"
+	ParamStatusIDs                         ParamType = "statusId[]"
+	ParamSubtaskingEnabled                 ParamType = "subtaskingEnabled"
+	ParamSummary                           ParamType = "summary"
+	ParamTemplateDescription               ParamType = "templateDescription"
+	ParamTemplateSummary                   ParamType = "templateSummary"
+	ParamTextFormattingRule                ParamType = "textFormattingRule"
+	ParamTypeID                            ParamType = "typeId"
+	ParamUnit                              ParamType = "unit"
+	ParamUntil                             ParamType = "until"
+	ParamUpdatedSince                      ParamType = "updatedSince"
+	ParamUpdatedUntil                      ParamType = "updatedUntil"
+	ParamVersionIDs                        ParamType = "versionId[]"
+	ParamWebhookActivityTypeIDs            ParamType = "activityTypeIds[]"
+	ParamWikiID                            ParamType = "wikiId"
 )
 
-// APIParamOptionType represents a distinct parameter key for Backlog API requests.
-type APIParamOptionType string
+// ParamType represents a distinct parameter key for Backlog API requests.
+type ParamType string
 
 // Value returns the parameter key as sent to the Backlog API.
-func (t APIParamOptionType) Value() string {
+func (t ParamType) Value() string {
 	return string(t)
 }
 
-// OptionService provides builder methods for constructing *APIParamOption values.
-// Each XxxOptionService selectively exposes only the valid methods for its API endpoint.
-type OptionService struct{}
-
-// APIParamOption is the option type used for all API request parameters.
+// Option is the option type used for all API request parameters.
 //
 // It pairs an API parameter key with optional validation (CheckFunc) and
 // the logic to write the value into url.Values (SetFunc).
-// OptionService builder methods return instances of this struct.
-type APIParamOption struct {
-	Type      APIParamOptionType       // canonical API parameter key
+// The builder functions of this package (WithName, WithCount, ...) return it.
+type Option struct {
+	Type      ParamType                // canonical API parameter key
 	KeyFunc   func() string            // optional; overrides key() when set
 	CheckFunc func() *validation.Error // optional validation; nil means no validation
 	SetFunc   func(url.Values) error   // applies the value to the request parameters
@@ -137,8 +134,8 @@ type APIParamOption struct {
 
 // Key returns the API parameter key. If KeyFunc is set it takes precedence over
 // the default derived from Type, allowing root-package RequestOption
-// implementations to be wrapped as *APIParamOption without losing their key.
-func (o *APIParamOption) Key() string {
+// implementations to be wrapped as *Option without losing their key.
+func (o *Option) Key() string {
 	if o.KeyFunc != nil {
 		return o.KeyFunc()
 	}
@@ -147,7 +144,7 @@ func (o *APIParamOption) Key() string {
 
 // Check runs the option's validation and returns a *validation.Error if it
 // fails, or nil if validation passes (including when CheckFunc is nil).
-func (o *APIParamOption) Check() *validation.Error {
+func (o *Option) Check() *validation.Error {
 	if o.CheckFunc != nil {
 		return o.CheckFunc()
 	}
@@ -155,66 +152,66 @@ func (o *APIParamOption) Check() *validation.Error {
 }
 
 // Set writes the option's value into v. It panics if SetFunc is nil, since
-// every option built by OptionService has a setter.
-func (o *APIParamOption) Set(v url.Values) error {
+// every option built by the builder functions has a setter.
+func (o *Option) Set(v url.Values) error {
 	if o.SetFunc == nil {
 		panic("option has no setter")
 	}
 	return o.SetFunc(v)
 }
 
-// InvalidOptionKeyError represents an error for an invalid option key.
-type InvalidOptionKeyError struct {
+// InvalidKeyError represents an error for an invalid option key.
+type InvalidKeyError struct {
 	Invalid   string
 	ValidList []string
 }
 
-// NewInvalidOptionKeyError returns an *InvalidOptionKeyError for the key
+// NewInvalidKeyError returns an *InvalidKeyError for the key
 // invalid, listing validList as the keys allowed for the operation.
-func NewInvalidOptionKeyError(invalid string, validList []APIParamOptionType) *InvalidOptionKeyError {
+func NewInvalidKeyError(invalid string, validList []ParamType) *InvalidKeyError {
 	validKeys := []string{}
 	for _, v := range validList {
 		validKeys = append(validKeys, v.Value())
 	}
 
-	return &InvalidOptionKeyError{
+	return &InvalidKeyError{
 		Invalid:   invalid,
 		ValidList: validKeys,
 	}
 }
 
 // Error implements the error interface.
-func (e *InvalidOptionKeyError) Error() string {
+func (e *InvalidKeyError) Error() string {
 	return fmt.Sprintf("invalid option key %q (allowed: %s)", e.Invalid, strings.Join(e.ValidList, ", "))
 }
 
-// InvalidOptionError represents an error for an invalid option, such as a
-// nil option passed to ApplyOptions.
-type InvalidOptionError struct {
+// InvalidError represents an error for an invalid option, such as a
+// nil option passed to Apply.
+type InvalidError struct {
 	message string
 }
 
-// NewInvalidOptionError returns an *InvalidOptionError with the given message.
-func NewInvalidOptionError(msg string) *InvalidOptionError {
-	return &InvalidOptionError{message: msg}
+// NewInvalidError returns an *InvalidError with the given message.
+func NewInvalidError(msg string) *InvalidError {
+	return &InvalidError{message: msg}
 }
 
 // Error implements the error interface.
-func (e *InvalidOptionError) Error() string {
+func (e *InvalidError) Error() string {
 	return e.message
 }
 
-// ValidateOption checks whether the given option key is permitted for the current API operation.
-func ValidateOption(optionKey string, validOptions []APIParamOptionType) error {
+// validateKey checks whether the given option key is permitted for the current API operation.
+func validateKey(optionKey string, validOptions []ParamType) error {
 	for _, valid := range validOptions {
 		if optionKey == valid.Value() {
 			return nil
 		}
 	}
-	return NewInvalidOptionKeyError(optionKey, validOptions)
+	return NewInvalidKeyError(optionKey, validOptions)
 }
 
-// ApplyOptions validates and applies request options to the given url.Values.
+// Apply validates and applies request options to the given url.Values.
 //
 // fixed are the options built from a method's fixed (required) arguments, and
 // opts are the options supplied by the caller. Pass nil for fixed when the
@@ -223,13 +220,13 @@ func ValidateOption(optionKey string, validOptions []APIParamOptionType) error {
 // fixed are checked first, in order, so their validation errors come before
 // those of opts. Each opt's key must be in validTypes, which must not contain
 // the keys of fixed: an option that tries to set a fixed argument's key is
-// rejected with an InvalidOptionKeyError instead of overriding the argument.
+// rejected with an InvalidKeyError instead of overriding the argument.
 //
 // Validation errors from Check() are collected into validation.Errors and
 // returned together so callers can inspect all invalid inputs at once.
-// InvalidOptionKeyError and nil options are returned immediately. fixed are
+// InvalidKeyError and nil options are returned immediately. fixed are
 // written to v only when every check passes.
-func ApplyOptions(v url.Values, validTypes []APIParamOptionType, fixed []*APIParamOption, opts ...*APIParamOption) error {
+func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Option) error {
 	var errs validation.Errors
 
 	for _, f := range fixed {
@@ -240,9 +237,9 @@ func ApplyOptions(v url.Values, validTypes []APIParamOptionType, fixed []*APIPar
 
 	for _, opt := range opts {
 		if opt == nil {
-			return NewInvalidOptionError("nil option is not allowed")
+			return NewInvalidError("nil option is not allowed")
 		}
-		if err := ValidateOption(opt.Key(), validTypes); err != nil {
+		if err := validateKey(opt.Key(), validTypes); err != nil {
 			return err
 		}
 		if ve := opt.Check(); ve != nil {
@@ -266,16 +263,16 @@ func ApplyOptions(v url.Values, validTypes []APIParamOptionType, fixed []*APIPar
 	return nil
 }
 
-// MergeValidationErrors merges the error returned by ApplyOptions (optErr)
+// MergeValidationErrors merges the error returned by Apply (optErr)
 // into an already-collected validation.Errors value (ves) and returns a
 // single error to propagate to the caller.
 //
 // If optErr is nil, MergeValidationErrors returns ves as an error only if it
 // is non-empty (nil otherwise). If optErr is itself a validation.Errors
 // value, its elements are appended to ves before that same check. If optErr
-// is any other error (InvalidOptionError, InvalidOptionKeyError, or a
+// is any other error (InvalidError, InvalidKeyError, or a
 // SetFunc failure), it is a fail-fast error: it is returned as-is and ves is
-// discarded, matching ApplyOptions' fail-fast semantics.
+// discarded, matching Apply' fail-fast semantics.
 func MergeValidationErrors(ves validation.Errors, optErr error) error {
 	if optErr != nil {
 		var optVes validation.Errors
