@@ -140,9 +140,9 @@ func (e *InvalidOptionError) Error() string { return errPrefix + e.opt.Error() }
 // ValidationError is returned when a required argument fails validation
 // (e.g. an empty string where a non-empty value is required).
 // Use [errors.As] to check whether a returned error is a *ValidationError.
-// When multiple arguments or options fail validation, the returned error joins
-// one *ValidationError per failure. [errors.As] finds only the first of them;
-// to get all of them, use the Unwrap() []error method of the returned error.
+// The returned error joins one *ValidationError per failed argument or option,
+// even when only one fails. [errors.As] finds only the first of them; to get
+// all of them, use the Unwrap() []error method of the returned error.
 type ValidationError struct {
 	target  string
 	message string
@@ -205,8 +205,6 @@ func convertError(err error) error {
 		return &InvalidOptionKeyError{opt: e}
 	case *option.InvalidOptionError:
 		return &InvalidOptionError{opt: e}
-	case *validation.Error:
-		return &ValidationError{target: e.Target(), message: e.Message()}
 	case validation.Errors:
 		converted := make([]error, len(e))
 		for i, ve := range e {

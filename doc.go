@@ -85,9 +85,9 @@
 //   - [*OAuthError]: the API rejected an OAuth 2.0 access token. It wraps an
 //     [*APIResponseError], so check for it first.
 //   - [*ValidationError]: an argument or option is invalid. No request is sent.
-//     When several fail, the returned error joins one *ValidationError per
-//     failure. [errors.As] finds only the first; the Unwrap() []error method
-//     of the returned error gives all of them.
+//     The returned error joins one *ValidationError per failure, even when
+//     only one fails. [errors.As] finds only the first; the Unwrap() []error
+//     method of the returned error gives all of them.
 //   - [*InvalidOptionKeyError]: the method does not accept the option. No
 //     request is sent.
 //   - [*InvalidOptionError]: the option itself is invalid, such as nil.

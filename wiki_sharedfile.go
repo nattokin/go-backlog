@@ -43,8 +43,8 @@ func (s *WikiSharedFileService) Link(ctx context.Context, wikiID int, sharedFile
 	if ve := validate.ValidateWikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(sharedFileIDs) == 0 {
-		ves = append(ves, validation.NewError("sharedFileIDs", "sharedFileIDs must not be empty"))
+	if ve := validate.ValidateNonEmptyInts("sharedFileIDs", sharedFileIDs); ve != nil {
+		ves = append(ves, ve)
 	} else {
 		for _, id := range sharedFileIDs {
 			if ve := validate.ValidateSharedFileID(id); ve != nil {

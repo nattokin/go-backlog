@@ -198,9 +198,9 @@ func TestSpaceActivityService_One(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                 *backlog.Activity
-		assertError          assert.ErrorAssertionFunc
-		wantValidationTarget string
+		want                  *backlog.Activity
+		assertError           assert.ErrorAssertionFunc
+		wantValidationTargets []string
 	}{
 		"success": {
 			activityID: 3153,
@@ -214,12 +214,12 @@ func TestSpaceActivityService_One(t *testing.T) {
 		},
 
 		"error-validation-activityID-zero": {
-			activityID:           0,
-			wantValidationTarget: "activityID",
+			activityID:            0,
+			wantValidationTargets: []string{"activityID"},
 		},
 		"error-validation-activityID-negative": {
-			activityID:           -1,
-			wantValidationTarget: "activityID",
+			activityID:            -1,
+			wantValidationTargets: []string{"activityID"},
 		},
 
 		"error-client-network": {
@@ -260,12 +260,11 @@ func TestSpaceActivityService_One(t *testing.T) {
 
 			got, err := c.Space.Activity.One(ctx, tc.activityID)
 
-			if tc.wantValidationTarget != "" {
+			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
-				// One validates a single argument and returns its error as is, not joined.
 				var target *backlog.ValidationError
 				if assert.ErrorAs(t, err, &target) {
-					assert.Equal(t, tc.wantValidationTarget, target.Target())
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
 				}
 				return
 			}

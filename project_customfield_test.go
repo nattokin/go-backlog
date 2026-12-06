@@ -574,7 +574,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			customFieldID:         0,
 			opt:                   o.WithName("Sprint Updated"),
-			wantValidationTargets: []string{"customFieldId"},
+			wantValidationTargets: []string{"customFieldID"},
 		},
 		"error-validation-fixed-option": {
 			projectIDOrKey:        "TEST",
@@ -593,7 +593,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			projectIDOrKey:        "",
 			customFieldID:         0,
 			opt:                   o.WithName(""),
-			wantValidationTargets: []string{"projectIDOrKey", "customFieldId", "name"},
+			wantValidationTargets: []string{"projectIDOrKey", "customFieldID", "name"},
 		},
 
 		"error-nil-fixed-option": {
@@ -803,12 +803,12 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 		"error-validation-customFieldID-zero": {
 			projectIDOrKey:        "TEST",
 			customFieldID:         0,
-			wantValidationTargets: []string{"customFieldId"},
+			wantValidationTargets: []string{"customFieldID"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			customFieldID:         0,
-			wantValidationTargets: []string{"projectIDOrKey", "customFieldId"},
+			wantValidationTargets: []string{"projectIDOrKey", "customFieldID"},
 		},
 
 		"error-client-network": {
@@ -916,7 +916,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			customFieldID:         0,
 			name:                  "Item1",
-			wantValidationTargets: []string{"customFieldId"},
+			wantValidationTargets: []string{"customFieldID"},
 		},
 		"error-validation-name-empty": {
 			projectIDOrKey:        "TEST",
@@ -928,7 +928,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			projectIDOrKey:        "",
 			customFieldID:         0,
 			name:                  "",
-			wantValidationTargets: []string{"name", "projectIDOrKey", "customFieldId"},
+			wantValidationTargets: []string{"name", "projectIDOrKey", "customFieldID"},
 		},
 
 		"error-client-network": {
@@ -1043,14 +1043,14 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			customFieldID:         0,
 			itemID:                10,
 			name:                  "Item1 Updated",
-			wantValidationTargets: []string{"customFieldId"},
+			wantValidationTargets: []string{"customFieldID"},
 		},
 		"error-validation-itemID-zero": {
 			projectIDOrKey:        "TEST",
 			customFieldID:         1,
 			itemID:                0,
 			name:                  "Item1 Updated",
-			wantValidationTargets: []string{"itemId"},
+			wantValidationTargets: []string{"itemID"},
 		},
 		"error-validation-name-empty": {
 			projectIDOrKey:        "TEST",
@@ -1064,7 +1064,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			customFieldID:         0,
 			itemID:                0,
 			name:                  "",
-			wantValidationTargets: []string{"name", "projectIDOrKey", "customFieldId", "itemId"},
+			wantValidationTargets: []string{"name", "projectIDOrKey", "customFieldID", "itemID"},
 		},
 
 		"error-client-network": {
@@ -1177,19 +1177,19 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			customFieldID:         0,
 			itemID:                10,
-			wantValidationTargets: []string{"customFieldId"},
+			wantValidationTargets: []string{"customFieldID"},
 		},
 		"error-validation-itemID-zero": {
 			projectIDOrKey:        "TEST",
 			customFieldID:         1,
 			itemID:                0,
-			wantValidationTargets: []string{"itemId"},
+			wantValidationTargets: []string{"itemID"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			customFieldID:         0,
 			itemID:                0,
-			wantValidationTargets: []string{"projectIDOrKey", "customFieldId", "itemId"},
+			wantValidationTargets: []string{"projectIDOrKey", "customFieldID", "itemID"},
 		},
 
 		"error-client-network": {
