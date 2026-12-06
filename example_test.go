@@ -2,6 +2,7 @@ package backlog_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -111,4 +112,31 @@ func ExampleNewOAuthClient() {
 	fmt.Println(c != nil)
 	// Output:
 	// true
+}
+
+// ExampleActivityType_ID demonstrates telling the kind of a webhook payload
+// apart. The payload is decoded by the caller, so its "type" is a plain int;
+// ID returns the int that the API uses for an activity type.
+func ExampleActivityType_ID() {
+	payload := []byte(`{"id": 3153, "type": 2}`)
+
+	var event struct {
+		ID   int `json:"id"`
+		Type int `json:"type"`
+	}
+	if err := json.Unmarshal(payload, &event); err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	switch event.Type {
+	case backlog.ActivityTypeIssueCreated.ID():
+		fmt.Println("issue created")
+	case backlog.ActivityTypeIssueUpdated.ID():
+		fmt.Println("issue updated")
+	default:
+		fmt.Println("other:", event.Type)
+	}
+	// Output:
+	// issue updated
 }
