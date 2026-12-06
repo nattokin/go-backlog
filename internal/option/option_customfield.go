@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -61,7 +60,7 @@ func (s *OptionService) WithCustomFieldDate(id int, date string) *APIParamOption
 			if ve := checkCustomFieldID(id); ve != nil {
 				return ve
 			}
-			if validate.ValidateDateFormat("date", date) != nil {
+			if validation.DateFormat("date", date) != nil {
 				return customFieldError("date of customField_%d must be formatted as yyyy-MM-dd, got %q", id, date)
 			}
 			return nil

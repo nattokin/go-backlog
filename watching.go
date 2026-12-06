@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -58,7 +57,7 @@ func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestO
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, watchingListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -94,7 +93,7 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, watchingCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -116,7 +115,7 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-watching
 func (s *WatchingService) One(ctx context.Context, watchingID int) (*Watching, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWatchingID(watchingID); ve != nil {
+	if ve := validation.WatchingID(watchingID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -149,7 +148,7 @@ func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...
 	form := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, watchingAddValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -175,7 +174,7 @@ func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-watching
 func (s *WatchingService) Update(ctx context.Context, watchingID int, note string) (*Watching, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWatchingID(watchingID); ve != nil {
+	if ve := validation.WatchingID(watchingID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -203,7 +202,7 @@ func (s *WatchingService) Update(ctx context.Context, watchingID int, note strin
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-watching
 func (s *WatchingService) Delete(ctx context.Context, watchingID int) (*Watching, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWatchingID(watchingID); ve != nil {
+	if ve := validation.WatchingID(watchingID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -229,7 +228,7 @@ func (s *WatchingService) Delete(ctx context.Context, watchingID int) (*Watching
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/mark-watching-as-read
 func (s *WatchingService) MarkAsRead(ctx context.Context, watchingID int) error {
 	var ves validation.Errors
-	if ve := validate.ValidateWatchingID(watchingID); ve != nil {
+	if ve := validation.WatchingID(watchingID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

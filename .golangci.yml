@@ -20,7 +20,7 @@ linters:
       rules:
         # Require doc comments on exported identifiers, including those in
         # internal packages. The stuttering check is disabled because names
-        # such as validate.ValidateUserID are intentional.
+        # such as option.OptionService and client.ClientOption are intentional.
         - name: exported
           arguments:
             - disableStutteringCheck

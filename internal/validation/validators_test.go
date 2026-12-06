@@ -1,4 +1,4 @@
-package validate_test
+package validation_test
 
 import (
 	"io"
@@ -7,11 +7,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-func TestValidateDateFormat(t *testing.T) {
+func TestDateFormat(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -37,7 +36,7 @@ func TestValidateDateFormat(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateDateFormat("dueDate", tc.date)
+			ve := validation.DateFormat("dueDate", tc.date)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "dueDate", ve.Target())
@@ -50,7 +49,7 @@ func TestValidateDateFormat(t *testing.T) {
 	}
 }
 
-func TestValidateIDOrKey(t *testing.T) {
+func TestIDOrKey(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -81,7 +80,7 @@ func TestValidateIDOrKey(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateIDOrKey("issueIDOrKey", tc.value)
+			ve := validation.IDOrKey("issueIDOrKey", tc.value)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "issueIDOrKey", ve.Target())
@@ -94,7 +93,7 @@ func TestValidateIDOrKey(t *testing.T) {
 	}
 }
 
-func TestValidateIntRange(t *testing.T) {
+func TestIntRange(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -118,7 +117,7 @@ func TestValidateIntRange(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateIntRange("count", tc.value, 1, 100)
+			ve := validation.IntRange("count", tc.value, 1, 100)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "count", ve.Target())
@@ -131,7 +130,7 @@ func TestValidateIntRange(t *testing.T) {
 	}
 }
 
-func TestValidateNonEmptyString(t *testing.T) {
+func TestNonEmptyString(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -153,7 +152,7 @@ func TestValidateNonEmptyString(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateNonEmptyString("branch", tc.value)
+			ve := validation.NonEmptyString("branch", tc.value)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "branch", ve.Target())
@@ -166,7 +165,7 @@ func TestValidateNonEmptyString(t *testing.T) {
 	}
 }
 
-func TestValidateNonEmptyInts(t *testing.T) {
+func TestNonEmptyInts(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -183,7 +182,7 @@ func TestValidateNonEmptyInts(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateNonEmptyInts("statusIDs", tc.values)
+			ve := validation.NonEmptyInts("statusIDs", tc.values)
 			if tc.wantErr {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "statusIDs", ve.Target())
@@ -196,7 +195,7 @@ func TestValidateNonEmptyInts(t *testing.T) {
 	}
 }
 
-func TestValidateNonNilReader(t *testing.T) {
+func TestNonNilReader(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -211,7 +210,7 @@ func TestValidateNonNilReader(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateNonNilReader("r", tc.r)
+			ve := validation.NonNilReader("r", tc.r)
 			if tc.wantErr {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "r", ve.Target())
@@ -224,7 +223,7 @@ func TestValidateNonNilReader(t *testing.T) {
 	}
 }
 
-func TestValidateNonNegativeInt(t *testing.T) {
+func TestNonNegativeInt(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -240,7 +239,7 @@ func TestValidateNonNegativeInt(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateNonNegativeInt("resolutionId", tc.value)
+			ve := validation.NonNegativeInt("resolutionId", tc.value)
 			if tc.wantErr {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "resolutionId", ve.Target())
@@ -253,7 +252,7 @@ func TestValidateNonNegativeInt(t *testing.T) {
 	}
 }
 
-func TestValidateNonNegativeInts(t *testing.T) {
+func TestNonNegativeInts(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -269,7 +268,7 @@ func TestValidateNonNegativeInts(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateNonNegativeInts("resolutionId", tc.values)
+			ve := validation.NonNegativeInts("resolutionId", tc.values)
 			if tc.wantErr {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "resolutionId", ve.Target())
@@ -282,7 +281,7 @@ func TestValidateNonNegativeInts(t *testing.T) {
 	}
 }
 
-func TestValidatePathSegment(t *testing.T) {
+func TestPathSegment(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -318,7 +317,7 @@ func TestValidatePathSegment(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidatePathSegment("projectIDOrKey", tc.value)
+			ve := validation.PathSegment("projectIDOrKey", tc.value)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "projectIDOrKey", ve.Target())
@@ -331,7 +330,7 @@ func TestValidatePathSegment(t *testing.T) {
 	}
 }
 
-func TestValidatePositiveFloat64(t *testing.T) {
+func TestPositiveFloat64(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -354,7 +353,7 @@ func TestValidatePositiveFloat64(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidatePositiveFloat64("estimatedHours", tc.value)
+			ve := validation.PositiveFloat64("estimatedHours", tc.value)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "estimatedHours", ve.Target())
@@ -367,7 +366,7 @@ func TestValidatePositiveFloat64(t *testing.T) {
 	}
 }
 
-func TestValidatePositiveInt(t *testing.T) {
+func TestPositiveInt(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -390,7 +389,7 @@ func TestValidatePositiveInt(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidatePositiveInt("userId", tc.value)
+			ve := validation.PositiveInt("userId", tc.value)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "userId", ve.Target())
@@ -403,7 +402,7 @@ func TestValidatePositiveInt(t *testing.T) {
 	}
 }
 
-func TestValidatePositiveInts(t *testing.T) {
+func TestPositiveInts(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -426,7 +425,7 @@ func TestValidatePositiveInts(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidatePositiveInts("userId", tc.values)
+			ve := validation.PositiveInts("userId", tc.values)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "userId", ve.Target())
@@ -439,7 +438,7 @@ func TestValidatePositiveInts(t *testing.T) {
 	}
 }
 
-func TestValidateDirPath(t *testing.T) {
+func TestDirPath(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -473,7 +472,7 @@ func TestValidateDirPath(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateDirPath(tc.dirPath)
+			ve := validation.DirPath(tc.dirPath)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "dirPath", ve.Target())
@@ -486,7 +485,7 @@ func TestValidateDirPath(t *testing.T) {
 	}
 }
 
-func TestValidateIssueIDOrKey(t *testing.T) {
+func TestIssueIDOrKey(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -521,7 +520,7 @@ func TestValidateIssueIDOrKey(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateIssueIDOrKey(tc.issueIDOrKey)
+			ve := validation.IssueIDOrKey(tc.issueIDOrKey)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "issueIDOrKey", ve.Target())
@@ -534,7 +533,7 @@ func TestValidateIssueIDOrKey(t *testing.T) {
 	}
 }
 
-func TestValidateProjectIDOrKey(t *testing.T) {
+func TestProjectIDOrKey(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -569,7 +568,7 @@ func TestValidateProjectIDOrKey(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateProjectIDOrKey(tc.projectIDOrKey)
+			ve := validation.ProjectIDOrKey(tc.projectIDOrKey)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "projectIDOrKey", ve.Target())
@@ -582,7 +581,7 @@ func TestValidateProjectIDOrKey(t *testing.T) {
 	}
 }
 
-func TestValidateRepositoryIDOrName(t *testing.T) {
+func TestRepositoryIDOrName(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -617,7 +616,7 @@ func TestValidateRepositoryIDOrName(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			ve := validate.ValidateRepositoryIDOrName(tc.repositoryIDOrName)
+			ve := validation.RepositoryIDOrName(tc.repositoryIDOrName)
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "repositoryIDOrName", ve.Target())
@@ -630,31 +629,31 @@ func TestValidateRepositoryIDOrName(t *testing.T) {
 	}
 }
 
-func TestValidateIntIDs(t *testing.T) {
+func TestIntIDs(t *testing.T) {
 	t.Parallel()
 
 	validators := map[string]struct {
 		fn     func(int) *validation.Error
 		target string
 	}{
-		"ValidateActivityID":     {fn: validate.ValidateActivityID, target: "activityID"},
-		"ValidateAttachmentID":   {fn: validate.ValidateAttachmentID, target: "attachmentID"},
-		"ValidateCategoryID":     {fn: validate.ValidateCategoryID, target: "categoryID"},
-		"ValidateCommentID":      {fn: validate.ValidateCommentID, target: "commentID"},
-		"ValidateCustomFieldID":  {fn: validate.ValidateCustomFieldID, target: "customFieldID"},
-		"ValidateIssueTypeID":    {fn: validate.ValidateIssueTypeID, target: "issueTypeID"},
-		"ValidateItemID":         {fn: validate.ValidateItemID, target: "itemID"},
-		"ValidateNotificationID": {fn: validate.ValidateNotificationID, target: "notificationID"},
-		"ValidatePRNumber":       {fn: validate.ValidatePRNumber, target: "prNumber"},
-		"ValidateProjectID":      {fn: validate.ValidateProjectID, target: "projectID"},
-		"ValidateSharedFileID":   {fn: validate.ValidateSharedFileID, target: "sharedFileID"},
-		"ValidateStarID":         {fn: validate.ValidateStarID, target: "starID"},
-		"ValidateStatusID":       {fn: validate.ValidateStatusID, target: "statusID"},
-		"ValidateUserID":         {fn: validate.ValidateUserID, target: "userID"},
-		"ValidateVersionID":      {fn: validate.ValidateVersionID, target: "versionID"},
-		"ValidateWatchingID":     {fn: validate.ValidateWatchingID, target: "watchingID"},
-		"ValidateWebhookID":      {fn: validate.ValidateWebhookID, target: "webhookID"},
-		"ValidateWikiID":         {fn: validate.ValidateWikiID, target: "wikiID"},
+		"ActivityID":     {fn: validation.ActivityID, target: "activityID"},
+		"AttachmentID":   {fn: validation.AttachmentID, target: "attachmentID"},
+		"CategoryID":     {fn: validation.CategoryID, target: "categoryID"},
+		"CommentID":      {fn: validation.CommentID, target: "commentID"},
+		"CustomFieldID":  {fn: validation.CustomFieldID, target: "customFieldID"},
+		"IssueTypeID":    {fn: validation.IssueTypeID, target: "issueTypeID"},
+		"ItemID":         {fn: validation.ItemID, target: "itemID"},
+		"NotificationID": {fn: validation.NotificationID, target: "notificationID"},
+		"PRNumber":       {fn: validation.PRNumber, target: "prNumber"},
+		"ProjectID":      {fn: validation.ProjectID, target: "projectID"},
+		"SharedFileID":   {fn: validation.SharedFileID, target: "sharedFileID"},
+		"StarID":         {fn: validation.StarID, target: "starID"},
+		"StatusID":       {fn: validation.StatusID, target: "statusID"},
+		"UserID":         {fn: validation.UserID, target: "userID"},
+		"VersionID":      {fn: validation.VersionID, target: "versionID"},
+		"WatchingID":     {fn: validation.WatchingID, target: "watchingID"},
+		"WebhookID":      {fn: validation.WebhookID, target: "webhookID"},
+		"WikiID":         {fn: validation.WikiID, target: "wikiID"},
 	}
 
 	cases := map[string]struct {

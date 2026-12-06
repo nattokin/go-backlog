@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -19,7 +18,7 @@ type IssueSharedFileService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-linked-shared-files
 func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string) ([]*SharedFile, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -35,14 +34,14 @@ func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string) 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-issue
 func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, sharedFileIDs []int) ([]*SharedFile, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateNonEmptyInts("sharedFileIDs", sharedFileIDs); ve != nil {
+	if ve := validation.NonEmptyInts("sharedFileIDs", sharedFileIDs); ve != nil {
 		ves = append(ves, ve)
 	} else {
 		for _, id := range sharedFileIDs {
-			if ve := validate.ValidateSharedFileID(id); ve != nil {
+			if ve := validation.SharedFileID(id); ve != nil {
 				ves = append(ves, ve)
 				break
 			}
@@ -61,10 +60,10 @@ func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-issue
 func (s *IssueSharedFileService) Unlink(ctx context.Context, issueIDOrKey string, sharedFileID int) (*SharedFile, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateSharedFileID(sharedFileID); ve != nil {
+	if ve := validation.SharedFileID(sharedFileID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -59,7 +58,7 @@ func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...Reque
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, wikiHistoryListValidTypes, nil, toInnerOptions(opts)...)); err != nil {

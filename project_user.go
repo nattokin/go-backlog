@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -39,7 +38,7 @@ func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, op
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, projectUserListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -55,10 +54,10 @@ func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, op
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-user
 func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -75,10 +74,10 @@ func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, use
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-user
 func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -94,10 +93,10 @@ func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-administrator
 func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -113,7 +112,7 @@ func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators
 func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string) ([]*User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -178,10 +177,10 @@ func (s *ProjectUserService) delete(ctx context.Context, spath string, userID in
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator
 func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

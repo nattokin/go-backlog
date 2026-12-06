@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -82,7 +81,7 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, wikiListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -109,7 +108,7 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-wiki-page
 func (s *WikiService) Count(ctx context.Context, projectIDOrKey string) (int, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -133,7 +132,7 @@ func (s *WikiService) Count(ctx context.Context, projectIDOrKey string) (int, er
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-tag-list
 func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string) ([]*Tag, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -161,7 +160,7 @@ func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string) ([]*Tag, 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page
 func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -195,7 +194,7 @@ func (s *WikiService) Create(ctx context.Context, projectID int, name, content s
 	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithContent(content)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectID(projectID); ve != nil {
+	if ve := validation.ProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
@@ -234,7 +233,7 @@ func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption,
 	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
 	optErr := option.ApplyOptions(form, wikiUpdateValidTypes, nil, options...)
@@ -271,7 +270,7 @@ func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOpt
 	form := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, wikiDeleteValidTypes, nil, toInnerOptions(opts)...)); err != nil {

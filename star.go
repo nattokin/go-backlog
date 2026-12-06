@@ -7,7 +7,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -76,7 +75,7 @@ func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star
 func (s *StarService) Remove(ctx context.Context, starID int) error {
 	var ves validation.Errors
-	if ve := validate.ValidateStarID(starID); ve != nil {
+	if ve := validation.StarID(starID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

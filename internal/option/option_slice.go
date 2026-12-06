@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -43,7 +42,7 @@ func (s *OptionService) WithIssueExpand(expands []string) *APIParamOption {
 		Type: ParamExpand,
 		CheckFunc: func() *validation.Error {
 			for _, expand := range expands {
-				if ve := validate.ValidateNonEmptyString(ParamExpand.Value(), expand); ve != nil {
+				if ve := validation.NonEmptyString(ParamExpand.Value(), expand); ve != nil {
 					return ve
 				}
 			}
@@ -157,7 +156,7 @@ func nonNegativeIntSliceOption(paramType APIParamOptionType, paramName string, v
 	return &APIParamOption{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidateNonNegativeInts(paramName, values)
+			return validation.NonNegativeInts(paramName, values)
 		},
 		SetFunc: addIntFunc(paramType, values),
 	}
@@ -167,7 +166,7 @@ func positiveIntSliceOption(paramType APIParamOptionType, paramName string, valu
 	return &APIParamOption{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidatePositiveInts(paramName, values)
+			return validation.PositiveInts(paramName, values)
 		},
 		SetFunc: addIntFunc(paramType, values),
 	}

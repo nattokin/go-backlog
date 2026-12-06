@@ -7,7 +7,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -59,7 +58,7 @@ func (s *UserService) List(ctx context.Context) ([]*User, error) {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user
 func (s *UserService) One(ctx context.Context, userID int) (*User, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -84,7 +83,7 @@ func (s *UserService) Me(ctx context.Context) (*User, error) {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-icon
 func (s *UserService) Icon(ctx context.Context, userID int) (*FileData, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

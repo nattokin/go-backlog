@@ -7,7 +7,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -38,7 +37,7 @@ func (s *UserActivityService) List(ctx context.Context, userID int, opts ...Requ
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateUserID(userID); ve != nil {
+	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, activityValidOptionTypes, nil, toInnerOptions(opts)...)); err != nil {

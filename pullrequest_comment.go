@@ -7,7 +7,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -36,13 +35,13 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -66,13 +65,13 @@ func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey stri
 	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, pullRequestCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
@@ -88,13 +87,13 @@ func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey stri
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-request-comments
 func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int) (int, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -114,16 +113,16 @@ func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey s
 	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateCommentID(commentID); ve != nil {
+	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {

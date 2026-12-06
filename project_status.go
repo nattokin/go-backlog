@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -47,7 +46,7 @@ type ProjectStatusService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-status-list-of-project
 func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string) ([]*Status, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -77,7 +76,7 @@ func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name,
 	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithColor(color)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
@@ -111,10 +110,10 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateStatusID(statusID); ve != nil {
+	if ve := validation.StatusID(statusID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectStatusUpdateValidTypes, nil, options...)); err != nil {
@@ -140,13 +139,13 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-status
 func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string, statusID, substituteStatusID int) (*Status, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateStatusID(statusID); ve != nil {
+	if ve := validation.StatusID(statusID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePositiveInt("substituteStatusID", substituteStatusID); ve != nil {
+	if ve := validation.PositiveInt("substituteStatusID", substituteStatusID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -175,14 +174,14 @@ func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-order-of-status
 func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey string, statusIDs []int) ([]*Status, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateNonEmptyInts("statusIDs", statusIDs); ve != nil {
+	if ve := validation.NonEmptyInts("statusIDs", statusIDs); ve != nil {
 		ves = append(ves, ve)
 	}
 	for _, id := range statusIDs {
-		if ve := validate.ValidateStatusID(id); ve != nil {
+		if ve := validation.StatusID(id); ve != nil {
 			ves = append(ves, ve)
 			break
 		}

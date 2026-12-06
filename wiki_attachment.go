@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -27,14 +26,14 @@ type WikiAttachmentService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/attach-file-to-wiki
 func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachmentIDs []int) ([]*Attachment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateNonEmptyInts("attachmentIDs", attachmentIDs); ve != nil {
+	if ve := validation.NonEmptyInts("attachmentIDs", attachmentIDs); ve != nil {
 		ves = append(ves, ve)
 	} else {
 		for _, id := range attachmentIDs {
-			if ve := validate.ValidateAttachmentID(id); ve != nil {
+			if ve := validation.AttachmentID(id); ve != nil {
 				ves = append(ves, ve)
 				break
 			}
@@ -68,7 +67,7 @@ func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachme
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-wiki-attachments
 func (s *WikiAttachmentService) List(ctx context.Context, wikiID int) ([]*Attachment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -84,10 +83,10 @@ func (s *WikiAttachmentService) List(ctx context.Context, wikiID int) ([]*Attach
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-wiki-attachment
 func (s *WikiAttachmentService) Delete(ctx context.Context, wikiID, attachmentID int) (*Attachment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateAttachmentID(attachmentID); ve != nil {
+	if ve := validation.AttachmentID(attachmentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -105,10 +104,10 @@ func (s *WikiAttachmentService) Delete(ctx context.Context, wikiID, attachmentID
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-attachment
 func (s *WikiAttachmentService) Download(ctx context.Context, wikiID, attachmentID int) (*FileData, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateWikiID(wikiID); ve != nil {
+	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateAttachmentID(attachmentID); ve != nil {
+	if ve := validation.AttachmentID(attachmentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

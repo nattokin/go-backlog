@@ -6,7 +6,6 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -35,10 +34,10 @@ type SpaceAttachmentService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/post-attachment-file
 func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r io.Reader) (*Attachment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateNonEmptyString("fileName", fileName); ve != nil {
+	if ve := validation.NonEmptyString("fileName", fileName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateNonNilReader("r", r); ve != nil {
+	if ve := validation.NonNilReader("r", r); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

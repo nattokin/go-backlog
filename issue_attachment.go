@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -19,7 +18,7 @@ type IssueAttachmentService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-issue-attachments
 func (s *IssueAttachmentService) List(ctx context.Context, issueIDOrKey string) ([]*Attachment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -35,10 +34,10 @@ func (s *IssueAttachmentService) List(ctx context.Context, issueIDOrKey string) 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-attachment
 func (s *IssueAttachmentService) Delete(ctx context.Context, issueIDOrKey string, attachmentID int) (*Attachment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateAttachmentID(attachmentID); ve != nil {
+	if ve := validation.AttachmentID(attachmentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -56,10 +55,10 @@ func (s *IssueAttachmentService) Delete(ctx context.Context, issueIDOrKey string
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-attachment
 func (s *IssueAttachmentService) Download(ctx context.Context, issueIDOrKey string, attachmentID int) (*FileData, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateAttachmentID(attachmentID); ve != nil {
+	if ve := validation.AttachmentID(attachmentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -39,7 +38,7 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 	query := url.Values{}
 
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(query, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
@@ -64,7 +63,7 @@ func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, cont
 	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, issueCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
@@ -80,7 +79,7 @@ func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, cont
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-comment
 func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string) (int, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -96,10 +95,10 @@ func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string) (i
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment
 func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, commentID int) (*Comment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateCommentID(commentID); ve != nil {
+	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -115,10 +114,10 @@ func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, comm
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-comment
 func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, commentID int) (*Comment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateCommentID(commentID); ve != nil {
+	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -148,10 +147,10 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 	fixed := []*option.APIParamOption{optSvc.WithContent(content)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateCommentID(commentID); ve != nil {
+	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
@@ -167,10 +166,10 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications
 func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey string, commentID int) ([]*Notification, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateCommentID(commentID); ve != nil {
+	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -202,10 +201,10 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 	}
 
 	var ves validation.Errors
-	if ve := validate.ValidateIssueIDOrKey(issueIDOrKey); ve != nil {
+	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateCommentID(commentID); ve != nil {
+	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, validTypes, nil, optSvc.WithNotifiedUserIDs(userIDs))); err != nil {

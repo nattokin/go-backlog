@@ -3,7 +3,6 @@ package option
 import (
 	"net/url"
 
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -144,7 +143,7 @@ func nonEmptyStringOption(paramType APIParamOptionType, value string) *APIParamO
 	return &APIParamOption{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validate.ValidateNonEmptyString(paramType.Value(), value)
+			return validation.NonEmptyString(paramType.Value(), value)
 		},
 		SetFunc: setStringFunc(paramType, value),
 	}

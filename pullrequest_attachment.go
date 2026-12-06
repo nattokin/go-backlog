@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -23,13 +22,13 @@ type PullRequestAttachmentService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-pull-request-attachment
 func (s *PullRequestAttachmentService) List(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int) ([]*Attachment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -45,16 +44,16 @@ func (s *PullRequestAttachmentService) List(ctx context.Context, projectIDOrKey 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-pull-request-attachments
 func (s *PullRequestAttachmentService) Delete(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, attachmentID int) (*Attachment, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateAttachmentID(attachmentID); ve != nil {
+	if ve := validation.AttachmentID(attachmentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -72,16 +71,16 @@ func (s *PullRequestAttachmentService) Delete(ctx context.Context, projectIDOrKe
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/download-pull-request-attachment
 func (s *PullRequestAttachmentService) Download(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, attachmentID int) (*FileData, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateRepositoryIDOrName(repositoryIDOrName); ve != nil {
+	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidatePRNumber(prNumber); ve != nil {
+	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateAttachmentID(attachmentID); ve != nil {
+	if ve := validation.AttachmentID(attachmentID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {

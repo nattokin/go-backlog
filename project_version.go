@@ -8,7 +8,6 @@ import (
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
-	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -43,7 +42,7 @@ type ProjectVersionService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-version-milestone-list/
 func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string) ([]*Version, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
@@ -79,7 +78,7 @@ func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name
 	fixed := []*option.APIParamOption{optSvc.WithName(name)}
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
@@ -116,10 +115,10 @@ func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey strin
 	options := append([]*option.APIParamOption{toInnerOption(opt)}, toInnerOptions(opts)...)
 
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateVersionID(versionID); ve != nil {
+	if ve := validation.VersionID(versionID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, projectVersionUpdateValidTypes, nil, options...)); err != nil {
@@ -145,10 +144,10 @@ func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey strin
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-version/
 func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey string, versionID int) (*Version, error) {
 	var ves validation.Errors
-	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if ve := validate.ValidateVersionID(versionID); ve != nil {
+	if ve := validation.VersionID(versionID); ve != nil {
 		ves = append(ves, ve)
 	}
 	if len(ves) > 0 {
