@@ -210,12 +210,8 @@ func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, r
 		return 0, convertError(err)
 	}
 
-	v := map[string]int{}
-	if err := client.DecodeResponse(resp, &v); err != nil {
-		return 0, convertError(err)
-	}
-
-	return v["count"], nil
+	v, err := client.DecodeCount(resp)
+	return v, convertError(err)
 }
 
 // One returns a single pull request by its number.

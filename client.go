@@ -214,7 +214,7 @@ func WithDoer(doer Doer) *ClientOption {
 // application, such as "myapp/1.2.0". go-backlog appends its own product
 // token after it:
 //
-//	myapp/1.2.0 go-backlog/v0.33.0 (+https://github.com/nattokin/go-backlog)
+//	myapp/1.2.0 go-backlog/v1.2.3 (+https://github.com/nattokin/go-backlog)
 //
 // To replace the User-Agent header entirely, set the header in the [Doer]
 // given with [WithDoer].

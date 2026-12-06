@@ -7,6 +7,7 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validate"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
@@ -46,7 +47,7 @@ func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachme
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "attachments")
 	form := url.Values{}
 	for _, id := range attachmentIDs {
-		form.Add("attachmentId[]", strconv.Itoa(id))
+		form.Add(option.ParamAttachmentIDs.Value(), strconv.Itoa(id))
 	}
 
 	resp, err := s.method.Post(ctx, spath, form)

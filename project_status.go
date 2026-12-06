@@ -193,7 +193,7 @@ func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey s
 
 	form := url.Values{}
 	for _, id := range statusIDs {
-		form.Add("statusId[]", strconv.Itoa(id))
+		form.Add(option.ParamStatusIDs.Value(), strconv.Itoa(id))
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses", "updateDisplayOrder")

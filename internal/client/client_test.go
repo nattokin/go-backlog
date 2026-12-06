@@ -1968,6 +1968,50 @@ func TestDecodeResponse_drainsBody(t *testing.T) {
 	}
 }
 
+func TestDecodeCount(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		resp    *http.Response
+		want    int
+		wantErr bool
+	}{
+		"success": {
+			resp: &http.Response{Body: io.NopCloser(strings.NewReader(`{"count":42}`))},
+			want: 42,
+		},
+		"missing-count": {
+			resp: &http.Response{Body: io.NopCloser(strings.NewReader(`{}`))},
+			want: 0,
+		},
+		"nil-response": {
+			resp: nil,
+			want: 0,
+		},
+		"invalid-json": {
+			resp:    &http.Response{Body: io.NopCloser(strings.NewReader(`{"count":`))},
+			wantErr: true,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := client.DecodeCount(tc.resp)
+
+			if tc.wantErr {
+				require.Error(t, err)
+				assert.Zero(t, got)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
 func TestDiscardResponse(t *testing.T) {
 	t.Parallel()
 

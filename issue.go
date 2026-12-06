@@ -317,12 +317,8 @@ func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, e
 		return 0, convertError(err)
 	}
 
-	v := map[string]int{}
-	if err := client.DecodeResponse(resp, &v); err != nil {
-		return 0, convertError(err)
-	}
-
-	return v["count"], nil
+	v, err := client.DecodeCount(resp)
+	return v, convertError(err)
 }
 
 // One returns a single issue by its ID or key.

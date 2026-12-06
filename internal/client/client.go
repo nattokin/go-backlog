@@ -642,6 +642,18 @@ func DecodeResponse(resp *http.Response, v any) error {
 	return json.NewDecoder(resp.Body).Decode(v)
 }
 
+// DecodeCount decodes a JSON body of the form {"count": N} and returns N.
+// It closes the body like DecodeResponse.
+func DecodeCount(resp *http.Response) (int, error) {
+	var v struct {
+		Count int `json:"count"`
+	}
+	if err := DecodeResponse(resp, &v); err != nil {
+		return 0, err
+	}
+	return v.Count, nil
+}
+
 // DiscardResponse drains and closes the body of resp without decoding it.
 // It is for endpoints whose response carries no data, which normally answer
 // 204 No Content: CheckResponse already closes that body and returns a nil

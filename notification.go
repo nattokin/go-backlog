@@ -2,7 +2,6 @@ package backlog
 
 import (
 	"context"
-	"net/http"
 	"net/url"
 	"strconv"
 
@@ -88,7 +87,7 @@ func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) 
 		return 0, convertError(err)
 	}
 
-	v, err := decodeCount(resp)
+	v, err := client.DecodeCount(resp)
 	return v, convertError(err)
 }
 
@@ -104,7 +103,7 @@ func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error)
 		return 0, convertError(err)
 	}
 
-	v, err := decodeCount(resp)
+	v, err := client.DecodeCount(resp)
 	return v, convertError(err)
 }
 
@@ -195,16 +194,4 @@ func newNotificationOptionService(option *option.OptionService) *NotificationOpt
 	return &NotificationOptionService{
 		base: option,
 	}
-}
-
-// decodeCount decodes a response of the form {"count": N}.
-func decodeCount(resp *http.Response) (int, error) {
-	var v struct {
-		Count int `json:"count"`
-	}
-	if err := client.DecodeResponse(resp, &v); err != nil {
-		return 0, err
-	}
-
-	return v.Count, nil
 }
