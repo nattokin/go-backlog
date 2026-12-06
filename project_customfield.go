@@ -273,23 +273,20 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field
 func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOrKey string, customFieldID int, name string) (*CustomField, error) {
-	opt := (&option.OptionService{}).WithName(name)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+
 	var ves validation.Errors
-	if ve := opt.Check(); ve != nil {
-		ves = append(ves, ve)
-	}
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if ve := validate.ValidateCustomFieldID(customFieldID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+		return nil, convertError(err)
 	}
-
-	form := url.Values{}
-	opt.Set(form)
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items")
 	resp, err := s.method.Post(ctx, spath, form)
@@ -309,11 +306,11 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-list-item-for-list-type-custom-field
 func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, name string) (*CustomField, error) {
-	opt := (&option.OptionService{}).WithName(name)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+
 	var ves validation.Errors
-	if ve := opt.Check(); ve != nil {
-		ves = append(ves, ve)
-	}
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
@@ -323,12 +320,9 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 	if ve := validate.ValidateItemID(itemID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+		return nil, convertError(err)
 	}
-
-	form := url.Values{}
-	opt.Set(form)
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items", strconv.Itoa(itemID))
 	resp, err := s.method.Patch(ctx, spath, form)

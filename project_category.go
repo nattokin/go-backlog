@@ -64,20 +64,17 @@ func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-category
 func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey string, name string) (*Category, error) {
-	opt := (&option.OptionService{}).WithName(name)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+
 	var ves validation.Errors
-	if ve := opt.Check(); ve != nil {
-		ves = append(ves, ve)
-	}
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+		return nil, convertError(err)
 	}
-
-	form := url.Values{}
-	opt.Set(form)
 
 	spath := client.PathJoin("projects", projectIDOrKey, "categories")
 	resp, err := s.method.Post(ctx, spath, form)
@@ -97,23 +94,20 @@ func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey stri
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-category
 func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey string, categoryID int, name string) (*Category, error) {
-	opt := (&option.OptionService{}).WithName(name)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithName(name)}
+
 	var ves validation.Errors
-	if ve := opt.Check(); ve != nil {
-		ves = append(ves, ve)
-	}
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
 	if ve := validate.ValidateCategoryID(categoryID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+		return nil, convertError(err)
 	}
-
-	form := url.Values{}
-	opt.Set(form)
 
 	spath := client.PathJoin("projects", projectIDOrKey, "categories", strconv.Itoa(categoryID))
 	resp, err := s.method.Patch(ctx, spath, form)

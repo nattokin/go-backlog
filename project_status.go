@@ -72,27 +72,17 @@ func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string) 
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-status
 func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name, color string) (*Status, error) {
-	opt := &option.OptionService{}
-	nameOpt := opt.WithName(name)
-	colorOpt := opt.WithColor(color)
+	optSvc := &option.OptionService{}
+	form := url.Values{}
+	fixed := []*option.APIParamOption{optSvc.WithName(name), optSvc.WithColor(color)}
 
 	var ves validation.Errors
-	if ve := nameOpt.Check(); ve != nil {
-		ves = append(ves, ve)
-	}
-	if ve := colorOpt.Check(); ve != nil {
-		ves = append(ves, ve)
-	}
 	if ve := validate.ValidateProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	if err := option.MergeValidationErrors(ves, option.ApplyOptions(form, nil, fixed)); err != nil {
+		return nil, convertError(err)
 	}
-
-	form := url.Values{}
-	nameOpt.Set(form)
-	colorOpt.Set(form)
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses")
 	resp, err := s.method.Post(ctx, spath, form)
