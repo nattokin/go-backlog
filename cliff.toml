@@ -27,6 +27,13 @@ trim = true
 footer = ""
 
 [git]
+# GitHub wraps squash commit messages at about 72 columns, and a wrapped line
+# such as "customField: value of ..." looks like a new footer to git-cliff,
+# which then cuts the BREAKING CHANGE description there. Rejoin the wrapped
+# footer lines before the footers are parsed (#828).
+commit_preprocessors = [
+  { pattern = '(?s)^.*$', replace_command = 'node .github/scripts/unwrap-footers.js' },
+]
 conventional_commits = true
 filter_unconventional = true
 commit_parsers = [

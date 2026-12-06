@@ -1,0 +1,44 @@
+name: Check Release Notes
+
+on:
+  pull_request:
+    branches:
+      - main
+      - beta
+      - 'feature/**'
+    paths:
+      - "cliff.toml"
+      - ".github/scripts/unwrap-footers*.js"
+      - ".github/workflows/release.yml"
+      - ".github/workflows/check-release-notes.yml"
+
+jobs:
+  release-notes:
+    name: Release notes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Test the commit preprocessor
+        run: node --test .github/scripts/unwrap-footers.test.js
+
+      # v0.39.0 contains #821, whose squash commit has a BREAKING CHANGE
+      # footer that GitHub wrapped so that a line looks like a new footer
+      # (#828). The generated notes must contain its full description.
+      - name: Generate the v0.39.0 release notes
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          config: cliff.toml
+          args: --strip header v0.38.0..v0.39.0
+        env:
+          OUTPUT: RELEASE_NOTES.md
+
+      - name: Check the wrapped BREAKING CHANGE footer
+        run: |
+          cat RELEASE_NOTES.md
+          grep -F '`WithCustomFieldString` also rejects a whitespace-only value.' RELEASE_NOTES.md
