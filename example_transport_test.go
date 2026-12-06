@@ -241,6 +241,7 @@ var exampleRoutes = map[string]respondFunc{
 	// Error responses
 	"GET /wikis/1": mock.NewNotFoundDoFunc(),
 	"GET /wikis/2": rateLimitedDoFunc,
+	"GET /wikis/3": expiredTokenDoFunc,
 }
 
 // commentNotificationsJSON is the response body of the comment notification list.
@@ -254,6 +255,16 @@ func rateLimitedDoFunc(_ *http.Request) (*http.Response, error) {
 	resp.Header.Set("X-RateLimit-Limit", "600")
 	resp.Header.Set("X-RateLimit-Remaining", "0")
 	resp.Header.Set("X-RateLimit-Reset", "1735689600")
+	return resp, nil
+}
+
+// expiredTokenDoFunc responds with HTTP 401 Unauthorized and a Bearer error
+// in the WWW-Authenticate header, as the API does for an expired OAuth 2.0
+// access token.
+func expiredTokenDoFunc(_ *http.Request) (*http.Response, error) {
+	resp := mock.NewErrorResponse(http.StatusUnauthorized, "")
+	resp.Header = http.Header{}
+	resp.Header.Set("WWW-Authenticate", `Bearer error="invalid_token", error_description="The access token expired"`)
 	return resp, nil
 }
 
