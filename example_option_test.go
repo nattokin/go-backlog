@@ -157,6 +157,33 @@ func ExampleIssueOptionService_dateRange() {
 	// Count: 2
 }
 
+// ExampleIssueOptionService_noDueDate demonstrates listing the issues that
+// have no due date. To list only the issues that have a due date, use
+// WithDueDateSince with a date earlier than any due date instead.
+func ExampleIssueOptionService_noDueDate() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issues, err := c.Issue.List(
+		context.Background(),
+		c.Issue.Option.WithProjectIDs([]int{10}),
+		c.Issue.Option.WithNoDueDate(),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Count:", len(issues))
+	// Output:
+	// Count: 2
+}
+
 // ExampleIssueOptionService_filter demonstrates filtering issues by their
 // attributes, sorting them, and getting the second page of the results.
 func ExampleIssueOptionService_filter() {

@@ -221,7 +221,7 @@ type IssueService struct {
 //   - [IssueOptionService.WithStartDateUntil]
 //   - [IssueOptionService.WithDueDateSince]
 //   - [IssueOptionService.WithDueDateUntil]
-//   - [IssueOptionService.WithHasDueDate]
+//   - [IssueOptionService.WithNoDueDate]
 //   - [IssueOptionService.WithIDs]
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
@@ -277,7 +277,7 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //   - [IssueOptionService.WithStartDateUntil]
 //   - [IssueOptionService.WithDueDateSince]
 //   - [IssueOptionService.WithDueDateUntil]
-//   - [IssueOptionService.WithHasDueDate]
+//   - [IssueOptionService.WithNoDueDate]
 //   - [IssueOptionService.WithIDs]
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
@@ -707,12 +707,6 @@ func (s *IssueOptionService) WithExpand(expands []IssueExpand) RequestOption {
 	return &requestOption{opt: option.WithIssueExpand(values)}
 }
 
-// WithHasDueDate filters to exclude issues without a due date.
-// Note: Setting this to true is not supported by the Backlog API and will result in an error.
-func (s *IssueOptionService) WithHasDueDate(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithHasDueDate(enabled)}
-}
-
 // WithIDs filters issues by issue IDs.
 func (s *IssueOptionService) WithIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithIDs(ids)}
@@ -736,6 +730,15 @@ func (s *IssueOptionService) WithKeyword(keyword string) RequestOption {
 // WithMilestoneIDs filters issues by milestone IDs.
 func (s *IssueOptionService) WithMilestoneIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithMilestoneIDs(ids)}
+}
+
+// WithNoDueDate filters to the issues that have no due date.
+//
+// To get only the issues that have a due date, use
+// [IssueOptionService.WithDueDateSince] with a date earlier than any due date
+// instead.
+func (s *IssueOptionService) WithNoDueDate() RequestOption {
+	return &requestOption{opt: option.WithHasDueDate(false)}
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the issue.
