@@ -89,7 +89,9 @@
 //   - [*ValidationError]: an argument or option is invalid. No request is sent.
 //     The returned error joins one *ValidationError per failure, even when
 //     only one fails. [errors.As] finds only the first; the Unwrap() []error
-//     method of the returned error gives all of them.
+//     method of the returned error gives all of them. The message names the
+//     argument as written in Go, and starts with the option's name for an
+//     option, such as "WithCount: invalid count: must be between 1 and 100".
 //   - [*UnsupportedOptionError]: the method does not support the option. No
 //     request is sent.
 //   - [*DuplicateOptionError]: two options write the same parameter, such as

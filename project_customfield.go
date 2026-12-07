@@ -163,7 +163,7 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-custom-field/
 func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey string, fieldType CustomFieldType, name string, opts ...RequestOption) (*CustomField, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithFieldType(int(fieldType)), option.WithName(name)}
+	fixed := []*option.Option{option.WithFieldType("fieldType", int(fieldType)), option.WithName("name", name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -272,7 +272,7 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field/
 func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOrKey string, customFieldID int, name string) (*CustomField, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithName(name)}
+	fixed := []*option.Option{option.WithName("name", name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -304,7 +304,7 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-list-item-for-list-type-custom-field/
 func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, name string) (*CustomField, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithName(name)}
+	fixed := []*option.Option{option.WithName("name", name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -376,87 +376,87 @@ type ProjectCustomFieldOptionService struct{}
 
 // WithName sets the custom field name.
 func (s *ProjectCustomFieldOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: option.WithName(name)}
+	return &requestOption{opt: option.WithName("name", name).SetName("WithName")}
 }
 
 // WithDescription sets the custom field description.
 func (s *ProjectCustomFieldOptionService) WithDescription(description string) RequestOption {
-	return &requestOption{opt: option.WithDescription(description)}
+	return &requestOption{opt: option.WithDescription(description).SetName("WithDescription")}
 }
 
 // WithRequired sets whether the custom field is required.
 func (s *ProjectCustomFieldOptionService) WithRequired(required bool) RequestOption {
-	return &requestOption{opt: option.WithRequired(required)}
+	return &requestOption{opt: option.WithRequired(required).SetName("WithRequired")}
 }
 
 // WithApplicableIssueTypeIDs sets the issue type IDs to which the custom field applies.
 func (s *ProjectCustomFieldOptionService) WithApplicableIssueTypeIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithApplicableIssueTypeIDs(ids)}
+	return &requestOption{opt: option.WithApplicableIssueTypeIDs("ids", ids).SetName("WithApplicableIssueTypeIDs")}
 }
 
 // WithMin sets the minimum value for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithMin(min float64) RequestOption {
-	return &requestOption{opt: option.WithMin(min)}
+	return &requestOption{opt: option.WithMin(min).SetName("WithMin")}
 }
 
 // WithMax sets the maximum value for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithMax(max float64) RequestOption {
-	return &requestOption{opt: option.WithMax(max)}
+	return &requestOption{opt: option.WithMax(max).SetName("WithMax")}
 }
 
 // WithInitialValue sets the initial value for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithInitialValue(value float64) RequestOption {
-	return &requestOption{opt: option.WithInitialValue(value)}
+	return &requestOption{opt: option.WithInitialValue(value).SetName("WithInitialValue")}
 }
 
 // WithUnit sets the unit string for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithUnit(unit string) RequestOption {
-	return &requestOption{opt: option.WithUnit(unit)}
+	return &requestOption{opt: option.WithUnit(unit).SetName("WithUnit")}
 }
 
 // WithInitialValueType sets how the initial value of a date type custom field is decided.
 // Use the [CustomFieldInitialValueType] constants; other positive values are sent to the API as is.
 func (s *ProjectCustomFieldOptionService) WithInitialValueType(initialValueType CustomFieldInitialValueType) RequestOption {
-	return &requestOption{opt: option.WithInitialValueType(int(initialValueType))}
+	return &requestOption{opt: option.WithInitialValueType("initialValueType", int(initialValueType)).SetName("WithInitialValueType")}
 }
 
 // WithInitialDate sets the initial date ("yyyy-MM-dd") for a date type custom field
 // when the initial value type is [CustomFieldInitialValueDate].
 func (s *ProjectCustomFieldOptionService) WithInitialDate(date string) RequestOption {
-	return &requestOption{opt: option.WithInitialDate(date)}
+	return &requestOption{opt: option.WithInitialDate("date", date).SetName("WithInitialDate")}
 }
 
 // WithInitialShift sets the number of days to shift from today for a date type custom field
 // when the initial value type is [CustomFieldInitialValueShift].
 func (s *ProjectCustomFieldOptionService) WithInitialShift(days int) RequestOption {
-	return &requestOption{opt: option.WithInitialShift(days)}
+	return &requestOption{opt: option.WithInitialShift(days).SetName("WithInitialShift")}
 }
 
 // WithMinDate sets the minimum date ("yyyy-MM-dd") for a date type custom field.
 // Use WithMin for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithMinDate(date string) RequestOption {
-	return &requestOption{opt: option.WithMinDate(date)}
+	return &requestOption{opt: option.WithMinDate("date", date).SetName("WithMinDate")}
 }
 
 // WithMaxDate sets the maximum date ("yyyy-MM-dd") for a date type custom field.
 // Use WithMax for a number type custom field.
 func (s *ProjectCustomFieldOptionService) WithMaxDate(date string) RequestOption {
-	return &requestOption{opt: option.WithMaxDate(date)}
+	return &requestOption{opt: option.WithMaxDate("date", date).SetName("WithMaxDate")}
 }
 
 // WithItems sets the list items for a list type custom field.
 func (s *ProjectCustomFieldOptionService) WithItems(items []string) RequestOption {
-	return &requestOption{opt: option.WithItems(items)}
+	return &requestOption{opt: option.WithItems("items", items).SetName("WithItems")}
 }
 
 // WithAllowInput sets whether free-text input is allowed for a list type custom field.
 func (s *ProjectCustomFieldOptionService) WithAllowInput(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithAllowInput(enabled)}
+	return &requestOption{opt: option.WithAllowInput(enabled).SetName("WithAllowInput")}
 }
 
 // WithAllowAddItem sets whether users can add new items to a list type custom field.
 func (s *ProjectCustomFieldOptionService) WithAllowAddItem(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithAllowAddItem(enabled)}
+	return &requestOption{opt: option.WithAllowAddItem(enabled).SetName("WithAllowAddItem")}
 }
 
 // ──────────────────────────────────────────────────────────────

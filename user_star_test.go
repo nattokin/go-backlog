@@ -228,12 +228,12 @@ func TestUserStarService_Count(t *testing.T) {
 		"error-validation-opt-single": {
 			userID:                1,
 			opts:                  []backlog.RequestOption{o.WithSince("2024/01/01")},
-			wantValidationTargets: []string{"since"},
+			wantValidationTargets: []string{"date"},
 		},
 		"error-validation-all": {
 			userID:                0,
 			opts:                  []backlog.RequestOption{o.WithSince("2024/01/01"), o.WithUntil("20241231")},
-			wantValidationTargets: []string{"userID", "since", "until"},
+			wantValidationTargets: []string{"userID", "date", "date"},
 		},
 
 		"error-nil-option-with-valid-values": {

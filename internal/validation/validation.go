@@ -13,12 +13,20 @@ type Error struct {
 }
 
 // NewError returns an *Error for target, the name of the invalid argument,
-// with the given message.
+// with the given message as is. Use Invalid to build a message in the
+// standard form instead.
 func NewError(target, message string) *Error {
 	return &Error{
 		target:  target,
 		message: message,
 	}
+}
+
+// Invalid returns an *Error for target with the message
+// "invalid <target>: <reason>", such as "invalid count: must be between 1
+// and 100".
+func Invalid(target, reason string) *Error {
+	return NewError(target, "invalid "+target+": "+reason)
 }
 
 // Target returns the name of the argument that failed validation.

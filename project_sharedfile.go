@@ -118,18 +118,18 @@ type ProjectSharedFileOptionService struct{}
 
 // WithCount sets the number of shared files to retrieve (1-1000).
 func (s *ProjectSharedFileOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithSharedFileCount(count)}
+	return &requestOption{opt: option.WithSharedFileCount("count", count).SetName("WithCount")}
 }
 
 // WithOffset sets the number of shared files to skip.
 func (s *ProjectSharedFileOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: option.WithOffset(offset)}
+	return &requestOption{opt: option.WithOffset("offset", offset).SetName("WithOffset")}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *ProjectSharedFileOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: option.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
 }
 
 // ──────────────────────────────────────────────────────────────

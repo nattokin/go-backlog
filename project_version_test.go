@@ -200,7 +200,7 @@ func TestProjectVersionService_Create(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			name:                  "v1",
 			opts:                  []backlog.RequestOption{o.WithStartDate("2025/01/01")},
-			wantValidationTargets: []string{"startDate"},
+			wantValidationTargets: []string{"date"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",

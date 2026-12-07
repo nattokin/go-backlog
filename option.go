@@ -63,28 +63,28 @@ type ActivityOptionService struct{}
 // WithActivityTypeIDs filters activities by type.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
 func (s *ActivityOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
-	return &requestOption{opt: option.WithActivityTypeIDs(toInts(activityTypes))}
+	return &requestOption{opt: option.WithActivityTypeIDs("activityTypes", toInts(activityTypes)).SetName("WithActivityTypeIDs")}
 }
 
 // WithMinID filters activities whose ID is greater than or equal to id.
 func (s *ActivityOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID(id)}
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
 }
 
 // WithMaxID filters activities whose ID is less than or equal to id.
 func (s *ActivityOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID(id)}
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
 }
 
 // WithCount sets the number of activities to retrieve (1-100).
 func (s *ActivityOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithCount(count)}
+	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *ActivityOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: option.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -130,6 +130,11 @@ func toInts[T ~int](values []T) []int {
 func toInnerOption(opt RequestOption) *option.Option {
 	if opt == nil {
 		return nil
+	}
+	if ro, ok := opt.(*requestOption); ok {
+		// An option built by this package keeps its name, so that its errors
+		// name the option.
+		return ro.opt
 	}
 	return &option.Option{
 		Type:    option.ParamType(opt.Type()),

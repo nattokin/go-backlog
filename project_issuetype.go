@@ -71,7 +71,7 @@ func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey strin
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue-type/
 func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, name, color string, opts ...RequestOption) (*IssueType, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithName(name), option.WithColor(color)}
+	fixed := []*option.Option{option.WithName("name", name), option.WithColor("color", color)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -179,22 +179,22 @@ type ProjectIssueTypeOptionService struct{}
 
 // WithColor sets the issue type color.
 func (s *ProjectIssueTypeOptionService) WithColor(color string) RequestOption {
-	return &requestOption{opt: option.WithColor(color)}
+	return &requestOption{opt: option.WithColor("color", color).SetName("WithColor")}
 }
 
 // WithName sets the issue type name.
 func (s *ProjectIssueTypeOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: option.WithName(name)}
+	return &requestOption{opt: option.WithName("name", name).SetName("WithName")}
 }
 
 // WithTemplateDescription sets the default description template for new issues of this type.
 func (s *ProjectIssueTypeOptionService) WithTemplateDescription(description string) RequestOption {
-	return &requestOption{opt: option.WithTemplateDescription(description)}
+	return &requestOption{opt: option.WithTemplateDescription(description).SetName("WithTemplateDescription")}
 }
 
 // WithTemplateSummary sets the default summary template for new issues of this type.
 func (s *ProjectIssueTypeOptionService) WithTemplateSummary(summary string) RequestOption {
-	return &requestOption{opt: option.WithTemplateSummary(summary)}
+	return &requestOption{opt: option.WithTemplateSummary(summary).SetName("WithTemplateSummary")}
 }
 
 // ──────────────────────────────────────────────────────────────

@@ -138,11 +138,32 @@ func TestOAuthError_rateLimitStatusThroughUnwrap(t *testing.T) {
 // ──────────────────────────────────────────────────────────────
 
 func TestUnsupportedOptionError_Error(t *testing.T) {
-	err := callWikiListWithUnsupportedOption(t)
+	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
 
-	var target *backlog.UnsupportedOptionError
-	require.ErrorAs(t, err, &target)
-	assert.True(t, strings.HasPrefix(target.Error(), `backlog: option "content" is not supported (supported: `), target.Error())
+	cases := map[string]struct {
+		opt        backlog.RequestOption
+		wantPrefix string
+	}{
+		"option-of-this-package": {
+			opt:        c.Wiki.Option.WithContent("x"),
+			wantPrefix: `backlog: WithContent: option "content" is not supported (supported: `,
+		},
+		"custom-option-without-name": {
+			opt:        &failingSetOption{key: option.ParamContent.Value()},
+			wantPrefix: `backlog: option "content" is not supported (supported: `,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			_, err := c.Wiki.List(t.Context(), "PROJECT", tc.opt)
+
+			var target *backlog.UnsupportedOptionError
+			require.ErrorAs(t, err, &target)
+			assert.True(t, strings.HasPrefix(target.Error(), tc.wantPrefix), target.Error())
+		})
+	}
 }
 
 func TestUnsupportedOptionError_Type(t *testing.T) {
@@ -167,11 +188,55 @@ func TestUnsupportedOptionError_SupportedTypes(t *testing.T) {
 // ──────────────────────────────────────────────────────────────
 
 func TestDuplicateOptionError_Error(t *testing.T) {
-	err := callWikiListWithDuplicateOption(t)
+	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
 
-	var target *backlog.DuplicateOptionError
-	require.ErrorAs(t, err, &target)
-	assert.Equal(t, `backlog: option key "keyword" is specified more than once`, target.Error())
+	custom := &failingSetOption{key: option.ParamKeyword.Value()}
+
+	cases := map[string]struct {
+		call func() error
+		want string
+	}{
+		"same-option-twice": {
+			call: func() error {
+				_, err := c.Wiki.List(t.Context(), "PROJECT", c.Wiki.Option.WithKeyword("a"), c.Wiki.Option.WithKeyword("b"))
+				return err
+			},
+			want: `backlog: WithKeyword: option key "keyword" is specified more than once`,
+		},
+		"different-options-same-key": {
+			call: func() error {
+				_, err := c.Issue.Update(t.Context(), "PRJ-1",
+					c.Issue.Option.WithCustomFieldString(5, "a"),
+					c.Issue.Option.WithCustomFieldDate(5, "2024-01-01"),
+				)
+				return err
+			},
+			want: `backlog: WithCustomFieldString, WithCustomFieldDate: option key "customField_5" is specified more than once`,
+		},
+		"custom-option-and-option-of-this-package": {
+			call: func() error {
+				_, err := c.Wiki.List(t.Context(), "PROJECT", custom, c.Wiki.Option.WithKeyword("b"))
+				return err
+			},
+			want: `backlog: WithKeyword: option key "keyword" is specified more than once`,
+		},
+		"custom-options-without-name": {
+			call: func() error {
+				_, err := c.Wiki.List(t.Context(), "PROJECT", custom, custom)
+				return err
+			},
+			want: `backlog: option key "keyword" is specified more than once`,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			var target *backlog.DuplicateOptionError
+			require.ErrorAs(t, tc.call(), &target)
+			assert.Equal(t, tc.want, target.Error())
+		})
+	}
 }
 
 func TestDuplicateOptionError_Key(t *testing.T) {

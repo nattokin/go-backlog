@@ -252,19 +252,19 @@ func TestProjectWebhookService_Create(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			name:                  "webhook",
 			hookURL:               "",
-			wantValidationTargets: []string{"hookUrl"},
+			wantValidationTargets: []string{"hookURL"},
 		},
 		"error-validation-name-and-hookURL-empty": {
 			projectIDOrKey:        "TEST",
 			name:                  "",
 			hookURL:               "",
-			wantValidationTargets: []string{"name", "hookUrl"},
+			wantValidationTargets: []string{"name", "hookURL"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			name:                  "",
 			hookURL:               "",
-			wantValidationTargets: []string{"projectIDOrKey", "name", "hookUrl"},
+			wantValidationTargets: []string{"projectIDOrKey", "name", "hookURL"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -617,7 +617,7 @@ func TestProjectWebhookService_Update(t *testing.T) {
 			webhookID:             1,
 			opt:                   o.WithHookURL(""),
 			opts:                  []backlog.RequestOption{o.WithAllEvent(true)},
-			wantValidationTargets: []string{"hookUrl"},
+			wantValidationTargets: []string{"hookURL"},
 		},
 		"error-validation-fixed-option-name-empty": {
 			projectIDOrKey:        "TEST",
@@ -631,7 +631,7 @@ func TestProjectWebhookService_Update(t *testing.T) {
 			webhookID:             0,
 			opt:                   o.WithName(""),
 			opts:                  []backlog.RequestOption{o.WithHookURL("")},
-			wantValidationTargets: []string{"projectIDOrKey", "webhookID", "name", "hookUrl"},
+			wantValidationTargets: []string{"projectIDOrKey", "webhookID", "name", "hookURL"},
 		},
 
 		"error-nil-fixed-option": {

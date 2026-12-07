@@ -13,7 +13,7 @@ var datePattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 // DateFormat validates that date is formatted as yyyy-MM-dd.
 func DateFormat(field, date string) *Error {
 	if !datePattern.MatchString(date) {
-		return NewError(field, fmt.Sprintf("invalid %s: must be formatted as yyyy-MM-dd, got %q", field, date))
+		return Invalid(field, fmt.Sprintf("must be formatted as yyyy-MM-dd, got %q", date))
 	}
 	return nil
 }
@@ -22,10 +22,10 @@ func DateFormat(field, date string) *Error {
 // and usable as a single path segment (see PathSegment).
 func IDOrKey(field, value string) *Error {
 	if strings.TrimSpace(value) == "" {
-		return NewError(field, fmt.Sprintf("invalid %s: must not be empty", field))
+		return Invalid(field, "must not be empty")
 	}
 	if value == "0" {
-		return NewError(field, fmt.Sprintf("invalid %s: must not be '0'", field))
+		return Invalid(field, "must not be '0'")
 	}
 	return PathSegment(field, value)
 }
@@ -33,7 +33,7 @@ func IDOrKey(field, value string) *Error {
 // IntRange validates that value is within [min, max].
 func IntRange(field string, value, min, max int) *Error {
 	if value < min || value > max {
-		return NewError(field, fmt.Sprintf("invalid %s: must be between %d and %d", field, min, max))
+		return Invalid(field, fmt.Sprintf("must be between %d and %d", min, max))
 	}
 	return nil
 }
@@ -41,7 +41,7 @@ func IntRange(field string, value, min, max int) *Error {
 // NonEmptyString validates that value is not empty or whitespace-only.
 func NonEmptyString(field, value string) *Error {
 	if strings.TrimSpace(value) == "" {
-		return NewError(field, fmt.Sprintf("invalid %s: must not be empty", field))
+		return Invalid(field, "must not be empty")
 	}
 	return nil
 }
@@ -49,7 +49,7 @@ func NonEmptyString(field, value string) *Error {
 // NonEmptyInts validates that values has at least one element.
 func NonEmptyInts(field string, values []int) *Error {
 	if len(values) == 0 {
-		return NewError(field, fmt.Sprintf("invalid %s: must not be empty", field))
+		return Invalid(field, "must not be empty")
 	}
 	return nil
 }
@@ -57,7 +57,7 @@ func NonEmptyInts(field string, values []int) *Error {
 // NonNilReader validates that r is not nil.
 func NonNilReader(field string, r io.Reader) *Error {
 	if r == nil {
-		return NewError(field, fmt.Sprintf("invalid %s: must not be nil", field))
+		return Invalid(field, "must not be nil")
 	}
 	return nil
 }
@@ -65,7 +65,7 @@ func NonNilReader(field string, r io.Reader) *Error {
 // NonNegativeInt validates that value is not less than 0.
 func NonNegativeInt(field string, value int) *Error {
 	if value < 0 {
-		return NewError(field, fmt.Sprintf("invalid %s: must not be less than 0", field))
+		return Invalid(field, "must not be less than 0")
 	}
 	return nil
 }
@@ -74,7 +74,7 @@ func NonNegativeInt(field string, value int) *Error {
 func NonNegativeInts(field string, values []int) *Error {
 	for _, v := range values {
 		if v < 0 {
-			return NewError(field, fmt.Sprintf("invalid %s: %d must not be less than 0", field, v))
+			return Invalid(field, fmt.Sprintf("%d must not be less than 0", v))
 		}
 	}
 	return nil
@@ -86,11 +86,11 @@ func NonNegativeInts(field string, values []int) *Error {
 func PathSegment(field, value string) *Error {
 	switch {
 	case value == "." || value == "..":
-		return NewError(field, fmt.Sprintf("invalid %s: must not be '.' or '..'", field))
+		return Invalid(field, "must not be '.' or '..'")
 	case strings.ContainsAny(value, `/\`):
-		return NewError(field, fmt.Sprintf("invalid %s: must not contain '/' or '\\'", field))
+		return Invalid(field, "must not contain '/' or '\\'")
 	case strings.IndexFunc(value, unicode.IsControl) >= 0:
-		return NewError(field, fmt.Sprintf("invalid %s: must not contain control characters", field))
+		return Invalid(field, "must not contain control characters")
 	}
 	return nil
 }
@@ -98,7 +98,7 @@ func PathSegment(field, value string) *Error {
 // PositiveFloat64 validates that value is greater than 0.
 func PositiveFloat64(field string, value float64) *Error {
 	if value <= 0 {
-		return NewError(field, fmt.Sprintf("invalid %s: must be greater than 0", field))
+		return Invalid(field, "must be greater than 0")
 	}
 	return nil
 }
@@ -106,7 +106,7 @@ func PositiveFloat64(field string, value float64) *Error {
 // PositiveInt validates that value is not less than 1.
 func PositiveInt(field string, value int) *Error {
 	if value < 1 {
-		return NewError(field, fmt.Sprintf("invalid %s: must not be less than 1", field))
+		return Invalid(field, "must not be less than 1")
 	}
 	return nil
 }
@@ -115,7 +115,7 @@ func PositiveInt(field string, value int) *Error {
 func PositiveInts(field string, values []int) *Error {
 	for _, v := range values {
 		if v < 1 {
-			return NewError(field, fmt.Sprintf("invalid %s: %d must not be less than 1", field, v))
+			return Invalid(field, fmt.Sprintf("%d must not be less than 1", v))
 		}
 	}
 	return nil

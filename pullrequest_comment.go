@@ -61,7 +61,7 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request-comment/
 func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, content string, opts ...RequestOption) (*Comment, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithContent(content)}
+	fixed := []*option.Option{option.WithContent("content", content)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -108,7 +108,7 @@ func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey st
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request-comment-information/
 func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, commentID int, content string) (*Comment, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithContent(content)}
+	fixed := []*option.Option{option.WithContent("content", content)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -137,28 +137,28 @@ type PullRequestCommentOptionService struct{}
 
 // WithCount sets the number of comments to retrieve (1-100).
 func (s *PullRequestCommentOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithCount(count)}
+	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
 // WithMaxID filters comments with ID at or below the given value.
 func (s *PullRequestCommentOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID(id)}
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
 }
 
 // WithMinID filters comments with ID at or above the given value.
 func (s *PullRequestCommentOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID(id)}
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the comment.
 func (s *PullRequestCommentOptionService) WithNotifiedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithNotifiedUserIDs(ids)}
+	return &requestOption{opt: option.WithNotifiedUserIDs("ids", ids).SetName("WithNotifiedUserIDs")}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *PullRequestCommentOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: option.WithOrder(string(order))}
+	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
 }
 
 func newPullRequestCommentService(method *client.Method) *PullRequestCommentService {

@@ -505,37 +505,202 @@ func TestMergeValidationErrors(t *testing.T) {
 }
 
 func TestUnsupportedError_Error_form(t *testing.T) {
-	err := option.NewUnsupportedError(option.ParamKey, []option.ParamType{option.ParamName, option.ParamKey, option.ParamChartEnabled})
+	err := option.NewUnsupportedError(&option.Option{Type: option.ParamKey}, []option.ParamType{option.ParamName, option.ParamKey, option.ParamChartEnabled})
 	assert.EqualError(t, err, `option "key" is not supported (supported: name, key, chartEnabled)`)
 }
 
 func TestUnsupportedError_Error_query(t *testing.T) {
-	err := option.NewUnsupportedError(option.ParamActivityTypeIDs, []option.ParamType{option.ParamAll, option.ParamArchived, option.ParamOrder})
+	err := option.NewUnsupportedError(&option.Option{Type: option.ParamActivityTypeIDs}, []option.ParamType{option.ParamAll, option.ParamArchived, option.ParamOrder})
 	assert.EqualError(t, err, `option "activityTypeId[]" is not supported (supported: all, archived, order)`)
 }
 
 func TestUnsupportedError_errorsAs(t *testing.T) {
-	err := option.NewUnsupportedError(option.ParamActivityTypeIDs, []option.ParamType{option.ParamAll, option.ParamArchived})
+	opt := &option.Option{Type: option.ParamActivityTypeIDs}
+	err := option.NewUnsupportedError(opt, []option.ParamType{option.ParamAll, option.ParamArchived})
 	wrapped := fmt.Errorf("wrap: %w", err)
 
 	var target *option.UnsupportedError
 	require.ErrorAs(t, wrapped, &target)
-	assert.Equal(t, option.ParamActivityTypeIDs.Value(), target.Type)
-	assert.Equal(t, []string{option.ParamAll.Value(), option.ParamArchived.Value()}, target.Supported)
+	assert.Same(t, opt, target.Option)
+	assert.Equal(t, []option.ParamType{option.ParamAll, option.ParamArchived}, target.Supported)
+}
+
+func TestUnsupportedError_Error_withName(t *testing.T) {
+	opt := (&option.Option{Type: option.ParamCount}).SetName("WithCount")
+	err := option.NewUnsupportedError(opt, []option.ParamType{option.ParamKeyword})
+	assert.EqualError(t, err, `WithCount: option "count" is not supported (supported: keyword)`)
 }
 
 func TestDuplicateError_Error(t *testing.T) {
-	err := option.NewDuplicateError("customField_5")
-	assert.EqualError(t, err, `option key "customField_5" is specified more than once`)
+	t.Parallel()
+
+	customField := func(name string) *option.Option {
+		return (&option.Option{
+			Type:    option.ParamCustomField,
+			KeyFunc: func() string { return "customField_5" },
+		}).SetName(name)
+	}
+
+	cases := map[string]struct {
+		opts []*option.Option
+		want string
+	}{
+		"no-names": {
+			opts: []*option.Option{customField(""), customField("")},
+			want: `option key "customField_5" is specified more than once`,
+		},
+		"one-name": {
+			opts: []*option.Option{customField(""), customField("WithCustomFieldDate")},
+			want: `WithCustomFieldDate: option key "customField_5" is specified more than once`,
+		},
+		"same-name-twice": {
+			opts: []*option.Option{customField("WithCustomFieldDate"), customField("WithCustomFieldDate")},
+			want: `WithCustomFieldDate: option key "customField_5" is specified more than once`,
+		},
+		"different-names": {
+			opts: []*option.Option{customField("WithCustomFieldString"), customField("WithCustomFieldDate")},
+			want: `WithCustomFieldString, WithCustomFieldDate: option key "customField_5" is specified more than once`,
+		},
+		"three-options": {
+			opts: []*option.Option{customField("WithCustomFieldString"), customField("WithCustomFieldDate"), customField("WithCustomFieldNumeric")},
+			want: `WithCustomFieldString, WithCustomFieldDate, WithCustomFieldNumeric: option key "customField_5" is specified more than once`,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			err := option.NewDuplicateError(tc.opts[0], tc.opts[1], tc.opts[2:]...)
+			assert.Equal(t, tc.opts, err.Options)
+			assert.Equal(t, "customField_5", err.Key())
+			assert.EqualError(t, err, tc.want)
+		})
+	}
+}
+
+func TestOption_SetName(t *testing.T) {
+	t.Parallel()
+
+	opt := &option.Option{Type: option.ParamCount}
+	assert.Empty(t, opt.Name())
+	assert.Same(t, opt, opt.SetName("WithCount"))
+	assert.Equal(t, "WithCount", opt.Name())
+}
+
+func TestOption_Check(t *testing.T) {
+	t.Parallel()
+
+	invalid := func() *validation.Error { return validation.Invalid("count", "must be between 1 and 100") }
+
+	cases := map[string]struct {
+		opt         *option.Option
+		wantMessage string
+	}{
+		"without-name": {
+			opt:         &option.Option{CheckFunc: invalid},
+			wantMessage: "invalid count: must be between 1 and 100",
+		},
+		"with-name": {
+			opt:         (&option.Option{CheckFunc: invalid}).SetName("WithCount"),
+			wantMessage: "WithCount: invalid count: must be between 1 and 100",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ve := tc.opt.Check()
+			require.NotNil(t, ve)
+			assert.Equal(t, "count", ve.Target())
+			assert.Equal(t, tc.wantMessage, ve.Message())
+		})
+	}
+}
+
+func TestOption_Check_passes(t *testing.T) {
+	t.Parallel()
+
+	opt := (&option.Option{CheckFunc: func() *validation.Error { return nil }}).SetName("WithCount")
+	assert.Nil(t, opt.Check())
+}
+
+func TestApply_optionNames(t *testing.T) {
+	t.Parallel()
+
+	named := func(typ option.ParamType, name string) *option.Option {
+		return (&option.Option{
+			Type:    typ,
+			SetFunc: func(url.Values) error { return nil },
+		}).SetName(name)
+	}
+
+	t.Run("unsupported", func(t *testing.T) {
+		t.Parallel()
+
+		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey}, nil, named(option.ParamName, "WithName"))
+
+		var target *option.UnsupportedError
+		require.ErrorAs(t, err, &target)
+		assert.Equal(t, "WithName", target.Option.Name())
+	})
+
+	t.Run("duplicate", func(t *testing.T) {
+		t.Parallel()
+
+		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey}, nil,
+			named(option.ParamKey, "WithKey"), named(option.ParamKey, "WithOtherKey"))
+
+		var target *option.DuplicateError
+		require.ErrorAs(t, err, &target)
+		assert.Equal(t, []string{"WithKey", "WithOtherKey"}, optionNames(target.Options))
+	})
+
+	t.Run("duplicate-every-option-with-the-key", func(t *testing.T) {
+		t.Parallel()
+
+		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey, option.ParamName}, nil,
+			named(option.ParamKey, "WithKey"), named(option.ParamName, "WithName"),
+			named(option.ParamKey, "WithOtherKey"), named(option.ParamKey, "WithThirdKey"))
+
+		var target *option.DuplicateError
+		require.ErrorAs(t, err, &target)
+		assert.Equal(t, []string{"WithKey", "WithOtherKey", "WithThirdKey"}, optionNames(target.Options))
+	})
+
+	t.Run("duplicate-first-key", func(t *testing.T) {
+		t.Parallel()
+
+		// The name key appears first, though the key key is duplicated first.
+		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey, option.ParamName}, nil,
+			named(option.ParamName, "WithName"), named(option.ParamKey, "WithKey"),
+			named(option.ParamKey, "WithOtherKey"), named(option.ParamName, "WithOtherName"))
+
+		var target *option.DuplicateError
+		require.ErrorAs(t, err, &target)
+		assert.Equal(t, "name", target.Key())
+		assert.Equal(t, []string{"WithName", "WithOtherName"}, optionNames(target.Options))
+	})
+}
+
+// optionNames returns the names of opts.
+func optionNames(opts []*option.Option) []string {
+	names := make([]string, len(opts))
+	for i, opt := range opts {
+		names[i] = opt.Name()
+	}
+	return names
 }
 
 func TestDuplicateError_errorsAs(t *testing.T) {
-	err := option.NewDuplicateError("dueDate")
+	opt := &option.Option{Type: option.ParamDueDate}
+	err := option.NewDuplicateError(opt, opt)
 	wrapped := fmt.Errorf("wrap: %w", err)
 
 	var target *option.DuplicateError
 	require.ErrorAs(t, wrapped, &target)
-	assert.Equal(t, "dueDate", target.Key)
+	assert.Equal(t, "dueDate", target.Key())
 }
 
 func TestInvalidError_errorsAs(t *testing.T) {
@@ -555,6 +720,6 @@ func assertDuplicateKey(key string) assert.ErrorAssertionFunc {
 		if !errors.As(err, &target) {
 			return assert.Fail(t, fmt.Sprintf("want *option.DuplicateError, got %v", err))
 		}
-		return assert.Equal(t, key, target.Key)
+		return assert.Equal(t, key, target.Key())
 	}
 }

@@ -114,6 +114,8 @@ func (e *OAuthError) Unwrap() error { return e.resp }
 // UnsupportedOptionError is returned when a method does not support an
 // option, that is, the [RequestOption.Type] of the option is not one of the
 // types the method supports. No request is sent.
+// For an option built by this package, the message starts with the name of
+// the option, such as "WithCount".
 // Use [errors.As] to check whether a returned error is an *UnsupportedOptionError.
 type UnsupportedOptionError struct {
 	opt *option.UnsupportedError
@@ -123,14 +125,29 @@ type UnsupportedOptionError struct {
 func (e *UnsupportedOptionError) Error() string { return errPrefix + e.opt.Error() }
 
 // Type returns the type of the unsupported option, such as "keyword".
-func (e *UnsupportedOptionError) Type() string { return e.opt.Type }
+func (e *UnsupportedOptionError) Type() string { return e.opt.Option.Type.Value() }
 
 // SupportedTypes returns the option types the method supports.
-func (e *UnsupportedOptionError) SupportedTypes() []string { return e.opt.Supported }
+func (e *UnsupportedOptionError) SupportedTypes() []string {
+	types := make([]string, len(e.opt.Supported))
+	for i, t := range e.opt.Supported {
+		types[i] = t.Value()
+	}
+	return types
+}
 
-// DuplicateOptionError is returned when two options passed to a method write
-// the same request key, that is, they have the same [RequestOption.Key].
-// No request is sent.
+// DuplicateOptionError is returned when two or more options passed to a
+// method write the same request key, that is, they have the same
+// [RequestOption.Key]. No request is sent.
+// The message starts with the names of all the options with that key built by
+// this package, such as "WithCustomFieldString, WithCustomFieldDate" for two
+// options that set the same custom field.
+//
+// It reports a mistake in how the options are built, and only the first
+// duplicated key is reported. When options are built from input, such as
+// custom field IDs, check the input for duplicates beforehand to report them
+// all.
+//
 // Use [errors.As] to check whether a returned error is a *DuplicateOptionError.
 type DuplicateOptionError struct {
 	opt *option.DuplicateError
@@ -141,7 +158,7 @@ func (e *DuplicateOptionError) Error() string { return errPrefix + e.opt.Error()
 
 // Key returns the request key written by more than one option, such as
 // "dueDate" or "customField_5".
-func (e *DuplicateOptionError) Key() string { return e.opt.Key }
+func (e *DuplicateOptionError) Key() string { return e.opt.Key() }
 
 // InvalidOptionError is returned when an option itself is invalid, such as a
 // nil option being passed.
@@ -153,8 +170,16 @@ type InvalidOptionError struct {
 // Error implements the error interface.
 func (e *InvalidOptionError) Error() string { return errPrefix + e.opt.Error() }
 
-// ValidationError is returned when a required argument fails validation
+// ValidationError is returned when an argument or an option fails validation
 // (e.g. an empty string where a non-empty value is required).
+// Its target is the name of the argument as written in Go, such as
+// "projectID", or for an option the name of the option method's argument,
+// such as "count" for [IssueOptionService.WithCount]. For an option built by
+// this package, the message starts with the name of the option:
+//
+//	backlog: invalid projectID: must not be less than 1
+//	backlog: WithCount: invalid count: must be between 1 and 100
+//
 // Use [errors.As] to check whether a returned error is a *ValidationError.
 // The returned error joins one *ValidationError per failed argument or option,
 // even when only one fails. [errors.As] finds only the first of them; to get
@@ -165,8 +190,11 @@ type ValidationError struct {
 }
 
 // NewValidationError creates a new ValidationError with the given target and message.
-// target identifies the parameter or argument that failed validation.
-// Use this when implementing a custom [RequestOption] to return validation failures.
+// target identifies the argument that failed validation, and message is used
+// as is. Use this when implementing a custom [RequestOption] to return
+// validation failures. To match the errors of this package, name the option
+// at the start of message, such as "WithMyOption: invalid value: must not be
+// empty".
 func NewValidationError(target, message string) *ValidationError {
 	return &ValidationError{target: target, message: message}
 }
@@ -174,7 +202,8 @@ func NewValidationError(target, message string) *ValidationError {
 // Error implements the error interface.
 func (e *ValidationError) Error() string { return errPrefix + e.message }
 
-// Target returns the name of the parameter or argument that failed validation.
+// Target returns the name of the argument that failed validation, as written
+// in Go.
 func (e *ValidationError) Target() string { return e.target }
 
 // Message returns the validation error message, without the "backlog: "

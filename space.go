@@ -132,7 +132,7 @@ func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, er
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-space-notification/
 func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (*SpaceNotification, error) {
 	form := url.Values{}
-	opt := option.WithContent(content)
+	opt := option.WithContent("content", content)
 	if err := option.Apply(form, spaceUpdateNotificationValidTypes, nil, opt); err != nil {
 		return nil, convertError(err)
 	}

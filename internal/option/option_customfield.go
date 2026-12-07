@@ -33,7 +33,7 @@ func customFieldOption[T string | float64](id int, value T) *Option {
 			}
 
 			if v, ok := any(value).(string); ok && strings.TrimSpace(v) == "" {
-				return customFieldError("value of customField_%d must not be empty", id)
+				return customFieldError("value", id, "must not be empty")
 			}
 			return nil
 		},
@@ -63,7 +63,7 @@ func WithCustomFieldDate(id int, date string) *Option {
 				return ve
 			}
 			if validation.DateFormat("date", date) != nil {
-				return customFieldError("date of customField_%d must be formatted as yyyy-MM-dd, got %q", id, date)
+				return customFieldError("date", id, "must be formatted as yyyy-MM-dd, got %q", date)
 			}
 			return nil
 		},
@@ -86,7 +86,7 @@ func WithCustomFieldItems(id int, itemIDs []int) *Option {
 			}
 			for _, itemID := range itemIDs {
 				if itemID < 1 {
-					return customFieldError("itemIDs of customField_%d: %d must not be less than 1", id, itemID)
+					return customFieldError("itemIDs", id, "%d must not be less than 1", itemID)
 				}
 			}
 			return nil
@@ -118,20 +118,18 @@ func WithCustomFieldOther(id int, value string) *Option {
 	}
 }
 
-// customFieldError returns a validation error for a custom field option.
-// Every custom field option reports its errors with the customField target,
-// and the message says which input of the option is invalid.
-func customFieldError(format string, args ...any) *validation.Error {
-	name := ParamCustomField.Value()
-	return validation.NewError(name, "invalid "+name+": "+fmt.Sprintf(format, args...))
+// customFieldError returns a validation error for target, an argument of a
+// custom field option other than the ID. The message ends with the request
+// key of the custom field, such as "(customField_5)", to tell which field
+// failed.
+func customFieldError(target string, id int, format string, args ...any) *validation.Error {
+	return validation.Invalid(target, fmt.Sprintf(format, args...)+" ("+customFieldKey(id)+")")
 }
 
-// checkCustomFieldID validates that the custom field ID is at least 1.
+// checkCustomFieldID validates that id, the ID of the custom field, is at
+// least 1.
 func checkCustomFieldID(id int) *validation.Error {
-	if id < 1 {
-		return customFieldError("id must not be less than 1")
-	}
-	return nil
+	return validation.PositiveInt("id", id)
 }
 
 // customFieldKey returns the request key of the custom field id.

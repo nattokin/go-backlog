@@ -8,20 +8,20 @@ import (
 
 // WithBase sets `base`.
 // The value must not be empty or whitespace-only.
-func WithBase(base string) *Option {
-	return nonEmptyStringOption(ParamBase, base)
+func WithBase(target string, base string) *Option {
+	return nonEmptyStringOption(ParamBase, target, base)
 }
 
 // WithBranch sets `branch`.
 // The value must not be empty or whitespace-only.
-func WithBranch(branch string) *Option {
-	return nonEmptyStringOption(ParamBranch, branch)
+func WithBranch(target string, branch string) *Option {
+	return nonEmptyStringOption(ParamBranch, target, branch)
 }
 
 // WithColor sets `color`.
 // The value must not be empty or whitespace-only.
-func WithColor(color string) *Option {
-	return nonEmptyStringOption(ParamColor, color)
+func WithColor(target string, color string) *Option {
+	return nonEmptyStringOption(ParamColor, target, color)
 }
 
 // WithComment sets `comment`.
@@ -34,8 +34,8 @@ func WithComment(comment string) *Option {
 
 // WithContent sets `content`.
 // The value must not be empty or whitespace-only.
-func WithContent(content string) *Option {
-	return nonEmptyStringOption(ParamContent, content)
+func WithContent(target string, content string) *Option {
+	return nonEmptyStringOption(ParamContent, target, content)
 }
 
 // WithDescription sets `description`.
@@ -48,14 +48,14 @@ func WithDescription(description string) *Option {
 
 // WithHookURL sets `hookUrl`.
 // The value must not be empty or whitespace-only.
-func WithHookURL(hookURL string) *Option {
-	return nonEmptyStringOption(ParamHookURL, hookURL)
+func WithHookURL(target string, hookURL string) *Option {
+	return nonEmptyStringOption(ParamHookURL, target, hookURL)
 }
 
 // WithKey sets `key`.
 // The value must not be empty or whitespace-only.
-func WithKey(key string) *Option {
-	return nonEmptyStringOption(ParamKey, key)
+func WithKey(target string, key string) *Option {
+	return nonEmptyStringOption(ParamKey, target, key)
 }
 
 // WithKeyword sets `keyword`.
@@ -69,14 +69,14 @@ func WithKeyword(keyword string) *Option {
 // WithIssueSort sets `sort` for the issue list endpoints.
 // Only empty or whitespace-only values are rejected; the known sort keys are not checked
 // so that values added to the API later can be used.
-func WithIssueSort(sort string) *Option {
-	return nonEmptyStringOption(ParamSort, sort)
+func WithIssueSort(target string, sort string) *Option {
+	return nonEmptyStringOption(ParamSort, target, sort)
 }
 
 // WithName sets `name`.
 // The value must not be empty or whitespace-only.
-func WithName(name string) *Option {
-	return nonEmptyStringOption(ParamName, name)
+func WithName(target string, name string) *Option {
+	return nonEmptyStringOption(ParamName, target, name)
 }
 
 // WithNote sets `note`.
@@ -90,14 +90,14 @@ func WithNote(note string) *Option {
 // WithOrder sets `order`.
 // Only empty or whitespace-only values are rejected; the known orders are not checked
 // so that values added to the API later can be used.
-func WithOrder(order string) *Option {
-	return nonEmptyStringOption(ParamOrder, order)
+func WithOrder(target string, order string) *Option {
+	return nonEmptyStringOption(ParamOrder, target, order)
 }
 
 // WithSummary sets `summary`.
 // The value must not be empty or whitespace-only.
-func WithSummary(summary string) *Option {
-	return nonEmptyStringOption(ParamSummary, summary)
+func WithSummary(target string, summary string) *Option {
+	return nonEmptyStringOption(ParamSummary, target, summary)
 }
 
 // WithTemplateDescription sets `templateDescription`.
@@ -119,8 +119,8 @@ func WithTemplateSummary(summary string) *Option {
 // WithTextFormattingRule sets `textFormattingRule`.
 // Only empty or whitespace-only values are rejected; the known formatting rules are not checked
 // so that values added to the API later can be used.
-func WithTextFormattingRule(format string) *Option {
-	return nonEmptyStringOption(ParamTextFormattingRule, format)
+func WithTextFormattingRule(target string, format string) *Option {
+	return nonEmptyStringOption(ParamTextFormattingRule, target, format)
 }
 
 // WithUnit sets `unit` for Number type custom fields.
@@ -134,16 +134,16 @@ func WithUnit(unit string) *Option {
 // WithWatchingSort sets `sort` for the watching list endpoint.
 // Only empty or whitespace-only values are rejected; the known sort keys are not checked
 // so that values added to the API later can be used.
-func WithWatchingSort(sort string) *Option {
-	return nonEmptyStringOption(ParamSort, sort)
+func WithWatchingSort(target string, sort string) *Option {
+	return nonEmptyStringOption(ParamSort, target, sort)
 }
 
 // nonEmptyStringOption builds a *Option that rejects empty or whitespace-only strings.
-func nonEmptyStringOption(paramType ParamType, value string) *Option {
+func nonEmptyStringOption(paramType ParamType, target string, value string) *Option {
 	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validation.NonEmptyString(paramType.Value(), value)
+			return validation.NonEmptyString(target, value)
 		},
 		SetFunc: setStringFunc(paramType, value),
 	}

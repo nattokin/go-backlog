@@ -48,3 +48,11 @@ func TestValidationError_errorsAs(t *testing.T) {
 	assert.Equal(t, "invalid argument", target.Error())
 	assert.Equal(t, "key", target.Target())
 }
+
+func TestInvalid(t *testing.T) {
+	t.Parallel()
+
+	e := validation.Invalid("count", "must be between 1 and 100")
+	assert.Equal(t, "count", e.Target())
+	assert.Equal(t, "invalid count: must be between 1 and 100", e.Message())
+}

@@ -284,7 +284,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			fieldType:             0,
 			name:                  "Sprint",
-			wantValidationTargets: []string{"typeId"},
+			wantValidationTargets: []string{"fieldType"},
 		},
 		"error-validation-name-empty": {
 			projectIDOrKey:        "TEST",
@@ -296,13 +296,13 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			projectIDOrKey:        "TEST",
 			fieldType:             0,
 			name:                  "",
-			wantValidationTargets: []string{"typeId", "name"},
+			wantValidationTargets: []string{"fieldType", "name"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			fieldType:             0,
 			name:                  "",
-			wantValidationTargets: []string{"projectIDOrKey", "typeId", "name"},
+			wantValidationTargets: []string{"projectIDOrKey", "fieldType", "name"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -587,7 +587,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			customFieldID:         1,
 			opt:                   o.WithName("Sprint Updated"),
 			opts:                  []backlog.RequestOption{o.WithInitialDate("2025/01/01")},
-			wantValidationTargets: []string{"initialDate"},
+			wantValidationTargets: []string{"date"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",

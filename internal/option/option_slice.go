@@ -11,38 +11,38 @@ import (
 // WithActivityTypeIDs sets `activityTypeId[]` for activity list endpoints.
 // Only values that can never be valid (less than 1) are rejected; the upper bound is
 // not checked so that activity types added to the API later can be used.
-func WithActivityTypeIDs(typeIDs []int) *Option {
-	return positiveIntSliceOption(ParamActivityTypeIDs, "activityTypeIds", typeIDs)
+func WithActivityTypeIDs(target string, typeIDs []int) *Option {
+	return positiveIntSliceOption(ParamActivityTypeIDs, target, typeIDs)
 }
 
 // WithWebhookActivityTypeIDs sets `activityTypeIds[]` for the Add/Update Webhook endpoints.
 // Only values that can never be valid (less than 1) are rejected; the upper bound is
 // not checked so that activity types added to the API later can be used.
-func WithWebhookActivityTypeIDs(typeIDs []int) *Option {
-	return positiveIntSliceOption(ParamWebhookActivityTypeIDs, "activityTypeIds", typeIDs)
+func WithWebhookActivityTypeIDs(target string, typeIDs []int) *Option {
+	return positiveIntSliceOption(ParamWebhookActivityTypeIDs, target, typeIDs)
 }
 
 // WithApplicableIssueTypeIDs sets `applicableIssueTypes[]`.
 // Each ID must be at least 1.
-func WithApplicableIssueTypeIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamApplicableIssueTypeIDs, "applicableIssueTypes", ids)
+func WithApplicableIssueTypeIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamApplicableIssueTypeIDs, target, ids)
 }
 
 // WithAttachmentIDs sets `attachmentId[]`.
 // Each ID must be at least 1.
-func WithAttachmentIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamAttachmentIDs, "attachmentId", ids)
+func WithAttachmentIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamAttachmentIDs, target, ids)
 }
 
 // WithIssueExpand sets `expand[]` for the issue list endpoints.
 // Only empty or whitespace-only elements are rejected; the known expansion fields are not
 // checked so that values added to the API later can be used.
-func WithIssueExpand(expands []string) *Option {
+func WithIssueExpand(target string, expands []string) *Option {
 	return &Option{
 		Type: ParamExpand,
 		CheckFunc: func() *validation.Error {
 			for _, expand := range expands {
-				if ve := validation.NonEmptyString(ParamExpand.Value(), expand); ve != nil {
+				if ve := validation.NonEmptyString(target, expand); ve != nil {
 					return ve
 				}
 			}
@@ -53,13 +53,13 @@ func WithIssueExpand(expands []string) *Option {
 }
 
 // WithItems sets `items[]` for List type custom fields.
-func WithItems(items []string) *Option {
+func WithItems(target string, items []string) *Option {
 	return &Option{
 		Type: ParamItems,
 		CheckFunc: func() *validation.Error {
 			for i, item := range items {
 				if item == "" {
-					return validation.NewError(ParamItems.Value(), fmt.Sprintf("items[%d] must not be empty", i))
+					return validation.Invalid(target, fmt.Sprintf("element %d must not be empty", i))
 				}
 			}
 			return nil
@@ -70,103 +70,103 @@ func WithItems(items []string) *Option {
 
 // WithProjectIDs sets `projectId[]`.
 // Each ID must be at least 1.
-func WithProjectIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamProjectIDs, "projectId", ids)
+func WithProjectIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamProjectIDs, target, ids)
 }
 
 // WithIssueTypeIDs sets `issueTypeId[]`.
 // Each ID must be at least 1.
-func WithIssueTypeIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamIssueTypeIDs, "issueTypeId", ids)
+func WithIssueTypeIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamIssueTypeIDs, target, ids)
 }
 
 // WithCategoryIDs sets `categoryId[]`.
 // Each ID must be at least 1.
-func WithCategoryIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamCategoryIDs, "categoryId", ids)
+func WithCategoryIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamCategoryIDs, target, ids)
 }
 
 // WithVersionIDs sets `versionId[]`.
 // Each ID must be at least 1.
-func WithVersionIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamVersionIDs, "versionId", ids)
+func WithVersionIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamVersionIDs, target, ids)
 }
 
 // WithMilestoneIDs sets `milestoneId[]`.
 // Each ID must be at least 1.
-func WithMilestoneIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamMilestoneIDs, "milestoneId", ids)
+func WithMilestoneIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamMilestoneIDs, target, ids)
 }
 
 // WithIssueIDs sets `issueId[]`.
 // Each ID must be at least 1.
-func WithIssueIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamIssueIDs, "issueId", ids)
+func WithIssueIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamIssueIDs, target, ids)
 }
 
 // WithNotifiedUserIDs sets `notifiedUserId[]`.
 // Each ID must be at least 1.
-func WithNotifiedUserIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamNotifiedUserIDs, "notifiedUserId", ids)
+func WithNotifiedUserIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamNotifiedUserIDs, target, ids)
 }
 
 // WithStatusIDs sets `statusId[]`.
 // Each ID must be at least 1.
-func WithStatusIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamStatusIDs, "statusId", ids)
+func WithStatusIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamStatusIDs, target, ids)
 }
 
 // WithPriorityIDs sets `priorityId[]`.
 // Each ID must be at least 1.
-func WithPriorityIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamPriorityIDs, "priorityId", ids)
+func WithPriorityIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamPriorityIDs, target, ids)
 }
 
 // WithAssigneeIDs sets `assigneeId[]`.
 // Each ID must be at least 1.
-func WithAssigneeIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamAssigneeIDs, "assigneeId", ids)
+func WithAssigneeIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamAssigneeIDs, target, ids)
 }
 
 // WithCreatedUserIDs sets `createdUserId[]`.
 // Each ID must be at least 1.
-func WithCreatedUserIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamCreatedUserIDs, "createdUserId", ids)
+func WithCreatedUserIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamCreatedUserIDs, target, ids)
 }
 
 // WithResolutionIDs sets `resolutionId[]`.
 // Each ID must be at least 0.
-func WithResolutionIDs(ids []int) *Option {
-	return nonNegativeIntSliceOption(ParamResolutionIDs, "resolutionId", ids)
+func WithResolutionIDs(target string, ids []int) *Option {
+	return nonNegativeIntSliceOption(ParamResolutionIDs, target, ids)
 }
 
 // WithIDs sets `id[]`.
 // Each ID must be at least 1.
-func WithIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamIDs, "id", ids)
+func WithIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamIDs, target, ids)
 }
 
 // WithParentIssueIDs sets `parentIssueId[]`.
 // Each ID must be at least 1.
-func WithParentIssueIDs(ids []int) *Option {
-	return positiveIntSliceOption(ParamParentIssueIDs, "parentIssueId", ids)
+func WithParentIssueIDs(target string, ids []int) *Option {
+	return positiveIntSliceOption(ParamParentIssueIDs, target, ids)
 }
 
-func nonNegativeIntSliceOption(paramType ParamType, paramName string, values []int) *Option {
+func nonNegativeIntSliceOption(paramType ParamType, target string, values []int) *Option {
 	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validation.NonNegativeInts(paramName, values)
+			return validation.NonNegativeInts(target, values)
 		},
 		SetFunc: addIntFunc(paramType, values),
 	}
 }
 
-func positiveIntSliceOption(paramType ParamType, paramName string, values []int) *Option {
+func positiveIntSliceOption(paramType ParamType, target string, values []int) *Option {
 	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validation.PositiveInts(paramName, values)
+			return validation.PositiveInts(target, values)
 		},
 		SetFunc: addIntFunc(paramType, values),
 	}
