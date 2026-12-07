@@ -50,8 +50,8 @@ func TestWikiHistoryService_List(t *testing.T) {
 			wikiID: 34,
 			opts: []backlog.RequestOption{
 				o.WithCount(5),
-				o.WithMinID(100),
-				o.WithMaxID(200),
+				o.WithVersionAfter(100),
+				o.WithVersionBefore(200),
 				o.WithOrder(backlog.OrderAsc),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -189,13 +189,13 @@ func TestWikiHistoryOptionService(t *testing.T) {
 				key:       option.ParamCount.Value(),
 				wantValue: 20,
 			},
-			"with-min-id": {
-				option:    o.WithMinID(10),
+			"with-version-after": {
+				option:    o.WithVersionAfter(10),
 				key:       option.ParamMinID.Value(),
 				wantValue: 10,
 			},
-			"with-max-id": {
-				option:    o.WithMaxID(99),
+			"with-version-before": {
+				option:    o.WithVersionBefore(99),
 				key:       option.ParamMaxID.Value(),
 				wantValue: 99,
 			},
