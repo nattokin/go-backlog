@@ -2,7 +2,9 @@ package backlog_test
 
 import (
 	"net/url"
+	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -266,4 +268,57 @@ func TestRequestOption_validationErrorNames(t *testing.T) {
 			assert.Equal(t, "backlog: "+tc.wantMessage, ve.Error())
 		})
 	}
+}
+
+// TestOptionServices_optionNames checks that every method of every option
+// service names the option it returns after itself, so that errors from the
+// option name the method the caller wrote.
+func TestOptionServices_optionNames(t *testing.T) {
+	t.Parallel()
+
+	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+
+	services := findOptionServices(reflect.ValueOf(c), map[reflect.Type]bool{})
+	require.NotEmpty(t, services)
+
+	for _, svc := range services {
+		typ := svc.Type()
+		for i := range typ.NumMethod() {
+			method := typ.Method(i)
+			t.Run(typ.Elem().Name()+"."+method.Name, func(t *testing.T) {
+				t.Parallel()
+
+				args := []reflect.Value{svc}
+				for j := 1; j < method.Type.NumIn(); j++ {
+					args = append(args, reflect.Zero(method.Type.In(j)))
+				}
+				opt, ok := method.Func.Call(args)[0].Interface().(backlog.RequestOption)
+				require.True(t, ok)
+				assert.Equal(t, method.Name, backlog.OptionName(opt))
+			})
+		}
+	}
+}
+
+// findOptionServices walks the exported fields of the services reachable
+// from v and returns each option service once.
+func findOptionServices(v reflect.Value, seen map[reflect.Type]bool) []reflect.Value {
+	if v.Kind() != reflect.Pointer || v.IsNil() || v.Elem().Kind() != reflect.Struct || seen[v.Type()] {
+		return nil
+	}
+	seen[v.Type()] = true
+
+	if strings.HasSuffix(v.Type().Elem().Name(), "OptionService") {
+		return []reflect.Value{v}
+	}
+
+	var services []reflect.Value
+	elem := v.Elem()
+	for i := range elem.NumField() {
+		if elem.Type().Field(i).IsExported() {
+			services = append(services, findOptionServices(elem.Field(i), seen)...)
+		}
+	}
+	return services
 }

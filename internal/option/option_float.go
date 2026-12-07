@@ -8,13 +8,13 @@ import (
 )
 
 // WithActualHours returns an option to set the `actualHours` parameter.
-func WithActualHours(hours float64) *Option {
-	return positiveFloat64Option(ParamActualHours, hours)
+func WithActualHours(target string, hours float64) *Option {
+	return positiveFloat64Option(ParamActualHours, target, hours)
 }
 
 // WithEstimatedHours returns an option to set the `estimatedHours` parameter.
-func WithEstimatedHours(hours float64) *Option {
-	return positiveFloat64Option(ParamEstimatedHours, hours)
+func WithEstimatedHours(target string, hours float64) *Option {
+	return positiveFloat64Option(ParamEstimatedHours, target, hours)
 }
 
 // WithInitialValue sets `initialValue` for Number type custom fields.
@@ -41,11 +41,11 @@ func WithMin(min float64) *Option {
 	}
 }
 
-func positiveFloat64Option(paramType ParamType, value float64) *Option {
+func positiveFloat64Option(paramType ParamType, target string, value float64) *Option {
 	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validation.PositiveFloat64(paramType.Value(), value)
+			return validation.PositiveFloat64(target, value)
 		},
 		SetFunc: setFloat64Func(paramType, value),
 	}

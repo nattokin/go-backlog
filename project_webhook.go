@@ -88,7 +88,7 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string)
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-webhook/
 func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name, hookURL string, opts ...RequestOption) (*Webhook, error) {
 	form := url.Values{}
-	fixed := []*option.Option{argOption("name", option.WithName(name)), argOption("hookURL", option.WithHookURL(hookURL))}
+	fixed := []*option.Option{option.WithName("name", name), option.WithHookURL("hookURL", hookURL)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -221,27 +221,27 @@ type ProjectWebhookOptionService struct{}
 // WithActivityTypeIDs sets the activity types for webhook events.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
 func (s *ProjectWebhookOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
-	return newOption("WithActivityTypeIDs", "activityTypes", option.WithWebhookActivityTypeIDs(toInts(activityTypes)))
+	return &requestOption{opt: option.WithWebhookActivityTypeIDs("activityTypes", toInts(activityTypes)).SetName("WithActivityTypeIDs")}
 }
 
 // WithAllEvent sets whether the webhook receives all events.
 func (s *ProjectWebhookOptionService) WithAllEvent(enabled bool) RequestOption {
-	return newOption("WithAllEvent", "enabled", option.WithAllEvent(enabled))
+	return &requestOption{opt: option.WithAllEvent(enabled).SetName("WithAllEvent")}
 }
 
 // WithDescription sets the webhook description.
 func (s *ProjectWebhookOptionService) WithDescription(description string) RequestOption {
-	return newOption("WithDescription", "description", option.WithDescription(description))
+	return &requestOption{opt: option.WithDescription(description).SetName("WithDescription")}
 }
 
 // WithHookURL sets the webhook URL.
 func (s *ProjectWebhookOptionService) WithHookURL(hookURL string) RequestOption {
-	return newOption("WithHookURL", "hookURL", option.WithHookURL(hookURL))
+	return &requestOption{opt: option.WithHookURL("hookURL", hookURL).SetName("WithHookURL")}
 }
 
 // WithName sets the webhook name.
 func (s *ProjectWebhookOptionService) WithName(name string) RequestOption {
-	return newOption("WithName", "name", option.WithName(name))
+	return &requestOption{opt: option.WithName("name", name).SetName("WithName")}
 }
 
 // ──────────────────────────────────────────────────────────────

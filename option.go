@@ -53,24 +53,6 @@ func (o *requestOption) Check() *ValidationError {
 }
 func (o *requestOption) Set(v url.Values) error { return o.opt.Set(v) }
 
-// newOption returns the RequestOption built by the option method name, such
-// as "WithCount", from opt. arg is the name of the method's argument, such as
-// "count": validation errors are reported for it, and their messages start
-// with name. Leave arg empty for a method with no argument, or with several
-// arguments whose option reports the failing one itself.
-func newOption(name, arg string, opt *option.Option) RequestOption {
-	opt.Name = name
-	opt.Arg = arg
-	return &requestOption{opt: opt}
-}
-
-// argOption returns opt, built from the fixed argument arg of a method, such
-// as "perPage", so that its validation errors are reported for arg.
-func argOption(arg string, opt *option.Option) *option.Option {
-	opt.Arg = arg
-	return opt
-}
-
 // ──────────────────────────────────────────────────────────────
 //  ActivityOptionService
 // ──────────────────────────────────────────────────────────────
@@ -81,28 +63,28 @@ type ActivityOptionService struct{}
 // WithActivityTypeIDs filters activities by type.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
 func (s *ActivityOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
-	return newOption("WithActivityTypeIDs", "activityTypes", option.WithActivityTypeIDs(toInts(activityTypes)))
+	return &requestOption{opt: option.WithActivityTypeIDs("activityTypes", toInts(activityTypes)).SetName("WithActivityTypeIDs")}
 }
 
 // WithMinID filters activities whose ID is greater than or equal to id.
 func (s *ActivityOptionService) WithMinID(id int) RequestOption {
-	return newOption("WithMinID", "id", option.WithMinID(id))
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
 }
 
 // WithMaxID filters activities whose ID is less than or equal to id.
 func (s *ActivityOptionService) WithMaxID(id int) RequestOption {
-	return newOption("WithMaxID", "id", option.WithMaxID(id))
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
 }
 
 // WithCount sets the number of activities to retrieve (1-100).
 func (s *ActivityOptionService) WithCount(count int) RequestOption {
-	return newOption("WithCount", "count", option.WithCount(count))
+	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *ActivityOptionService) WithOrder(order Order) RequestOption {
-	return newOption("WithOrder", "order", option.WithOrder(string(order)))
+	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -150,8 +132,8 @@ func toInnerOption(opt RequestOption) *option.Option {
 		return nil
 	}
 	if ro, ok := opt.(*requestOption); ok {
-		// An option built by this package keeps its name and argument, so
-		// that its errors are reported in the caller's terms.
+		// An option built by this package keeps its name, so that its errors
+		// name the option.
 		return ro.opt
 	}
 	return &option.Option{

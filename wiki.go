@@ -190,7 +190,7 @@ func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-wiki-page/
 func (s *WikiService) Create(ctx context.Context, projectID int, name, content string, opts ...RequestOption) (*Wiki, error) {
 	form := url.Values{}
-	fixed := []*option.Option{argOption("name", option.WithName(name)), argOption("content", option.WithContent(content))}
+	fixed := []*option.Option{option.WithName("name", name), option.WithContent("content", content)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectID(projectID); ve != nil {
@@ -300,22 +300,22 @@ type WikiOptionService struct{}
 
 // WithKeyword filters wiki pages by keyword.
 func (s *WikiOptionService) WithKeyword(keyword string) RequestOption {
-	return newOption("WithKeyword", "keyword", option.WithKeyword(keyword))
+	return &requestOption{opt: option.WithKeyword(keyword).SetName("WithKeyword")}
 }
 
 // WithContent sets the content of a wiki page.
 func (s *WikiOptionService) WithContent(content string) RequestOption {
-	return newOption("WithContent", "content", option.WithContent(content))
+	return &requestOption{opt: option.WithContent("content", content).SetName("WithContent")}
 }
 
 // WithMailNotify sets whether to send a mail notification.
 func (s *WikiOptionService) WithMailNotify(enabled bool) RequestOption {
-	return newOption("WithMailNotify", "enabled", option.WithMailNotify(enabled))
+	return &requestOption{opt: option.WithMailNotify(enabled).SetName("WithMailNotify")}
 }
 
 // WithName sets the name of a wiki page.
 func (s *WikiOptionService) WithName(name string) RequestOption {
-	return newOption("WithName", "name", option.WithName(name))
+	return &requestOption{opt: option.WithName("name", name).SetName("WithName")}
 }
 
 // ──────────────────────────────────────────────────────────────

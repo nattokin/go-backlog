@@ -102,27 +102,27 @@ type StarOptionService struct{}
 
 // WithCommentID sets the comment ID to add a star to.
 func (s *StarOptionService) WithCommentID(id int) RequestOption {
-	return newOption("WithCommentID", "id", option.WithCommentID(id))
+	return &requestOption{opt: option.WithCommentID("id", id).SetName("WithCommentID")}
 }
 
 // WithIssueID sets the issue ID to add a star to.
 func (s *StarOptionService) WithIssueID(id int) RequestOption {
-	return newOption("WithIssueID", "id", option.WithIssueID(id))
+	return &requestOption{opt: option.WithIssueID("id", id).SetName("WithIssueID")}
 }
 
 // WithPullRequestCommentID sets the pull request comment ID to add a star to.
 func (s *StarOptionService) WithPullRequestCommentID(id int) RequestOption {
-	return newOption("WithPullRequestCommentID", "id", option.WithPullRequestCommentID(id))
+	return &requestOption{opt: option.WithPullRequestCommentID("id", id).SetName("WithPullRequestCommentID")}
 }
 
 // WithPullRequestID sets the pull request ID to add a star to.
 func (s *StarOptionService) WithPullRequestID(id int) RequestOption {
-	return newOption("WithPullRequestID", "id", option.WithPullRequestID(id))
+	return &requestOption{opt: option.WithPullRequestID("id", id).SetName("WithPullRequestID")}
 }
 
 // WithWikiID sets the wiki page ID to add a star to.
 func (s *StarOptionService) WithWikiID(id int) RequestOption {
-	return newOption("WithWikiID", "id", option.WithWikiID(id))
+	return &requestOption{opt: option.WithWikiID("id", id).SetName("WithWikiID")}
 }
 
 // ──────────────────────────────────────────────────────────────

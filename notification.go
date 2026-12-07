@@ -140,40 +140,40 @@ type NotificationOptionService struct{}
 // WithAlreadyRead filters notifications by whether they have been checked
 // in the notification list.
 func (s *NotificationOptionService) WithAlreadyRead(enabled bool) RequestOption {
-	return newOption("WithAlreadyRead", "enabled", option.WithAlreadyRead(enabled))
+	return &requestOption{opt: option.WithAlreadyRead(enabled).SetName("WithAlreadyRead")}
 }
 
 // WithCount sets the number of notifications to retrieve (1-100).
 func (s *NotificationOptionService) WithCount(count int) RequestOption {
-	return newOption("WithCount", "count", option.WithCount(count))
+	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
 // WithMaxID sets the maximum notification ID to filter results.
 func (s *NotificationOptionService) WithMaxID(id int) RequestOption {
-	return newOption("WithMaxID", "id", option.WithMaxID(id))
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
 }
 
 // WithMinID sets the minimum notification ID to filter results.
 func (s *NotificationOptionService) WithMinID(id int) RequestOption {
-	return newOption("WithMinID", "id", option.WithMinID(id))
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *NotificationOptionService) WithOrder(order Order) RequestOption {
-	return newOption("WithOrder", "order", option.WithOrder(string(order)))
+	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
 }
 
 // WithResourceAlreadyRead filters notifications by whether their target has
 // been checked (see [NotificationService.MarkAsRead]).
 // When it is set, only notifications in projects the user participates in are counted.
 func (s *NotificationOptionService) WithResourceAlreadyRead(enabled bool) RequestOption {
-	return newOption("WithResourceAlreadyRead", "enabled", option.WithResourceAlreadyRead(enabled))
+	return &requestOption{opt: option.WithResourceAlreadyRead(enabled).SetName("WithResourceAlreadyRead")}
 }
 
 // WithSenderID filters notifications by the ID of the user who sent them.
 func (s *NotificationOptionService) WithSenderID(id int) RequestOption {
-	return newOption("WithSenderID", "id", option.WithSenderID(id))
+	return &requestOption{opt: option.WithSenderID("id", id).SetName("WithSenderID")}
 }
 
 // ──────────────────────────────────────────────────────────────

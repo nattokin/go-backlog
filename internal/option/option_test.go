@@ -573,41 +573,31 @@ func TestDuplicateError_Error(t *testing.T) {
 	}
 }
 
+func TestOption_SetName(t *testing.T) {
+	t.Parallel()
+
+	opt := &option.Option{Type: option.ParamCount}
+	assert.Empty(t, opt.Name())
+	assert.Same(t, opt, opt.SetName("WithCount"))
+	assert.Equal(t, "WithCount", opt.Name())
+}
+
 func TestOption_Check(t *testing.T) {
 	t.Parallel()
 
 	invalid := func() *validation.Error { return validation.Invalid("count", "must be between 1 and 100") }
-	raw := func() *validation.Error { return validation.NewError("count", "always fails") }
 
 	cases := map[string]struct {
 		opt         *option.Option
-		wantTarget  string
 		wantMessage string
 	}{
-		"no-name-no-arg": {
+		"without-name": {
 			opt:         &option.Option{CheckFunc: invalid},
-			wantTarget:  "count",
 			wantMessage: "invalid count: must be between 1 and 100",
 		},
-		"arg-only": {
-			opt:         &option.Option{CheckFunc: invalid, Arg: "perPage"},
-			wantTarget:  "perPage",
-			wantMessage: "invalid perPage: must be between 1 and 100",
-		},
-		"name-only": {
-			opt:         &option.Option{CheckFunc: invalid, Name: "WithCustomFieldDate"},
-			wantTarget:  "count",
-			wantMessage: "WithCustomFieldDate: invalid count: must be between 1 and 100",
-		},
-		"name-and-arg": {
-			opt:         &option.Option{CheckFunc: invalid, Name: "WithCount", Arg: "n"},
-			wantTarget:  "n",
-			wantMessage: "WithCount: invalid n: must be between 1 and 100",
-		},
-		"arg-with-message-not-from-Invalid": {
-			opt:         &option.Option{CheckFunc: raw, Name: "WithCount", Arg: "n"},
-			wantTarget:  "count",
-			wantMessage: "WithCount: always fails",
+		"with-name": {
+			opt:         (&option.Option{CheckFunc: invalid}).SetName("WithCount"),
+			wantMessage: "WithCount: invalid count: must be between 1 and 100",
 		},
 	}
 
@@ -617,7 +607,7 @@ func TestOption_Check(t *testing.T) {
 
 			ve := tc.opt.Check()
 			require.NotNil(t, ve)
-			assert.Equal(t, tc.wantTarget, ve.Target())
+			assert.Equal(t, "count", ve.Target())
 			assert.Equal(t, tc.wantMessage, ve.Message())
 		})
 	}
@@ -626,11 +616,7 @@ func TestOption_Check(t *testing.T) {
 func TestOption_Check_passes(t *testing.T) {
 	t.Parallel()
 
-	opt := &option.Option{
-		CheckFunc: func() *validation.Error { return nil },
-		Name:      "WithCount",
-		Arg:       "count",
-	}
+	opt := (&option.Option{CheckFunc: func() *validation.Error { return nil }}).SetName("WithCount")
 	assert.Nil(t, opt.Check())
 }
 
@@ -638,11 +624,10 @@ func TestApply_optionNames(t *testing.T) {
 	t.Parallel()
 
 	named := func(typ option.ParamType, name string) *option.Option {
-		return &option.Option{
+		return (&option.Option{
 			Type:    typ,
 			SetFunc: func(url.Values) error { return nil },
-			Name:    name,
-		}
+		}).SetName(name)
 	}
 
 	t.Run("unsupported", func(t *testing.T) {

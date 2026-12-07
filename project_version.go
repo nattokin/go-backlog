@@ -74,7 +74,7 @@ func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string)
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-version-milestone/
 func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name string, opts ...RequestOption) (*Version, error) {
 	form := url.Values{}
-	fixed := []*option.Option{argOption("name", option.WithName(name))}
+	fixed := []*option.Option{option.WithName("name", name)}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -177,17 +177,17 @@ type ProjectVersionOptionService struct{}
 
 // WithArchived sets whether the version is archived.
 func (s *ProjectVersionOptionService) WithArchived(enabled bool) RequestOption {
-	return newOption("WithArchived", "enabled", option.WithArchived(enabled))
+	return &requestOption{opt: option.WithArchived(enabled).SetName("WithArchived")}
 }
 
 // WithDescription sets the version description.
 func (s *ProjectVersionOptionService) WithDescription(description string) RequestOption {
-	return newOption("WithDescription", "description", option.WithDescription(description))
+	return &requestOption{opt: option.WithDescription(description).SetName("WithDescription")}
 }
 
 // WithName sets the version name.
 func (s *ProjectVersionOptionService) WithName(name string) RequestOption {
-	return newOption("WithName", "name", option.WithName(name))
+	return &requestOption{opt: option.WithName("name", name).SetName("WithName")}
 }
 
 // WithReleaseDueDate sets the release due date.
@@ -196,7 +196,7 @@ func (s *ProjectVersionOptionService) WithName(name string) RequestOption {
 // On update, passing an empty string clears the release due date. On create, an
 // empty string is equivalent to leaving the release due date unset.
 func (s *ProjectVersionOptionService) WithReleaseDueDate(date string) RequestOption {
-	return newOption("WithReleaseDueDate", "date", option.WithReleaseDueDate(date))
+	return &requestOption{opt: option.WithReleaseDueDate("date", date).SetName("WithReleaseDueDate")}
 }
 
 // WithStartDate sets the version start date.
@@ -205,7 +205,7 @@ func (s *ProjectVersionOptionService) WithReleaseDueDate(date string) RequestOpt
 // On update, passing an empty string clears the start date. On create, an empty
 // string is equivalent to leaving the start date unset.
 func (s *ProjectVersionOptionService) WithStartDate(date string) RequestOption {
-	return newOption("WithStartDate", "date", option.WithStartDate(date))
+	return &requestOption{opt: option.WithStartDate("date", date).SetName("WithStartDate")}
 }
 
 // ──────────────────────────────────────────────────────────────

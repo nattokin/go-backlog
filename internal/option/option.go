@@ -127,26 +127,31 @@ func (t ParamType) Value() string {
 // optional validation (CheckFunc) and the logic to write the value into
 // url.Values (SetFunc).
 // The builder functions of this package (WithName, WithCount, ...) return it.
-//
-// Name and Arg say how the caller wrote the option, so that errors can be
-// reported in the caller's terms instead of the API parameter. The builder
-// functions leave them empty; the root package sets them.
+// A builder that validates its value takes target, the name of the argument
+// as the caller wrote it, such as "count" or "perPage", and reports its
+// validation errors for it.
 type Option struct {
 	Type      ParamType                // the type of API parameter; Apply checks it against the supported types
 	KeyFunc   func() string            // optional; the request key the option writes, when it differs from Type
 	CheckFunc func() *validation.Error // optional validation; nil means no validation
 	SetFunc   func(url.Values) error   // applies the value to the request parameters
 
-	// Name is the name of the method that built the option, such as
-	// "WithCount". It is placed before the messages of the option's errors.
-	// Empty for an option built from a fixed argument or by the caller.
-	Name string
-	// Arg is the name of the argument the option was built from, such as
-	// "count" or "perPage". It replaces the target of a validation error.
-	// Empty when the builder reports the target itself, such as an option
-	// built from several arguments.
-	Arg string
+	// name is the name of the method that built the option, such as
+	// "WithCount", set with SetName. It is empty for an option built from a
+	// fixed argument of a method, and for an option the caller implements.
+	name string
 }
+
+// SetName sets the name of the method that built the option, such as
+// "WithCount", and returns o. The name is placed before the messages of the
+// option's errors.
+func (o *Option) SetName(name string) *Option {
+	o.name = name
+	return o
+}
+
+// Name returns the name set with SetName, or "" if none is set.
+func (o *Option) Name() string { return o.name }
 
 // Key returns the request key the option writes. It is KeyFunc() when KeyFunc
 // is set, such as "customField_5" for an option of type customField, and
@@ -160,8 +165,7 @@ func (o *Option) Key() string {
 
 // Check runs the option's validation and returns a *validation.Error if it
 // fails, or nil if validation passes (including when CheckFunc is nil).
-// The error is reported for Arg when it is set, and its message starts with
-// Name when it is set.
+// When the option has a name, the message of the error starts with it.
 func (o *Option) Check() *validation.Error {
 	if o.CheckFunc == nil {
 		return nil
@@ -170,13 +174,7 @@ func (o *Option) Check() *validation.Error {
 	if ve == nil {
 		return nil
 	}
-	if o.Arg != "" {
-		ve = ve.WithTarget(o.Arg)
-	}
-	if o.Name != "" {
-		ve = ve.WithPrefix(o.Name)
-	}
-	return ve
+	return validation.NewError(ve.Target(), withOptionNames(ve.Message(), o.name))
 }
 
 // Set writes the option's value into v. It panics if SetFunc is nil, since
@@ -193,7 +191,7 @@ func (o *Option) Set(v url.Values) error {
 type UnsupportedError struct {
 	Type      string
 	Supported []string
-	// Option is the Name of the unsupported option, or empty if it has none.
+	// Option is the name of the unsupported option, or empty if it has none.
 	Option string
 }
 
@@ -220,7 +218,7 @@ func (e *UnsupportedError) Error() string {
 // DuplicateError reports two options that write the same request key.
 type DuplicateError struct {
 	Key string
-	// Options are the Names of the two options, without empty and repeated
+	// Options are the names of the two options, without empty and repeated
 	// names: one name when the same option is passed twice, none when
 	// neither option has a name.
 	Options []string
@@ -281,7 +279,7 @@ func validateType(opt *Option, supported []ParamType) error {
 		return nil
 	}
 	err := NewUnsupportedError(opt.Type, supported)
-	err.Option = opt.Name
+	err.Option = opt.name
 	return err
 }
 
@@ -320,7 +318,7 @@ func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Optio
 	for _, opt := range opts {
 		key := opt.Key()
 		if prev, ok := keys[key]; ok {
-			return NewDuplicateError(key, prev.Name, opt.Name)
+			return NewDuplicateError(key, prev.name, opt.name)
 		}
 		keys[key] = opt
 	}

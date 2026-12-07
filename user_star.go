@@ -101,35 +101,35 @@ type UserStarOptionService struct{}
 
 // WithCount sets the number of stars to retrieve (1-100).
 func (s *UserStarOptionService) WithCount(count int) RequestOption {
-	return newOption("WithCount", "count", option.WithCount(count))
+	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
 // WithMaxID sets the maximum ID to filter results.
 func (s *UserStarOptionService) WithMaxID(id int) RequestOption {
-	return newOption("WithMaxID", "id", option.WithMaxID(id))
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
 }
 
 // WithMinID sets the minimum ID to filter results.
 func (s *UserStarOptionService) WithMinID(id int) RequestOption {
-	return newOption("WithMinID", "id", option.WithMinID(id))
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *UserStarOptionService) WithOrder(order Order) RequestOption {
-	return newOption("WithOrder", "order", option.WithOrder(string(order)))
+	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
 }
 
 // WithSince counts only stars received on or after the given date.
 // The date must be in "yyyy-MM-dd" format.
 func (s *UserStarOptionService) WithSince(date string) RequestOption {
-	return newOption("WithSince", "date", option.WithSince(date))
+	return &requestOption{opt: option.WithSince("date", date).SetName("WithSince")}
 }
 
 // WithUntil counts only stars received on or before the given date.
 // The date must be in "yyyy-MM-dd" format.
 func (s *UserStarOptionService) WithUntil(date string) RequestOption {
-	return newOption("WithUntil", "date", option.WithUntil(date))
+	return &requestOption{opt: option.WithUntil("date", date).SetName("WithUntil")}
 }
 
 func newUserStarService(method *client.Method) *UserStarService {
