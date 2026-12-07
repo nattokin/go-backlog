@@ -313,7 +313,7 @@ func TestPullRequestCommentService_Add(t *testing.T) {
 			prNumber:              0,
 			content:               "",
 			opts:                  []backlog.RequestOption{o.WithNotifiedUserIDs([]int{0})},
-			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber", "content", "notifiedUserId"},
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "prNumber", "content", "ids"},
 		},
 
 		"error-nil-option-with-valid-values": {

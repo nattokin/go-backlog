@@ -81,10 +81,7 @@ func WithOffset(offset int) *Option {
 	return &Option{
 		Type: ParamOffset,
 		CheckFunc: func() *validation.Error {
-			if offset < 0 {
-				return validation.NewError(ParamOffset.Value(), "offset must not be negative")
-			}
-			return nil
+			return validation.NonNegativeInt(ParamOffset.Value(), offset)
 		},
 		SetFunc: setIntFunc(ParamOffset, offset),
 	}

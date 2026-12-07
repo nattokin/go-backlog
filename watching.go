@@ -256,45 +256,45 @@ type WatchingOptionService struct{}
 // WithAlreadyRead counts only watchings that are read (true) or unread (false)
 // since the user last checked them.
 func (s *WatchingOptionService) WithAlreadyRead(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithAlreadyRead(enabled)}
+	return newOption("WithAlreadyRead", "enabled", option.WithAlreadyRead(enabled))
 }
 
 // WithCount sets the number of watchings to retrieve (1-100).
 func (s *WatchingOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithCount(count)}
+	return newOption("WithCount", "count", option.WithCount(count))
 }
 
 // WithIssueIDs filters results by issue IDs.
 func (s *WatchingOptionService) WithIssueIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithIssueIDs(ids)}
+	return newOption("WithIssueIDs", "ids", option.WithIssueIDs(ids))
 }
 
 // WithNote sets the note of the watching.
 func (s *WatchingOptionService) WithNote(note string) RequestOption {
-	return &requestOption{opt: option.WithNote(note)}
+	return newOption("WithNote", "note", option.WithNote(note))
 }
 
 // WithOffset sets the number of watchings to skip.
 func (s *WatchingOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: option.WithOffset(offset)}
+	return newOption("WithOffset", "offset", option.WithOffset(offset))
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *WatchingOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: option.WithOrder(string(order))}
+	return newOption("WithOrder", "order", option.WithOrder(string(order)))
 }
 
 // WithResourceAlreadyRead filters results to watchings whose issue is read
 // (true) or unread (false).
 func (s *WatchingOptionService) WithResourceAlreadyRead(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithResourceAlreadyRead(enabled)}
+	return newOption("WithResourceAlreadyRead", "enabled", option.WithResourceAlreadyRead(enabled))
 }
 
 // WithSort sets the field to sort watching list results by.
 // Use the [WatchingSort] constants; other non-empty values are sent to the API as is.
 func (s *WatchingOptionService) WithSort(sort WatchingSort) RequestOption {
-	return &requestOption{opt: option.WithWatchingSort(string(sort))}
+	return newOption("WithSort", "sort", option.WithWatchingSort(string(sort)))
 }
 
 // ──────────────────────────────────────────────────────────────

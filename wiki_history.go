@@ -85,27 +85,27 @@ type WikiHistoryOptionService struct{}
 
 // WithCount sets the number of history entries to retrieve (1-100).
 func (s *WikiHistoryOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithCount(count)}
+	return newOption("WithCount", "count", option.WithCount(count))
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *WikiHistoryOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: option.WithOrder(string(order))}
+	return newOption("WithOrder", "order", option.WithOrder(string(order)))
 }
 
 // WithVersionAfter filters to the history entries whose Version is greater
 // than version. The entry with this version is not returned. The value must
 // be at least 1.
 func (s *WikiHistoryOptionService) WithVersionAfter(version int) RequestOption {
-	return &requestOption{opt: option.WithMinID(version)}
+	return newOption("WithVersionAfter", "version", option.WithMinID(version))
 }
 
 // WithVersionBefore filters to the history entries whose Version is less than
 // version. The entry with this version is not returned. The value must be at
 // least 1.
 func (s *WikiHistoryOptionService) WithVersionBefore(version int) RequestOption {
-	return &requestOption{opt: option.WithMaxID(version)}
+	return newOption("WithVersionBefore", "version", option.WithMaxID(version))
 }
 
 // ──────────────────────────────────────────────────────────────

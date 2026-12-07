@@ -102,27 +102,27 @@ type StarOptionService struct{}
 
 // WithCommentID sets the comment ID to add a star to.
 func (s *StarOptionService) WithCommentID(id int) RequestOption {
-	return &requestOption{opt: option.WithCommentID(id)}
+	return newOption("WithCommentID", "id", option.WithCommentID(id))
 }
 
 // WithIssueID sets the issue ID to add a star to.
 func (s *StarOptionService) WithIssueID(id int) RequestOption {
-	return &requestOption{opt: option.WithIssueID(id)}
+	return newOption("WithIssueID", "id", option.WithIssueID(id))
 }
 
 // WithPullRequestCommentID sets the pull request comment ID to add a star to.
 func (s *StarOptionService) WithPullRequestCommentID(id int) RequestOption {
-	return &requestOption{opt: option.WithPullRequestCommentID(id)}
+	return newOption("WithPullRequestCommentID", "id", option.WithPullRequestCommentID(id))
 }
 
 // WithPullRequestID sets the pull request ID to add a star to.
 func (s *StarOptionService) WithPullRequestID(id int) RequestOption {
-	return &requestOption{opt: option.WithPullRequestID(id)}
+	return newOption("WithPullRequestID", "id", option.WithPullRequestID(id))
 }
 
 // WithWikiID sets the wiki page ID to add a star to.
 func (s *StarOptionService) WithWikiID(id int) RequestOption {
-	return &requestOption{opt: option.WithWikiID(id)}
+	return newOption("WithWikiID", "id", option.WithWikiID(id))
 }
 
 // ──────────────────────────────────────────────────────────────

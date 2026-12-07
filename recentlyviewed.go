@@ -204,18 +204,18 @@ type RecentlyViewedOptionService struct{}
 
 // WithCount sets the number of results to return (1-100).
 func (s *RecentlyViewedOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithCount(count)}
+	return newOption("WithCount", "count", option.WithCount(count))
 }
 
 // WithOffset sets the number of items to skip.
 func (s *RecentlyViewedOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: option.WithOffset(offset)}
+	return newOption("WithOffset", "offset", option.WithOffset(offset))
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *RecentlyViewedOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: option.WithOrder(string(order))}
+	return newOption("WithOrder", "order", option.WithOrder(string(order)))
 }
 
 // ──────────────────────────────────────────────────────────────

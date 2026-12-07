@@ -84,7 +84,7 @@ func TestNotificationService_List(t *testing.T) {
 		},
 		"error-validation-opt-all": {
 			opts:                  []backlog.RequestOption{o.WithCount(0), o.WithSenderID(0)},
-			wantValidationTargets: []string{"count", "senderId"},
+			wantValidationTargets: []string{"count", "id"},
 		},
 
 		"error-nil-option": {

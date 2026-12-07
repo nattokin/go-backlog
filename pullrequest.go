@@ -166,7 +166,7 @@ func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, rep
 	}
 
 	baseQuery := url.Values{}
-	fixed := []*option.Option{option.WithCount(perPage)}
+	fixed := []*option.Option{argOption("perPage", option.WithCount(perPage))}
 	if err := option.MergeValidationErrors(ves, option.Apply(baseQuery, pullRequestFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
@@ -257,10 +257,10 @@ func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, rep
 func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, summary string, description string, base string, branch string, opts ...RequestOption) (*PullRequest, error) {
 	form := url.Values{}
 	fixed := []*option.Option{
-		option.WithSummary(summary),
-		option.WithDescription(description),
-		option.WithBase(base),
-		option.WithBranch(branch),
+		argOption("summary", option.WithSummary(summary)),
+		argOption("description", option.WithDescription(description)),
+		argOption("base", option.WithBase(base)),
+		argOption("branch", option.WithBranch(branch)),
 	}
 
 	var ves validation.Errors
@@ -381,68 +381,68 @@ type PullRequestOptionService struct{}
 
 // WithAssigneeID sets the ID of the user assigned to the pull request.
 func (s *PullRequestOptionService) WithAssigneeID(id int) RequestOption {
-	return &requestOption{opt: option.WithAssigneeID(id)}
+	return newOption("WithAssigneeID", "id", option.WithAssigneeID(id))
 }
 
 // WithAssigneeIDs filters pull requests by assignee user IDs.
 func (s *PullRequestOptionService) WithAssigneeIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithAssigneeIDs(ids)}
+	return newOption("WithAssigneeIDs", "ids", option.WithAssigneeIDs(ids))
 }
 
 // WithAttachmentIDs sets the IDs of the attachments to attach to the pull request.
 func (s *PullRequestOptionService) WithAttachmentIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithAttachmentIDs(ids)}
+	return newOption("WithAttachmentIDs", "ids", option.WithAttachmentIDs(ids))
 }
 
 // WithComment sets the comment added along with the pull request update.
 func (s *PullRequestOptionService) WithComment(comment string) RequestOption {
-	return &requestOption{opt: option.WithComment(comment)}
+	return newOption("WithComment", "comment", option.WithComment(comment))
 }
 
 // WithCount sets the number of pull requests to retrieve (1-100).
 func (s *PullRequestOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithCount(count)}
+	return newOption("WithCount", "count", option.WithCount(count))
 }
 
 // WithCreatedUserIDs filters pull requests by created user IDs.
 func (s *PullRequestOptionService) WithCreatedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithCreatedUserIDs(ids)}
+	return newOption("WithCreatedUserIDs", "ids", option.WithCreatedUserIDs(ids))
 }
 
 // WithDescription sets the description of the pull request.
 func (s *PullRequestOptionService) WithDescription(description string) RequestOption {
-	return &requestOption{opt: option.WithDescription(description)}
+	return newOption("WithDescription", "description", option.WithDescription(description))
 }
 
 // WithIssueID sets the ID of the issue related to the pull request.
 func (s *PullRequestOptionService) WithIssueID(id int) RequestOption {
-	return &requestOption{opt: option.WithIssueID(id)}
+	return newOption("WithIssueID", "id", option.WithIssueID(id))
 }
 
 // WithIssueIDs filters pull requests by issue IDs.
 func (s *PullRequestOptionService) WithIssueIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithIssueIDs(ids)}
+	return newOption("WithIssueIDs", "ids", option.WithIssueIDs(ids))
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the pull request.
 func (s *PullRequestOptionService) WithNotifiedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithNotifiedUserIDs(ids)}
+	return newOption("WithNotifiedUserIDs", "ids", option.WithNotifiedUserIDs(ids))
 }
 
 // WithOffset sets the number of pull requests to skip.
 func (s *PullRequestOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: option.WithOffset(offset)}
+	return newOption("WithOffset", "offset", option.WithOffset(offset))
 }
 
 // WithStatusIDs filters pull requests by status.
 // Use the [PullRequestStatusType] constants; other positive values are sent to the API as is.
 func (s *PullRequestOptionService) WithStatusIDs(statuses []PullRequestStatusType) RequestOption {
-	return &requestOption{opt: option.WithStatusIDs(toInts(statuses))}
+	return newOption("WithStatusIDs", "statuses", option.WithStatusIDs(toInts(statuses)))
 }
 
 // WithSummary sets the summary of the pull request.
 func (s *PullRequestOptionService) WithSummary(summary string) RequestOption {
-	return &requestOption{opt: option.WithSummary(summary)}
+	return newOption("WithSummary", "summary", option.WithSummary(summary))
 }
 
 // ──────────────────────────────────────────────────────────────

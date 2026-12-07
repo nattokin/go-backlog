@@ -199,7 +199,7 @@ func ExampleValidationError() {
 	}
 	// Output:
 	// projectID: invalid projectID: must not be less than 1
-	// dueDate: invalid dueDate: must be formatted as yyyy-MM-dd, got "2024/02/15"
+	// date: WithDueDate: invalid date: must be formatted as yyyy-MM-dd, got "2024/02/15"
 }
 
 // ExampleUnsupportedOptionError demonstrates the error returned when an
@@ -224,7 +224,7 @@ func ExampleUnsupportedOptionError() {
 		fmt.Println("supported:", unsupported.SupportedTypes())
 	}
 	// Output:
-	// backlog: option "count" is not supported (supported: keyword)
+	// backlog: WithCount: option "count" is not supported (supported: keyword)
 	// type: count
 	// supported: [keyword]
 }
@@ -254,7 +254,7 @@ func ExampleDuplicateOptionError() {
 		fmt.Println("key:", duplicate.Key())
 	}
 	// Output:
-	// backlog: option key "keyword" is specified more than once
+	// backlog: WithKeyword: option key "keyword" is specified more than once
 	// key: keyword
 }
 

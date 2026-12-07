@@ -40,13 +40,13 @@ func TestOptionService_customField(t *testing.T) {
 		},
 		"WithCustomFieldNum-id-zero": {
 			option:      option.WithCustomFieldNum(0, 1.0),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 		"WithCustomFieldNum-id-negative": {
 			option:      option.WithCustomFieldNum(-1, 1.0),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 
 		"WithCustomFieldString": {
@@ -55,23 +55,23 @@ func TestOptionService_customField(t *testing.T) {
 		},
 		"WithCustomFieldString-empty": {
 			option:      option.WithCustomFieldString(2, ""),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: value of customField_2 must not be empty",
+			wantTarget:  "value",
+			wantMessage: "invalid value: must not be empty (customField_2)",
 		},
 		"WithCustomFieldString-blank": {
 			option:      option.WithCustomFieldString(2, "  "),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: value of customField_2 must not be empty",
+			wantTarget:  "value",
+			wantMessage: "invalid value: must not be empty (customField_2)",
 		},
 		"WithCustomFieldString-id-zero": {
 			option:      option.WithCustomFieldString(0, "test"),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 		"WithCustomFieldString-id-negative": {
 			option:      option.WithCustomFieldString(-1, "test"),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 
 		"WithCustomFieldDate": {
@@ -80,23 +80,23 @@ func TestOptionService_customField(t *testing.T) {
 		},
 		"WithCustomFieldDate-empty": {
 			option:      option.WithCustomFieldDate(1, ""),
-			wantTarget:  "customField",
-			wantMessage: `invalid customField: date of customField_1 must be formatted as yyyy-MM-dd, got ""`,
+			wantTarget:  "date",
+			wantMessage: `invalid date: must be formatted as yyyy-MM-dd, got "" (customField_1)`,
 		},
 		"WithCustomFieldDate-invalid-format": {
 			option:      option.WithCustomFieldDate(1, "2024/01/10"),
-			wantTarget:  "customField",
-			wantMessage: `invalid customField: date of customField_1 must be formatted as yyyy-MM-dd, got "2024/01/10"`,
+			wantTarget:  "date",
+			wantMessage: `invalid date: must be formatted as yyyy-MM-dd, got "2024/01/10" (customField_1)`,
 		},
 		"WithCustomFieldDate-id-zero": {
 			option:      option.WithCustomFieldDate(0, "2024-01-10"),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 		"WithCustomFieldDate-id-negative": {
 			option:      option.WithCustomFieldDate(-1, "2024-01-10"),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 
 		"WithCustomFieldItems-single": {
@@ -109,28 +109,28 @@ func TestOptionService_customField(t *testing.T) {
 		},
 		"WithCustomFieldItems-id-zero": {
 			option:      option.WithCustomFieldItems(0, []int{101}),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 		"WithCustomFieldItems-id-negative": {
 			option:      option.WithCustomFieldItems(-1, []int{101}),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 		"WithCustomFieldItems-itemID-zero": {
 			option:      option.WithCustomFieldItems(5, []int{0}),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: itemIDs of customField_5: 0 must not be less than 1",
+			wantTarget:  "itemIDs",
+			wantMessage: "invalid itemIDs: 0 must not be less than 1 (customField_5)",
 		},
 		"WithCustomFieldItems-itemID-negative": {
 			option:      option.WithCustomFieldItems(5, []int{-1}),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: itemIDs of customField_5: -1 must not be less than 1",
+			wantTarget:  "itemIDs",
+			wantMessage: "invalid itemIDs: -1 must not be less than 1 (customField_5)",
 		},
 		"WithCustomFieldItems-itemID-in-middle": {
 			option:      option.WithCustomFieldItems(5, []int{101, -1, 202}),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: itemIDs of customField_5: -1 must not be less than 1",
+			wantTarget:  "itemIDs",
+			wantMessage: "invalid itemIDs: -1 must not be less than 1 (customField_5)",
 		},
 
 		"WithCustomFieldOther": {
@@ -139,13 +139,13 @@ func TestOptionService_customField(t *testing.T) {
 		},
 		"WithCustomFieldOther-id-zero": {
 			option:      option.WithCustomFieldOther(0, "other text"),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 		"WithCustomFieldOther-id-negative": {
 			option:      option.WithCustomFieldOther(-1, "other text"),
-			wantTarget:  "customField",
-			wantMessage: "invalid customField: id must not be less than 1",
+			wantTarget:  "id",
+			wantMessage: "invalid id: must not be less than 1",
 		},
 	}
 

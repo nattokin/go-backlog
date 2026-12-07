@@ -59,7 +59,7 @@ func WithItems(items []string) *Option {
 		CheckFunc: func() *validation.Error {
 			for i, item := range items {
 				if item == "" {
-					return validation.NewError(ParamItems.Value(), fmt.Sprintf("items[%d] must not be empty", i))
+					return validation.Invalid(ParamItems.Value(), fmt.Sprintf("items[%d] must not be empty", i))
 				}
 			}
 			return nil

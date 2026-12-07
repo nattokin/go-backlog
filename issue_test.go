@@ -138,7 +138,7 @@ func TestIssueService_List(t *testing.T) {
 
 		"error-validation-opt-projectIDs": {
 			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
-			wantValidationTargets: []string{"projectId"},
+			wantValidationTargets: []string{"ids"},
 		},
 		"error-validation-opt-sort": {
 			opts:                  []backlog.RequestOption{o.WithSort("")},
@@ -158,7 +158,7 @@ func TestIssueService_List(t *testing.T) {
 		},
 		"error-validation-opt-multiple": {
 			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0}), o.WithCount(0)},
-			wantValidationTargets: []string{"projectId", "count"},
+			wantValidationTargets: []string{"ids", "count"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -390,21 +390,21 @@ func TestIssueService_All(t *testing.T) {
 
 		"error-validation-perPage-zero": {
 			perPage:               0,
-			wantValidationTargets: []string{"count"},
+			wantValidationTargets: []string{"perPage"},
 		},
 		"error-validation-perPage-too-large": {
 			perPage:               101,
-			wantValidationTargets: []string{"count"},
+			wantValidationTargets: []string{"perPage"},
 		},
 		"error-validation-opt": {
 			perPage:               10,
 			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
-			wantValidationTargets: []string{"projectId"},
+			wantValidationTargets: []string{"ids"},
 		},
 		"error-validation-all": {
 			perPage:               0,
 			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
-			wantValidationTargets: []string{"count", "projectId"},
+			wantValidationTargets: []string{"perPage", "ids"},
 		},
 
 		"error-nil-option": {
@@ -584,7 +584,7 @@ func TestIssueService_Count(t *testing.T) {
 
 		"error-validation-opt": {
 			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
-			wantValidationTargets: []string{"projectId"},
+			wantValidationTargets: []string{"ids"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -742,12 +742,12 @@ func TestIssueService_One(t *testing.T) {
 		"error-validation-opt": {
 			issueIDOrKey:          "PRJ-1",
 			opts:                  []backlog.RequestOption{o.WithExpand([]backlog.IssueExpand{""})},
-			wantValidationTargets: []string{"expand[]"},
+			wantValidationTargets: []string{"expands"},
 		},
 		"error-validation-all": {
 			issueIDOrKey:          "",
 			opts:                  []backlog.RequestOption{o.WithExpand([]backlog.IssueExpand{""})},
-			wantValidationTargets: []string{"issueIDOrKey", "expand[]"},
+			wantValidationTargets: []string{"issueIDOrKey", "expands"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -950,14 +950,14 @@ func TestIssueService_Create(t *testing.T) {
 			summary:               "New issue",
 			issueTypeID:           0,
 			priorityID:            3,
-			wantValidationTargets: []string{"issueTypeId"},
+			wantValidationTargets: []string{"issueTypeID"},
 		},
 		"error-validation-priorityID-zero": {
 			projectID:             10,
 			summary:               "New issue",
 			issueTypeID:           2,
 			priorityID:            0,
-			wantValidationTargets: []string{"priorityId"},
+			wantValidationTargets: []string{"priorityID"},
 		},
 		"error-validation-opt": {
 			projectID:             10,
@@ -965,7 +965,7 @@ func TestIssueService_Create(t *testing.T) {
 			issueTypeID:           2,
 			priorityID:            3,
 			opts:                  []backlog.RequestOption{o.WithAssigneeID(0)},
-			wantValidationTargets: []string{"assigneeId"},
+			wantValidationTargets: []string{"id"},
 		},
 		"error-validation-all": {
 			projectID:             0,
@@ -973,7 +973,7 @@ func TestIssueService_Create(t *testing.T) {
 			issueTypeID:           0,
 			priorityID:            0,
 			opts:                  []backlog.RequestOption{o.WithAssigneeID(0)},
-			wantValidationTargets: []string{"projectID", "summary", "issueTypeId", "priorityId", "assigneeId"},
+			wantValidationTargets: []string{"projectID", "summary", "issueTypeID", "priorityID", "id"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -1229,19 +1229,19 @@ func TestIssueService_Update(t *testing.T) {
 		"error-validation-opt-fixed": {
 			issueIDOrKey:          "PRJ-1",
 			opt:                   o.WithAssigneeID(0),
-			wantValidationTargets: []string{"assigneeId"},
+			wantValidationTargets: []string{"id"},
 		},
 		"error-validation-opt-variadic": {
 			issueIDOrKey:          "PRJ-1",
 			opt:                   o.WithSummary("x"),
 			opts:                  []backlog.RequestOption{o.WithStatusID(0)},
-			wantValidationTargets: []string{"statusId"},
+			wantValidationTargets: []string{"id"},
 		},
 		"error-validation-all": {
 			issueIDOrKey:          "",
 			opt:                   o.WithAssigneeID(0),
 			opts:                  []backlog.RequestOption{o.WithStatusID(0)},
-			wantValidationTargets: []string{"issueIDOrKey", "assigneeId", "statusId"},
+			wantValidationTargets: []string{"issueIDOrKey", "id", "id"},
 		},
 
 		"error-nil-fixed-option": {

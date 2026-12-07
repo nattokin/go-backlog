@@ -59,7 +59,7 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment/
 func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, content string, opts ...RequestOption) (*Comment, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithContent(content)}
+	fixed := []*option.Option{argOption("content", option.WithContent(content))}
 
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -142,7 +142,7 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment/
 func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string) (*Comment, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithContent(content)}
+	fixed := []*option.Option{argOption("content", option.WithContent(content))}
 
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -204,7 +204,7 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, validTypes, nil, option.WithNotifiedUserIDs(userIDs))); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, validTypes, nil, argOption("userIDs", option.WithNotifiedUserIDs(userIDs)))); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -228,33 +228,33 @@ type IssueCommentOptionService struct{}
 
 // WithCount sets the number of comments to retrieve (1-100).
 func (s *IssueCommentOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithCount(count)}
+	return newOption("WithCount", "count", option.WithCount(count))
 }
 
 // WithMaxID filters comments with ID at or below the given value.
 func (s *IssueCommentOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID(id)}
+	return newOption("WithMaxID", "id", option.WithMaxID(id))
 }
 
 // WithMinID filters comments with ID at or above the given value.
 func (s *IssueCommentOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID(id)}
+	return newOption("WithMinID", "id", option.WithMinID(id))
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *IssueCommentOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: option.WithOrder(string(order))}
+	return newOption("WithOrder", "order", option.WithOrder(string(order)))
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the comment.
 func (s *IssueCommentOptionService) WithNotifiedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithNotifiedUserIDs(ids)}
+	return newOption("WithNotifiedUserIDs", "ids", option.WithNotifiedUserIDs(ids))
 }
 
 // WithAttachmentIDs sets the IDs of the attachments to attach to the comment.
 func (s *IssueCommentOptionService) WithAttachmentIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithAttachmentIDs(ids)}
+	return newOption("WithAttachmentIDs", "ids", option.WithAttachmentIDs(ids))
 }
 
 func newIssueCommentService(method *client.Method) *IssueCommentService {

@@ -255,7 +255,7 @@ func TestIssueCommentService_Add(t *testing.T) {
 			issueIDOrKey:          "",
 			content:               "",
 			opts:                  []backlog.RequestOption{o.WithNotifiedUserIDs([]int{0})},
-			wantValidationTargets: []string{"issueIDOrKey", "content", "notifiedUserId"},
+			wantValidationTargets: []string{"issueIDOrKey", "content", "ids"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -942,13 +942,13 @@ func TestIssueCommentService_Notify(t *testing.T) {
 			issueIDOrKey:          "PRJ-1",
 			commentID:             42,
 			userIDs:               []int{0},
-			wantValidationTargets: []string{"notifiedUserId"},
+			wantValidationTargets: []string{"userIDs"},
 		},
 		"error-validation-all": {
 			issueIDOrKey:          "",
 			commentID:             0,
 			userIDs:               []int{0},
-			wantValidationTargets: []string{"issueIDOrKey", "commentID", "notifiedUserId"},
+			wantValidationTargets: []string{"issueIDOrKey", "commentID", "userIDs"},
 		},
 
 		"error-client-network": {

@@ -127,11 +127,25 @@ func (t ParamType) Value() string {
 // optional validation (CheckFunc) and the logic to write the value into
 // url.Values (SetFunc).
 // The builder functions of this package (WithName, WithCount, ...) return it.
+//
+// Name and Arg say how the caller wrote the option, so that errors can be
+// reported in the caller's terms instead of the API parameter. The builder
+// functions leave them empty; the root package sets them.
 type Option struct {
 	Type      ParamType                // the type of API parameter; Apply checks it against the supported types
 	KeyFunc   func() string            // optional; the request key the option writes, when it differs from Type
 	CheckFunc func() *validation.Error // optional validation; nil means no validation
 	SetFunc   func(url.Values) error   // applies the value to the request parameters
+
+	// Name is the name of the method that built the option, such as
+	// "WithCount". It is placed before the messages of the option's errors.
+	// Empty for an option built from a fixed argument or by the caller.
+	Name string
+	// Arg is the name of the argument the option was built from, such as
+	// "count" or "perPage". It replaces the target of a validation error.
+	// Empty when the builder reports the target itself, such as an option
+	// built from several arguments.
+	Arg string
 }
 
 // Key returns the request key the option writes. It is KeyFunc() when KeyFunc
@@ -146,11 +160,23 @@ func (o *Option) Key() string {
 
 // Check runs the option's validation and returns a *validation.Error if it
 // fails, or nil if validation passes (including when CheckFunc is nil).
+// The error is reported for Arg when it is set, and its message starts with
+// Name when it is set.
 func (o *Option) Check() *validation.Error {
-	if o.CheckFunc != nil {
-		return o.CheckFunc()
+	if o.CheckFunc == nil {
+		return nil
 	}
-	return nil
+	ve := o.CheckFunc()
+	if ve == nil {
+		return nil
+	}
+	if o.Arg != "" {
+		ve = ve.WithTarget(o.Arg)
+	}
+	if o.Name != "" {
+		ve = ve.WithPrefix(o.Name)
+	}
+	return ve
 }
 
 // Set writes the option's value into v. It panics if SetFunc is nil, since
@@ -167,6 +193,8 @@ func (o *Option) Set(v url.Values) error {
 type UnsupportedError struct {
 	Type      string
 	Supported []string
+	// Option is the Name of the unsupported option, or empty if it has none.
+	Option string
 }
 
 // NewUnsupportedError returns an *UnsupportedError for the option type typ,
@@ -185,22 +213,50 @@ func NewUnsupportedError(typ ParamType, supported []ParamType) *UnsupportedError
 
 // Error implements the error interface.
 func (e *UnsupportedError) Error() string {
-	return fmt.Sprintf("option %q is not supported (supported: %s)", e.Type, strings.Join(e.Supported, ", "))
+	msg := fmt.Sprintf("option %q is not supported (supported: %s)", e.Type, strings.Join(e.Supported, ", "))
+	return withOptionNames(msg, e.Option)
 }
 
 // DuplicateError reports two options that write the same request key.
 type DuplicateError struct {
 	Key string
+	// Options are the Names of the two options, without empty and repeated
+	// names: one name when the same option is passed twice, none when
+	// neither option has a name.
+	Options []string
 }
 
-// NewDuplicateError returns a *DuplicateError for the request key key.
-func NewDuplicateError(key string) *DuplicateError {
-	return &DuplicateError{Key: key}
+// NewDuplicateError returns a *DuplicateError for the request key key,
+// written by the options named names.
+func NewDuplicateError(key string, names ...string) *DuplicateError {
+	var options []string
+	for _, name := range names {
+		if name != "" && !slices.Contains(options, name) {
+			options = append(options, name)
+		}
+	}
+	return &DuplicateError{Key: key, Options: options}
 }
 
 // Error implements the error interface.
 func (e *DuplicateError) Error() string {
-	return fmt.Sprintf("option key %q is specified more than once", e.Key)
+	msg := fmt.Sprintf("option key %q is specified more than once", e.Key)
+	return withOptionNames(msg, e.Options...)
+}
+
+// withOptionNames places the option names before msg, such as
+// "WithCount: msg". It returns msg as is when there is no name.
+func withOptionNames(msg string, names ...string) string {
+	var named []string
+	for _, name := range names {
+		if name != "" {
+			named = append(named, name)
+		}
+	}
+	if len(named) == 0 {
+		return msg
+	}
+	return strings.Join(named, ", ") + ": " + msg
 }
 
 // InvalidError represents an error for an invalid option, such as a
@@ -219,12 +275,14 @@ func (e *InvalidError) Error() string {
 	return e.message
 }
 
-// validateType checks whether the operation supports the option type typ.
-func validateType(typ ParamType, supported []ParamType) error {
-	if slices.Contains(supported, typ) {
+// validateType checks whether the operation supports the type of opt.
+func validateType(opt *Option, supported []ParamType) error {
+	if slices.Contains(supported, opt.Type) {
 		return nil
 	}
-	return NewUnsupportedError(typ, supported)
+	err := NewUnsupportedError(opt.Type, supported)
+	err.Option = opt.Name
+	return err
 }
 
 // Apply validates and applies request options to the given url.Values.
@@ -253,18 +311,18 @@ func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Optio
 		if opt == nil {
 			return NewInvalidError("nil option is not allowed")
 		}
-		if err := validateType(opt.Type, validTypes); err != nil {
+		if err := validateType(opt, validTypes); err != nil {
 			return err
 		}
 	}
 
-	keys := make(map[string]struct{}, len(opts))
+	keys := make(map[string]*Option, len(opts))
 	for _, opt := range opts {
 		key := opt.Key()
-		if _, ok := keys[key]; ok {
-			return NewDuplicateError(key)
+		if prev, ok := keys[key]; ok {
+			return NewDuplicateError(key, prev.Name, opt.Name)
 		}
-		keys[key] = struct{}{}
+		keys[key] = opt
 	}
 
 	all := slices.Concat(fixed, opts)

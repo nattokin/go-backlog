@@ -78,12 +78,12 @@ func TestOptionService_slice(t *testing.T) {
 		"WithItems-invalid-empty-element": {
 			option:        option.WithItems([]string{"High", "", "Low"}),
 			wantErrTarget: "items[]",
-			wantErrMsg:    "items[1] must not be empty",
+			wantErrMsg:    "invalid items[]: items[1] must not be empty",
 		},
 		"WithItems-invalid-all-empty": {
 			option:        option.WithItems([]string{""}),
 			wantErrTarget: "items[]",
-			wantErrMsg:    "items[0] must not be empty",
+			wantErrMsg:    "invalid items[]: items[0] must not be empty",
 		},
 		"WithIssueExpand-valid": {
 			option:   option.WithIssueExpand([]string{"childIssueSummary"}),

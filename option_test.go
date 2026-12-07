@@ -197,3 +197,73 @@ func Test_toInnerOption_CheckFunc(t *testing.T) {
 	assert.Equal(t, option.ParamCount.Value(), ve.Target())
 	assert.Equal(t, "always fails", ve.Message())
 }
+
+// TestRequestOption_validationErrorNames checks that a validation error is
+// reported with the Go argument name as the target, and that an error from
+// an option of this package names the option in the message.
+func TestRequestOption_validationErrorNames(t *testing.T) {
+	t.Parallel()
+
+	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+
+	cases := map[string]struct {
+		call        func() error
+		wantTarget  string
+		wantMessage string
+	}{
+		"option": {
+			call: func() error {
+				_, err := c.Issue.List(t.Context(), c.Issue.Option.WithCount(0))
+				return err
+			},
+			wantTarget:  "count",
+			wantMessage: "WithCount: invalid count: must be between 1 and 100",
+		},
+		"option-with-a-different-api-parameter": {
+			call: func() error {
+				_, err := c.Project.CustomField.Create(t.Context(), "TEST", backlog.CustomFieldTypeDate, "Due",
+					c.Project.CustomField.Option.WithMinDate("2024/01/01"))
+				return err
+			},
+			wantTarget:  "date",
+			wantMessage: `WithMinDate: invalid date: must be formatted as yyyy-MM-dd, got "2024/01/01"`,
+		},
+		"custom-field-option": {
+			call: func() error {
+				_, err := c.Issue.Update(t.Context(), "PRJ-1", c.Issue.Option.WithCustomFieldItems(5, []int{0}))
+				return err
+			},
+			wantTarget:  "itemIDs",
+			wantMessage: "WithCustomFieldItems: invalid itemIDs: 0 must not be less than 1 (customField_5)",
+		},
+		"fixed-argument": {
+			call: func() error {
+				_, err := c.Issue.All(t.Context(), 0)
+				return err
+			},
+			wantTarget:  "perPage",
+			wantMessage: "invalid perPage: must be between 1 and 100",
+		},
+		"custom-option": {
+			call: func() error {
+				_, err := c.Issue.Comment.List(t.Context(), "PRJ-1", &failingCheckOption{key: option.ParamCount.Value()})
+				return err
+			},
+			wantTarget:  option.ParamCount.Value(),
+			wantMessage: "always fails",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var ve *backlog.ValidationError
+			require.ErrorAs(t, tc.call(), &ve)
+			assert.Equal(t, tc.wantTarget, ve.Target())
+			assert.Equal(t, tc.wantMessage, ve.Message())
+			assert.Equal(t, "backlog: "+tc.wantMessage, ve.Error())
+		})
+	}
+}

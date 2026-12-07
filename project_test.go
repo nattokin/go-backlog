@@ -314,13 +314,13 @@ func TestProjectService_Create(t *testing.T) {
 			key:                   "TEST",
 			name:                  "test",
 			opts:                  []backlog.RequestOption{o.WithTextFormattingRule("")},
-			wantValidationTargets: []string{"textFormattingRule"},
+			wantValidationTargets: []string{"format"},
 		},
 		"error-validation-all": {
 			key:                   "",
 			name:                  "",
 			opts:                  []backlog.RequestOption{o.WithTextFormattingRule("")},
-			wantValidationTargets: []string{"key", "name", "textFormattingRule"},
+			wantValidationTargets: []string{"key", "name", "format"},
 		},
 
 		"error-nil-option-with-valid-values": {
@@ -514,19 +514,19 @@ func TestProjectService_Update(t *testing.T) {
 		"error-validation-fixed-option": {
 			projectIDOrKey:        "TEST",
 			opt:                   o.WithTextFormattingRule(""),
-			wantValidationTargets: []string{"textFormattingRule"},
+			wantValidationTargets: []string{"format"},
 		},
 		"error-validation-opt-single": {
 			projectIDOrKey:        "TEST",
 			opt:                   o.WithName("test"),
 			opts:                  []backlog.RequestOption{o.WithTextFormattingRule("")},
-			wantValidationTargets: []string{"textFormattingRule"},
+			wantValidationTargets: []string{"format"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			opt:                   o.WithTextFormattingRule(""),
 			opts:                  []backlog.RequestOption{o.WithKey("")},
-			wantValidationTargets: []string{"projectIDOrKey", "textFormattingRule", "key"},
+			wantValidationTargets: []string{"projectIDOrKey", "format", "key"},
 		},
 
 		"error-nil-fixed-option": {

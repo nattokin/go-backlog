@@ -201,7 +201,7 @@ type ProjectUserOptionService struct{}
 
 // WithExcludeGroupMembers sets whether to exclude users who joined only via group membership.
 func (s *ProjectUserOptionService) WithExcludeGroupMembers(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithExcludeGroupMembers(enabled)}
+	return newOption("WithExcludeGroupMembers", "enabled", option.WithExcludeGroupMembers(enabled))
 }
 
 // ──────────────────────────────────────────────────────────────

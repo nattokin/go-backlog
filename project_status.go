@@ -72,7 +72,7 @@ func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string) 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-status/
 func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name, color string) (*Status, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithName(name), option.WithColor(color)}
+	fixed := []*option.Option{argOption("name", option.WithName(name)), argOption("color", option.WithColor(color))}
 
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -218,12 +218,12 @@ type ProjectStatusOptionService struct{}
 
 // WithColor sets the status color.
 func (s *ProjectStatusOptionService) WithColor(color string) RequestOption {
-	return &requestOption{opt: option.WithColor(color)}
+	return newOption("WithColor", "color", option.WithColor(color))
 }
 
 // WithName sets the status name.
 func (s *ProjectStatusOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: option.WithName(name)}
+	return newOption("WithName", "name", option.WithName(name))
 }
 
 // ──────────────────────────────────────────────────────────────

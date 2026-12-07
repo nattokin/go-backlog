@@ -98,7 +98,7 @@ func TestStarService_Add(t *testing.T) {
 		},
 		"error-validation-opt": {
 			opt:                   o.WithIssueID(0),
-			wantValidationTargets: []string{"issueId"},
+			wantValidationTargets: []string{"id"},
 		},
 
 		"error-option-not-allowed": {

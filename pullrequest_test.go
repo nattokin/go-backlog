@@ -115,7 +115,7 @@ func TestPullRequestService_List(t *testing.T) {
 			projectIDOrKey:        "PRJ",
 			repositoryIDOrName:    "repo1",
 			opts:                  []backlog.RequestOption{o.WithStatusIDs([]backlog.PullRequestStatusType{0})},
-			wantValidationTargets: []string{"statusId"},
+			wantValidationTargets: []string{"statuses"},
 		},
 		"error-validation-opt-invalid-count": {
 			projectIDOrKey:        "PRJ",
@@ -345,20 +345,20 @@ func TestPullRequestService_All(t *testing.T) {
 			projectIDOrKey:        "PRJ",
 			repositoryIDOrName:    "repo1",
 			perPage:               0,
-			wantValidationTargets: []string{"count"},
+			wantValidationTargets: []string{"perPage"},
 		},
 		"error-validation-perPage-too-large": {
 			projectIDOrKey:        "PRJ",
 			repositoryIDOrName:    "repo1",
 			perPage:               101,
-			wantValidationTargets: []string{"count"},
+			wantValidationTargets: []string{"perPage"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			repositoryIDOrName:    "",
 			perPage:               0,
 			opts:                  []backlog.RequestOption{o.WithStatusIDs([]backlog.PullRequestStatusType{0})},
-			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "count", "statusId"},
+			wantValidationTargets: []string{"projectIDOrKey", "repositoryIDOrName", "perPage", "statuses"},
 		},
 
 		"error-nil-option": {
@@ -927,7 +927,7 @@ func TestPullRequestService_Create(t *testing.T) {
 			base:                  "main",
 			branch:                "feature/foo",
 			opts:                  []backlog.RequestOption{o.WithAssigneeID(0)},
-			wantValidationTargets: []string{"assigneeId"},
+			wantValidationTargets: []string{"id"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
@@ -1228,7 +1228,7 @@ func TestPullRequestService_Update(t *testing.T) {
 			repositoryIDOrName:    "repo1",
 			prNumber:              1,
 			opt:                   o.WithAssigneeID(0),
-			wantValidationTargets: []string{"assigneeId"},
+			wantValidationTargets: []string{"id"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",

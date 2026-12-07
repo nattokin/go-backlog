@@ -157,7 +157,7 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Proje
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project/
 func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...RequestOption) (*Project, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithKey(key), option.WithName(name)}
+	fixed := []*option.Option{argOption("key", option.WithKey(key)), argOption("name", option.WithName(name))}
 	if err := option.Apply(form, projectCreateValidTypes, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
@@ -301,49 +301,49 @@ type ProjectOptionService struct{}
 
 // WithAll sets whether to include all projects.
 func (s *ProjectOptionService) WithAll(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithAll(enabled)}
+	return newOption("WithAll", "enabled", option.WithAll(enabled))
 }
 
 // WithArchived sets whether to include archived projects.
 func (s *ProjectOptionService) WithArchived(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithArchived(enabled)}
+	return newOption("WithArchived", "enabled", option.WithArchived(enabled))
 }
 
 // WithChartEnabled sets whether the project uses a chart.
 func (s *ProjectOptionService) WithChartEnabled(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithChartEnabled(enabled)}
+	return newOption("WithChartEnabled", "enabled", option.WithChartEnabled(enabled))
 }
 
 // WithGrandchildIssueEnabled sets whether issues can have a third level of subtasks
 // (grandchild issues). It takes effect only when subtasking is enabled.
 func (s *ProjectOptionService) WithGrandchildIssueEnabled(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithGrandchildIssueEnabled(enabled)}
+	return newOption("WithGrandchildIssueEnabled", "enabled", option.WithGrandchildIssueEnabled(enabled))
 }
 
 // WithKey sets the project key.
 func (s *ProjectOptionService) WithKey(key string) RequestOption {
-	return &requestOption{opt: option.WithKey(key)}
+	return newOption("WithKey", "key", option.WithKey(key))
 }
 
 // WithName sets the project name.
 func (s *ProjectOptionService) WithName(name string) RequestOption {
-	return &requestOption{opt: option.WithName(name)}
+	return newOption("WithName", "name", option.WithName(name))
 }
 
 // WithProjectLeaderCanEditProjectLeader sets whether a project leader can edit other project leaders.
 func (s *ProjectOptionService) WithProjectLeaderCanEditProjectLeader(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithProjectLeaderCanEditProjectLeader(enabled)}
+	return newOption("WithProjectLeaderCanEditProjectLeader", "enabled", option.WithProjectLeaderCanEditProjectLeader(enabled))
 }
 
 // WithSubtaskingEnabled sets whether subtasking is enabled.
 func (s *ProjectOptionService) WithSubtaskingEnabled(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithSubtaskingEnabled(enabled)}
+	return newOption("WithSubtaskingEnabled", "enabled", option.WithSubtaskingEnabled(enabled))
 }
 
 // WithTextFormattingRule sets the text formatting rule.
 // Use the [Format] constants; other non-empty values are sent to the API as is.
 func (s *ProjectOptionService) WithTextFormattingRule(format Format) RequestOption {
-	return &requestOption{opt: option.WithTextFormattingRule(string(format))}
+	return newOption("WithTextFormattingRule", "format", option.WithTextFormattingRule(string(format)))
 }
 
 // ──────────────────────────────────────────────────────────────

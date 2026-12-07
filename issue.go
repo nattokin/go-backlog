@@ -285,7 +285,7 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list/
 func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*Issue, error], error) {
 	baseQuery := url.Values{}
-	fixed := []*option.Option{option.WithCount(perPage)}
+	fixed := []*option.Option{argOption("perPage", option.WithCount(perPage))}
 	if err := option.Apply(baseQuery, issueFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
@@ -377,9 +377,9 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 func (s *IssueService) Create(ctx context.Context, projectID int, summary string, issueTypeID int, priorityID int, opts ...RequestOption) (*Issue, error) {
 	form := url.Values{}
 	fixed := []*option.Option{
-		option.WithSummary(summary),
-		option.WithIssueTypeID(issueTypeID),
-		option.WithPriorityID(priorityID),
+		argOption("summary", option.WithSummary(summary)),
+		argOption("issueTypeID", option.WithIssueTypeID(issueTypeID)),
+		argOption("priorityID", option.WithPriorityID(priorityID)),
 	}
 
 	var ves validation.Errors
@@ -559,59 +559,59 @@ type IssueOptionService struct{}
 
 // WithActualHours sets the actual hours of the issue.
 func (s *IssueOptionService) WithActualHours(hours float64) RequestOption {
-	return &requestOption{opt: option.WithActualHours(hours)}
+	return newOption("WithActualHours", "hours", option.WithActualHours(hours))
 }
 
 // WithAssigneeID sets the ID of the user assigned to the issue.
 func (s *IssueOptionService) WithAssigneeID(id int) RequestOption {
-	return &requestOption{opt: option.WithAssigneeID(id)}
+	return newOption("WithAssigneeID", "id", option.WithAssigneeID(id))
 }
 
 // WithAssigneeIDs filters issues by assignee user IDs.
 func (s *IssueOptionService) WithAssigneeIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithAssigneeIDs(ids)}
+	return newOption("WithAssigneeIDs", "ids", option.WithAssigneeIDs(ids))
 }
 
 // WithAttachment filters to include only issues with attachments.
 func (s *IssueOptionService) WithAttachment(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithAttachment(enabled)}
+	return newOption("WithAttachment", "enabled", option.WithAttachment(enabled))
 }
 
 // WithAttachmentIDs sets the IDs of the attachments to attach to the issue.
 func (s *IssueOptionService) WithAttachmentIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithAttachmentIDs(ids)}
+	return newOption("WithAttachmentIDs", "ids", option.WithAttachmentIDs(ids))
 }
 
 // WithCategoryIDs filters issues by category IDs.
 func (s *IssueOptionService) WithCategoryIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithCategoryIDs(ids)}
+	return newOption("WithCategoryIDs", "ids", option.WithCategoryIDs(ids))
 }
 
 // WithComment sets the comment added along with the issue update.
 func (s *IssueOptionService) WithComment(comment string) RequestOption {
-	return &requestOption{opt: option.WithComment(comment)}
+	return newOption("WithComment", "comment", option.WithComment(comment))
 }
 
 // WithCount sets the number of issues to retrieve (1-100).
 func (s *IssueOptionService) WithCount(count int) RequestOption {
-	return &requestOption{opt: option.WithCount(count)}
+	return newOption("WithCount", "count", option.WithCount(count))
 }
 
 // WithCreatedSince filters issues created on or after the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithCreatedSince(date string) RequestOption {
-	return &requestOption{opt: option.WithCreatedSince(date)}
+	return newOption("WithCreatedSince", "date", option.WithCreatedSince(date))
 }
 
 // WithCreatedUntil filters issues created on or before the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithCreatedUntil(date string) RequestOption {
-	return &requestOption{opt: option.WithCreatedUntil(date)}
+	return newOption("WithCreatedUntil", "date", option.WithCreatedUntil(date))
 }
 
 // WithCreatedUserIDs filters issues by created user IDs.
 func (s *IssueOptionService) WithCreatedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithCreatedUserIDs(ids)}
+	return newOption("WithCreatedUserIDs", "ids", option.WithCreatedUserIDs(ids))
 }
 
 // WithCustomFieldDate sets the value of a Date type custom field.
@@ -621,7 +621,7 @@ func (s *IssueOptionService) WithCreatedUserIDs(ids []int) RequestOption {
 //
 // Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
 func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldDate(id, date)}
+	return newOption("WithCustomFieldDate", "", option.WithCustomFieldDate(id, date))
 }
 
 // WithCustomFieldItems sets the selected items of a list-type custom field
@@ -633,7 +633,7 @@ func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOpt
 //
 // Returns an error if id or any of itemIDs is less than 1.
 func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldItems(id, itemIDs)}
+	return newOption("WithCustomFieldItems", "", option.WithCustomFieldItems(id, itemIDs))
 }
 
 // WithCustomFieldNum sets the value of a Number type custom field.
@@ -643,7 +643,7 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 //
 // Returns an error if id is less than 1.
 func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldNum(id, value)}
+	return newOption("WithCustomFieldNum", "", option.WithCustomFieldNum(id, value))
 }
 
 // WithCustomFieldOther sets the free-text "Other" value of a list-type custom
@@ -653,7 +653,7 @@ func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOp
 //
 // Returns an error if id is less than 1.
 func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldOther(id, value)}
+	return newOption("WithCustomFieldOther", "", option.WithCustomFieldOther(id, value))
 }
 
 // WithCustomFieldString sets the value of a Text or Sentence type custom field.
@@ -662,12 +662,12 @@ func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestO
 //
 // Returns an error if id is less than 1 or value is empty or whitespace-only.
 func (s *IssueOptionService) WithCustomFieldString(id int, value string) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldString(id, value)}
+	return newOption("WithCustomFieldString", "", option.WithCustomFieldString(id, value))
 }
 
 // WithDescription sets the description of the issue.
 func (s *IssueOptionService) WithDescription(description string) RequestOption {
-	return &requestOption{opt: option.WithDescription(description)}
+	return newOption("WithDescription", "description", option.WithDescription(description))
 }
 
 // WithDueDate sets the due date of the issue.
@@ -676,24 +676,24 @@ func (s *IssueOptionService) WithDescription(description string) RequestOption {
 // On update, passing an empty string clears the due date. On create, an empty
 // string is equivalent to leaving the due date unset.
 func (s *IssueOptionService) WithDueDate(date string) RequestOption {
-	return &requestOption{opt: option.WithDueDate(date)}
+	return newOption("WithDueDate", "date", option.WithDueDate(date))
 }
 
 // WithDueDateSince filters issues with a due date on or after the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithDueDateSince(date string) RequestOption {
-	return &requestOption{opt: option.WithDueDateSince(date)}
+	return newOption("WithDueDateSince", "date", option.WithDueDateSince(date))
 }
 
 // WithDueDateUntil filters issues with a due date on or before the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithDueDateUntil(date string) RequestOption {
-	return &requestOption{opt: option.WithDueDateUntil(date)}
+	return newOption("WithDueDateUntil", "date", option.WithDueDateUntil(date))
 }
 
 // WithEstimatedHours sets the estimated hours of the issue.
 func (s *IssueOptionService) WithEstimatedHours(hours float64) RequestOption {
-	return &requestOption{opt: option.WithEstimatedHours(hours)}
+	return newOption("WithEstimatedHours", "hours", option.WithEstimatedHours(hours))
 }
 
 // WithExpand adds extra fields to the returned issues,
@@ -704,32 +704,32 @@ func (s *IssueOptionService) WithExpand(expands []IssueExpand) RequestOption {
 	for i, v := range expands {
 		values[i] = string(v)
 	}
-	return &requestOption{opt: option.WithIssueExpand(values)}
+	return newOption("WithExpand", "expands", option.WithIssueExpand(values))
 }
 
 // WithIDs filters issues by issue IDs.
 func (s *IssueOptionService) WithIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithIDs(ids)}
+	return newOption("WithIDs", "ids", option.WithIDs(ids))
 }
 
 // WithIssueTypeID sets the issue type ID of the issue.
 func (s *IssueOptionService) WithIssueTypeID(id int) RequestOption {
-	return &requestOption{opt: option.WithIssueTypeID(id)}
+	return newOption("WithIssueTypeID", "id", option.WithIssueTypeID(id))
 }
 
 // WithIssueTypeIDs filters issues by issue type IDs.
 func (s *IssueOptionService) WithIssueTypeIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithIssueTypeIDs(ids)}
+	return newOption("WithIssueTypeIDs", "ids", option.WithIssueTypeIDs(ids))
 }
 
 // WithKeyword filters issues by keyword.
 func (s *IssueOptionService) WithKeyword(keyword string) RequestOption {
-	return &requestOption{opt: option.WithKeyword(keyword)}
+	return newOption("WithKeyword", "keyword", option.WithKeyword(keyword))
 }
 
 // WithMilestoneIDs filters issues by milestone IDs.
 func (s *IssueOptionService) WithMilestoneIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithMilestoneIDs(ids)}
+	return newOption("WithMilestoneIDs", "ids", option.WithMilestoneIDs(ids))
 }
 
 // WithNoDueDate filters to the issues that have no due date.
@@ -738,75 +738,75 @@ func (s *IssueOptionService) WithMilestoneIDs(ids []int) RequestOption {
 // [IssueOptionService.WithDueDateSince] with a date earlier than any due date
 // instead.
 func (s *IssueOptionService) WithNoDueDate() RequestOption {
-	return &requestOption{opt: option.WithHasDueDate(false)}
+	return newOption("WithNoDueDate", "", option.WithHasDueDate(false))
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the issue.
 func (s *IssueOptionService) WithNotifiedUserIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithNotifiedUserIDs(ids)}
+	return newOption("WithNotifiedUserIDs", "ids", option.WithNotifiedUserIDs(ids))
 }
 
 // WithOffset sets the number of issues to skip.
 func (s *IssueOptionService) WithOffset(offset int) RequestOption {
-	return &requestOption{opt: option.WithOffset(offset)}
+	return newOption("WithOffset", "offset", option.WithOffset(offset))
 }
 
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *IssueOptionService) WithOrder(order Order) RequestOption {
-	return &requestOption{opt: option.WithOrder(string(order))}
+	return newOption("WithOrder", "order", option.WithOrder(string(order)))
 }
 
 // WithParentChild filters issues by parent/child (subtask) relationship.
 // Use the [IssueParentChild] constants; other non-negative values are sent to the API as is.
 func (s *IssueOptionService) WithParentChild(parentChild IssueParentChild) RequestOption {
-	return &requestOption{opt: option.WithParentChild(int(parentChild))}
+	return newOption("WithParentChild", "parentChild", option.WithParentChild(int(parentChild)))
 }
 
 // WithParentIssueID sets the ID of the parent issue.
 func (s *IssueOptionService) WithParentIssueID(id int) RequestOption {
-	return &requestOption{opt: option.WithParentIssueID(id)}
+	return newOption("WithParentIssueID", "id", option.WithParentIssueID(id))
 }
 
 // WithParentIssueIDs filters issues by parent issue IDs.
 func (s *IssueOptionService) WithParentIssueIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithParentIssueIDs(ids)}
+	return newOption("WithParentIssueIDs", "ids", option.WithParentIssueIDs(ids))
 }
 
 // WithPriorityID sets the priority ID of the issue.
 func (s *IssueOptionService) WithPriorityID(id int) RequestOption {
-	return &requestOption{opt: option.WithPriorityID(id)}
+	return newOption("WithPriorityID", "id", option.WithPriorityID(id))
 }
 
 // WithPriorityIDs filters issues by priority IDs.
 func (s *IssueOptionService) WithPriorityIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithPriorityIDs(ids)}
+	return newOption("WithPriorityIDs", "ids", option.WithPriorityIDs(ids))
 }
 
 // WithProjectIDs filters issues by project IDs.
 func (s *IssueOptionService) WithProjectIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithProjectIDs(ids)}
+	return newOption("WithProjectIDs", "ids", option.WithProjectIDs(ids))
 }
 
 // WithResolutionID sets the resolution ID of the issue.
 func (s *IssueOptionService) WithResolutionID(id int) RequestOption {
-	return &requestOption{opt: option.WithResolutionID(id)}
+	return newOption("WithResolutionID", "id", option.WithResolutionID(id))
 }
 
 // WithResolutionIDs filters issues by resolution IDs.
 func (s *IssueOptionService) WithResolutionIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithResolutionIDs(ids)}
+	return newOption("WithResolutionIDs", "ids", option.WithResolutionIDs(ids))
 }
 
 // WithSharedFile filters to include only issues with shared files.
 func (s *IssueOptionService) WithSharedFile(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithSharedFile(enabled)}
+	return newOption("WithSharedFile", "enabled", option.WithSharedFile(enabled))
 }
 
 // WithSort sets the field to sort issue list results by.
 // Use the [IssueSort] constants; other non-empty values are sent to the API as is.
 func (s *IssueOptionService) WithSort(sort IssueSort) RequestOption {
-	return &requestOption{opt: option.WithIssueSort(string(sort))}
+	return newOption("WithSort", "sort", option.WithIssueSort(string(sort)))
 }
 
 // WithStartDate sets the start date of the issue.
@@ -815,51 +815,51 @@ func (s *IssueOptionService) WithSort(sort IssueSort) RequestOption {
 // On update, passing an empty string clears the start date. On create, an empty
 // string is equivalent to leaving the start date unset.
 func (s *IssueOptionService) WithStartDate(date string) RequestOption {
-	return &requestOption{opt: option.WithStartDate(date)}
+	return newOption("WithStartDate", "date", option.WithStartDate(date))
 }
 
 // WithStartDateSince filters issues with a start date on or after the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithStartDateSince(date string) RequestOption {
-	return &requestOption{opt: option.WithStartDateSince(date)}
+	return newOption("WithStartDateSince", "date", option.WithStartDateSince(date))
 }
 
 // WithStartDateUntil filters issues with a start date on or before the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithStartDateUntil(date string) RequestOption {
-	return &requestOption{opt: option.WithStartDateUntil(date)}
+	return newOption("WithStartDateUntil", "date", option.WithStartDateUntil(date))
 }
 
 // WithStatusID sets the status ID of the issue.
 func (s *IssueOptionService) WithStatusID(id int) RequestOption {
-	return &requestOption{opt: option.WithStatusID(id)}
+	return newOption("WithStatusID", "id", option.WithStatusID(id))
 }
 
 // WithStatusIDs filters issues by status IDs.
 func (s *IssueOptionService) WithStatusIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithStatusIDs(ids)}
+	return newOption("WithStatusIDs", "ids", option.WithStatusIDs(ids))
 }
 
 // WithSummary sets the summary of the issue.
 func (s *IssueOptionService) WithSummary(summary string) RequestOption {
-	return &requestOption{opt: option.WithSummary(summary)}
+	return newOption("WithSummary", "summary", option.WithSummary(summary))
 }
 
 // WithUpdatedSince filters issues updated on or after the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithUpdatedSince(date string) RequestOption {
-	return &requestOption{opt: option.WithUpdatedSince(date)}
+	return newOption("WithUpdatedSince", "date", option.WithUpdatedSince(date))
 }
 
 // WithUpdatedUntil filters issues updated on or before the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithUpdatedUntil(date string) RequestOption {
-	return &requestOption{opt: option.WithUpdatedUntil(date)}
+	return newOption("WithUpdatedUntil", "date", option.WithUpdatedUntil(date))
 }
 
 // WithVersionIDs filters issues by version IDs.
 func (s *IssueOptionService) WithVersionIDs(ids []int) RequestOption {
-	return &requestOption{opt: option.WithVersionIDs(ids)}
+	return newOption("WithVersionIDs", "ids", option.WithVersionIDs(ids))
 }
 
 // ──────────────────────────────────────────────────────────────

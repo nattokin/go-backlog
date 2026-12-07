@@ -219,7 +219,7 @@ func TestOptionService_int(t *testing.T) {
 		"WithOffset-invalid-negative": {
 			option:        option.WithOffset(-1),
 			wantErrTarget: "offset",
-			wantErrMsg:    "offset must not be negative",
+			wantErrMsg:    "invalid offset: must not be less than 0",
 		},
 		"WithParentChild-valid-0": {
 			option:    option.WithParentChild(0),

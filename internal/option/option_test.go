@@ -524,9 +524,147 @@ func TestUnsupportedError_errorsAs(t *testing.T) {
 	assert.Equal(t, []string{option.ParamAll.Value(), option.ParamArchived.Value()}, target.Supported)
 }
 
+func TestUnsupportedError_Error_withOption(t *testing.T) {
+	err := option.NewUnsupportedError(option.ParamCount, []option.ParamType{option.ParamKeyword})
+	err.Option = "WithCount"
+	assert.EqualError(t, err, `WithCount: option "count" is not supported (supported: keyword)`)
+}
+
 func TestDuplicateError_Error(t *testing.T) {
-	err := option.NewDuplicateError("customField_5")
-	assert.EqualError(t, err, `option key "customField_5" is specified more than once`)
+	t.Parallel()
+
+	cases := map[string]struct {
+		names       []string
+		wantOptions []string
+		want        string
+	}{
+		"no-names": {
+			want: `option key "customField_5" is specified more than once`,
+		},
+		"empty-names": {
+			names: []string{"", ""},
+			want:  `option key "customField_5" is specified more than once`,
+		},
+		"one-name": {
+			names:       []string{"", "WithCustomFieldDate"},
+			wantOptions: []string{"WithCustomFieldDate"},
+			want:        `WithCustomFieldDate: option key "customField_5" is specified more than once`,
+		},
+		"same-name-twice": {
+			names:       []string{"WithCustomFieldDate", "WithCustomFieldDate"},
+			wantOptions: []string{"WithCustomFieldDate"},
+			want:        `WithCustomFieldDate: option key "customField_5" is specified more than once`,
+		},
+		"different-names": {
+			names:       []string{"WithCustomFieldString", "WithCustomFieldDate"},
+			wantOptions: []string{"WithCustomFieldString", "WithCustomFieldDate"},
+			want:        `WithCustomFieldString, WithCustomFieldDate: option key "customField_5" is specified more than once`,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			err := option.NewDuplicateError("customField_5", tc.names...)
+			assert.Equal(t, tc.wantOptions, err.Options)
+			assert.EqualError(t, err, tc.want)
+		})
+	}
+}
+
+func TestOption_Check(t *testing.T) {
+	t.Parallel()
+
+	invalid := func() *validation.Error { return validation.Invalid("count", "must be between 1 and 100") }
+	raw := func() *validation.Error { return validation.NewError("count", "always fails") }
+
+	cases := map[string]struct {
+		opt         *option.Option
+		wantTarget  string
+		wantMessage string
+	}{
+		"no-name-no-arg": {
+			opt:         &option.Option{CheckFunc: invalid},
+			wantTarget:  "count",
+			wantMessage: "invalid count: must be between 1 and 100",
+		},
+		"arg-only": {
+			opt:         &option.Option{CheckFunc: invalid, Arg: "perPage"},
+			wantTarget:  "perPage",
+			wantMessage: "invalid perPage: must be between 1 and 100",
+		},
+		"name-only": {
+			opt:         &option.Option{CheckFunc: invalid, Name: "WithCustomFieldDate"},
+			wantTarget:  "count",
+			wantMessage: "WithCustomFieldDate: invalid count: must be between 1 and 100",
+		},
+		"name-and-arg": {
+			opt:         &option.Option{CheckFunc: invalid, Name: "WithCount", Arg: "n"},
+			wantTarget:  "n",
+			wantMessage: "WithCount: invalid n: must be between 1 and 100",
+		},
+		"arg-with-message-not-from-Invalid": {
+			opt:         &option.Option{CheckFunc: raw, Name: "WithCount", Arg: "n"},
+			wantTarget:  "count",
+			wantMessage: "WithCount: always fails",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ve := tc.opt.Check()
+			require.NotNil(t, ve)
+			assert.Equal(t, tc.wantTarget, ve.Target())
+			assert.Equal(t, tc.wantMessage, ve.Message())
+		})
+	}
+}
+
+func TestOption_Check_passes(t *testing.T) {
+	t.Parallel()
+
+	opt := &option.Option{
+		CheckFunc: func() *validation.Error { return nil },
+		Name:      "WithCount",
+		Arg:       "count",
+	}
+	assert.Nil(t, opt.Check())
+}
+
+func TestApply_optionNames(t *testing.T) {
+	t.Parallel()
+
+	named := func(typ option.ParamType, name string) *option.Option {
+		return &option.Option{
+			Type:    typ,
+			SetFunc: func(url.Values) error { return nil },
+			Name:    name,
+		}
+	}
+
+	t.Run("unsupported", func(t *testing.T) {
+		t.Parallel()
+
+		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey}, nil, named(option.ParamName, "WithName"))
+
+		var target *option.UnsupportedError
+		require.ErrorAs(t, err, &target)
+		assert.Equal(t, "WithName", target.Option)
+	})
+
+	t.Run("duplicate", func(t *testing.T) {
+		t.Parallel()
+
+		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey}, nil,
+			named(option.ParamKey, "WithKey"), named(option.ParamKey, "WithOtherKey"))
+
+		var target *option.DuplicateError
+		require.ErrorAs(t, err, &target)
+		assert.Equal(t, []string{"WithKey", "WithOtherKey"}, target.Options)
+	})
 }
 
 func TestDuplicateError_errorsAs(t *testing.T) {
