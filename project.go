@@ -98,7 +98,7 @@ type ProjectService struct {
 //   - [ProjectOptionService.WithAll]
 //   - [ProjectOptionService.WithArchived]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-list/
 func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Project, error) {
 	query := url.Values{}
 	if err := option.Apply(query, projectListValidTypes, nil, toInnerOptions(opts)...); err != nil {
@@ -120,7 +120,7 @@ func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Pr
 
 // One returns one of the projects searched by ID or key.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project/
 func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Project, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -154,7 +154,7 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Proje
 //   - [ProjectOptionService.WithSubtaskingEnabled]
 //   - [ProjectOptionService.WithTextFormattingRule]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project/
 func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...RequestOption) (*Project, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithKey(key), option.WithName(name)}
@@ -188,7 +188,7 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 //   - [ProjectOptionService.WithSubtaskingEnabled]
 //   - [ProjectOptionService.WithTextFormattingRule]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-project
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-project/
 func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt RequestOption, opts ...RequestOption) (*Project, error) {
 	form := url.Values{}
 	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
@@ -217,7 +217,7 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 
 // Delete deletes a project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project/
 func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string) (*Project, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -243,7 +243,7 @@ func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string) (*Pr
 
 // DiskUsage returns information about the disk usage of your project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage/
 func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (*DiskUsageProject, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -271,7 +271,7 @@ func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-icon
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-icon/
 func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string) (*FileData, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {

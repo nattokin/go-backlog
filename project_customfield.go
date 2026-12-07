@@ -113,7 +113,7 @@ type ProjectCustomFieldService struct {
 
 // List returns a list of custom fields in a project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-custom-field-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-custom-field-list/
 func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey string) ([]*CustomField, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -160,7 +160,7 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 //   - [ProjectCustomFieldOptionService.WithAllowInput] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowAddItem] (List types)
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-custom-field
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-custom-field/
 func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey string, fieldType CustomFieldType, name string, opts ...RequestOption) (*CustomField, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithFieldType(int(fieldType)), option.WithName(name)}
@@ -208,7 +208,7 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 //   - [ProjectCustomFieldOptionService.WithAllowInput] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowAddItem] (List types)
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-custom-field
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-custom-field/
 func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey string, customFieldID int, opt RequestOption, opts ...RequestOption) (*CustomField, error) {
 	form := url.Values{}
 	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
@@ -240,7 +240,7 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 
 // Delete deletes a custom field from a project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-custom-field
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-custom-field/
 func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey string, customFieldID int) (*CustomField, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -269,7 +269,7 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 
 // AddListItem adds a list item to a list type custom field.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field/
 func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOrKey string, customFieldID int, name string) (*CustomField, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName(name)}
@@ -301,7 +301,7 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 
 // UpdateListItem updates a list item in a list type custom field.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-list-item-for-list-type-custom-field
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-list-item-for-list-type-custom-field/
 func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, name string) (*CustomField, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName(name)}
@@ -336,7 +336,7 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 
 // DeleteListItem deletes a list item from a list type custom field.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-list-item-for-list-type-custom-field
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-list-item-for-list-type-custom-field/
 func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int) (*CustomField, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {

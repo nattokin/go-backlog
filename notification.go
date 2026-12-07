@@ -47,7 +47,7 @@ type NotificationService struct {
 //   - [NotificationOptionService.WithOrder]
 //   - [NotificationOptionService.WithSenderID]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-notification
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-notification/
 func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) ([]*Notification, error) {
 	query := url.Values{}
 	if err := option.Apply(query, notificationListValidTypes, nil, toInnerOptions(opts)...); err != nil {
@@ -74,7 +74,7 @@ func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) (
 //   - [NotificationOptionService.WithAlreadyRead]
 //   - [NotificationOptionService.WithResourceAlreadyRead]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-notification
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-notification/
 func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
 	query := url.Values{}
 	if err := option.Apply(query, notificationCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
@@ -95,7 +95,7 @@ func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) 
 // the number of notifications that were marked.
 // It does not change resourceAlreadyRead; use [NotificationService.MarkAsRead] for that.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/reset-unread-notification-count
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/reset-unread-notification-count/
 func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error) {
 	resp, err := s.method.Post(ctx, "notifications/markAsRead", nil)
 	if err != nil {
@@ -109,7 +109,7 @@ func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error)
 // MarkAsRead marks the target of the notification with the given ID as checked
 // (sets resourceAlreadyRead to true).
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification/
 func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int) error {
 	var ves validation.Errors
 	if ve := validation.NotificationID(notificationID); ve != nil {

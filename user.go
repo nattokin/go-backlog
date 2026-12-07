@@ -37,7 +37,7 @@ type UserService struct {
 
 // List returns all users in your space.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-list/
 func (s *UserService) List(ctx context.Context) ([]*User, error) {
 	resp, err := s.method.Get(ctx, "users", nil)
 	if err != nil {
@@ -54,7 +54,7 @@ func (s *UserService) List(ctx context.Context) ([]*User, error) {
 
 // One returns a user in your space.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user/
 func (s *UserService) One(ctx context.Context, userID int) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.UserID(userID); ve != nil {
@@ -70,7 +70,7 @@ func (s *UserService) One(ctx context.Context, userID int) (*User, error) {
 
 // Me returns your own user.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-own-user
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-own-user/
 func (s *UserService) Me(ctx context.Context) (*User, error) {
 	return s.get(ctx, "users/myself")
 }
@@ -79,7 +79,7 @@ func (s *UserService) Me(ctx context.Context) (*User, error) {
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-icon
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-icon/
 func (s *UserService) Icon(ctx context.Context, userID int) (*FileData, error) {
 	var ves validation.Errors
 	if ve := validation.UserID(userID); ve != nil {

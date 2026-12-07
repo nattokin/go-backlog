@@ -76,7 +76,7 @@ type SpaceService struct {
 
 // Info returns information about your space.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space/
 func (s *SpaceService) Info(ctx context.Context) (*Space, error) {
 	resp, err := s.method.Get(ctx, "space", nil)
 	if err != nil {
@@ -93,7 +93,7 @@ func (s *SpaceService) Info(ctx context.Context) (*Space, error) {
 
 // DiskUsage returns information about the disk usage of your space.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage/
 func (s *SpaceService) DiskUsage(ctx context.Context) (*DiskUsageSpace, error) {
 	resp, err := s.method.Get(ctx, "space/diskUsage", nil)
 	if err != nil {
@@ -110,7 +110,7 @@ func (s *SpaceService) DiskUsage(ctx context.Context) (*DiskUsageSpace, error) {
 
 // Notification returns the space notification.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-notification
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-notification/
 func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, error) {
 	resp, err := s.method.Get(ctx, "space/notification", nil)
 	if err != nil {
@@ -129,7 +129,7 @@ func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, er
 //
 // content must not be empty.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-space-notification
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-space-notification/
 func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (*SpaceNotification, error) {
 	form := url.Values{}
 	opt := option.WithContent(content)
@@ -154,7 +154,9 @@ func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-icon
+// The English API docs call this endpoint "Get Space Logo".
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-logo/
 func (s *SpaceService) Icon(ctx context.Context) (*FileData, error) {
 	resp, err := s.method.Download(ctx, "space/image", nil)
 	if err != nil {

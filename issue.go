@@ -226,7 +226,7 @@ type IssueService struct {
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list/
 func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issue, error) {
 	query := url.Values{}
 	if err := option.Apply(query, issueListValidTypes, nil, toInnerOptions(opts)...); err != nil {
@@ -282,7 +282,7 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list/
 func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*Issue, error], error) {
 	baseQuery := url.Values{}
 	fixed := []*option.Option{option.WithCount(perPage)}
@@ -303,7 +303,7 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 // [IssueOptionService.WithSort], [IssueOptionService.WithOrder] and
 // [IssueOptionService.WithExpand].
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-issue
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-issue/
 func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
 	query := url.Values{}
 	if err := option.Apply(query, issueCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
@@ -325,7 +325,7 @@ func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, e
 // such as:
 //   - [IssueOptionService.WithExpand]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue/
 func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Issue, error) {
 	query := url.Values{}
 
@@ -373,7 +373,7 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 //   - [IssueOptionService.WithCustomFieldItems]
 //   - [IssueOptionService.WithCustomFieldOther]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue/
 func (s *IssueService) Create(ctx context.Context, projectID int, summary string, issueTypeID int, priorityID int, opts ...RequestOption) (*Issue, error) {
 	form := url.Values{}
 	fixed := []*option.Option{
@@ -433,7 +433,7 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 //   - [IssueOptionService.WithCustomFieldItems]
 //   - [IssueOptionService.WithCustomFieldOther]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-issue
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-issue/
 func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt RequestOption, opts ...RequestOption) (*Issue, error) {
 	form := url.Values{}
 	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
@@ -462,7 +462,7 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 
 // Delete deletes an issue by its ID or key.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue/
 func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string) (*Issue, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -488,7 +488,7 @@ func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string) (*Issue,
 
 // Participants returns a list of participants on an issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list/
 func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string) ([]*User, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -537,14 +537,14 @@ type IssueStarService struct {
 
 // Add adds a star to the issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
 func (s *IssueStarService) Add(ctx context.Context, issueID int) error {
 	return s.star.Add(ctx, s.star.Option.WithIssueID(issueID))
 }
 
 // Remove removes a star by its ID.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
 func (s *IssueStarService) Remove(ctx context.Context, starID int) error {
 	return s.star.Remove(ctx, starID)
 }

@@ -35,7 +35,7 @@ type ProjectCategoryService struct {
 
 // List returns a list of categories in a project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-category-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-category-list/
 func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string) ([]*Category, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -61,7 +61,7 @@ func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string
 
 // Create creates a new category in the project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-category
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-category/
 func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey string, name string) (*Category, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName(name)}
@@ -90,7 +90,7 @@ func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey stri
 
 // Update updates a category in a project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-category
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-category/
 func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey string, categoryID int, name string) (*Category, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName(name)}
@@ -122,7 +122,7 @@ func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey stri
 
 // Delete deletes a category from a project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-category
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-category/
 func (s *ProjectCategoryService) Delete(ctx context.Context, projectIDOrKey string, categoryID int) (*Category, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {

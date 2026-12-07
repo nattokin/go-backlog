@@ -63,7 +63,7 @@ type RecentlyViewedService struct {
 //   - [RecentlyViewedOptionService.WithOffset]
 //   - [RecentlyViewedOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues/
 func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedIssue, error) {
 	query := url.Values{}
 	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
@@ -86,7 +86,7 @@ func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOptio
 // AddIssue adds an issue to the recently viewed list of the authenticated user.
 // issueIDOrKey can be an issue ID or an issue key.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue/
 func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey string) (*Issue, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -119,7 +119,7 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 //   - [RecentlyViewedOptionService.WithOffset]
 //   - [RecentlyViewedOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects/
 func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedProject, error) {
 	query := url.Values{}
 	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
@@ -147,7 +147,7 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 //   - [RecentlyViewedOptionService.WithOffset]
 //   - [RecentlyViewedOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis/
 func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedWiki, error) {
 	query := url.Values{}
 	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
@@ -169,7 +169,7 @@ func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption
 
 // AddWiki adds a Wiki page to the recently viewed list of the authenticated user.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki/
 func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int) (*Wiki, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {

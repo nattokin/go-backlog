@@ -33,7 +33,7 @@ type ProjectUserService struct {
 // such as:
 //   - [ProjectUserOptionService.WithExcludeGroupMembers]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-user-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-user-list/
 func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*User, error) {
 	query := url.Values{}
 
@@ -51,7 +51,7 @@ func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, op
 
 // Add adds a user to the project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-user
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-user/
 func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -71,7 +71,7 @@ func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, use
 // Remove removes a user from the project.
 // The user itself is not deleted from the space.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-user
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-user/
 func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -90,7 +90,7 @@ func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, 
 
 // AddAdmin adds an admin user to the project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-administrator
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-administrator/
 func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -109,7 +109,7 @@ func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string
 
 // Admins returns a list of all admin users in the project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators/
 func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string) ([]*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -174,7 +174,7 @@ func (s *ProjectUserService) delete(ctx context.Context, spath string, userID in
 
 // RemoveAdmin removes the project administrator role from a user.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator/
 func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {

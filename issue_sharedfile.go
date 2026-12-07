@@ -15,7 +15,7 @@ type IssueSharedFileService struct {
 
 // List returns a list of shared files linked to the issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-linked-shared-files
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-linked-shared-files/
 func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string) ([]*SharedFile, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -31,7 +31,7 @@ func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string) 
 
 // Link links shared files to the issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-issue
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-issue/
 func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, sharedFileIDs []int) ([]*SharedFile, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -57,7 +57,7 @@ func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, 
 
 // Unlink removes a shared file link from the issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-issue
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-issue/
 func (s *IssueSharedFileService) Unlink(ctx context.Context, issueIDOrKey string, sharedFileID int) (*SharedFile, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {

@@ -76,7 +76,7 @@ type WikiService struct {
 // such as:
 //   - [WikiOptionService.WithKeyword]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-list/
 func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Wiki, error) {
 	query := url.Values{}
 
@@ -105,7 +105,7 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 
 // Count returns the number of wiki pages in the project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-wiki-page
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-wiki-page/
 func (s *WikiService) Count(ctx context.Context, projectIDOrKey string) (int, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -129,7 +129,7 @@ func (s *WikiService) Count(ctx context.Context, projectIDOrKey string) (int, er
 
 // Tags returns a list of tags used in the project's wiki pages.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-tag-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-tag-list/
 func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string) ([]*Tag, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -157,7 +157,7 @@ func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string) ([]*Tag, 
 
 // One returns a wiki page.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page/
 func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
@@ -187,7 +187,7 @@ func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
 // such as:
 //   - [WikiOptionService.WithMailNotify]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-wiki-page
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-wiki-page/
 func (s *WikiService) Create(ctx context.Context, projectID int, name, content string, opts ...RequestOption) (*Wiki, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName(name), option.WithContent(content)}
@@ -226,7 +226,7 @@ func (s *WikiService) Create(ctx context.Context, projectID int, name, content s
 //   - [WikiOptionService.WithMailNotify]
 //   - [WikiOptionService.WithName]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-wiki-page
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-wiki-page/
 func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption, opts ...RequestOption) (*Wiki, error) {
 	form := url.Values{}
 	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
@@ -264,7 +264,7 @@ func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption,
 // such as:
 //   - [WikiOptionService.WithMailNotify]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-wiki-page
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-wiki-page/
 func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOption) (*Wiki, error) {
 	form := url.Values{}
 
