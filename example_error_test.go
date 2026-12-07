@@ -224,7 +224,7 @@ func ExampleUnsupportedOptionError() {
 		fmt.Println("supported:", unsupported.SupportedTypes())
 	}
 	// Output:
-	// backlog: WithCount: option "count" is not supported (supported: keyword)
+	// backlog: WithCount: option is not supported
 	// type: count
 	// supported: [keyword]
 }

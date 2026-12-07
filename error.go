@@ -114,8 +114,11 @@ func (e *OAuthError) Unwrap() error { return e.resp }
 // UnsupportedOptionError is returned when a method does not support an
 // option, that is, the [RequestOption.Type] of the option is not one of the
 // types the method supports. No request is sent.
-// For an option built by this package, the message starts with the name of
-// the option, such as "WithCount".
+// For an option built by this package, the message names the option, such as
+// "WithCount: option is not supported". For an option without a name, such as
+// a custom [RequestOption], it gives the option's type instead. The message
+// does not list the supported options: the doc comment of each method lists
+// them, and [UnsupportedOptionError.SupportedTypes] returns their types.
 // Use [errors.As] to check whether a returned error is an *UnsupportedOptionError.
 type UnsupportedOptionError struct {
 	opt *option.UnsupportedError

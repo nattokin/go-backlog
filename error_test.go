@@ -142,16 +142,16 @@ func TestUnsupportedOptionError_Error(t *testing.T) {
 	require.NoError(t, err)
 
 	cases := map[string]struct {
-		opt        backlog.RequestOption
-		wantPrefix string
+		opt       backlog.RequestOption
+		wantError string
 	}{
 		"option-of-this-package": {
-			opt:        c.Wiki.Option.WithContent("x"),
-			wantPrefix: `backlog: WithContent: option "content" is not supported (supported: `,
+			opt:       c.Wiki.Option.WithContent("x"),
+			wantError: `backlog: WithContent: option is not supported`,
 		},
 		"custom-option-without-name": {
-			opt:        &failingSetOption{key: option.ParamContent.Value()},
-			wantPrefix: `backlog: option "content" is not supported (supported: `,
+			opt:       &failingSetOption{key: option.ParamContent.Value()},
+			wantError: `backlog: option of type "content" is not supported`,
 		},
 	}
 
@@ -161,7 +161,7 @@ func TestUnsupportedOptionError_Error(t *testing.T) {
 
 			var target *backlog.UnsupportedOptionError
 			require.ErrorAs(t, err, &target)
-			assert.True(t, strings.HasPrefix(target.Error(), tc.wantPrefix), target.Error())
+			assert.EqualError(t, target, tc.wantError)
 		})
 	}
 }
