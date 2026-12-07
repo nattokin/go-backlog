@@ -1,88 +1,106 @@
 name: Release
 
+# Run manually on main. The plan job checks the release against its milestone
+# and picks the commit to tag (see .github/scripts/release-plan.js). Unless
+# dry_run is set, the release job then creates the tag at that commit and
+# publishes the release.
+#
+# A tag created with GITHUB_TOKEN does not trigger other workflows, so the tag
+# and the release are created in this workflow.
+
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, such as v1.2.3. An open milestone with the same name is required.'
+        required: true
+        type: string
+      dry_run:
+        description: 'Only check the release and show its contents and notes, without creating the tag or the release.'
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  check-tag:
-    name: Check tag
+  plan:
+    name: Plan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
     outputs:
-      is-stable: ${{ steps.check.outputs.is-stable }}
+      previous: ${{ steps.plan.outputs.previous }}
+      sha: ${{ steps.plan.outputs.sha }}
+      milestone-number: ${{ steps.plan.outputs.milestone-number }}
+      notes: ${{ steps.notes.outputs.content }}
+
     steps:
+      - name: Check the branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this workflow on main."
+          exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - name: Check if stable release tag on main
-        id: check
+      - name: Plan the release
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          VERSION: ${{ inputs.version }}
+        run: node .github/scripts/release-plan.js
+
+      - name: Generate the release notes
+        id: notes
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          config: cliff.toml
+          args: --strip header ${{ steps.plan.outputs.previous }}..${{ steps.plan.outputs.sha }}
+        env:
+          OUTPUT: RELEASE_NOTES.md
+
+      - name: Show the release notes
         run: |
-          if ! echo "${{ github.ref_name }}" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "is-stable=false" >> $GITHUB_OUTPUT
-            echo "Tag ${{ github.ref_name }} is not a stable release tag. Skipping release."
-            exit 0
-          fi
-
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::Tag ${{ github.ref_name }} ($GITHUB_SHA) is not on main."
-            exit 1
-          fi
-
-          echo "is-stable=true" >> $GITHUB_OUTPUT
-          echo "Tag ${{ github.ref_name }} is a stable release tag on main."
+          {
+            echo '### Release notes'
+            echo
+            cat RELEASE_NOTES.md
+          } >> "$GITHUB_STEP_SUMMARY"
 
   release:
     name: Release
-    needs: check-tag
-    if: needs.check-tag.outputs.is-stable == 'true'
+    needs: plan
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
       issues: write
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Check milestone
-        id: check_milestone
+      - name: Create the tag and publish the release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_OWNER: ${{ github.repository_owner }}
-          REPO_NAME: ${{ github.event.repository.name }}
-          TAG_NAME: ${{ github.ref_name }}
-        run: node .github/scripts/milestone-check.js
-
-      - name: Get previous stable release tag
-        id: prev_release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.plan.outputs.sha }}
+          NOTES: ${{ needs.plan.outputs.notes }}
         run: |
-          PREV=$(gh release list --repo ${{ github.repository }} --json tagName,isPrerelease,isDraft \
-            --jq '[.[] | select(.isPrerelease == false and .isDraft == false) | .tagName] | .[0]')
-          echo "tag=${PREV}" >> $GITHUB_OUTPUT
+          printf '%s\n' "$NOTES" > RELEASE_NOTES.md
+          gh release create "$VERSION" --repo "$REPOSITORY" --target "$SHA" \
+            --title "$VERSION" --notes-file RELEASE_NOTES.md
 
-      - name: Generate changelog
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
-        with:
-          config: cliff.toml
-          args: --strip header ${{ steps.prev_release.outputs.tag }}..HEAD
+      - name: Close the milestone
         env:
-          OUTPUT: CHANGELOG.md
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          body_path: CHANGELOG.md
-
-      - name: Close milestone
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_OWNER: ${{ github.repository_owner }}
-          REPO_NAME: ${{ github.event.repository.name }}
-          TAG_NAME: ${{ github.ref_name }}
-          MILESTONE_NUMBER: ${{ steps.check_milestone.outputs.milestone_number }}
-        run: node .github/scripts/milestone-close.js
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          MILESTONE_NUMBER: ${{ needs.plan.outputs.milestone-number }}
+        run: gh api --method PATCH "repos/$REPOSITORY/milestones/$MILESTONE_NUMBER" -f state=closed
