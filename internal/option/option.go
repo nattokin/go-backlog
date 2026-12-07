@@ -202,13 +202,14 @@ func NewUnsupportedError(opt *Option, supported []ParamType) *UnsupportedError {
 }
 
 // Error implements the error interface.
+// The message names the option, such as "WithCount: option is not
+// supported", and gives its type only when the option has no name. It does
+// not list the supported types, which are API parameters.
 func (e *UnsupportedError) Error() string {
-	types := make([]string, 0, len(e.Supported))
-	for _, t := range e.Supported {
-		types = append(types, t.Value())
+	if e.Option.name == "" {
+		return fmt.Sprintf("option of type %q is not supported", e.Option.Type.Value())
 	}
-	msg := fmt.Sprintf("option %q is not supported (supported: %s)", e.Option.Type.Value(), strings.Join(types, ", "))
-	return optionErrorMessage(msg, e.Option)
+	return optionErrorMessage("option is not supported", e.Option)
 }
 
 // DuplicateError reports options that write the same request key.

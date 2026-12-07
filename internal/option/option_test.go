@@ -506,12 +506,12 @@ func TestMergeValidationErrors(t *testing.T) {
 
 func TestUnsupportedError_Error_form(t *testing.T) {
 	err := option.NewUnsupportedError(&option.Option{Type: option.ParamKey}, []option.ParamType{option.ParamName, option.ParamKey, option.ParamChartEnabled})
-	assert.EqualError(t, err, `option "key" is not supported (supported: name, key, chartEnabled)`)
+	assert.EqualError(t, err, `option of type "key" is not supported`)
 }
 
 func TestUnsupportedError_Error_query(t *testing.T) {
 	err := option.NewUnsupportedError(&option.Option{Type: option.ParamActivityTypeIDs}, []option.ParamType{option.ParamAll, option.ParamArchived, option.ParamOrder})
-	assert.EqualError(t, err, `option "activityTypeId[]" is not supported (supported: all, archived, order)`)
+	assert.EqualError(t, err, `option of type "activityTypeId[]" is not supported`)
 }
 
 func TestUnsupportedError_errorsAs(t *testing.T) {
@@ -528,7 +528,7 @@ func TestUnsupportedError_errorsAs(t *testing.T) {
 func TestUnsupportedError_Error_withName(t *testing.T) {
 	opt := (&option.Option{Type: option.ParamCount}).SetName("WithCount")
 	err := option.NewUnsupportedError(opt, []option.ParamType{option.ParamKeyword})
-	assert.EqualError(t, err, `WithCount: option "count" is not supported (supported: keyword)`)
+	assert.EqualError(t, err, `WithCount: option is not supported`)
 }
 
 func TestDuplicateError_Error(t *testing.T) {
