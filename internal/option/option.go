@@ -218,10 +218,10 @@ type DuplicateError struct {
 	Options []*Option
 }
 
-// NewDuplicateError returns a *DuplicateError for first, second and others,
+// NewDuplicateError returns a *DuplicateError for first, second and opts,
 // which write the same request key.
-func NewDuplicateError(first, second *Option, others ...*Option) *DuplicateError {
-	return &DuplicateError{Options: append([]*Option{first, second}, others...)}
+func NewDuplicateError(first, second *Option, opts ...*Option) *DuplicateError {
+	return &DuplicateError{Options: append([]*Option{first, second}, opts...)}
 }
 
 // Key returns the request key written by the options.
@@ -234,18 +234,18 @@ func (e *DuplicateError) Error() string {
 }
 
 // optionErrorMessage returns the message of an error caused by opt, or by
-// opt and others when several options cause it together, such as the
-// options of a duplicate.
+// opt and opts when several options cause it together, such as the options
+// of a duplicate.
 //
 // The names of the options are placed before msg, such as "WithCount: msg",
 // or "WithCustomFieldString, WithCustomFieldDate: msg" for two options.
 // Options without a name are skipped, and a name is placed only once. msg is
 // returned as is when no option has a name.
-func optionErrorMessage(msg string, opt *Option, others ...*Option) string {
+func optionErrorMessage(msg string, opt *Option, opts ...*Option) string {
 	var names []string
-	for _, opt := range slices.Concat([]*Option{opt}, others) {
-		if opt.name != "" && !slices.Contains(names, opt.name) {
-			names = append(names, opt.name)
+	for _, o := range slices.Concat([]*Option{opt}, opts) {
+		if o.name != "" && !slices.Contains(names, o.name) {
+			names = append(names, o.name)
 		}
 	}
 	if len(names) == 0 {
