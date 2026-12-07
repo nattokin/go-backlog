@@ -1006,6 +1006,34 @@ func ExampleWikiHistoryOptionService() {
 	// Count: 2, PageID: 34
 }
 
+// ExampleWikiHistoryOptionService_versionRange demonstrates getting the
+// history entries between two versions. Neither bound is included, so
+// WithVersionAfter(1) and WithVersionBefore(3) return only version 2.
+func ExampleWikiHistoryOptionService_versionRange() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	entries, err := c.Wiki.History.List(
+		context.Background(),
+		34,
+		c.Wiki.History.Option.WithVersionAfter(1),
+		c.Wiki.History.Option.WithVersionBefore(3),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Version:", entries[0].Version)
+	// Output:
+	// Version: 2
+}
+
 // ExampleProjectSharedFileOptionService demonstrates getting the second page
 // of shared files in a directory.
 func ExampleProjectSharedFileOptionService() {

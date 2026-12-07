@@ -49,9 +49,9 @@ type WikiHistoryService struct {
 // This method supports options returned by methods in [WikiHistoryOptionService],
 // such as:
 //   - [WikiHistoryOptionService.WithCount]
-//   - [WikiHistoryOptionService.WithMaxID]
-//   - [WikiHistoryOptionService.WithMinID]
 //   - [WikiHistoryOptionService.WithOrder]
+//   - [WikiHistoryOptionService.WithVersionAfter]
+//   - [WikiHistoryOptionService.WithVersionBefore]
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-history/
 func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...RequestOption) ([]*WikiHistory, error) {
@@ -88,20 +88,24 @@ func (s *WikiHistoryOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount(count)}
 }
 
-// WithMaxID sets the maximum ID to filter results.
-func (s *WikiHistoryOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID(id)}
-}
-
-// WithMinID sets the minimum ID to filter results.
-func (s *WikiHistoryOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID(id)}
-}
-
 // WithOrder sets the sort order of results.
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *WikiHistoryOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: option.WithOrder(string(order))}
+}
+
+// WithVersionAfter filters to the history entries whose Version is greater
+// than version. The entry with this version is not returned. The value must
+// be at least 1.
+func (s *WikiHistoryOptionService) WithVersionAfter(version int) RequestOption {
+	return &requestOption{opt: option.WithMinID(version)}
+}
+
+// WithVersionBefore filters to the history entries whose Version is less than
+// version. The entry with this version is not returned. The value must be at
+// least 1.
+func (s *WikiHistoryOptionService) WithVersionBefore(version int) RequestOption {
+	return &requestOption{opt: option.WithMaxID(version)}
 }
 
 // ──────────────────────────────────────────────────────────────
