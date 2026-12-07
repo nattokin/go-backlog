@@ -174,7 +174,7 @@ func (o *Option) Check() *validation.Error {
 	if ve == nil {
 		return nil
 	}
-	return validation.NewError(ve.Target(), prependOptionNames(ve.Message(), o))
+	return validation.NewError(ve.Target(), optionErrorMessage(ve.Message(), o))
 }
 
 // Set writes the option's value into v. It panics if SetFunc is nil, since
@@ -208,7 +208,7 @@ func (e *UnsupportedError) Error() string {
 		types = append(types, t.Value())
 	}
 	msg := fmt.Sprintf("option %q is not supported (supported: %s)", e.Option.Type.Value(), strings.Join(types, ", "))
-	return prependOptionNames(msg, e.Option)
+	return optionErrorMessage(msg, e.Option)
 }
 
 // DuplicateError reports two options that write the same request key.
@@ -230,14 +230,17 @@ func (e *DuplicateError) Key() string { return e.Options[0].Key() }
 // Error implements the error interface.
 func (e *DuplicateError) Error() string {
 	msg := fmt.Sprintf("option key %q is specified more than once", e.Key())
-	return prependOptionNames(msg, e.Options...)
+	return optionErrorMessage(msg, e.Options...)
 }
 
-// prependOptionNames places the names of opts before msg, such as
-// "WithCount: msg", or "WithCustomFieldString, WithCustomFieldDate: msg" for
-// two options. Options without a name are skipped, and a name is placed only
-// once. It returns msg as is when no option has a name.
-func prependOptionNames(msg string, opts ...*Option) string {
+// optionErrorMessage returns the message of an error caused by opts, which
+// are one option, or the two options of a duplicate.
+//
+// The names of opts are placed before msg, such as "WithCount: msg", or
+// "WithCustomFieldString, WithCustomFieldDate: msg" for two options. Options
+// without a name are skipped, and a name is placed only once. msg is returned
+// as is when no option has a name.
+func optionErrorMessage(msg string, opts ...*Option) string {
 	var names []string
 	for _, opt := range opts {
 		if opt.name != "" && !slices.Contains(names, opt.name) {
