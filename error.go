@@ -125,10 +125,16 @@ type UnsupportedOptionError struct {
 func (e *UnsupportedOptionError) Error() string { return errPrefix + e.opt.Error() }
 
 // Type returns the type of the unsupported option, such as "keyword".
-func (e *UnsupportedOptionError) Type() string { return e.opt.Type }
+func (e *UnsupportedOptionError) Type() string { return e.opt.Option.Type.Value() }
 
 // SupportedTypes returns the option types the method supports.
-func (e *UnsupportedOptionError) SupportedTypes() []string { return e.opt.Supported }
+func (e *UnsupportedOptionError) SupportedTypes() []string {
+	types := make([]string, len(e.opt.Supported))
+	for i, t := range e.opt.Supported {
+		types[i] = t.Value()
+	}
+	return types
+}
 
 // DuplicateOptionError is returned when two options passed to a method write
 // the same request key, that is, they have the same [RequestOption.Key].
@@ -146,7 +152,7 @@ func (e *DuplicateOptionError) Error() string { return errPrefix + e.opt.Error()
 
 // Key returns the request key written by more than one option, such as
 // "dueDate" or "customField_5".
-func (e *DuplicateOptionError) Key() string { return e.opt.Key }
+func (e *DuplicateOptionError) Key() string { return e.opt.Key() }
 
 // InvalidOptionError is returned when an option itself is invalid, such as a
 // nil option being passed.

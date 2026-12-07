@@ -174,7 +174,7 @@ func (o *Option) Check() *validation.Error {
 	if ve == nil {
 		return nil
 	}
-	return validation.NewError(ve.Target(), withOptionNames(ve.Message(), o.name))
+	return validation.NewError(ve.Target(), prependOptionNames(ve.Message(), o))
 }
 
 // Set writes the option's value into v. It panics if SetFunc is nil, since
@@ -189,72 +189,65 @@ func (o *Option) Set(v url.Values) error {
 // UnsupportedError reports an option whose type the operation does not
 // support.
 type UnsupportedError struct {
-	Type      string
-	Supported []string
-	// Option is the name of the unsupported option, or empty if it has none.
-	Option string
+	// Option is the unsupported option. Its Type is the unsupported type.
+	Option *Option
+	// Supported are the types the operation supports.
+	Supported []ParamType
 }
 
-// NewUnsupportedError returns an *UnsupportedError for the option type typ,
-// listing supported as the types the operation supports.
-func NewUnsupportedError(typ ParamType, supported []ParamType) *UnsupportedError {
-	types := make([]string, 0, len(supported))
-	for _, t := range supported {
-		types = append(types, t.Value())
-	}
-
-	return &UnsupportedError{
-		Type:      typ.Value(),
-		Supported: types,
-	}
+// NewUnsupportedError returns an *UnsupportedError for opt, listing
+// supported as the types the operation supports.
+func NewUnsupportedError(opt *Option, supported []ParamType) *UnsupportedError {
+	return &UnsupportedError{Option: opt, Supported: supported}
 }
 
 // Error implements the error interface.
 func (e *UnsupportedError) Error() string {
-	msg := fmt.Sprintf("option %q is not supported (supported: %s)", e.Type, strings.Join(e.Supported, ", "))
-	return withOptionNames(msg, e.Option)
+	types := make([]string, 0, len(e.Supported))
+	for _, t := range e.Supported {
+		types = append(types, t.Value())
+	}
+	msg := fmt.Sprintf("option %q is not supported (supported: %s)", e.Option.Type.Value(), strings.Join(types, ", "))
+	return prependOptionNames(msg, e.Option)
 }
 
 // DuplicateError reports two options that write the same request key.
 type DuplicateError struct {
-	Key string
-	// Options are the names of the two options, without empty and repeated
-	// names: one name when the same option is passed twice, none when
-	// neither option has a name.
-	Options []string
+	// Options are the two options with the same key, in the order they were
+	// passed. They can be the same option passed twice.
+	Options []*Option
 }
 
-// NewDuplicateError returns a *DuplicateError for the request key key,
-// written by the options named names.
-func NewDuplicateError(key string, names ...string) *DuplicateError {
-	var options []string
-	for _, name := range names {
-		if name != "" && !slices.Contains(options, name) {
-			options = append(options, name)
-		}
-	}
-	return &DuplicateError{Key: key, Options: options}
+// NewDuplicateError returns a *DuplicateError for the options first and
+// second, which write the same request key.
+func NewDuplicateError(first, second *Option) *DuplicateError {
+	return &DuplicateError{Options: []*Option{first, second}}
 }
+
+// Key returns the request key written by both options.
+func (e *DuplicateError) Key() string { return e.Options[0].Key() }
 
 // Error implements the error interface.
 func (e *DuplicateError) Error() string {
-	msg := fmt.Sprintf("option key %q is specified more than once", e.Key)
-	return withOptionNames(msg, e.Options...)
+	msg := fmt.Sprintf("option key %q is specified more than once", e.Key())
+	return prependOptionNames(msg, e.Options...)
 }
 
-// withOptionNames places the option names before msg, such as
-// "WithCount: msg". It returns msg as is when there is no name.
-func withOptionNames(msg string, names ...string) string {
-	var named []string
-	for _, name := range names {
-		if name != "" {
-			named = append(named, name)
+// prependOptionNames places the names of opts before msg, such as
+// "WithCount: msg", or "WithCustomFieldString, WithCustomFieldDate: msg" for
+// two options. Options without a name are skipped, and a name is placed only
+// once. It returns msg as is when no option has a name.
+func prependOptionNames(msg string, opts ...*Option) string {
+	var names []string
+	for _, opt := range opts {
+		if opt.name != "" && !slices.Contains(names, opt.name) {
+			names = append(names, opt.name)
 		}
 	}
-	if len(named) == 0 {
+	if len(names) == 0 {
 		return msg
 	}
-	return strings.Join(named, ", ") + ": " + msg
+	return strings.Join(names, ", ") + ": " + msg
 }
 
 // InvalidError represents an error for an invalid option, such as a
@@ -278,9 +271,7 @@ func validateType(opt *Option, supported []ParamType) error {
 	if slices.Contains(supported, opt.Type) {
 		return nil
 	}
-	err := NewUnsupportedError(opt.Type, supported)
-	err.Option = opt.name
-	return err
+	return NewUnsupportedError(opt, supported)
 }
 
 // Apply validates and applies request options to the given url.Values.
@@ -318,7 +309,7 @@ func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Optio
 	for _, opt := range opts {
 		key := opt.Key()
 		if prev, ok := keys[key]; ok {
-			return NewDuplicateError(key, prev.name, opt.name)
+			return NewDuplicateError(prev, opt)
 		}
 		keys[key] = opt
 	}
