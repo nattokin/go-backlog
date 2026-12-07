@@ -542,28 +542,28 @@ func TestDuplicateError_Error(t *testing.T) {
 	}
 
 	cases := map[string]struct {
-		first, second *option.Option
-		want          string
+		opts []*option.Option
+		want string
 	}{
 		"no-names": {
-			first:  customField(""),
-			second: customField(""),
-			want:   `option key "customField_5" is specified more than once`,
+			opts: []*option.Option{customField(""), customField("")},
+			want: `option key "customField_5" is specified more than once`,
 		},
 		"one-name": {
-			first:  customField(""),
-			second: customField("WithCustomFieldDate"),
-			want:   `WithCustomFieldDate: option key "customField_5" is specified more than once`,
+			opts: []*option.Option{customField(""), customField("WithCustomFieldDate")},
+			want: `WithCustomFieldDate: option key "customField_5" is specified more than once`,
 		},
 		"same-name-twice": {
-			first:  customField("WithCustomFieldDate"),
-			second: customField("WithCustomFieldDate"),
-			want:   `WithCustomFieldDate: option key "customField_5" is specified more than once`,
+			opts: []*option.Option{customField("WithCustomFieldDate"), customField("WithCustomFieldDate")},
+			want: `WithCustomFieldDate: option key "customField_5" is specified more than once`,
 		},
 		"different-names": {
-			first:  customField("WithCustomFieldString"),
-			second: customField("WithCustomFieldDate"),
-			want:   `WithCustomFieldString, WithCustomFieldDate: option key "customField_5" is specified more than once`,
+			opts: []*option.Option{customField("WithCustomFieldString"), customField("WithCustomFieldDate")},
+			want: `WithCustomFieldString, WithCustomFieldDate: option key "customField_5" is specified more than once`,
+		},
+		"three-options": {
+			opts: []*option.Option{customField("WithCustomFieldString"), customField("WithCustomFieldDate"), customField("WithCustomFieldNumeric")},
+			want: `WithCustomFieldString, WithCustomFieldDate, WithCustomFieldNumeric: option key "customField_5" is specified more than once`,
 		},
 	}
 
@@ -571,8 +571,8 @@ func TestDuplicateError_Error(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			err := option.NewDuplicateError(tc.first, tc.second)
-			assert.Equal(t, []*option.Option{tc.first, tc.second}, err.Options)
+			err := option.NewDuplicateError(tc.opts[0], tc.opts[1], tc.opts[2:]...)
+			assert.Equal(t, tc.opts, err.Options)
 			assert.Equal(t, "customField_5", err.Key())
 			assert.EqualError(t, err, tc.want)
 		})
@@ -654,10 +654,43 @@ func TestApply_optionNames(t *testing.T) {
 
 		var target *option.DuplicateError
 		require.ErrorAs(t, err, &target)
-		require.Len(t, target.Options, 2)
-		assert.Equal(t, "WithKey", target.Options[0].Name())
-		assert.Equal(t, "WithOtherKey", target.Options[1].Name())
+		assert.Equal(t, []string{"WithKey", "WithOtherKey"}, optionNames(target.Options))
 	})
+
+	t.Run("duplicate-every-option-with-the-key", func(t *testing.T) {
+		t.Parallel()
+
+		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey, option.ParamName}, nil,
+			named(option.ParamKey, "WithKey"), named(option.ParamName, "WithName"),
+			named(option.ParamKey, "WithOtherKey"), named(option.ParamKey, "WithThirdKey"))
+
+		var target *option.DuplicateError
+		require.ErrorAs(t, err, &target)
+		assert.Equal(t, []string{"WithKey", "WithOtherKey", "WithThirdKey"}, optionNames(target.Options))
+	})
+
+	t.Run("duplicate-first-key", func(t *testing.T) {
+		t.Parallel()
+
+		// The name key appears first, though the key key is duplicated first.
+		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey, option.ParamName}, nil,
+			named(option.ParamName, "WithName"), named(option.ParamKey, "WithKey"),
+			named(option.ParamKey, "WithOtherKey"), named(option.ParamName, "WithOtherName"))
+
+		var target *option.DuplicateError
+		require.ErrorAs(t, err, &target)
+		assert.Equal(t, "name", target.Key())
+		assert.Equal(t, []string{"WithName", "WithOtherName"}, optionNames(target.Options))
+	})
+}
+
+// optionNames returns the names of opts.
+func optionNames(opts []*option.Option) []string {
+	names := make([]string, len(opts))
+	for i, opt := range opts {
+		names[i] = opt.Name()
+	}
+	return names
 }
 
 func TestDuplicateError_errorsAs(t *testing.T) {

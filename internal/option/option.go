@@ -211,38 +211,39 @@ func (e *UnsupportedError) Error() string {
 	return optionErrorMessage(msg, e.Option)
 }
 
-// DuplicateError reports two options that write the same request key.
+// DuplicateError reports options that write the same request key.
 type DuplicateError struct {
-	// Options are the two options with the same key, in the order they were
-	// passed. They can be the same option passed twice.
+	// Options are all the options with the same key, two or more, in the
+	// order they were passed. The same option can be passed more than once.
 	Options []*Option
 }
 
-// NewDuplicateError returns a *DuplicateError for the options first and
-// second, which write the same request key.
-func NewDuplicateError(first, second *Option) *DuplicateError {
-	return &DuplicateError{Options: []*Option{first, second}}
+// NewDuplicateError returns a *DuplicateError for first, second and others,
+// which write the same request key.
+func NewDuplicateError(first, second *Option, others ...*Option) *DuplicateError {
+	return &DuplicateError{Options: append([]*Option{first, second}, others...)}
 }
 
-// Key returns the request key written by both options.
+// Key returns the request key written by the options.
 func (e *DuplicateError) Key() string { return e.Options[0].Key() }
 
 // Error implements the error interface.
 func (e *DuplicateError) Error() string {
 	msg := fmt.Sprintf("option key %q is specified more than once", e.Key())
-	return optionErrorMessage(msg, e.Options...)
+	return optionErrorMessage(msg, e.Options[0], e.Options[1:]...)
 }
 
-// optionErrorMessage returns the message of an error caused by opts, which
-// are one option, or the two options of a duplicate.
+// optionErrorMessage returns the message of an error caused by opt, or by
+// opt and others when several options cause it together, such as the
+// options of a duplicate.
 //
-// The names of opts are placed before msg, such as "WithCount: msg", or
-// "WithCustomFieldString, WithCustomFieldDate: msg" for two options. Options
-// without a name are skipped, and a name is placed only once. msg is returned
-// as is when no option has a name.
-func optionErrorMessage(msg string, opts ...*Option) string {
+// The names of the options are placed before msg, such as "WithCount: msg",
+// or "WithCustomFieldString, WithCustomFieldDate: msg" for two options.
+// Options without a name are skipped, and a name is placed only once. msg is
+// returned as is when no option has a name.
+func optionErrorMessage(msg string, opt *Option, others ...*Option) string {
 	var names []string
-	for _, opt := range opts {
+	for _, opt := range slices.Concat([]*Option{opt}, others) {
 		if opt.name != "" && !slices.Contains(names, opt.name) {
 			names = append(names, opt.name)
 		}
@@ -269,6 +270,28 @@ func (e *InvalidError) Error() string {
 	return e.message
 }
 
+// checkDuplicates returns a *DuplicateError for the first key, in the order
+// the keys first appear in opts, that more than one option writes. The error
+// holds every option with that key. It returns nil if all keys are distinct.
+func checkDuplicates(opts []*Option) error {
+	var keys []string
+	byKey := make(map[string][]*Option, len(opts))
+	for _, opt := range opts {
+		key := opt.Key()
+		if _, ok := byKey[key]; !ok {
+			keys = append(keys, key)
+		}
+		byKey[key] = append(byKey[key], opt)
+	}
+
+	for _, key := range keys {
+		if same := byKey[key]; len(same) > 1 {
+			return NewDuplicateError(same[0], same[1], same[2:]...)
+		}
+	}
+	return nil
+}
+
 // validateType checks whether the operation supports the type of opt.
 func validateType(opt *Option, supported []ParamType) error {
 	if slices.Contains(supported, opt.Type) {
@@ -288,7 +311,8 @@ func validateType(opt *Option, supported []ParamType) error {
 //  1. It checks how opts are used and returns the first mistake at once.
 //     First, for every option, it checks that the option is not nil
 //     (InvalidError) and that its Type is in validTypes (UnsupportedError).
-//     Then it checks that no two options have the same Key (DuplicateError).
+//     Then it checks that no two options have the same Key (DuplicateError),
+//     reporting every option with the first duplicated key.
 //     validTypes must not contain the types of fixed, so an option that
 //     tries to set a fixed argument is rejected as unsupported instead of
 //     overriding the argument.
@@ -308,13 +332,8 @@ func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Optio
 		}
 	}
 
-	keys := make(map[string]*Option, len(opts))
-	for _, opt := range opts {
-		key := opt.Key()
-		if prev, ok := keys[key]; ok {
-			return NewDuplicateError(prev, opt)
-		}
-		keys[key] = opt
+	if err := checkDuplicates(opts); err != nil {
+		return err
 	}
 
 	all := slices.Concat(fixed, opts)

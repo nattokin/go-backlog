@@ -136,12 +136,18 @@ func (e *UnsupportedOptionError) SupportedTypes() []string {
 	return types
 }
 
-// DuplicateOptionError is returned when two options passed to a method write
-// the same request key, that is, they have the same [RequestOption.Key].
-// No request is sent.
-// The message starts with the names of the options built by this package,
-// such as "WithCustomFieldString, WithCustomFieldDate" for two options that
-// set the same custom field.
+// DuplicateOptionError is returned when two or more options passed to a
+// method write the same request key, that is, they have the same
+// [RequestOption.Key]. No request is sent.
+// The message starts with the names of all the options with that key built by
+// this package, such as "WithCustomFieldString, WithCustomFieldDate" for two
+// options that set the same custom field.
+//
+// It reports a mistake in how the options are built, and only the first
+// duplicated key is reported. When options are built from input, such as
+// custom field IDs, check the input for duplicates beforehand to report them
+// all.
+//
 // Use [errors.As] to check whether a returned error is a *DuplicateOptionError.
 type DuplicateOptionError struct {
 	opt *option.DuplicateError
