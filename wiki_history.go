@@ -88,14 +88,18 @@ func (s *WikiHistoryOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount(count)}
 }
 
-// WithMaxID sets the maximum ID to filter results.
-func (s *WikiHistoryOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID(id)}
+// WithMaxID filters to the history entries whose Version is less than
+// version. The bound is exclusive: the entry with this version is not
+// returned. The value must be at least 1.
+func (s *WikiHistoryOptionService) WithMaxID(version int) RequestOption {
+	return &requestOption{opt: option.WithMaxID(version)}
 }
 
-// WithMinID sets the minimum ID to filter results.
-func (s *WikiHistoryOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID(id)}
+// WithMinID filters to the history entries whose Version is greater than
+// version. The bound is exclusive: the entry with this version is not
+// returned. The value must be at least 1.
+func (s *WikiHistoryOptionService) WithMinID(version int) RequestOption {
+	return &requestOption{opt: option.WithMinID(version)}
 }
 
 // WithOrder sets the sort order of results.
