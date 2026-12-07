@@ -506,12 +506,12 @@ func TestMergeValidationErrors(t *testing.T) {
 
 func TestUnsupportedError_Error_form(t *testing.T) {
 	err := option.NewUnsupportedError(&option.Option{Type: option.ParamKey}, []option.ParamType{option.ParamName, option.ParamKey, option.ParamChartEnabled})
-	assert.EqualError(t, err, `option of type "key" is not supported`)
+	assert.EqualError(t, err, `custom option: option of type "key" is not supported`)
 }
 
 func TestUnsupportedError_Error_query(t *testing.T) {
 	err := option.NewUnsupportedError(&option.Option{Type: option.ParamActivityTypeIDs}, []option.ParamType{option.ParamAll, option.ParamArchived, option.ParamOrder})
-	assert.EqualError(t, err, `option of type "activityTypeId[]" is not supported`)
+	assert.EqualError(t, err, `custom option: option of type "activityTypeId[]" is not supported`)
 }
 
 func TestUnsupportedError_errorsAs(t *testing.T) {
@@ -547,23 +547,23 @@ func TestDuplicateError_Error(t *testing.T) {
 	}{
 		"no-names": {
 			opts: []*option.Option{customField(""), customField("")},
-			want: `option key "customField_5" is specified more than once`,
+			want: `custom option: option key "customField_5" is specified more than once`,
 		},
 		"one-name": {
 			opts: []*option.Option{customField(""), customField("WithCustomFieldDate")},
-			want: `WithCustomFieldDate: option key "customField_5" is specified more than once`,
+			want: `custom option, WithCustomFieldDate: option key "customField_5" is specified more than once`,
 		},
 		"same-name-twice": {
 			opts: []*option.Option{customField("WithCustomFieldDate"), customField("WithCustomFieldDate")},
-			want: `WithCustomFieldDate: option key "customField_5" is specified more than once`,
+			want: `WithCustomFieldDate: option is specified more than once (customField_5)`,
 		},
 		"different-names": {
 			opts: []*option.Option{customField("WithCustomFieldString"), customField("WithCustomFieldDate")},
-			want: `WithCustomFieldString, WithCustomFieldDate: option key "customField_5" is specified more than once`,
+			want: `WithCustomFieldString, WithCustomFieldDate: option is specified more than once (customField_5)`,
 		},
 		"three-options": {
 			opts: []*option.Option{customField("WithCustomFieldString"), customField("WithCustomFieldDate"), customField("WithCustomFieldNumeric")},
-			want: `WithCustomFieldString, WithCustomFieldDate, WithCustomFieldNumeric: option key "customField_5" is specified more than once`,
+			want: `WithCustomFieldString, WithCustomFieldDate, WithCustomFieldNumeric: option is specified more than once (customField_5)`,
 		},
 	}
 
@@ -577,6 +577,14 @@ func TestDuplicateError_Error(t *testing.T) {
 			assert.EqualError(t, err, tc.want)
 		})
 	}
+}
+
+func TestDuplicateError_Error_notCustomField(t *testing.T) {
+	t.Parallel()
+
+	opt := (&option.Option{Type: option.ParamCount}).SetName("WithCount")
+	err := option.NewDuplicateError(opt, opt)
+	assert.EqualError(t, err, `WithCount: option is specified more than once`)
 }
 
 func TestOption_SetName(t *testing.T) {
