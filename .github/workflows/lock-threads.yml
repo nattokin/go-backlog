@@ -1,0 +1,50 @@
+name: Lock Threads
+
+# Locks issues and pull requests that have been closed and inactive for a
+# while, so that follow-ups go to a new issue instead of a closed thread.
+#
+# Only threads that are closed and not locked yet are processed, up to 50
+# issues and 50 pull requests per run. The schedule runs hourly until the
+# threads closed before this workflow was added have been locked; it will
+# then be reduced and a lock comment added for newly locked threads (#855).
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: lock-threads
+
+jobs:
+  lock:
+    name: Lock threads
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Lock closed threads
+        uses: dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c # v6.0.2
+        with:
+          issue-inactive-days: "30"
+          issue-lock-reason: "resolved"
+          pr-inactive-days: "30"
+          pr-lock-reason: "resolved"
+          process-only: "issues, prs"
+          log-output: true
+
+  notification:
+    name: Notification
+    needs:
+      - lock
+    if: always() && needs.lock.result == 'failure'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Slack Workflow Notification
+        uses: Gamesight/slack-workflow-status@2e709ce51fd47f02b7221db8547e6e6f49f81f1d # v2.0.0
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
