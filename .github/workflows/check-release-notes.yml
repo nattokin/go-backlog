@@ -1,5 +1,10 @@
 name: Check Release Notes
 
+# Generate release notes from the real history when something that affects
+# them changes, including Dependabot updates of git-cliff-action in
+# release.yml, which can change the git-cliff version. The tests of the
+# scripts run in test-scripts.yml.
+
 on:
   pull_request:
     branches:
@@ -8,8 +13,7 @@ on:
       - 'feature/**'
     paths:
       - "cliff.toml"
-      - ".github/scripts/unwrap-footers*.js"
-      - ".github/scripts/release-plan*.js"
+      - ".github/scripts/unwrap-footers.js"
       - ".github/workflows/release.yml"
       - ".github/workflows/check-release-notes.yml"
 
@@ -24,12 +28,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Test the commit preprocessor
-        run: node --test .github/scripts/unwrap-footers.test.js
-
-      - name: Test the release planning
-        run: node --test .github/scripts/release-plan.test.js
 
       # v0.39.0 contains #821, whose squash commit has a BREAKING CHANGE
       # footer that GitHub wrapped so that a line looks like a new footer
