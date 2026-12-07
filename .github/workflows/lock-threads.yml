@@ -4,13 +4,13 @@ name: Lock Threads
 # while, so that follow-ups go to a new issue instead of a closed thread.
 #
 # Only threads that are closed and not locked yet are processed, up to 50
-# issues and 50 pull requests per run. The schedule runs hourly until the
-# threads closed before this workflow was added have been locked; it will
-# then be reduced and a lock comment added for newly locked threads (#855).
+# issues and 50 pull requests per run, and each locked thread gets a comment
+# pointing to a new issue. The threads closed before the comment was added
+# were locked without it (#855).
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 1 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -20,6 +20,11 @@ env:
   # Days since the last update of a closed issue or pull request before it
   # is locked.
   LOCK_INACTIVE_DAYS: "7"
+  # Comment posted on each issue and pull request when it is locked.
+  LOCK_COMMENT: >-
+    This thread has been locked because it has had no activity since it was
+    closed. If you have a related problem or question, please open a new issue
+    and refer to this one.
 
 jobs:
   lock:
@@ -34,8 +39,10 @@ jobs:
         uses: dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c # v6.0.2
         with:
           issue-inactive-days: ${{ env.LOCK_INACTIVE_DAYS }}
+          issue-comment: ${{ env.LOCK_COMMENT }}
           issue-lock-reason: "resolved"
           pr-inactive-days: ${{ env.LOCK_INACTIVE_DAYS }}
+          pr-comment: ${{ env.LOCK_COMMENT }}
           pr-lock-reason: "resolved"
           process-only: "issues, prs"
           log-output: true
