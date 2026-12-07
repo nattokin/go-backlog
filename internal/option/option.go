@@ -166,13 +166,15 @@ func (o *Option) Key() string {
 // Check runs the option's validation and returns a *validation.Error if it
 // fails, or nil if validation passes (including when CheckFunc is nil).
 // When the option has a name, the message of the error starts with it.
+// The error of an option without a name, a custom option, is returned as is,
+// since its implementer writes the message.
 func (o *Option) Check() *validation.Error {
 	if o.CheckFunc == nil {
 		return nil
 	}
 	ve := o.CheckFunc()
-	if ve == nil {
-		return nil
+	if ve == nil || o.name == "" {
+		return ve
 	}
 	return validation.NewError(ve.Target(), optionErrorMessage(ve.Message(), o))
 }
@@ -203,13 +205,15 @@ func NewUnsupportedError(opt *Option, supported []ParamType) *UnsupportedError {
 
 // Error implements the error interface.
 // The message names the option, such as "WithCount: option is not
-// supported", and gives its type only when the option has no name. It does
-// not list the supported types, which are API parameters.
+// supported", and gives its type only for a custom option, such as
+// `custom option: option of type "content" is not supported`. It does not
+// list the supported types, which are API parameters.
 func (e *UnsupportedError) Error() string {
+	msg := "option is not supported"
 	if e.Option.name == "" {
-		return fmt.Sprintf("option of type %q is not supported", e.Option.Type.Value())
+		msg = fmt.Sprintf("option of type %q is not supported", e.Option.Type.Value())
 	}
-	return optionErrorMessage("option is not supported", e.Option)
+	return optionErrorMessage(msg, e.Option)
 }
 
 // DuplicateError reports options that write the same request key.
@@ -229,8 +233,21 @@ func NewDuplicateError(first, second *Option, opts ...*Option) *DuplicateError {
 func (e *DuplicateError) Key() string { return e.Options[0].Key() }
 
 // Error implements the error interface.
+// The message names the options, such as "WithCount: option is specified
+// more than once". The request key, which is an API parameter, is given only
+// to tell a custom option, such as
+// `WithCount, custom option: option key "count" is specified more than once`,
+// or a custom field, at the end of the message as in "(customField_5)".
 func (e *DuplicateError) Error() string {
-	msg := fmt.Sprintf("option key %q is specified more than once", e.Key())
+	var msg string
+	switch {
+	case slices.ContainsFunc(e.Options, func(o *Option) bool { return o.name == "" }):
+		msg = fmt.Sprintf("option key %q is specified more than once", e.Key())
+	case e.Options[0].Type == ParamCustomField:
+		msg = "option is specified more than once (" + e.Key() + ")"
+	default:
+		msg = "option is specified more than once"
+	}
 	return optionErrorMessage(msg, e.Options[0], e.Options[1:]...)
 }
 
@@ -240,20 +257,25 @@ func (e *DuplicateError) Error() string {
 //
 // The names of the options are placed before msg, such as "WithCount: msg",
 // or "WithCustomFieldString, WithCustomFieldDate: msg" for two options.
-// Options without a name are skipped, and a name is placed only once. msg is
-// returned as is when no option has a name.
+// An option without a name, which the caller implements, is named
+// customOptionName. Each name is placed only once.
 func optionErrorMessage(msg string, opt *Option, opts ...*Option) string {
 	var names []string
 	for _, o := range slices.Concat([]*Option{opt}, opts) {
-		if o.name != "" && !slices.Contains(names, o.name) {
-			names = append(names, o.name)
+		name := o.name
+		if name == "" {
+			name = customOptionName
 		}
-	}
-	if len(names) == 0 {
-		return msg
+		if !slices.Contains(names, name) {
+			names = append(names, name)
+		}
 	}
 	return strings.Join(names, ", ") + ": " + msg
 }
+
+// customOptionName is the name given in error messages to an option without
+// a name, that is, an option the caller implements.
+const customOptionName = "custom option"
 
 // InvalidError represents an error for an invalid option, such as a
 // nil option passed to Apply.

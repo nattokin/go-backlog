@@ -254,7 +254,7 @@ func ExampleDuplicateOptionError() {
 		fmt.Println("key:", duplicate.Key())
 	}
 	// Output:
-	// backlog: WithKeyword: option key "keyword" is specified more than once
+	// backlog: WithKeyword: option is specified more than once
 	// key: keyword
 }
 

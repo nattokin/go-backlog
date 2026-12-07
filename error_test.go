@@ -151,7 +151,7 @@ func TestUnsupportedOptionError_Error(t *testing.T) {
 		},
 		"custom-option-without-name": {
 			opt:       &failingSetOption{key: option.ParamContent.Value()},
-			wantError: `backlog: option of type "content" is not supported`,
+			wantError: `backlog: custom option: option of type "content" is not supported`,
 		},
 	}
 
@@ -202,7 +202,7 @@ func TestDuplicateOptionError_Error(t *testing.T) {
 				_, err := c.Wiki.List(t.Context(), "PROJECT", c.Wiki.Option.WithKeyword("a"), c.Wiki.Option.WithKeyword("b"))
 				return err
 			},
-			want: `backlog: WithKeyword: option key "keyword" is specified more than once`,
+			want: `backlog: WithKeyword: option is specified more than once`,
 		},
 		"different-options-same-key": {
 			call: func() error {
@@ -212,21 +212,21 @@ func TestDuplicateOptionError_Error(t *testing.T) {
 				)
 				return err
 			},
-			want: `backlog: WithCustomFieldString, WithCustomFieldDate: option key "customField_5" is specified more than once`,
+			want: `backlog: WithCustomFieldString, WithCustomFieldDate: option is specified more than once (customField_5)`,
 		},
 		"custom-option-and-option-of-this-package": {
 			call: func() error {
 				_, err := c.Wiki.List(t.Context(), "PROJECT", custom, c.Wiki.Option.WithKeyword("b"))
 				return err
 			},
-			want: `backlog: WithKeyword: option key "keyword" is specified more than once`,
+			want: `backlog: custom option, WithKeyword: option key "keyword" is specified more than once`,
 		},
 		"custom-options-without-name": {
 			call: func() error {
 				_, err := c.Wiki.List(t.Context(), "PROJECT", custom, custom)
 				return err
 			},
-			want: `backlog: option key "keyword" is specified more than once`,
+			want: `backlog: custom option: option key "keyword" is specified more than once`,
 		},
 	}
 

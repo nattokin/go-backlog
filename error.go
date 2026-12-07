@@ -115,8 +115,9 @@ func (e *OAuthError) Unwrap() error { return e.resp }
 // option, that is, the [RequestOption.Type] of the option is not one of the
 // types the method supports. No request is sent.
 // For an option built by this package, the message names the option, such as
-// "WithCount: option is not supported". For an option without a name, such as
-// a custom [RequestOption], it gives the option's type instead. The message
+// "WithCount: option is not supported". A custom [RequestOption] has no name,
+// so it is called "custom option" and its type is given, such as
+// `custom option: option of type "content" is not supported`. The message
 // does not list the supported options: the doc comment of each method lists
 // them, and [UnsupportedOptionError.SupportedTypes] returns their types.
 // Use [errors.As] to check whether a returned error is an *UnsupportedOptionError.
@@ -142,9 +143,14 @@ func (e *UnsupportedOptionError) SupportedTypes() []string {
 // DuplicateOptionError is returned when two or more options passed to a
 // method write the same request key, that is, they have the same
 // [RequestOption.Key]. No request is sent.
-// The message starts with the names of all the options with that key built by
-// this package, such as "WithCustomFieldString, WithCustomFieldDate" for two
-// options that set the same custom field.
+// The message starts with the names of all the options with that key, such as
+// "WithCount: option is specified more than once". A custom [RequestOption]
+// is called "custom option". The request key is given only when it is needed
+// to tell what is duplicated: at the end of the message for a custom field,
+// such as "WithCustomFieldString, WithCustomFieldDate: option is specified
+// more than once (customField_5)", and in the message when a custom option is
+// involved, such as `WithCount, custom option: option key "count" is
+// specified more than once`. [DuplicateOptionError.Key] always returns it.
 //
 // It reports a mistake in how the options are built, and only the first
 // duplicated key is reported. When options are built from input, such as
