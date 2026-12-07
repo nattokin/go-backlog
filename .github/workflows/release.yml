@@ -5,8 +5,9 @@ name: Release
 # dry_run is set, the release job then creates the tag at that commit and
 # publishes the release.
 #
-# A tag created with GITHUB_TOKEN does not trigger other workflows, so the tag
-# and the release are created in this workflow.
+# The tag and the release are created in this workflow, with a token of the
+# release GitHub App that the tag ruleset for v* lets through. Nothing runs on
+# tag pushes.
 
 on:
   workflow_dispatch:
@@ -81,14 +82,26 @@ jobs:
     needs: plan
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
+    # The environment holds the credentials of the release GitHub App and only
+    # allows main.
+    environment: release
     permissions:
-      contents: write
       issues: write
 
     steps:
+      # The tag ruleset for v* lets only the release GitHub App create tags,
+      # and GITHUB_TOKEN cannot be added to its bypass list.
+      - name: Create a token of the release GitHub App
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - name: Create the tag and publish the release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPOSITORY: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
           SHA: ${{ needs.plan.outputs.sha }}
