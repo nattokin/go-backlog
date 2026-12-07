@@ -5,7 +5,7 @@ go-backlog
 [![codecov](https://codecov.io/gh/nattokin/go-backlog/branch/main/graph/badge.svg)](https://codecov.io/gh/nattokin/go-backlog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-[Go](https://go.dev) client library for [Nulab Backlog API](https://developer.nulab.com/docs/backlog)
+[Go](https://go.dev) client library for [Nulab Backlog API](https://developer.nulab.com/docs/backlog/)
 
 ## Features
 
@@ -59,36 +59,36 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.[Issue](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueService)
 
-- [Get Issue List](https://developer.nulab.com/docs/backlog/api/2/get-issue-list) - Returns a list of issues.
-- [Count Issue](https://developer.nulab.com/docs/backlog/api/2/count-issue) - Returns the number of issues.
-- [Get Issue](https://developer.nulab.com/docs/backlog/api/2/get-issue) - Returns information about a specific issue.
-- [Add Issue](https://developer.nulab.com/docs/backlog/api/2/add-issue) - Adds a new issue.
-- [Update Issue](https://developer.nulab.com/docs/backlog/api/2/update-issue) - Updates information about an issue.
-- [Delete Issue](https://developer.nulab.com/docs/backlog/api/2/delete-issue) - Deletes an issue.
-- [Get Issue Participants](https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list) - Returns a list of users participating in an issue.
+- [Get Issue List](https://developer.nulab.com/docs/backlog/api/2/get-issue-list/) - Returns a list of issues.
+- [Count Issue](https://developer.nulab.com/docs/backlog/api/2/count-issue/) - Returns the number of issues.
+- [Get Issue](https://developer.nulab.com/docs/backlog/api/2/get-issue/) - Returns information about a specific issue.
+- [Add Issue](https://developer.nulab.com/docs/backlog/api/2/add-issue/) - Adds a new issue.
+- [Update Issue](https://developer.nulab.com/docs/backlog/api/2/update-issue/) - Updates information about an issue.
+- [Delete Issue](https://developer.nulab.com/docs/backlog/api/2/delete-issue/) - Deletes an issue.
+- [Get Issue Participants](https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list/) - Returns a list of users participating in an issue.
 
 ### Client.Issue.[Attachment](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueAttachmentService)
 
-- [Get List of Issue Attachments](https://developer.nulab.com/docs/backlog/api/2/get-list-of-issue-attachments) - Returns a list of files attached to an issue.
+- [Get List of Issue Attachments](https://developer.nulab.com/docs/backlog/api/2/get-list-of-issue-attachments/) - Returns a list of files attached to an issue.
 - [Get Issue Attachment](https://developer.nulab.com/docs/backlog/api/2/get-issue-attachment/) - Downloads a file attached to an issue.
-- [Delete Issue Attachment](https://developer.nulab.com/docs/backlog/api/2/delete-issue-attachment) - Removes a file attached to an issue.
+- [Delete Issue Attachment](https://developer.nulab.com/docs/backlog/api/2/delete-issue-attachment/) - Removes a file attached to an issue.
 
 ### Client.Issue.[Comment](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueCommentService)
 
-- [Get Comment List](https://developer.nulab.com/docs/backlog/api/2/get-comment-list) - Returns a list of comments on an issue.
-- [Add Comment](https://developer.nulab.com/docs/backlog/api/2/add-comment) - Adds a comment to an issue.
-- [Count Comment](https://developer.nulab.com/docs/backlog/api/2/count-comment) - Returns the number of comments on an issue.
-- [Get Comment](https://developer.nulab.com/docs/backlog/api/2/get-comment) - Returns information about a specific comment.
-- [Update Comment](https://developer.nulab.com/docs/backlog/api/2/update-comment) - Updates a comment on an issue.
-- [Delete Comment](https://developer.nulab.com/docs/backlog/api/2/delete-comment) - Deletes a comment from an issue.
-- [Get List of Comment Notifications](https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications) - Returns notifications for a comment.
-- [Add Comment Notification](https://developer.nulab.com/docs/backlog/api/2/add-comment-notification) - Sends notifications for a comment.
+- [Get Comment List](https://developer.nulab.com/docs/backlog/api/2/get-comment-list/) - Returns a list of comments on an issue.
+- [Add Comment](https://developer.nulab.com/docs/backlog/api/2/add-comment/) - Adds a comment to an issue.
+- [Count Comment](https://developer.nulab.com/docs/backlog/api/2/count-comment/) - Returns the number of comments on an issue.
+- [Get Comment](https://developer.nulab.com/docs/backlog/api/2/get-comment/) - Returns information about a specific comment.
+- [Update Comment](https://developer.nulab.com/docs/backlog/api/2/update-comment/) - Updates a comment on an issue.
+- [Delete Comment](https://developer.nulab.com/docs/backlog/api/2/delete-comment/) - Deletes a comment from an issue.
+- [Get List of Comment Notifications](https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications/) - Returns notifications for a comment.
+- [Add Comment Notification](https://developer.nulab.com/docs/backlog/api/2/add-comment-notification/) - Sends notifications for a comment.
 
 ### Client.Issue.[SharedFile](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueSharedFileService)
 
-- [Get List of Linked Shared Files](https://developer.nulab.com/docs/backlog/api/2/get-list-of-linked-shared-files) - Returns shared files linked to an issue.
-- [Link Shared Files to Issue](https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-issue) - Links shared files to an issue.
-- [Remove Link to Shared File from Issue](https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-issue) - Removes a shared file link from an issue.
+- [Get List of Linked Shared Files](https://developer.nulab.com/docs/backlog/api/2/get-list-of-linked-shared-files/) - Returns shared files linked to an issue.
+- [Link Shared Files to Issue](https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-issue/) - Links shared files to an issue.
+- [Remove Link to Shared File from Issue](https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-issue/) - Removes a shared file link from an issue.
 
 ### Client.[Notification](https://pkg.go.dev/github.com/nattokin/go-backlog#NotificationService)
 
@@ -103,17 +103,17 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.[Project](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectService)
 
-- [Get Project List](https://developer.nulab.com/docs/backlog/api/2/get-project-list) - Returns a list of projects.
-- [Add Project](https://developer.nulab.com/docs/backlog/api/2/add-project) - Adds a new project.
-- [Get Project](https://developer.nulab.com/docs/backlog/api/2/get-project) - Returns information about a project.
-- [Update Project](https://developer.nulab.com/docs/backlog/api/2/update-project) - Updates information about project.
-- [Delete Project](https://developer.nulab.com/docs/backlog/api/2/delete-project) - Deletes a project.
+- [Get Project List](https://developer.nulab.com/docs/backlog/api/2/get-project-list/) - Returns a list of projects.
+- [Add Project](https://developer.nulab.com/docs/backlog/api/2/add-project/) - Adds a new project.
+- [Get Project](https://developer.nulab.com/docs/backlog/api/2/get-project/) - Returns information about a project.
+- [Update Project](https://developer.nulab.com/docs/backlog/api/2/update-project/) - Updates information about project.
+- [Delete Project](https://developer.nulab.com/docs/backlog/api/2/delete-project/) - Deletes a project.
 - [Get Project Disk Usage](https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage/) - Returns disk usage of a project.
 - [Get Project Icon](https://developer.nulab.com/docs/backlog/api/2/get-project-icon/) - Returns the icon of a project.
 
 ### Client.Project.[Activity](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectActivityService)
 
-- [Get Project Recent Updates](https://developer.nulab.com/docs/backlog/api/2/get-project-recent-updates) - Returns recent updates in the project.
+- [Get Project Recent Updates](https://developer.nulab.com/docs/backlog/api/2/get-project-recent-updates/) - Returns recent updates in the project.
 
 ### Client.Project.[Category](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectCategoryService)
 
@@ -154,12 +154,12 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.Project.[User](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectUserService)
 
-- [Add Project User](https://developer.nulab.com/docs/backlog/api/2/add-project-user) - Adds a user to the list of project members.
-- [Get Project User List](https://developer.nulab.com/docs/backlog/api/2/get-project-user-list) - Returns a list of project members.
-- [Delete Project User](https://developer.nulab.com/docs/backlog/api/2/delete-project-user) - Removes a user from the list of project members.
-- [Add Project Administrator](https://developer.nulab.com/docs/backlog/api/2/add-project-administrator) - Adds the Project Administrator role to a user.
-- [Get List of Project Administrators](https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators) - Returns a list of users with the Project Administrator role.
-- [Delete Project Administrator](https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator) - Removes the Project Administrator role from a user.
+- [Add Project User](https://developer.nulab.com/docs/backlog/api/2/add-project-user/) - Adds a user to the list of project members.
+- [Get Project User List](https://developer.nulab.com/docs/backlog/api/2/get-project-user-list/) - Returns a list of project members.
+- [Delete Project User](https://developer.nulab.com/docs/backlog/api/2/delete-project-user/) - Removes a user from the list of project members.
+- [Add Project Administrator](https://developer.nulab.com/docs/backlog/api/2/add-project-administrator/) - Adds the Project Administrator role to a user.
+- [Get List of Project Administrators](https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators/) - Returns a list of users with the Project Administrator role.
+- [Delete Project Administrator](https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator/) - Removes the Project Administrator role from a user.
 
 ### Client.Project.[Webhook](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectWebhookService)
 
@@ -178,17 +178,17 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.[PullRequest](https://pkg.go.dev/github.com/nattokin/go-backlog#PullRequestService)
 
-- [Get Pull Request List](https://developer.nulab.com/docs/backlog/api/2/get-pull-request-list) - Returns a list of pull requests.
-- [Get Number of Pull Requests](https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-requests) - Returns the number of pull requests.
-- [Get Pull Request](https://developer.nulab.com/docs/backlog/api/2/get-pull-request) - Returns information about a specific pull request.
-- [Add Pull Request](https://developer.nulab.com/docs/backlog/api/2/add-pull-request) - Creates a new pull request.
-- [Update Pull Request](https://developer.nulab.com/docs/backlog/api/2/update-pull-request) - Updates information about a pull request.
+- [Get Pull Request List](https://developer.nulab.com/docs/backlog/api/2/get-pull-request-list/) - Returns a list of pull requests.
+- [Get Number of Pull Requests](https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-requests/) - Returns the number of pull requests.
+- [Get Pull Request](https://developer.nulab.com/docs/backlog/api/2/get-pull-request/) - Returns information about a specific pull request.
+- [Add Pull Request](https://developer.nulab.com/docs/backlog/api/2/add-pull-request/) - Creates a new pull request.
+- [Update Pull Request](https://developer.nulab.com/docs/backlog/api/2/update-pull-request/) - Updates information about a pull request.
 
 ### Client.PullRequest.[Attachment](https://pkg.go.dev/github.com/nattokin/go-backlog#PullRequestAttachmentService)
 
-- [Get List of Pull Request Attachments](https://developer.nulab.com/docs/backlog/api/2/get-list-of-pull-request-attachment) - Returns a list of files attached to a pull request.
+- [Get List of Pull Request Attachments](https://developer.nulab.com/docs/backlog/api/2/get-list-of-pull-request-attachment/) - Returns a list of files attached to a pull request.
 - [Download Pull Request Attachment](https://developer.nulab.com/docs/backlog/api/2/download-pull-request-attachment/) - Downloads a file attached to a pull request.
-- [Delete Pull Request Attachments](https://developer.nulab.com/docs/backlog/api/2/delete-pull-request-attachments) - Removes a file attached to a pull request.
+- [Delete Pull Request Attachments](https://developer.nulab.com/docs/backlog/api/2/delete-pull-request-attachments/) - Removes a file attached to a pull request.
 
 ### Client.PullRequest.[Comment](https://pkg.go.dev/github.com/nattokin/go-backlog#PullRequestCommentService)
 
@@ -199,8 +199,8 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.[RecentlyViewed](https://pkg.go.dev/github.com/nattokin/go-backlog#RecentlyViewedService)
 
-- [Get Recently Viewed Issues](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues) - Returns a list of recently viewed issues.
-- [Get Recently Viewed Projects](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects) - Returns a list of recently viewed projects.
+- [Get Recently Viewed Issues](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues/) - Returns a list of recently viewed issues.
+- [Get Recently Viewed Projects](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects/) - Returns a list of recently viewed projects.
 - [Get Recently Viewed Wikis](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis/) - Returns a list of recently viewed wiki pages.
 - [Add Recently Viewed Issue](https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue/) - Adds an issue to recently viewed list.
 - [Add Recently Viewed Wiki](https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki/) - Adds a wiki to recently viewed list.
@@ -216,15 +216,15 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.[Space](https://pkg.go.dev/github.com/nattokin/go-backlog#SpaceService)
 
-- [Get Space](https://developer.nulab.com/docs/backlog/api/2/get-space) - Returns information about your space.
-- [Get Space Disk Usage](https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage) - Returns disk usage of your space.
-- [Get Space Icon](https://developer.nulab.com/docs/backlog/api/2/get-space-icon/) - Returns the icon of a space.
-- [Get Space Notification](https://developer.nulab.com/docs/backlog/api/2/get-space-notification) - Returns the space notification.
-- [Update Space Notification](https://developer.nulab.com/docs/backlog/api/2/update-space-notification) - Updates the space notification.
+- [Get Space](https://developer.nulab.com/docs/backlog/api/2/get-space/) - Returns information about your space.
+- [Get Space Disk Usage](https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage/) - Returns disk usage of your space.
+- [Get Space Logo](https://developer.nulab.com/docs/backlog/api/2/get-space-logo/) - Returns the icon of a space.
+- [Get Space Notification](https://developer.nulab.com/docs/backlog/api/2/get-space-notification/) - Returns the space notification.
+- [Update Space Notification](https://developer.nulab.com/docs/backlog/api/2/update-space-notification/) - Updates the space notification.
 
 ### Client.Space.[Activity](https://pkg.go.dev/github.com/nattokin/go-backlog#SpaceActivityService)
 
-- [Get Recent Updates](https://developer.nulab.com/docs/backlog/api/2/get-recent-updates) - Returns recent updates in the space.
+- [Get Recent Updates](https://developer.nulab.com/docs/backlog/api/2/get-recent-updates/) - Returns recent updates in the space.
 - [Get Activity](https://developer.nulab.com/docs/backlog/api/2/get-activity/) - Returns a specific activity in the space.
 
 ### Client.Space.[Attachment](https://pkg.go.dev/github.com/nattokin/go-backlog#SpaceAttachmentService)
@@ -233,24 +233,24 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.[Star](https://pkg.go.dev/github.com/nattokin/go-backlog#StarService)
 
-- [Add Star](https://developer.nulab.com/docs/backlog/api/2/add-star) - Adds a star to a resource.
-- [Remove Star](https://developer.nulab.com/docs/backlog/api/2/remove-star) - Removes a star by its ID.
+- [Add Star](https://developer.nulab.com/docs/backlog/api/2/add-star/) - Adds a star to a resource.
+- [Remove Star](https://developer.nulab.com/docs/backlog/api/2/remove-star/) - Removes a star by its ID.
 
 ### Client.[User](https://pkg.go.dev/github.com/nattokin/go-backlog#UserService)
 
-- [Get User List](https://developer.nulab.com/docs/backlog/api/2/get-user-list) - Returns a list of users in your space.
-- [Get User](https://developer.nulab.com/docs/backlog/api/2/get-user) - Returns information about a specific user.
-- [Get Own User](https://developer.nulab.com/docs/backlog/api/2/get-own-user) - Returns information about the currently authenticated user.
+- [Get User List](https://developer.nulab.com/docs/backlog/api/2/get-user-list/) - Returns a list of users in your space.
+- [Get User](https://developer.nulab.com/docs/backlog/api/2/get-user/) - Returns information about a specific user.
+- [Get Own User](https://developer.nulab.com/docs/backlog/api/2/get-own-user/) - Returns information about the currently authenticated user.
 - [Get User Icon](https://developer.nulab.com/docs/backlog/api/2/get-user-icon/) - Returns the icon of a user.
 
 ### Client.User.[Activity](https://pkg.go.dev/github.com/nattokin/go-backlog#UserActivityService)
 
-- [Get User Recent Updates](https://developer.nulab.com/docs/backlog/api/2/get-user-recent-updates) - Returns a user's recent updates.
+- [Get User Recent Updates](https://developer.nulab.com/docs/backlog/api/2/get-user-recent-updates/) - Returns a user's recent updates.
 
 ### Client.User.[Star](https://pkg.go.dev/github.com/nattokin/go-backlog#UserStarService)
 
-- [Get Received Star List](https://developer.nulab.com/docs/backlog/api/2/get-received-star-list) - Returns a list of stars received by a user.
-- [Count User Received Stars](https://developer.nulab.com/docs/backlog/api/2/count-user-received-stars) - Returns the number of stars received by a user.
+- [Get Received Star List](https://developer.nulab.com/docs/backlog/api/2/get-received-star-list/) - Returns a list of stars received by a user.
+- [Count User Received Stars](https://developer.nulab.com/docs/backlog/api/2/count-user-received-stars/) - Returns the number of stars received by a user.
 
 ### Client.[Watching](https://pkg.go.dev/github.com/nattokin/go-backlog#WatchingService)
 
@@ -285,13 +285,13 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.Wiki.[SharedFile](https://pkg.go.dev/github.com/nattokin/go-backlog#WikiSharedFileService)
 
-- [Get List of Shared Files on Wiki](https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files-on-wiki) - Returns shared files linked to a wiki page.
-- [Link Shared Files to Wiki](https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-wiki) - Links shared files to a wiki page.
-- [Remove Link to Shared File from Wiki](https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-wiki) - Removes a shared file link from a wiki page.
+- [Get List of Shared Files on Wiki](https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files-on-wiki/) - Returns shared files linked to a wiki page.
+- [Link Shared Files to Wiki](https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-wiki/) - Links shared files to a wiki page.
+- [Remove Link to Shared File from Wiki](https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-wiki/) - Removes a shared file link from a wiki page.
 
 ### Client.Wiki.[Star](https://pkg.go.dev/github.com/nattokin/go-backlog#WikiStarService)
 
-- [Get Wiki Page Star](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star) - Returns stars on a wiki page.
+- [Get Wiki Page Star](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star/) - Returns stars on a wiki page.
 
 ## License
 
