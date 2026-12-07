@@ -9,6 +9,7 @@ on:
     paths:
       - "cliff.toml"
       - ".github/scripts/unwrap-footers*.js"
+      - ".github/scripts/release-plan*.js"
       - ".github/workflows/release.yml"
       - ".github/workflows/check-release-notes.yml"
 
@@ -26,6 +27,9 @@ jobs:
 
       - name: Test the commit preprocessor
         run: node --test .github/scripts/unwrap-footers.test.js
+
+      - name: Test the release planning
+        run: node --test .github/scripts/release-plan.test.js
 
       # v0.39.0 contains #821, whose squash commit has a BREAKING CHANGE
       # footer that GitHub wrapped so that a line looks like a new footer
