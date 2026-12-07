@@ -54,7 +54,7 @@ type StarService struct {
 //   - [StarOptionService.WithPullRequestID]
 //   - [StarOptionService.WithPullRequestCommentID]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
 func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
 	form := url.Values{}
 	if err := option.Apply(form, starAddValidTypes, nil, toInnerOption(opt)); err != nil {
@@ -72,7 +72,7 @@ func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
 
 // Remove removes a star by its ID.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
 func (s *StarService) Remove(ctx context.Context, starID int) error {
 	var ves validation.Errors
 	if ve := validation.StarID(starID); ve != nil {

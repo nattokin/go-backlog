@@ -15,7 +15,7 @@ type IssueAttachmentService struct {
 
 // List returns a list of all attachments in the issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-issue-attachments
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-issue-attachments/
 func (s *IssueAttachmentService) List(ctx context.Context, issueIDOrKey string) ([]*Attachment, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -31,7 +31,7 @@ func (s *IssueAttachmentService) List(ctx context.Context, issueIDOrKey string) 
 
 // Delete deletes a file attached to the issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-attachment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-attachment/
 func (s *IssueAttachmentService) Delete(ctx context.Context, issueIDOrKey string, attachmentID int) (*Attachment, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -52,7 +52,7 @@ func (s *IssueAttachmentService) Delete(ctx context.Context, issueIDOrKey string
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-attachment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-attachment/
 func (s *IssueAttachmentService) Download(ctx context.Context, issueIDOrKey string, attachmentID int) (*FileData, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {

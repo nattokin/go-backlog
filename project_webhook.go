@@ -53,7 +53,7 @@ type ProjectWebhookService struct {
 
 // List returns a list of webhooks in the project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-webhooks
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-webhooks/
 func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string) ([]*Webhook, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -85,7 +85,7 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string)
 //   - [ProjectWebhookOptionService.WithAllEvent]
 //   - [ProjectWebhookOptionService.WithDescription]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-webhook
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-webhook/
 func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name, hookURL string, opts ...RequestOption) (*Webhook, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName(name), option.WithHookURL(hookURL)}
@@ -114,7 +114,7 @@ func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name
 
 // One returns a webhook in the project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-webhook
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-webhook/
 func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, webhookID int) (*Webhook, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -151,7 +151,7 @@ func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, 
 //   - [ProjectWebhookOptionService.WithHookURL]
 //   - [ProjectWebhookOptionService.WithName]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-webhook
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-webhook/
 func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey string, webhookID int, opt RequestOption, opts ...RequestOption) (*Webhook, error) {
 	form := url.Values{}
 	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
@@ -183,7 +183,7 @@ func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey strin
 
 // Delete deletes a webhook.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-webhook
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-webhook/
 func (s *ProjectWebhookService) Delete(ctx context.Context, projectIDOrKey string, webhookID int) (*Webhook, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {

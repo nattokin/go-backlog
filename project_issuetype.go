@@ -37,7 +37,7 @@ type ProjectIssueTypeService struct {
 
 // List returns a list of issue types in a project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-type-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-type-list/
 func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey string) ([]*IssueType, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -68,7 +68,7 @@ func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey strin
 //   - [ProjectIssueTypeOptionService.WithTemplateDescription]
 //   - [ProjectIssueTypeOptionService.WithTemplateSummary]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue-type
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue-type/
 func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, name, color string, opts ...RequestOption) (*IssueType, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName(name), option.WithColor(color)}
@@ -104,7 +104,7 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 //   - [ProjectIssueTypeOptionService.WithTemplateDescription]
 //   - [ProjectIssueTypeOptionService.WithTemplateSummary]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-issue-type
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-issue-type/
 func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey string, issueTypeID int, opt RequestOption, opts ...RequestOption) (*IssueType, error) {
 	form := url.Values{}
 	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
@@ -136,7 +136,7 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 
 // Delete deletes an issue type from a project.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-type
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-type/
 func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey string, issueTypeID, substituteIssueTypeID int) (*IssueType, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {

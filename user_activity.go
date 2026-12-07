@@ -32,7 +32,7 @@ type UserActivityService struct {
 //   - [ActivityOptionService.WithMinID]
 //   - [ActivityOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-recent-updates
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-recent-updates/
 func (s *UserActivityService) List(ctx context.Context, userID int, opts ...RequestOption) ([]*Activity, error) {
 	query := url.Values{}
 

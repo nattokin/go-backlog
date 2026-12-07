@@ -31,7 +31,7 @@ type ProjectActivityService struct {
 //   - [ActivityOptionService.WithMinID]
 //   - [ActivityOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-recent-updates
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-recent-updates/
 func (s *ProjectActivityService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Activity, error) {
 	query := url.Values{}
 

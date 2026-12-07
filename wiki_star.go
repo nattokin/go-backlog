@@ -21,7 +21,7 @@ type WikiStarService struct {
 
 // List returns a list of stars on the wiki page.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star/
 func (s *WikiStarService) List(ctx context.Context, wikiID int) ([]*Star, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
@@ -47,14 +47,14 @@ func (s *WikiStarService) List(ctx context.Context, wikiID int) ([]*Star, error)
 
 // Add adds a star to the wiki page.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
 func (s *WikiStarService) Add(ctx context.Context, wikiID int) error {
 	return s.star.Add(ctx, s.star.Option.WithWikiID(wikiID))
 }
 
 // Remove removes a star by its ID.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
 func (s *WikiStarService) Remove(ctx context.Context, starID int) error {
 	return s.star.Remove(ctx, starID)
 }

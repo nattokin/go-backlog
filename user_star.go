@@ -40,7 +40,7 @@ type UserStarService struct {
 //   - [UserStarOptionService.WithMinID]
 //   - [UserStarOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-received-star-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-received-star-list/
 func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestOption) ([]*Star, error) {
 	query := url.Values{}
 
@@ -73,7 +73,7 @@ func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestO
 //   - [UserStarOptionService.WithSince]
 //   - [UserStarOptionService.WithUntil]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-user-received-stars
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-user-received-stars/
 func (s *UserStarService) Count(ctx context.Context, userID int, opts ...RequestOption) (int, error) {
 	query := url.Values{}
 

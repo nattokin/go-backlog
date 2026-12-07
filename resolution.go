@@ -18,7 +18,7 @@ type ResolutionService struct {
 
 // List returns a list of resolutions.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-resolution-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-resolution-list/
 func (s *ResolutionService) List(ctx context.Context) ([]*Resolution, error) {
 	resp, err := s.method.Get(ctx, "resolutions", nil)
 	if err != nil {

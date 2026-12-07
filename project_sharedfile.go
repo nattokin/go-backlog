@@ -42,7 +42,7 @@ type ProjectSharedFileService struct {
 //   - [ProjectSharedFileOptionService.WithOffset]
 //   - [ProjectSharedFileOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files/
 func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dirPath string, opts ...RequestOption) ([]*SharedFile, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -80,7 +80,7 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-file
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-file/
 func (s *ProjectSharedFileService) Download(ctx context.Context, projectIDOrKey string, sharedFileID int) (*FileData, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {

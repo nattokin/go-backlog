@@ -18,7 +18,7 @@ type PriorityService struct {
 
 // List returns a list of priorities.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-priority-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-priority-list/
 func (s *PriorityService) List(ctx context.Context) ([]*Priority, error) {
 	resp, err := s.method.Get(ctx, "priorities", nil)
 	if err != nil {

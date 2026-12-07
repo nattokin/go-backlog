@@ -23,7 +23,7 @@ type WikiAttachmentService struct {
 
 // Attach attaches files uploaded to the space to the specified wiki.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/attach-file-to-wiki
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/attach-file-to-wiki/
 func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachmentIDs []int) ([]*Attachment, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
@@ -64,7 +64,7 @@ func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachme
 
 // List returns a list of files attached to the wiki page.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-wiki-attachments
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-wiki-attachments/
 func (s *WikiAttachmentService) List(ctx context.Context, wikiID int) ([]*Attachment, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
@@ -80,7 +80,7 @@ func (s *WikiAttachmentService) List(ctx context.Context, wikiID int) ([]*Attach
 
 // Delete deletes a file attached to the wiki page.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-wiki-attachment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-wiki-attachment/
 func (s *WikiAttachmentService) Delete(ctx context.Context, wikiID, attachmentID int) (*Attachment, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
@@ -101,7 +101,7 @@ func (s *WikiAttachmentService) Delete(ctx context.Context, wikiID, attachmentID
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-attachment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-attachment/
 func (s *WikiAttachmentService) Download(ctx context.Context, wikiID, attachmentID int) (*FileData, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {

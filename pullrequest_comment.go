@@ -30,7 +30,7 @@ type PullRequestCommentService struct {
 //   - [PullRequestCommentOptionService.WithCount]
 //   - [PullRequestCommentOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-comment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-comment/
 func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opts ...RequestOption) ([]*Comment, error) {
 	query := url.Values{}
 
@@ -58,7 +58,7 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 // such as:
 //   - [PullRequestCommentOptionService.WithNotifiedUserIDs]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request-comment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request-comment/
 func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, content string, opts ...RequestOption) (*Comment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent(content)}
@@ -83,7 +83,7 @@ func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey stri
 
 // Count returns the number of comments on a pull request.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-request-comments
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-request-comments/
 func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int) (int, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
@@ -105,7 +105,7 @@ func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey st
 
 // Update updates a comment on a pull request.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request-comment-information
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request-comment-information/
 func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, commentID int, content string) (*Comment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent(content)}

@@ -52,7 +52,7 @@ type WatchingService struct {
 //   - [WatchingOptionService.WithResourceAlreadyRead]
 //   - [WatchingOptionService.WithSort]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-watching-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-watching-list/
 func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestOption) ([]*Watching, error) {
 	query := url.Values{}
 
@@ -88,7 +88,7 @@ func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestO
 // If both options are given, the API ignores
 // [WatchingOptionService.WithResourceAlreadyRead].
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-watching
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-watching/
 func (s *WatchingService) Count(ctx context.Context, userID int, opts ...RequestOption) (int, error) {
 	query := url.Values{}
 
@@ -112,7 +112,7 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 
 // One returns the watching with the given ID.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-watching
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-watching/
 func (s *WatchingService) One(ctx context.Context, watchingID int) (*Watching, error) {
 	var ves validation.Errors
 	if ve := validation.WatchingID(watchingID); ve != nil {
@@ -143,7 +143,7 @@ func (s *WatchingService) One(ctx context.Context, watchingID int) (*Watching, e
 // such as:
 //   - [WatchingOptionService.WithNote]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-watching
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-watching/
 func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Watching, error) {
 	form := url.Values{}
 
@@ -171,7 +171,7 @@ func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...
 
 // Update updates the note of the watching with the given ID.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-watching
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-watching/
 func (s *WatchingService) Update(ctx context.Context, watchingID int, note string) (*Watching, error) {
 	var ves validation.Errors
 	if ve := validation.WatchingID(watchingID); ve != nil {
@@ -199,7 +199,7 @@ func (s *WatchingService) Update(ctx context.Context, watchingID int, note strin
 
 // Delete deletes the watching with the given ID.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-watching
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-watching/
 func (s *WatchingService) Delete(ctx context.Context, watchingID int) (*Watching, error) {
 	var ves validation.Errors
 	if ve := validation.WatchingID(watchingID); ve != nil {
@@ -225,7 +225,7 @@ func (s *WatchingService) Delete(ctx context.Context, watchingID int) (*Watching
 
 // MarkAsRead marks the watching with the given ID as read.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/mark-watching-as-read
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/mark-watching-as-read/
 func (s *WatchingService) MarkAsRead(ctx context.Context, watchingID int) error {
 	var ves validation.Errors
 	if ve := validation.WatchingID(watchingID); ve != nil {

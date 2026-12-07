@@ -33,7 +33,7 @@ type IssueCommentService struct {
 //   - [IssueCommentOptionService.WithCount]
 //   - [IssueCommentOptionService.WithOrder]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment-list
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment-list/
 func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*Comment, error) {
 	query := url.Values{}
 
@@ -56,7 +56,7 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 //   - [IssueCommentOptionService.WithNotifiedUserIDs]
 //   - [IssueCommentOptionService.WithAttachmentIDs]
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment/
 func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, content string, opts ...RequestOption) (*Comment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent(content)}
@@ -75,7 +75,7 @@ func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, cont
 
 // Count returns the number of comments on an issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-comment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-comment/
 func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string) (int, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -91,7 +91,7 @@ func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string) (i
 
 // One returns information about a specific comment.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment/
 func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, commentID int) (*Comment, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -110,7 +110,7 @@ func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, comm
 
 // Delete deletes a comment from an issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-comment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-comment/
 func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, commentID int) (*Comment, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -139,7 +139,7 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 
 // Update updates a comment on an issue.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment/
 func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string) (*Comment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent(content)}
@@ -161,7 +161,7 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 
 // Notifications returns a list of notifications on a comment.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications/
 func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey string, commentID int) ([]*Notification, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -190,7 +190,7 @@ func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey st
 
 // Notify sends notifications for a comment.
 //
-// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment-notification
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment-notification/
 func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, commentID int, userIDs []int) (*Comment, error) {
 	form := url.Values{}
 	validTypes := []option.ParamType{
