@@ -6,6 +6,7 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -32,7 +33,7 @@ func (s *WikiStarService) List(ctx context.Context, wikiID int) ([]*Star, error)
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "stars")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

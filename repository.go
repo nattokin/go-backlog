@@ -7,6 +7,7 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -49,7 +50,7 @@ func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string) ([]
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories")
-	resp, err := s.method.Get(ctx, spath, url.Values{})
+	resp, err := s.method.Get(ctx, spath, url.Values{}, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -78,7 +79,7 @@ func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repo
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName)
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

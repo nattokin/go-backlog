@@ -6,6 +6,7 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -39,7 +40,7 @@ type UserService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-list/
 func (s *UserService) List(ctx context.Context) ([]*User, error) {
-	resp, err := s.method.Get(ctx, "users", nil)
+	resp, err := s.method.Get(ctx, "users", nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -90,7 +91,7 @@ func (s *UserService) Icon(ctx context.Context, userID int) (*FileData, error) {
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "icon")
-	resp, err := s.method.Download(ctx, spath, nil)
+	resp, err := s.method.Download(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -101,7 +102,7 @@ func (s *UserService) Icon(ctx context.Context, userID int) (*FileData, error) {
 
 // get returns the user at spath.
 func (s *UserService) get(ctx context.Context, spath string) (*User, error) {
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

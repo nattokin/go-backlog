@@ -7,6 +7,7 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
 )
 
 // sharedFileService holds the requests shared by [IssueSharedFileService] and
@@ -17,7 +18,7 @@ type sharedFileService struct {
 
 // list returns the shared files linked at spath.
 func (s *sharedFileService) list(ctx context.Context, spath string) ([]*SharedFile, error) {
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -38,7 +39,7 @@ func (s *sharedFileService) link(ctx context.Context, spath string, sharedFileID
 		form.Add("fileId[]", strconv.Itoa(id))
 	}
 
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -53,7 +54,7 @@ func (s *sharedFileService) link(ctx context.Context, spath string, sharedFileID
 
 // unlink removes the shared file link at spath and returns the unlinked file.
 func (s *sharedFileService) unlink(ctx context.Context, spath string) (*SharedFile, error) {
-	resp, err := s.method.Delete(ctx, spath, nil)
+	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

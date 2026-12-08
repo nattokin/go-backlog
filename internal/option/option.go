@@ -188,6 +188,11 @@ func (o *Option) Set(v url.Values) error {
 	return o.SetFunc(v)
 }
 
+// CallConfig holds the settings of a single API call that are not request
+// parameters. A method of the root package passes it down to the HTTP call
+// that sends the request. The zero value means that nothing is set.
+type CallConfig struct{}
+
 // UnsupportedError reports an option whose type the operation does not
 // support.
 type UnsupportedError struct {

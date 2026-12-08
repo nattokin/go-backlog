@@ -124,7 +124,7 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -174,7 +174,7 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields")
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -225,7 +225,7 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -254,7 +254,7 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID))
-	resp, err := s.method.Delete(ctx, spath, url.Values{})
+	resp, err := s.method.Delete(ctx, spath, url.Values{}, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -286,7 +286,7 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items")
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -321,7 +321,7 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items", strconv.Itoa(itemID))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -353,7 +353,7 @@ func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectI
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items", strconv.Itoa(itemID))
-	resp, err := s.method.Delete(ctx, spath, url.Values{})
+	resp, err := s.method.Delete(ctx, spath, url.Values{}, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

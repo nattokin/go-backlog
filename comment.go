@@ -25,7 +25,7 @@ type commentService struct {
 
 // list returns the comments at spath, requested with query.
 func (s *commentService) list(ctx context.Context, spath string, query url.Values) ([]*Comment, error) {
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -40,7 +40,7 @@ func (s *commentService) list(ctx context.Context, spath string, query url.Value
 
 // add posts form to spath and returns the added comment.
 func (s *commentService) add(ctx context.Context, spath string, form url.Values) (*Comment, error) {
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -55,7 +55,7 @@ func (s *commentService) add(ctx context.Context, spath string, form url.Values)
 
 // count returns the number of comments at spath.
 func (s *commentService) count(ctx context.Context, spath string) (int, error) {
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -66,7 +66,7 @@ func (s *commentService) count(ctx context.Context, spath string) (int, error) {
 
 // one returns the comment at spath.
 func (s *commentService) one(ctx context.Context, spath string) (*Comment, error) {
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -81,7 +81,7 @@ func (s *commentService) one(ctx context.Context, spath string) (*Comment, error
 
 // update patches the comment at spath with form and returns the updated comment.
 func (s *commentService) update(ctx context.Context, spath string, form url.Values) (*Comment, error) {
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

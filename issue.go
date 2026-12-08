@@ -310,7 +310,7 @@ func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, e
 		return 0, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "issues/count", query)
+	resp, err := s.method.Get(ctx, "issues/count", query, option.CallConfig{})
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -338,7 +338,7 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey)
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -392,7 +392,7 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 
 	form.Set("projectId", strconv.Itoa(projectID))
 
-	resp, err := s.method.Post(ctx, "issues", form)
+	resp, err := s.method.Post(ctx, "issues", form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -447,7 +447,7 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey)
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -473,7 +473,7 @@ func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string) (*Issue,
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey)
-	resp, err := s.method.Delete(ctx, spath, nil)
+	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -499,7 +499,7 @@ func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string) ([
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "participants")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -513,7 +513,7 @@ func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string) ([
 }
 
 func (s *IssueService) list(ctx context.Context, query url.Values) ([]*Issue, error) {
-	resp, err := s.method.Get(ctx, "issues", query)
+	resp, err := s.method.Get(ctx, "issues", query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

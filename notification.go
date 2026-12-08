@@ -54,7 +54,7 @@ func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) (
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "notifications", query)
+	resp, err := s.method.Get(ctx, "notifications", query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -81,7 +81,7 @@ func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) 
 		return 0, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "notifications/count", query)
+	resp, err := s.method.Get(ctx, "notifications/count", query, option.CallConfig{})
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -97,7 +97,7 @@ func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) 
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/reset-unread-notification-count/
 func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error) {
-	resp, err := s.method.Post(ctx, "notifications/markAsRead", nil)
+	resp, err := s.method.Post(ctx, "notifications/markAsRead", nil, option.CallConfig{})
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -120,7 +120,7 @@ func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int
 	}
 
 	spath := client.PathJoin("notifications", strconv.Itoa(notificationID), "markAsRead")
-	resp, err := s.method.Post(ctx, spath, nil)
+	resp, err := s.method.Post(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return convertError(err)
 	}

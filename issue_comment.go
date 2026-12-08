@@ -124,7 +124,7 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
-	resp, err := s.method.Delete(ctx, spath, nil)
+	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -175,7 +175,7 @@ func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey st
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID), "notifications")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -209,7 +209,7 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID), "notifications")
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

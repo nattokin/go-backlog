@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/nattokin/go-backlog/internal/client"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
@@ -139,31 +140,45 @@ func TestNewUnexpectedFns(t *testing.T) {
 		wantMsg string
 	}{
 		"NewUnexpectedGetFn": {
-			call:    func(tb testing.TB) (*http.Response, error) { return mock.NewUnexpectedGetFn(tb)(ctx, "", nil) },
+			call: func(tb testing.TB) (*http.Response, error) {
+				return mock.NewUnexpectedGetFn(tb)(ctx, "", nil, option.CallConfig{})
+			},
 			wantMsg: "Get must not be called",
 		},
 		"NewUnexpectedPostFn": {
-			call:    func(tb testing.TB) (*http.Response, error) { return mock.NewUnexpectedPostFn(tb)(ctx, "", nil) },
+			call: func(tb testing.TB) (*http.Response, error) {
+				return mock.NewUnexpectedPostFn(tb)(ctx, "", nil, option.CallConfig{})
+			},
 			wantMsg: "Post must not be called",
 		},
 		"NewUnexpectedPatchFn": {
-			call:    func(tb testing.TB) (*http.Response, error) { return mock.NewUnexpectedPatchFn(tb)(ctx, "", nil) },
+			call: func(tb testing.TB) (*http.Response, error) {
+				return mock.NewUnexpectedPatchFn(tb)(ctx, "", nil, option.CallConfig{})
+			},
 			wantMsg: "Patch must not be called",
 		},
 		"NewUnexpectedPutFn": {
-			call:    func(tb testing.TB) (*http.Response, error) { return mock.NewUnexpectedPutFn(tb)(ctx, "", nil) },
+			call: func(tb testing.TB) (*http.Response, error) {
+				return mock.NewUnexpectedPutFn(tb)(ctx, "", nil, option.CallConfig{})
+			},
 			wantMsg: "Put must not be called",
 		},
 		"NewUnexpectedDeleteFn": {
-			call:    func(tb testing.TB) (*http.Response, error) { return mock.NewUnexpectedDeleteFn(tb)(ctx, "", nil) },
+			call: func(tb testing.TB) (*http.Response, error) {
+				return mock.NewUnexpectedDeleteFn(tb)(ctx, "", nil, option.CallConfig{})
+			},
 			wantMsg: "Delete must not be called",
 		},
 		"NewUnexpectedUploadFn": {
-			call:    func(tb testing.TB) (*http.Response, error) { return mock.NewUnexpectedUploadFn(tb)(ctx, "", "", nil) },
+			call: func(tb testing.TB) (*http.Response, error) {
+				return mock.NewUnexpectedUploadFn(tb)(ctx, "", "", nil, option.CallConfig{})
+			},
 			wantMsg: "Upload must not be called",
 		},
 		"NewUnexpectedDownloadFn": {
-			call:    func(tb testing.TB) (*http.Response, error) { return mock.NewUnexpectedDownloadFn(tb)(ctx, "", nil) },
+			call: func(tb testing.TB) (*http.Response, error) {
+				return mock.NewUnexpectedDownloadFn(tb)(ctx, "", nil, option.CallConfig{})
+			},
 			wantMsg: "Download must not be called",
 		},
 		"NewUnexpectedDoFunc": {
@@ -196,31 +211,31 @@ func TestNewMethod(t *testing.T) {
 		wantMsg string
 	}{
 		"Get": {
-			call:    func(m *client.Method) (*http.Response, error) { return m.Get(ctx, "", nil) },
+			call:    func(m *client.Method) (*http.Response, error) { return m.Get(ctx, "", nil, option.CallConfig{}) },
 			wantMsg: "Get must not be called",
 		},
 		"Post": {
-			call:    func(m *client.Method) (*http.Response, error) { return m.Post(ctx, "", nil) },
+			call:    func(m *client.Method) (*http.Response, error) { return m.Post(ctx, "", nil, option.CallConfig{}) },
 			wantMsg: "Post must not be called",
 		},
 		"Patch": {
-			call:    func(m *client.Method) (*http.Response, error) { return m.Patch(ctx, "", nil) },
+			call:    func(m *client.Method) (*http.Response, error) { return m.Patch(ctx, "", nil, option.CallConfig{}) },
 			wantMsg: "Patch must not be called",
 		},
 		"Put": {
-			call:    func(m *client.Method) (*http.Response, error) { return m.Put(ctx, "", nil) },
+			call:    func(m *client.Method) (*http.Response, error) { return m.Put(ctx, "", nil, option.CallConfig{}) },
 			wantMsg: "Put must not be called",
 		},
 		"Delete": {
-			call:    func(m *client.Method) (*http.Response, error) { return m.Delete(ctx, "", nil) },
+			call:    func(m *client.Method) (*http.Response, error) { return m.Delete(ctx, "", nil, option.CallConfig{}) },
 			wantMsg: "Delete must not be called",
 		},
 		"Upload": {
-			call:    func(m *client.Method) (*http.Response, error) { return m.Upload(ctx, "", "", nil) },
+			call:    func(m *client.Method) (*http.Response, error) { return m.Upload(ctx, "", "", nil, option.CallConfig{}) },
 			wantMsg: "Upload must not be called",
 		},
 		"Download": {
-			call:    func(m *client.Method) (*http.Response, error) { return m.Download(ctx, "", nil) },
+			call:    func(m *client.Method) (*http.Response, error) { return m.Download(ctx, "", nil, option.CallConfig{}) },
 			wantMsg: "Download must not be called",
 		},
 	}

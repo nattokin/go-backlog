@@ -19,6 +19,7 @@ import (
 	"unicode"
 
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -233,13 +234,13 @@ type Client struct {
 // Each function delegates to Client.Do() but can be replaced in tests
 // for fine-grained unit testing of individual services.
 type Method struct {
-	Get      func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
-	Post     func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
-	Patch    func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
-	Put      func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
-	Delete   func(ctx context.Context, spath string, form url.Values) (*http.Response, error)
-	Upload   func(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error)
-	Download func(ctx context.Context, spath string, query url.Values) (*http.Response, error)
+	Get      func(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error)
+	Post     func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error)
+	Patch    func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error)
+	Put      func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error)
+	Delete   func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error)
+	Upload   func(ctx context.Context, spath, fileName string, r io.Reader, cfg option.CallConfig) (*http.Response, error)
+	Download func(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error)
 }
 
 // New creates a Client that authenticates with an API key.
@@ -399,7 +400,7 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 
 // Do executes the given HTTP request using the injected Doer.
 // All HTTP calls pass through this function, ensuring consistent error handling.
-func (c *Client) Do(ctx context.Context, Method, spath string, opts ...*HTTPRequestOption) (*http.Response, error) {
+func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallConfig, opts ...*HTTPRequestOption) (*http.Response, error) {
 	req, err := c.NewRequest(ctx, Method, spath, opts...)
 	if err != nil {
 		return nil, err
@@ -414,48 +415,48 @@ func (c *Client) Do(ctx context.Context, Method, spath string, opts ...*HTTPRequ
 }
 
 // Get sends a GET request with query as the query string.
-func (c *Client) Get(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-	return c.Do(ctx, http.MethodGet, spath, WithQuery(query))
+func (c *Client) Get(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
+	return c.Do(ctx, http.MethodGet, spath, cfg, WithQuery(query))
 }
 
 // Post sends a POST request with form as a URL-encoded body.
-func (c *Client) Post(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+func (c *Client) Post(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	header := http.Header{}
 	header.Set("Content-Type", "application/x-www-form-urlencoded")
 	if form == nil {
 		form = url.Values{}
 	}
-	return c.Do(ctx, http.MethodPost, spath, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
+	return c.Do(ctx, http.MethodPost, spath, cfg, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
 }
 
 // Patch sends a PATCH request with form as a URL-encoded body.
-func (c *Client) Patch(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+func (c *Client) Patch(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	header := http.Header{}
 	header.Set("Content-Type", "application/x-www-form-urlencoded")
 	if form == nil {
 		form = url.Values{}
 	}
-	return c.Do(ctx, http.MethodPatch, spath, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
+	return c.Do(ctx, http.MethodPatch, spath, cfg, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
 }
 
 // Put sends a PUT request with form as a URL-encoded body.
-func (c *Client) Put(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+func (c *Client) Put(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	header := http.Header{}
 	header.Set("Content-Type", "application/x-www-form-urlencoded")
 	if form == nil {
 		form = url.Values{}
 	}
-	return c.Do(ctx, http.MethodPut, spath, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
+	return c.Do(ctx, http.MethodPut, spath, cfg, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
 }
 
 // Delete sends a DELETE request with form as a URL-encoded body.
-func (c *Client) Delete(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+func (c *Client) Delete(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	header := http.Header{}
 	header.Set("Content-Type", "application/x-www-form-urlencoded")
 	if form == nil {
 		form = url.Values{}
 	}
-	return c.Do(ctx, http.MethodDelete, spath, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
+	return c.Do(ctx, http.MethodDelete, spath, cfg, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
 }
 
 // Upload sends a POST request with the content of r as a multipart form
@@ -468,7 +469,7 @@ func (c *Client) Delete(ctx context.Context, spath string, form url.Values) (*ht
 // WithDoer may follow. An error from building the body, such as one returned
 // by r, is returned as is or wrapped by the Doer, after part of the request
 // may already have been sent. Upload returns only after it stops reading r.
-func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
+func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader, cfg option.CallConfig) (*http.Response, error) {
 	if fileName == "" {
 		return nil, errors.New("fileName is required")
 	}
@@ -491,7 +492,7 @@ func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader
 		writeErr <- err
 	}()
 
-	resp, err := c.Do(ctx, http.MethodPost, spath, WithHeader(header), WithBody(pr))
+	resp, err := c.Do(ctx, http.MethodPost, spath, cfg, WithHeader(header), WithBody(pr))
 
 	// Do may return before reading the whole body, and a Doer set with
 	// WithDoer is not guaranteed to close it. Closing the reader makes the
@@ -533,8 +534,8 @@ func (c *Client) writeMultipart(mw MultipartWriter, fileName string, r io.Reader
 
 // Download sends a GET request for a binary resource with query as the
 // query string. Pass the response to DownloadResponse to read the file.
-func (c *Client) Download(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
-	return c.Do(ctx, http.MethodGet, spath, WithQuery(query))
+func (c *Client) Download(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
+	return c.Do(ctx, http.MethodGet, spath, cfg, WithQuery(query))
 }
 
 // CheckResponse validates an HTTP response and decodes API errors if present.

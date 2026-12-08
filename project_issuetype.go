@@ -48,7 +48,7 @@ func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey strin
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "issueTypes")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -82,7 +82,7 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "issueTypes")
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -121,7 +121,7 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "issueTypes", strconv.Itoa(issueTypeID))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -156,7 +156,7 @@ func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey str
 	form.Set("substituteIssueTypeId", strconv.Itoa(substituteIssueTypeID))
 
 	spath := client.PathJoin("projects", projectIDOrKey, "issueTypes", strconv.Itoa(issueTypeID))
-	resp, err := s.method.Delete(ctx, spath, form)
+	resp, err := s.method.Delete(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

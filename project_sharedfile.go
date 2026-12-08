@@ -63,7 +63,7 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 	// produced by leading, trailing or repeated slashes are dropped.
 	segments := append([]string{"projects", projectIDOrKey, "files", "metadata"}, splitDirPath(dirPath)...)
 	spath := client.PathJoin(segments...) + "/"
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -94,7 +94,7 @@ func (s *ProjectSharedFileService) Download(ctx context.Context, projectIDOrKey 
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "files", strconv.Itoa(sharedFileID))
-	resp, err := s.method.Download(ctx, spath, nil)
+	resp, err := s.method.Download(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

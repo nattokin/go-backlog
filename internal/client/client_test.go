@@ -21,6 +21,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/nattokin/go-backlog/internal/client"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
@@ -332,13 +333,13 @@ func TestDefaultDoer_redirect(t *testing.T) {
 		"get": {
 			method: http.MethodGet,
 			send: func(c *client.Client) (*http.Response, error) {
-				return c.Get(t.Context(), "test", nil)
+				return c.Get(t.Context(), "test", nil, option.CallConfig{})
 			},
 		},
 		"post": {
 			method: http.MethodPost,
 			send: func(c *client.Client) (*http.Response, error) {
-				return c.Post(t.Context(), "test", url.Values{"name": {"test"}})
+				return c.Post(t.Context(), "test", url.Values{"name": {"test"}}, option.CallConfig{})
 			},
 		},
 	}
@@ -435,6 +436,7 @@ func TestClient_Do(t *testing.T) {
 				t.Context(),
 				http.MethodGet,
 				"test",
+				option.CallConfig{},
 			)
 
 			if tc.wantErr != nil {
@@ -870,7 +872,7 @@ func TestClient_method(t *testing.T) {
 	}{
 		"GET": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Get(t.Context(), "/path1", nil)
+				return c.Method.Get(t.Context(), "/path1", nil, option.CallConfig{})
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "GET", captured.Method)
@@ -885,7 +887,7 @@ func TestClient_method(t *testing.T) {
 
 		"DOWNLOAD": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Download(t.Context(), "/path-download", nil)
+				return c.Method.Download(t.Context(), "/path-download", nil, option.CallConfig{})
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "GET", captured.Method)
@@ -900,7 +902,7 @@ func TestClient_method(t *testing.T) {
 			call: func(c *client.Client) (*http.Response, error) {
 				form := url.Values{}
 				form.Add("k", "v")
-				return c.Method.Post(t.Context(), "/path2", form)
+				return c.Method.Post(t.Context(), "/path2", form, option.CallConfig{})
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "POST", captured.Method)
@@ -917,7 +919,7 @@ func TestClient_method(t *testing.T) {
 			call: func(c *client.Client) (*http.Response, error) {
 				form := url.Values{}
 				form.Add("id", "123")
-				return c.Method.Patch(t.Context(), "/path3", form)
+				return c.Method.Patch(t.Context(), "/path3", form, option.CallConfig{})
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "PATCH", captured.Method)
@@ -933,7 +935,7 @@ func TestClient_method(t *testing.T) {
 			call: func(c *client.Client) (*http.Response, error) {
 				form := url.Values{}
 				form.Add("content", "hello")
-				return c.Method.Put(t.Context(), "/path4", form)
+				return c.Method.Put(t.Context(), "/path4", form, option.CallConfig{})
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "PUT", captured.Method)
@@ -950,7 +952,7 @@ func TestClient_method(t *testing.T) {
 			call: func(c *client.Client) (*http.Response, error) {
 				form := url.Values{}
 				form.Add("id", "321")
-				return c.Method.Delete(t.Context(), "/path5", form)
+				return c.Method.Delete(t.Context(), "/path5", form, option.CallConfig{})
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "DELETE", captured.Method)
@@ -965,7 +967,7 @@ func TestClient_method(t *testing.T) {
 		"UPLOAD": {
 			call: func(c *client.Client) (*http.Response, error) {
 				buf := bytes.NewBufferString("dummyfiledata")
-				return c.Method.Upload(t.Context(), "/upload-path", "file.txt", buf)
+				return c.Method.Upload(t.Context(), "/upload-path", "file.txt", buf, option.CallConfig{})
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "POST", captured.Method)
@@ -1000,53 +1002,53 @@ func TestClient_method(t *testing.T) {
 		// エラーケース
 		"GET newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Get(t.Context(), "", url.Values{})
+				return c.Method.Get(t.Context(), "", url.Values{}, option.CallConfig{})
 			},
 			wantErr: true,
 		},
 
 		"POST newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Post(t.Context(), "", nil)
+				return c.Method.Post(t.Context(), "", nil, option.CallConfig{})
 			},
 			wantErr: true,
 		},
 
 		"PATCH empty params": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Patch(t.Context(), "spath", nil)
+				return c.Method.Patch(t.Context(), "spath", nil, option.CallConfig{})
 			},
 		},
 
 		"PATCH newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Patch(t.Context(), "", nil)
+				return c.Method.Patch(t.Context(), "", nil, option.CallConfig{})
 			},
 			wantErr: true,
 		},
 
 		"PUT empty params": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Put(t.Context(), "spath", nil)
+				return c.Method.Put(t.Context(), "spath", nil, option.CallConfig{})
 			},
 		},
 
 		"PUT newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Put(t.Context(), "", nil)
+				return c.Method.Put(t.Context(), "", nil, option.CallConfig{})
 			},
 			wantErr: true,
 		},
 
 		"DELETE empty params": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Delete(t.Context(), "spath", nil)
+				return c.Method.Delete(t.Context(), "spath", nil, option.CallConfig{})
 			},
 		},
 
 		"DELETE newRequest error": {
 			call: func(c *client.Client) (*http.Response, error) {
-				return c.Method.Delete(t.Context(), "", nil)
+				return c.Method.Delete(t.Context(), "", nil, option.CallConfig{})
 			},
 			wantErr: true,
 		},
@@ -1080,25 +1082,25 @@ func TestClient_method_context(t *testing.T) {
 
 	cases := map[string]func(ctx context.Context, c *client.Client) (*http.Response, error){
 		"GET": func(ctx context.Context, c *client.Client) (*http.Response, error) {
-			return c.Method.Get(ctx, "path", nil)
+			return c.Method.Get(ctx, "path", nil, option.CallConfig{})
 		},
 		"POST": func(ctx context.Context, c *client.Client) (*http.Response, error) {
-			return c.Method.Post(ctx, "path", nil)
+			return c.Method.Post(ctx, "path", nil, option.CallConfig{})
 		},
 		"PATCH": func(ctx context.Context, c *client.Client) (*http.Response, error) {
-			return c.Method.Patch(ctx, "path", nil)
+			return c.Method.Patch(ctx, "path", nil, option.CallConfig{})
 		},
 		"PUT": func(ctx context.Context, c *client.Client) (*http.Response, error) {
-			return c.Method.Put(ctx, "path", nil)
+			return c.Method.Put(ctx, "path", nil, option.CallConfig{})
 		},
 		"DELETE": func(ctx context.Context, c *client.Client) (*http.Response, error) {
-			return c.Method.Delete(ctx, "path", nil)
+			return c.Method.Delete(ctx, "path", nil, option.CallConfig{})
 		},
 		"UPLOAD": func(ctx context.Context, c *client.Client) (*http.Response, error) {
-			return c.Method.Upload(ctx, "path", "file.txt", strings.NewReader("data"))
+			return c.Method.Upload(ctx, "path", "file.txt", strings.NewReader("data"), option.CallConfig{})
 		},
 		"DOWNLOAD": func(ctx context.Context, c *client.Client) (*http.Response, error) {
-			return c.Method.Download(ctx, "path", nil)
+			return c.Method.Download(ctx, "path", nil, option.CallConfig{})
 		},
 	}
 
@@ -1232,7 +1234,7 @@ func TestClient_methodUpload_errors(t *testing.T) {
 			if tc.nilR {
 				r = nil
 			}
-			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, r)
+			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, r, option.CallConfig{})
 
 			require.Error(t, err)
 			assert.Nil(t, resp)
@@ -1310,7 +1312,7 @@ func TestClient_methodUpload_incompleteBody(t *testing.T) {
 				c.Wrapper = tc.wrapper
 			}
 
-			resp, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"))
+			resp, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"), option.CallConfig{})
 
 			assert.Nil(t, resp)
 			if tc.wantErr != nil {
@@ -1334,7 +1336,7 @@ func TestClient_methodUpload_writerGoroutineExits(t *testing.T) {
 
 	done := make(chan error, 1)
 	go func() {
-		_, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"))
+		_, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"), option.CallConfig{})
 		done <- err
 	}()
 
@@ -1379,7 +1381,7 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		c, err := client.New(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 		require.NoError(t, err)
 
-		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", strings.NewReader("dummyfiledata"))
+		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", strings.NewReader("dummyfiledata"), option.CallConfig{})
 		require.NoError(t, err)
 		require.NotNil(t, resp)
 		require.NoError(t, client.DecodeResponse(resp, &struct{}{}))
@@ -1403,7 +1405,7 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		require.NoError(t, err)
 
 		errRead := errors.New("read error")
-		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", iotest.ErrReader(errRead))
+		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", iotest.ErrReader(errRead), option.CallConfig{})
 
 		assert.Nil(t, resp)
 		require.ErrorIs(t, err, errRead)

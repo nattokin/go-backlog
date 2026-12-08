@@ -57,7 +57,7 @@ func (s *SpaceActivityService) One(ctx context.Context, activityID int) (*Activi
 	}
 
 	spath := client.PathJoin("activities", strconv.Itoa(activityID))
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
