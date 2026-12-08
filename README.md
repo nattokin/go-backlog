@@ -293,6 +293,10 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 - [Get Wiki Page Star](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star/) - Returns stars on a wiki page.
 
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues and submit pull requests.
+
 ## License
 
 The license of this project is [MIT license](https://opensource.org/licenses/MIT).
