@@ -55,6 +55,13 @@
 // that write the same parameter returns a [*DuplicateOptionError], without
 // sending a request.
 //
+// [CaptureHeader] is accepted by every method. It sets no API parameter, and
+// stores the headers of the response, such as the rate limit status:
+//
+//	var h backlog.ResponseHeader
+//	wikis, err := c.Wiki.List(ctx, "MYPROJECT", backlog.CaptureHeader(&h))
+//	rl := h.RateLimitStatus()
+//
 // # Pagination
 //
 // [IssueService.All] and [PullRequestService.All] return an iterator that
@@ -83,7 +90,8 @@
 // apart:
 //
 //   - [*APIResponseError]: the API returned an error response.
-//     [APIResponseError.RateLimitStatus] reports the rate limit status.
+//     [APIResponseError.RateLimitStatus] reports the rate limit status. For a
+//     successful response, use [CaptureHeader].
 //   - [*OAuthError]: the API rejected an OAuth 2.0 access token. It wraps an
 //     [*APIResponseError], so check for it first.
 //   - [*ValidationError]: an argument or option is invalid. No request is sent.

@@ -567,7 +567,7 @@ func CheckResponse(r *http.Response) (*http.Response, error) {
 		}
 	}()
 
-	e := &APIResponseError{StatusCode: sc, RateLimitStatus: parseRateLimitStatus(r.Header)}
+	e := &APIResponseError{StatusCode: sc, RateLimitStatus: ParseRateLimitStatus(r.Header)}
 
 	if r.Body != nil {
 		// A body that is not a JSON error response leaves Errors empty.
@@ -615,10 +615,10 @@ func parseBearerError(header http.Header) (code, description string, ok bool) {
 	return "", "", false
 }
 
-// parseRateLimitStatus parses the X-RateLimit-Limit, X-RateLimit-Remaining
+// ParseRateLimitStatus parses the X-RateLimit-Limit, X-RateLimit-Remaining
 // and X-RateLimit-Reset headers. It returns nil unless all three are present
 // and are non-negative integers.
-func parseRateLimitStatus(header http.Header) *RateLimitStatus {
+func ParseRateLimitStatus(header http.Header) *RateLimitStatus {
 	limit, err := strconv.Atoi(strings.TrimSpace(header.Get("X-RateLimit-Limit")))
 	if err != nil || limit < 0 {
 		return nil

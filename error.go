@@ -55,16 +55,7 @@ func (e *APIResponseError) Errors() []*Error {
 // X-RateLimit-* response headers, or nil when the headers are missing or
 // cannot be parsed. After a 429 response, use Reset to decide how long to wait.
 func (e *APIResponseError) RateLimitStatus() *RateLimitStatus {
-	rl := e.inner.RateLimitStatus
-	if rl == nil {
-		return nil
-	}
-
-	return &RateLimitStatus{
-		Limit:     rl.Limit,
-		Remaining: rl.Remaining,
-		Reset:     Timestamp{time.Unix(rl.Reset, 0).UTC()},
-	}
+	return rateLimitStatusFromClient(e.inner.RateLimitStatus)
 }
 
 // RateLimitStatus represents the rate limit status of one request type
@@ -77,6 +68,20 @@ type RateLimitStatus struct {
 	Remaining int
 	// Reset is the time at which the request count is reset.
 	Reset Timestamp
+}
+
+// rateLimitStatusFromClient converts the rate limit status parsed by the
+// client, returning nil for nil.
+func rateLimitStatusFromClient(rl *client.RateLimitStatus) *RateLimitStatus {
+	if rl == nil {
+		return nil
+	}
+
+	return &RateLimitStatus{
+		Limit:     rl.Limit,
+		Remaining: rl.Remaining,
+		Reset:     Timestamp{time.Unix(rl.Reset, 0).UTC()},
+	}
 }
 
 // OAuthError is returned when the Backlog API rejects an OAuth 2.0 access token
