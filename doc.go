@@ -50,10 +50,10 @@
 //		c.Wiki.Option.WithKeyword("design"),
 //	)
 //
-// The doc comment of each method lists the options it accepts. Passing any
-// other option returns an [*UnsupportedOptionError], and passing two options
-// that write the same parameter returns a [*DuplicateOptionError], without
-// sending a request.
+// The doc comment of each method lists the With options it accepts. Passing
+// any other With option returns an [*UnsupportedOptionError], and passing two
+// options that write the same parameter returns a [*DuplicateOptionError],
+// without sending a request.
 //
 // The With options build the request sent to the API. [CaptureHeader] does
 // not change the request: it is accepted by every method, and stores the

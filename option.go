@@ -12,6 +12,10 @@ import (
 // It allows unified validation and application handling across different request-level options.
 // Callers can implement this interface to provide custom options (e.g. for mocking in tests).
 //
+// The With options build the request, and the doc comment of each method
+// lists the ones it accepts. Options that do not change the request, such
+// as [CaptureHeader], are accepted by every method and are not listed.
+//
 // A method applies its options in three steps, and sends no request if any
 // step fails:
 //
