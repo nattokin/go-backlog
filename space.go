@@ -133,11 +133,12 @@ func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, er
 func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (*SpaceNotification, error) {
 	form := url.Values{}
 	opt := option.WithContent("content", content)
-	if err := option.Apply(form, spaceUpdateNotificationValidTypes, nil, opt); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(form, &cfg, spaceUpdateNotificationValidTypes, nil, opt); err != nil {
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Put(ctx, "space/notification", form, option.CallConfig{})
+	resp, err := s.method.Put(ctx, "space/notification", form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

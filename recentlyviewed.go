@@ -66,11 +66,12 @@ type RecentlyViewedService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues/
 func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedIssue, error) {
 	query := url.Values{}
-	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedIssues", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedIssues", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -122,11 +123,12 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects/
 func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedProject, error) {
 	query := url.Values{}
-	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedProjects", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedProjects", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -150,11 +152,12 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis/
 func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedWiki, error) {
 	query := url.Values{}
-	if err := option.Apply(query, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, recentlyViewedListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedWikis", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedWikis", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -50,11 +50,12 @@ type NotificationService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-notification/
 func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) ([]*Notification, error) {
 	query := url.Values{}
-	if err := option.Apply(query, notificationListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, notificationListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "notifications", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "notifications", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -77,11 +78,12 @@ func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) (
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-notification/
 func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
 	query := url.Values{}
-	if err := option.Apply(query, notificationCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, notificationCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return 0, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "notifications/count", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "notifications/count", query, cfg)
 	if err != nil {
 		return 0, convertError(err)
 	}

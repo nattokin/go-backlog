@@ -60,12 +60,13 @@ func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestO
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, watchingListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, watchingListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "watchings")
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -96,12 +97,13 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, watchingCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, watchingCountValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return 0, convertError(err)
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "watchings", "count")
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -151,12 +153,13 @@ func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, watchingAddValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, watchingAddValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	form.Set("issueIdOrKey", issueIDOrKey)
-	resp, err := s.method.Post(ctx, "watchings", form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, "watchings", form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

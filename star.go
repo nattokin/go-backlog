@@ -57,11 +57,12 @@ type StarService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
 func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
 	form := url.Values{}
-	if err := option.Apply(form, starAddValidTypes, nil, toInnerOption(opt)); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(form, &cfg, starAddValidTypes, nil, toInnerOption(opt)); err != nil {
 		return convertError(err)
 	}
 
-	resp, err := s.method.Post(ctx, "stars", form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, "stars", form, cfg)
 	if err != nil {
 		return convertError(err)
 	}

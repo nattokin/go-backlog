@@ -41,12 +41,13 @@ func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, op
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, projectUserListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, projectUserListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "users")
-	return s.list(ctx, spath, query)
+	return s.list(ctx, spath, query, cfg)
 }
 
 // Add adds a user to the project.
@@ -120,12 +121,12 @@ func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string) 
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "administrators")
-	return s.list(ctx, spath, nil)
+	return s.list(ctx, spath, nil, option.CallConfig{})
 }
 
 // list returns the users at spath.
-func (s *ProjectUserService) list(ctx context.Context, spath string, query url.Values) ([]*User, error) {
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+func (s *ProjectUserService) list(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) ([]*User, error) {
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

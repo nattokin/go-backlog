@@ -44,12 +44,13 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments")
-	return s.base.list(ctx, spath, query)
+	return s.base.list(ctx, spath, query, cfg)
 }
 
 // Add adds a comment to a pull request.
@@ -73,12 +74,13 @@ func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey stri
 	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, pullRequestCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, pullRequestCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments")
-	return s.base.add(ctx, spath, form)
+	return s.base.add(ctx, spath, form, cfg)
 }
 
 // Count returns the number of comments on a pull request.
@@ -123,12 +125,13 @@ func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey s
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments", strconv.Itoa(commentID))
-	return s.base.update(ctx, spath, form)
+	return s.base.update(ctx, spath, form, cfg)
 }
 
 // PullRequestCommentOptionService provides the option builders for the methods of

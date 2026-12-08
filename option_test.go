@@ -1,6 +1,7 @@
 package backlog_test
 
 import (
+	"net/http"
 	"net/url"
 	"reflect"
 	"strconv"
@@ -181,6 +182,74 @@ func (o *failingSetOption) Type() string                    { return o.key }
 func (o *failingSetOption) Key() string                     { return o.key }
 func (o *failingSetOption) Check() *backlog.ValidationError { return nil }
 func (o *failingSetOption) Set(url.Values) error            { return mock.ErrSetFailed }
+
+// untypedOption is a custom RequestOption with an empty Type, which sends a
+// parameter that a method does not list. Its Key is key, which may be empty.
+type untypedOption struct {
+	key   string
+	param string
+	value string
+}
+
+func (o *untypedOption) Type() string                    { return "" }
+func (o *untypedOption) Key() string                     { return o.key }
+func (o *untypedOption) Check() *backlog.ValidationError { return nil }
+func (o *untypedOption) Set(v url.Values) error          { v.Add(o.param, o.value); return nil }
+
+func TestRequestOption_emptyTypeAndKey(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		opts        []backlog.RequestOption
+		want        []string
+		assertError assert.ErrorAssertionFunc
+	}{
+		"empty-type-not-checked-against-the-method": {
+			opts: []backlog.RequestOption{&untypedOption{key: "extra", param: "extra", value: "a"}},
+			want: []string{"a"},
+		},
+		"empty-key-not-checked-for-duplicates": {
+			opts: []backlog.RequestOption{
+				&untypedOption{param: "extra", value: "a"},
+				&untypedOption{param: "extra", value: "b"},
+			},
+			want: []string{"a", "b"},
+		},
+		"same-key-duplicate": {
+			opts: []backlog.RequestOption{
+				&untypedOption{key: "extra", param: "extra", value: "a"},
+				&untypedOption{key: "extra", param: "extra", value: "b"},
+			},
+			assertError: mock.ErrorAs[*backlog.DuplicateOptionError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var got url.Values
+			c, err := backlog.NewClient(
+				"https://example.backlog.com", "apiKey",
+				backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+					got = req.URL.Query()
+					return mock.NewResponse("[]"), nil
+				})),
+			)
+			require.NoError(t, err)
+
+			_, err = c.Wiki.List(t.Context(), "PRJ", tc.opts...)
+
+			if tc.assertError != nil {
+				tc.assertError(t, err)
+				assert.Nil(t, got)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got["extra"])
+		})
+	}
+}
 
 func Test_toInnerOption_CheckFunc(t *testing.T) {
 	t.Parallel()

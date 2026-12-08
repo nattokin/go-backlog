@@ -126,11 +126,12 @@ func (s *PullRequestService) List(ctx context.Context, projectIDOrKey string, re
 	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, pullRequestListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, pullRequestListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
-	return s.list(ctx, projectIDOrKey, repositoryIDOrName, query)
+	return s.list(ctx, projectIDOrKey, repositoryIDOrName, query, cfg)
 }
 
 // All returns an iterator that lazily fetches all pull requests with automatic
@@ -167,14 +168,15 @@ func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, rep
 
 	baseQuery := url.Values{}
 	fixed := []*option.Option{option.WithCount("perPage", perPage)}
-	if err := option.MergeValidationErrors(ves, option.Apply(baseQuery, pullRequestFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(baseQuery, &cfg, pullRequestFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*PullRequest, error) {
 		q := maps.Clone(baseQuery)
 		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
-		return s.list(ctx, projectIDOrKey, repositoryIDOrName, q)
+		return s.list(ctx, projectIDOrKey, repositoryIDOrName, q, cfg)
 	}), nil
 }
 
@@ -198,12 +200,13 @@ func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, r
 	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, pullRequestFilterValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, pullRequestFilterValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return 0, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", "count")
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -270,12 +273,13 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, pullRequestCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, pullRequestCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests")
-	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -314,12 +318,13 @@ func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, 
 	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, pullRequestUpdateValidTypes, nil, options...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, pullRequestUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber))
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -333,9 +338,9 @@ func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, 
 }
 
 // list returns the pull requests of the repository that match query.
-func (s *PullRequestService) list(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, query url.Values) ([]*PullRequest, error) {
+func (s *PullRequestService) list(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, query url.Values, cfg option.CallConfig) ([]*PullRequest, error) {
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests")
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

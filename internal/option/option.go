@@ -6,6 +6,7 @@ package option
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"net/url"
 	"slices"
 	"strings"
@@ -131,10 +132,11 @@ func (t ParamType) Value() string {
 // as the caller wrote it, such as "count" or "perPage", and reports its
 // validation errors for it.
 type Option struct {
-	Type      ParamType                // the type of API parameter; Apply checks it against the supported types
-	KeyFunc   func() string            // optional; the request key the option writes, when it differs from Type
-	CheckFunc func() *validation.Error // optional validation; nil means no validation
-	SetFunc   func(url.Values) error   // applies the value to the request parameters
+	Type       ParamType                // the type of API parameter; Apply checks it against the supported types unless it is empty
+	KeyFunc    func() string            // optional; the request key the option writes, when it differs from Type
+	CheckFunc  func() *validation.Error // optional validation; nil means no validation
+	SetFunc    func(url.Values) error   // applies the value to the request parameters
+	ConfigFunc func(*CallConfig)        // optional; changes the settings of the call that are not request parameters
 
 	// name is the name of the method that built the option, such as
 	// "WithCount", set with SetName. It is empty for an option built from a
@@ -189,9 +191,16 @@ func (o *Option) Set(v url.Values) error {
 }
 
 // CallConfig holds the settings of a single API call that are not request
-// parameters. A method of the root package passes it down to the HTTP call
-// that sends the request. The zero value means that nothing is set.
-type CallConfig struct{}
+// parameters. Apply writes it with the ConfigFunc of the options, and a method
+// of the root package passes it down to the HTTP call that sends the request.
+// The zero value means that nothing is set.
+type CallConfig struct {
+	// ResponseFunc, if set, is called with the response of the call before
+	// its status is checked, so it is called for an error status too. It
+	// must not read or close the body. It is not called when no response is
+	// received.
+	ResponseFunc func(*http.Response)
+}
 
 // UnsupportedError reports an option whose type the operation does not
 // support.
@@ -306,6 +315,10 @@ func checkDuplicates(opts []*Option) error {
 	byKey := make(map[string][]*Option, len(opts))
 	for _, opt := range opts {
 		key := opt.Key()
+		if key == "" {
+			// An option that writes no request key cannot be duplicated.
+			continue
+		}
 		if _, ok := byKey[key]; !ok {
 			keys = append(keys, key)
 		}
@@ -322,17 +335,21 @@ func checkDuplicates(opts []*Option) error {
 
 // validateType checks whether the operation supports the type of opt.
 func validateType(opt *Option, supported []ParamType) error {
-	if slices.Contains(supported, opt.Type) {
+	// An option without a type, such as one that sets only the CallConfig or
+	// a custom option that sends a parameter the operation does not list, is
+	// not checked.
+	if opt.Type == "" || slices.Contains(supported, opt.Type) {
 		return nil
 	}
 	return NewUnsupportedError(opt, supported)
 }
 
-// Apply validates and applies request options to the given url.Values.
+// Apply validates and applies request options to the given url.Values and
+// CallConfig.
 //
 // fixed are the options built from a method's fixed (required) arguments, and
 // opts are the options supplied by the caller. Pass nil for fixed when the
-// method has no fixed arguments.
+// method has no fixed arguments. cfg must not be nil.
 //
 // Apply works in three steps:
 //
@@ -344,13 +361,18 @@ func validateType(opt *Option, supported []ParamType) error {
 //     validTypes must not contain the types of fixed, so an option that
 //     tries to set a fixed argument is rejected as unsupported instead of
 //     overriding the argument.
+//     An option with an empty Type is not checked against validTypes, and
+//     an option with an empty Key is not checked for duplicates. Such an
+//     option, if it writes to v, is trusted not to break the request.
 //  2. It calls Check on fixed and then on opts, and returns the validation
 //     errors together as validation.Errors.
 //  3. Only when every check passes, it calls Set on fixed and then on opts.
-//     An error from Set is returned at once.
+//     An error from Set is returned at once. When every Set succeeds, it
+//     calls the ConfigFunc of fixed and then of opts, in order, with cfg.
 //
-// Nothing is written to v unless every check passes.
-func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Option) error {
+// Nothing is written to v unless every check passes, and nothing is written
+// to cfg unless every Set succeeds.
+func Apply(v url.Values, cfg *CallConfig, validTypes []ParamType, fixed []*Option, opts ...*Option) error {
 	for _, opt := range opts {
 		if opt == nil {
 			return NewInvalidError("nil option is not allowed")
@@ -379,6 +401,11 @@ func Apply(v url.Values, validTypes []ParamType, fixed []*Option, opts ...*Optio
 	for _, o := range all {
 		if err := o.Set(v); err != nil {
 			return err
+		}
+	}
+	for _, o := range all {
+		if o.ConfigFunc != nil {
+			o.ConfigFunc(cfg)
 		}
 	}
 	return nil

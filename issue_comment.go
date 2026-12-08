@@ -41,12 +41,13 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, commentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments")
-	return s.base.list(ctx, spath, query)
+	return s.base.list(ctx, spath, query, cfg)
 }
 
 // Add adds a comment to an issue.
@@ -65,12 +66,13 @@ func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, cont
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, issueCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, issueCommentAddValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments")
-	return s.base.add(ctx, spath, form)
+	return s.base.add(ctx, spath, form, cfg)
 }
 
 // Count returns the number of comments on an issue.
@@ -151,12 +153,13 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
-	return s.base.update(ctx, spath, form)
+	return s.base.update(ctx, spath, form, cfg)
 }
 
 // Notifications returns a list of notifications on a comment.
@@ -204,12 +207,13 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, validTypes, nil, option.WithNotifiedUserIDs("userIDs", userIDs))); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, validTypes, nil, option.WithNotifiedUserIDs("userIDs", userIDs))); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID), "notifications")
-	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

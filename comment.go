@@ -24,8 +24,8 @@ type commentService struct {
 }
 
 // list returns the comments at spath, requested with query.
-func (s *commentService) list(ctx context.Context, spath string, query url.Values) ([]*Comment, error) {
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+func (s *commentService) list(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) ([]*Comment, error) {
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -39,8 +39,8 @@ func (s *commentService) list(ctx context.Context, spath string, query url.Value
 }
 
 // add posts form to spath and returns the added comment.
-func (s *commentService) add(ctx context.Context, spath string, form url.Values) (*Comment, error) {
-	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
+func (s *commentService) add(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*Comment, error) {
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -80,8 +80,8 @@ func (s *commentService) one(ctx context.Context, spath string) (*Comment, error
 }
 
 // update patches the comment at spath with form and returns the updated comment.
-func (s *commentService) update(ctx context.Context, spath string, form url.Values) (*Comment, error) {
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+func (s *commentService) update(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*Comment, error) {
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

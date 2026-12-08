@@ -465,6 +465,129 @@ func TestClient_Do(t *testing.T) {
 	}
 }
 
+func TestClient_Do_responseFunc(t *testing.T) {
+	t.Parallel()
+
+	errDoer := errors.New("http client error")
+
+	respond := func(status int) func(*http.Request) (*http.Response, error) {
+		return func(*http.Request) (*http.Response, error) {
+			header := http.Header{}
+			header.Set("X-RateLimit-Remaining", "42")
+			return &http.Response{
+				StatusCode: status,
+				Header:     header,
+				Body:       io.NopCloser(strings.NewReader(`{"errors":[{"message":"Too many requests.","code":0}]}`)),
+			}, nil
+		}
+	}
+
+	cases := map[string]struct {
+		doFunc     func(*http.Request) (*http.Response, error)
+		wantCalled bool
+		wantStatus int
+		wantErr    bool
+	}{
+		"success": {
+			doFunc:     respond(http.StatusOK),
+			wantCalled: true,
+			wantStatus: http.StatusOK,
+		},
+		// ResponseFunc is called before CheckResponse turns the response
+		// into an error, so the headers of an error response can be read.
+		"error-status": {
+			doFunc:     respond(http.StatusTooManyRequests),
+			wantCalled: true,
+			wantStatus: http.StatusTooManyRequests,
+			wantErr:    true,
+		},
+		"no-response": {
+			doFunc: func(*http.Request) (*http.Response, error) {
+				return nil, errDoer
+			},
+			wantErr: true,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			c := mock.NewClient(t, tc.doFunc)
+
+			var called bool
+			var gotStatus int
+			var gotHeader string
+			cfg := option.CallConfig{
+				ResponseFunc: func(r *http.Response) {
+					called = true
+					gotStatus = r.StatusCode
+					gotHeader = r.Header.Get("X-RateLimit-Remaining")
+				},
+			}
+
+			_, err := c.Do(t.Context(), http.MethodGet, "test", cfg)
+
+			if tc.wantErr {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+			assert.Equal(t, tc.wantCalled, called)
+			if tc.wantCalled {
+				assert.Equal(t, tc.wantStatus, gotStatus)
+				assert.Equal(t, "42", gotHeader)
+			}
+		})
+	}
+}
+
+// TestClient_method_callConfig checks that every HTTP method passes its
+// CallConfig on to Do.
+func TestClient_method_callConfig(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]func(c *client.Client, cfg option.CallConfig) (*http.Response, error){
+		"GET": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
+			return c.Method.Get(t.Context(), "path", nil, cfg)
+		},
+		"POST": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
+			return c.Method.Post(t.Context(), "path", nil, cfg)
+		},
+		"PATCH": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
+			return c.Method.Patch(t.Context(), "path", nil, cfg)
+		},
+		"PUT": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
+			return c.Method.Put(t.Context(), "path", nil, cfg)
+		},
+		"DELETE": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
+			return c.Method.Delete(t.Context(), "path", nil, cfg)
+		},
+		"Upload": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
+			return c.Method.Upload(t.Context(), "path", "file.txt", strings.NewReader("data"), cfg)
+		},
+		"Download": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
+			return c.Method.Download(t.Context(), "path", nil, cfg)
+		},
+	}
+
+	for name, call := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			c, _ := mock.NewCaptureClient(t, "{}")
+
+			var called bool
+			cfg := option.CallConfig{ResponseFunc: func(*http.Response) { called = true }}
+
+			_, err := call(c, cfg)
+
+			require.NoError(t, err)
+			assert.True(t, called)
+		})
+	}
+}
+
 func TestClient_NewRequest(t *testing.T) {
 	t.Parallel()
 
