@@ -114,6 +114,11 @@ Options are named by whether they are part of the request sent to the API:
 - An option that builds the request starts with `With`, such as `WithKeyword` and `WithCount`.
 - An option that does not change the request, such as one that handles the response of the call, does not start with `With` and is named after what it does, such as `CaptureHeader`.
 
+Options are provided by the `Option` field that matches where they are accepted:
+
+- Options accepted by the methods of one service belong to its option service, such as `WikiOptionService` (`c.Wiki.Option`).
+- Options accepted by every method belong to `OptionService` (`c.Option`).
+
 ### Arguments
 
 - Put the arguments that identify the target first, and the other arguments after them.
@@ -141,6 +146,7 @@ Options are named by whether they are part of the request sent to the API:
 
 - Every exported identifier needs a doc comment, including those in internal packages. The linter checks this.
 - Link the doc comment of a method to the page of the endpoint in the [Backlog API documentation](https://developer.nulab.com/docs/backlog/).
+- List in the doc comment of a method the `With` options it accepts. Do not list the options of `OptionService`, which every method accepts.
 - Write only facts that can be verified. Do not write limits or behavior that you cannot confirm.
 - Keep the list of supported endpoints in `README.md` in one-to-one correspondence with the official documentation. Do not list services that only delegate to another service, or endpoints that the documentation does not describe.
 - Add or update `Example` functions for new public APIs.
