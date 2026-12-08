@@ -2,7 +2,6 @@ package backlog
 
 import (
 	"errors"
-	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/option"
@@ -56,32 +55,6 @@ func (e *APIResponseError) Errors() []*Error {
 // cannot be parsed. After a 429 response, use Reset to decide how long to wait.
 func (e *APIResponseError) RateLimitStatus() *RateLimitStatus {
 	return rateLimitStatusFromClient(e.inner.RateLimitStatus)
-}
-
-// RateLimitStatus represents the rate limit status of one request type
-// (read, update, search or icon). The request type is not reported in the
-// response headers; it is implied by the request.
-type RateLimitStatus struct {
-	// Limit is the maximum number of requests accepted per minute.
-	Limit int
-	// Remaining is the number of requests accepted until Reset.
-	Remaining int
-	// Reset is the time at which the request count is reset.
-	Reset Timestamp
-}
-
-// rateLimitStatusFromClient converts the rate limit status parsed by the
-// client, returning nil for nil.
-func rateLimitStatusFromClient(rl *client.RateLimitStatus) *RateLimitStatus {
-	if rl == nil {
-		return nil
-	}
-
-	return &RateLimitStatus{
-		Limit:     rl.Limit,
-		Remaining: rl.Remaining,
-		Reset:     Timestamp{time.Unix(rl.Reset, 0).UTC()},
-	}
 }
 
 // OAuthError is returned when the Backlog API rejects an OAuth 2.0 access token

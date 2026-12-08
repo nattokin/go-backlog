@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -176,4 +177,40 @@ func TestNewOAuthClient(t *testing.T) {
 		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
+}
+
+func TestResponseHeader_RateLimitStatus(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		header http.Header
+		want   *RateLimitStatus
+	}{
+		"documented": {
+			header: http.Header{
+				"X-Ratelimit-Limit":     {"150"},
+				"X-Ratelimit-Remaining": {"142"},
+				"X-Ratelimit-Reset":     {"1605484860"},
+			},
+			want: &RateLimitStatus{
+				Limit:     150,
+				Remaining: 142,
+				Reset:     Timestamp{Time: time.Unix(1605484860, 0).UTC()},
+			},
+		},
+		"missing": {
+			header: http.Header{"X-Ratelimit-Limit": {"150"}},
+		},
+		"zero-value": {},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			h := ResponseHeader{Header: tc.header}
+
+			assert.Equal(t, tc.want, h.RateLimitStatus())
+		})
+	}
 }
