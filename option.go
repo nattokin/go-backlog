@@ -68,6 +68,32 @@ func (o *requestOption) Check() *ValidationError {
 func (o *requestOption) Set(v url.Values) error { return o.opt.Set(v) }
 
 // ──────────────────────────────────────────────────────────────
+//  OptionService
+// ──────────────────────────────────────────────────────────────
+
+// OptionService provides the options accepted by every method, such as
+// [OptionService.CaptureHeader]. Use it through [Client.Option].
+type OptionService struct{}
+
+// CaptureHeader returns an option that stores the headers of the response to
+// the call in h, replacing what h held. Every method accepts it.
+//
+// The headers are stored for an error response too, so they can be read
+// when the method returns an [*APIResponseError]. They are not stored when
+// no response is received. With an iterator, such as the one returned by
+// [IssueService.All], h holds the headers of the last page fetched.
+//
+// h must not be nil. Unlike the With options, which build the request,
+// CaptureHeader does not change the request.
+func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
+	var store func(http.Header)
+	if h != nil {
+		store = func(header http.Header) { h.Header = header }
+	}
+	return &requestOption{opt: option.CaptureHeader("h", store).SetName("CaptureHeader")}
+}
+
+// ──────────────────────────────────────────────────────────────
 //  ActivityOptionService
 // ──────────────────────────────────────────────────────────────
 
@@ -99,32 +125,6 @@ func (s *ActivityOptionService) WithCount(count int) RequestOption {
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *ActivityOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
-}
-
-// ──────────────────────────────────────────────────────────────
-//  OptionService
-// ──────────────────────────────────────────────────────────────
-
-// OptionService provides the options accepted by every method, such as
-// [OptionService.CaptureHeader]. Use it through [Client.Option].
-type OptionService struct{}
-
-// CaptureHeader returns an option that stores the headers of the response to
-// the call in h, replacing what h held. Every method accepts it.
-//
-// The headers are stored for an error response too, so they can be read
-// when the method returns an [*APIResponseError]. They are not stored when
-// no response is received. With an iterator, such as the one returned by
-// [IssueService.All], h holds the headers of the last page fetched.
-//
-// h must not be nil. Unlike the With options, which build the request,
-// CaptureHeader does not change the request.
-func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
-	var store func(http.Header)
-	if h != nil {
-		store = func(header http.Header) { h.Header = header }
-	}
-	return &requestOption{opt: option.CaptureHeader("h", store).SetName("CaptureHeader")}
 }
 
 // ──────────────────────────────────────────────────────────────
