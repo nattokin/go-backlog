@@ -40,17 +40,19 @@ type ProjectVersionService struct {
 // List returns a list of versions/milestones in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-version-milestone-list/
-func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string) ([]*Version, error) {
+func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Version, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "versions")
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -143,7 +145,7 @@ func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey strin
 // Delete deletes a version/milestone.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-version/
-func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey string, versionID int) (*Version, error) {
+func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey string, versionID int, opts ...RequestOption) (*Version, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -151,12 +153,14 @@ func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey strin
 	if ve := validation.VersionID(versionID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "versions", strconv.Itoa(versionID))
-	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

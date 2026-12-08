@@ -44,17 +44,19 @@ type ProjectStatusService struct {
 // List returns a list of statuses in a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-status-list-of-project/
-func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string) ([]*Status, error) {
+func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Status, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses")
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -70,7 +72,7 @@ func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string) 
 // Create creates a new status in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-status/
-func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name, color string) (*Status, error) {
+func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name, color string, opts ...RequestOption) (*Status, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName("name", name), option.WithColor("color", color)}
 
@@ -79,7 +81,7 @@ func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name,
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -138,7 +140,7 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 // Delete deletes a status from a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-status/
-func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string, statusID, substituteStatusID int) (*Status, error) {
+func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string, statusID, substituteStatusID int, opts ...RequestOption) (*Status, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -149,15 +151,16 @@ func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string
 	if ve := validation.PositiveInt("substituteStatusID", substituteStatusID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
-	form := url.Values{}
 	form.Set("substituteStatusId", strconv.Itoa(substituteStatusID))
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses", strconv.Itoa(statusID))
-	resp, err := s.method.Delete(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -173,7 +176,7 @@ func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string
 // UpdateOrder updates the display order of statuses in a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-order-of-status/
-func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey string, statusIDs []int) ([]*Status, error) {
+func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey string, statusIDs []int, opts ...RequestOption) ([]*Status, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -187,17 +190,18 @@ func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey s
 			break
 		}
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
-	form := url.Values{}
 	for _, id := range statusIDs {
 		form.Add(option.ParamStatusIDs.Value(), strconv.Itoa(id))
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses", "updateDisplayOrder")
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

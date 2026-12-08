@@ -88,18 +88,19 @@ func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOptio
 // issueIDOrKey can be an issue ID or an issue key.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue/
-func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey string) (*Issue, error) {
+func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Issue, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
-	form := url.Values{}
 	form.Set("issueIdOrKey", issueIDOrKey)
-	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedIssues", form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedIssues", form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -173,18 +174,19 @@ func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption
 // AddWiki adds a Wiki page to the recently viewed list of the authenticated user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki/
-func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int) (*Wiki, error) {
+func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int, opts ...RequestOption) (*Wiki, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
-	form := url.Values{}
 	form.Set(option.ParamWikiID.Value(), strconv.Itoa(wikiID))
-	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedWikis", form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedWikis", form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

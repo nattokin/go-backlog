@@ -38,17 +38,19 @@ type ProjectIssueTypeService struct {
 // List returns a list of issue types in a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-type-list/
-func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey string) ([]*IssueType, error) {
+func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*IssueType, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "issueTypes")
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -139,7 +141,7 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 // Delete deletes an issue type from a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-type/
-func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey string, issueTypeID, substituteIssueTypeID int) (*IssueType, error) {
+func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey string, issueTypeID, substituteIssueTypeID int, opts ...RequestOption) (*IssueType, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -150,15 +152,16 @@ func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey str
 	if ve := validation.PositiveInt("substituteIssueTypeID", substituteIssueTypeID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
-	form := url.Values{}
 	form.Set("substituteIssueTypeId", strconv.Itoa(substituteIssueTypeID))
 
 	spath := client.PathJoin("projects", projectIDOrKey, "issueTypes", strconv.Itoa(issueTypeID))
-	resp, err := s.method.Delete(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

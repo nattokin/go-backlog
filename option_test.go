@@ -251,6 +251,389 @@ func TestRequestOption_emptyTypeAndKey(t *testing.T) {
 	}
 }
 
+// TestRequestOption_methodsWithoutAPIOptions checks that every method that
+// accepts no option of this package takes options, and rejects an option of
+// this package and a nil option without sending a request.
+func TestRequestOption_methodsWithoutAPIOptions(t *testing.T) {
+	t.Parallel()
+
+	methods := map[string]func(c *backlog.Client, opts ...backlog.RequestOption) error{
+		"Issue.Attachment.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Attachment.Delete(t.Context(), "PRJ-1", 1, opts...)
+			return err
+		},
+		"Issue.Attachment.Download": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Attachment.Download(t.Context(), "PRJ-1", 1, opts...)
+			return err
+		},
+		"Issue.Attachment.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Attachment.List(t.Context(), "PRJ-1", opts...)
+			return err
+		},
+		"Issue.Comment.Count": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Comment.Count(t.Context(), "PRJ-1", opts...)
+			return err
+		},
+		"Issue.Comment.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Comment.Delete(t.Context(), "PRJ-1", 1, opts...)
+			return err
+		},
+		"Issue.Comment.Notifications": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Comment.Notifications(t.Context(), "PRJ-1", 1, opts...)
+			return err
+		},
+		"Issue.Comment.Notify": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Comment.Notify(t.Context(), "PRJ-1", 1, []int{1}, opts...)
+			return err
+		},
+		"Issue.Comment.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Comment.One(t.Context(), "PRJ-1", 1, opts...)
+			return err
+		},
+		"Issue.Comment.Update": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Comment.Update(t.Context(), "PRJ-1", 1, "text", opts...)
+			return err
+		},
+		"Issue.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Delete(t.Context(), "PRJ-1", opts...)
+			return err
+		},
+		"Issue.Participants": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.Participants(t.Context(), "PRJ-1", opts...)
+			return err
+		},
+		"Issue.SharedFile.Link": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.SharedFile.Link(t.Context(), "PRJ-1", []int{1}, opts...)
+			return err
+		},
+		"Issue.SharedFile.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.SharedFile.List(t.Context(), "PRJ-1", opts...)
+			return err
+		},
+		"Issue.SharedFile.Unlink": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.SharedFile.Unlink(t.Context(), "PRJ-1", 1, opts...)
+			return err
+		},
+		"Issue.Star.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.Issue.Star.Add(t.Context(), 1, opts...)
+		},
+		"Issue.Star.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.Issue.Star.Remove(t.Context(), 1, opts...)
+		},
+		"Notification.MarkAsRead": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.Notification.MarkAsRead(t.Context(), 1, opts...)
+		},
+		"Notification.ResetUnreadCount": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Notification.ResetUnreadCount(t.Context(), opts...)
+			return err
+		},
+		"Priority.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Priority.List(t.Context(), opts...)
+			return err
+		},
+		"Project.Category.Create": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Category.Create(t.Context(), "PRJ", "text", opts...)
+			return err
+		},
+		"Project.Category.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Category.Delete(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.Category.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Category.List(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.Category.Update": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Category.Update(t.Context(), "PRJ", 1, "text", opts...)
+			return err
+		},
+		"Project.CustomField.AddListItem": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.CustomField.AddListItem(t.Context(), "PRJ", 1, "text", opts...)
+			return err
+		},
+		"Project.CustomField.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.CustomField.Delete(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.CustomField.DeleteListItem": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.CustomField.DeleteListItem(t.Context(), "PRJ", 1, 1, opts...)
+			return err
+		},
+		"Project.CustomField.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.CustomField.List(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.CustomField.UpdateListItem": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.CustomField.UpdateListItem(t.Context(), "PRJ", 1, 1, "text", opts...)
+			return err
+		},
+		"Project.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Delete(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.DiskUsage": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.DiskUsage(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.Icon": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Icon(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.IssueType.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.IssueType.Delete(t.Context(), "PRJ", 1, 1, opts...)
+			return err
+		},
+		"Project.IssueType.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.IssueType.List(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.One(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.SharedFile.Download": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.SharedFile.Download(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.Status.Create": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Status.Create(t.Context(), "PRJ", "text", "#e30000", opts...)
+			return err
+		},
+		"Project.Status.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Status.Delete(t.Context(), "PRJ", 1, 1, opts...)
+			return err
+		},
+		"Project.Status.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Status.List(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.Status.UpdateOrder": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Status.UpdateOrder(t.Context(), "PRJ", []int{1}, opts...)
+			return err
+		},
+		"Project.User.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.User.Add(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.User.AddAdmin": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.User.AddAdmin(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.User.Admins": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.User.Admins(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.User.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.User.Remove(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.User.RemoveAdmin": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.User.RemoveAdmin(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.Version.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Version.Delete(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.Version.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Version.List(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.Webhook.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Webhook.Delete(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.Webhook.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Webhook.List(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.Webhook.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Webhook.One(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"PullRequest.Attachment.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.PullRequest.Attachment.Delete(t.Context(), "PRJ", "repo", 1, 1, opts...)
+			return err
+		},
+		"PullRequest.Attachment.Download": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.PullRequest.Attachment.Download(t.Context(), "PRJ", "repo", 1, 1, opts...)
+			return err
+		},
+		"PullRequest.Attachment.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.PullRequest.Attachment.List(t.Context(), "PRJ", "repo", 1, opts...)
+			return err
+		},
+		"PullRequest.Comment.Count": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.PullRequest.Comment.Count(t.Context(), "PRJ", "repo", 1, opts...)
+			return err
+		},
+		"PullRequest.Comment.Update": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.PullRequest.Comment.Update(t.Context(), "PRJ", "repo", 1, 1, "text", opts...)
+			return err
+		},
+		"PullRequest.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.PullRequest.One(t.Context(), "PRJ", "repo", 1, opts...)
+			return err
+		},
+		"PullRequest.Star.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.PullRequest.Star.Add(t.Context(), 1, opts...)
+		},
+		"PullRequest.Star.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.PullRequest.Star.Remove(t.Context(), 1, opts...)
+		},
+		"RecentlyViewed.AddIssue": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.RecentlyViewed.AddIssue(t.Context(), "PRJ-1", opts...)
+			return err
+		},
+		"RecentlyViewed.AddWiki": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.RecentlyViewed.AddWiki(t.Context(), 1, opts...)
+			return err
+		},
+		"Repository.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Repository.List(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Repository.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Repository.One(t.Context(), "PRJ", "repo", opts...)
+			return err
+		},
+		"Resolution.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Resolution.List(t.Context(), opts...)
+			return err
+		},
+		"Space.Activity.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Space.Activity.One(t.Context(), 1, opts...)
+			return err
+		},
+		"Space.Attachment.Upload": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Space.Attachment.Upload(t.Context(), "file.txt", strings.NewReader("data"), opts...)
+			return err
+		},
+		"Space.DiskUsage": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Space.DiskUsage(t.Context(), opts...)
+			return err
+		},
+		"Space.Icon": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Space.Icon(t.Context(), opts...)
+			return err
+		},
+		"Space.Info": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Space.Info(t.Context(), opts...)
+			return err
+		},
+		"Space.Notification": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Space.Notification(t.Context(), opts...)
+			return err
+		},
+		"Space.UpdateNotification": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Space.UpdateNotification(t.Context(), "text", opts...)
+			return err
+		},
+		"Star.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.Star.Remove(t.Context(), 1, opts...)
+		},
+		"User.Icon": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.User.Icon(t.Context(), 1, opts...)
+			return err
+		},
+		"User.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.User.List(t.Context(), opts...)
+			return err
+		},
+		"User.Me": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.User.Me(t.Context(), opts...)
+			return err
+		},
+		"User.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.User.One(t.Context(), 1, opts...)
+			return err
+		},
+		"Watching.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Watching.Delete(t.Context(), 1, opts...)
+			return err
+		},
+		"Watching.MarkAsRead": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.Watching.MarkAsRead(t.Context(), 1, opts...)
+		},
+		"Watching.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Watching.One(t.Context(), 1, opts...)
+			return err
+		},
+		"Watching.Update": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Watching.Update(t.Context(), 1, "text", opts...)
+			return err
+		},
+		"Wiki.Attachment.Attach": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.Attachment.Attach(t.Context(), 1, []int{1}, opts...)
+			return err
+		},
+		"Wiki.Attachment.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.Attachment.Delete(t.Context(), 1, 1, opts...)
+			return err
+		},
+		"Wiki.Attachment.Download": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.Attachment.Download(t.Context(), 1, 1, opts...)
+			return err
+		},
+		"Wiki.Attachment.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.Attachment.List(t.Context(), 1, opts...)
+			return err
+		},
+		"Wiki.Count": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.Count(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Wiki.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.One(t.Context(), 1, opts...)
+			return err
+		},
+		"Wiki.SharedFile.Link": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.SharedFile.Link(t.Context(), 1, []int{1}, opts...)
+			return err
+		},
+		"Wiki.SharedFile.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.SharedFile.List(t.Context(), 1, opts...)
+			return err
+		},
+		"Wiki.SharedFile.Unlink": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.SharedFile.Unlink(t.Context(), 1, 1, opts...)
+			return err
+		},
+		"Wiki.Star.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.Wiki.Star.Add(t.Context(), 1, opts...)
+		},
+		"Wiki.Star.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.Star.List(t.Context(), 1, opts...)
+			return err
+		},
+		"Wiki.Star.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			return c.Wiki.Star.Remove(t.Context(), 1, opts...)
+		},
+		"Wiki.Tags": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Wiki.Tags(t.Context(), "PRJ", opts...)
+			return err
+		},
+	}
+
+	for name, call := range methods {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			c, err := backlog.NewClient(
+				"https://example.backlog.com", "apiKey",
+				backlog.WithDoer(mock.NewDoer(t, mock.NewUnexpectedDoFunc(t))),
+			)
+			require.NoError(t, err)
+
+			err = call(c, c.Issue.Option.WithCount(1))
+			mock.ErrorAs[*backlog.UnsupportedOptionError]()(t, err)
+
+			err = call(c, nil)
+			mock.ErrorAs[*backlog.InvalidOptionError]()(t, err)
+		})
+	}
+}
+
 func Test_toInnerOption_CheckFunc(t *testing.T) {
 	t.Parallel()
 

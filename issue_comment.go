@@ -78,23 +78,25 @@ func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, cont
 // Count returns the number of comments on an issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-comment/
-func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string) (int, error) {
+func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (int, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return 0, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return 0, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", "count")
-	return s.base.count(ctx, spath)
+	return s.base.count(ctx, spath, query, cfg)
 }
 
 // One returns information about a specific comment.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment/
-func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, commentID int) (*Comment, error) {
+func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) (*Comment, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -102,18 +104,20 @@ func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, comm
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
-	return s.base.one(ctx, spath)
+	return s.base.one(ctx, spath, query, cfg)
 }
 
 // Delete deletes a comment from an issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-comment/
-func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, commentID int) (*Comment, error) {
+func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) (*Comment, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -121,12 +125,14 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
-	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -142,7 +148,7 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 // Update updates a comment on an issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment/
-func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string) (*Comment, error) {
+func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string, opts ...RequestOption) (*Comment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent("content", content)}
 
@@ -154,7 +160,7 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -165,7 +171,7 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 // Notifications returns a list of notifications on a comment.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications/
-func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey string, commentID int) ([]*Notification, error) {
+func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) ([]*Notification, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -173,12 +179,14 @@ func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey st
 	if ve := validation.CommentID(commentID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID), "notifications")
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -194,11 +202,9 @@ func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey st
 // Notify sends notifications for a comment.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment-notification/
-func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, commentID int, userIDs []int) (*Comment, error) {
+func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, commentID int, userIDs []int, opts ...RequestOption) (*Comment, error) {
 	form := url.Values{}
-	validTypes := []option.ParamType{
-		option.ParamNotifiedUserIDs,
-	}
+	fixed := []*option.Option{option.WithNotifiedUserIDs("userIDs", userIDs)}
 
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
@@ -208,7 +214,7 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, validTypes, nil, option.WithNotifiedUserIDs("userIDs", userIDs))); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 

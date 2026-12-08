@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"context"
+	"net/url"
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
@@ -39,8 +40,14 @@ type UserService struct {
 // List returns all users in your space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-list/
-func (s *UserService) List(ctx context.Context) ([]*User, error) {
-	resp, err := s.method.Get(ctx, "users", nil, option.CallConfig{})
+func (s *UserService) List(ctx context.Context, opts ...RequestOption) ([]*User, error) {
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "users", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -56,24 +63,32 @@ func (s *UserService) List(ctx context.Context) ([]*User, error) {
 // One returns a user in your space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user/
-func (s *UserService) One(ctx context.Context, userID int) (*User, error) {
+func (s *UserService) One(ctx context.Context, userID int, opts ...RequestOption) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID))
-	return s.get(ctx, spath)
+	return s.get(ctx, spath, query, cfg)
 }
 
 // Me returns your own user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-own-user/
-func (s *UserService) Me(ctx context.Context) (*User, error) {
-	return s.get(ctx, "users/myself")
+func (s *UserService) Me(ctx context.Context, opts ...RequestOption) (*User, error) {
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	return s.get(ctx, "users/myself", query, cfg)
 }
 
 // Icon returns the icon image of a user.
@@ -81,17 +96,19 @@ func (s *UserService) Me(ctx context.Context) (*User, error) {
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-icon/
-func (s *UserService) Icon(ctx context.Context, userID int) (*FileData, error) {
+func (s *UserService) Icon(ctx context.Context, userID int, opts ...RequestOption) (*FileData, error) {
 	var ves validation.Errors
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "icon")
-	resp, err := s.method.Download(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Download(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -101,8 +118,8 @@ func (s *UserService) Icon(ctx context.Context, userID int) (*FileData, error) {
 }
 
 // get returns the user at spath.
-func (s *UserService) get(ctx context.Context, spath string) (*User, error) {
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+func (s *UserService) get(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*User, error) {
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

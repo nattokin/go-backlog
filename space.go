@@ -60,10 +60,6 @@ type SpaceNotification struct {
 //  SpaceService
 // ──────────────────────────────────────────────────────────────
 
-var spaceUpdateNotificationValidTypes = []option.ParamType{
-	option.ParamContent,
-}
-
 // SpaceService handles communication with the space-related methods of the Backlog API.
 type SpaceService struct {
 	method *client.Method
@@ -77,8 +73,14 @@ type SpaceService struct {
 // Info returns information about your space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space/
-func (s *SpaceService) Info(ctx context.Context) (*Space, error) {
-	resp, err := s.method.Get(ctx, "space", nil, option.CallConfig{})
+func (s *SpaceService) Info(ctx context.Context, opts ...RequestOption) (*Space, error) {
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "space", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -94,8 +96,14 @@ func (s *SpaceService) Info(ctx context.Context) (*Space, error) {
 // DiskUsage returns information about the disk usage of your space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage/
-func (s *SpaceService) DiskUsage(ctx context.Context) (*DiskUsageSpace, error) {
-	resp, err := s.method.Get(ctx, "space/diskUsage", nil, option.CallConfig{})
+func (s *SpaceService) DiskUsage(ctx context.Context, opts ...RequestOption) (*DiskUsageSpace, error) {
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "space/diskUsage", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -111,8 +119,14 @@ func (s *SpaceService) DiskUsage(ctx context.Context) (*DiskUsageSpace, error) {
 // Notification returns the space notification.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-notification/
-func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, error) {
-	resp, err := s.method.Get(ctx, "space/notification", nil, option.CallConfig{})
+func (s *SpaceService) Notification(ctx context.Context, opts ...RequestOption) (*SpaceNotification, error) {
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "space/notification", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -130,11 +144,11 @@ func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, er
 // content must not be empty.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-space-notification/
-func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (*SpaceNotification, error) {
+func (s *SpaceService) UpdateNotification(ctx context.Context, content string, opts ...RequestOption) (*SpaceNotification, error) {
 	form := url.Values{}
-	opt := option.WithContent("content", content)
+	fixed := []*option.Option{option.WithContent("content", content)}
 	var cfg option.CallConfig
-	if err := option.Apply(form, &cfg, spaceUpdateNotificationValidTypes, nil, opt); err != nil {
+	if err := option.Apply(form, &cfg, nil, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -158,8 +172,14 @@ func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (
 // The English API docs call this endpoint "Get Space Logo".
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-logo/
-func (s *SpaceService) Icon(ctx context.Context) (*FileData, error) {
-	resp, err := s.method.Download(ctx, "space/image", nil, option.CallConfig{})
+func (s *SpaceService) Icon(ctx context.Context, opts ...RequestOption) (*FileData, error) {
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Download(ctx, "space/image", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"context"
+	"net/url"
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
@@ -23,17 +24,19 @@ type WikiStarService struct {
 // List returns a list of stars on the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star/
-func (s *WikiStarService) List(ctx context.Context, wikiID int) ([]*Star, error) {
+func (s *WikiStarService) List(ctx context.Context, wikiID int, opts ...RequestOption) ([]*Star, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "stars")
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -49,15 +52,15 @@ func (s *WikiStarService) List(ctx context.Context, wikiID int) ([]*Star, error)
 // Add adds a star to the wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
-func (s *WikiStarService) Add(ctx context.Context, wikiID int) error {
-	return s.star.Add(ctx, s.star.Option.WithWikiID(wikiID))
+func (s *WikiStarService) Add(ctx context.Context, wikiID int, opts ...RequestOption) error {
+	return s.star.Add(ctx, s.star.Option.WithWikiID(wikiID), opts...)
 }
 
 // Remove removes a star by its ID.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
-func (s *WikiStarService) Remove(ctx context.Context, starID int) error {
-	return s.star.Remove(ctx, starID)
+func (s *WikiStarService) Remove(ctx context.Context, starID int, opts ...RequestOption) error {
+	return s.star.Remove(ctx, starID, opts...)
 }
 
 // ──────────────────────────────────────────────────────────────

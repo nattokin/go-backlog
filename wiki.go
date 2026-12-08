@@ -107,19 +107,20 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 // Count returns the number of wiki pages in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-wiki-page/
-func (s *WikiService) Count(ctx context.Context, projectIDOrKey string) (int, error) {
+func (s *WikiService) Count(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (int, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return 0, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return 0, convertError(err)
 	}
 
-	query := url.Values{}
 	query.Set("projectIdOrKey", projectIDOrKey)
 
-	resp, err := s.method.Get(ctx, "wikis/count", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "wikis/count", query, cfg)
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -131,19 +132,20 @@ func (s *WikiService) Count(ctx context.Context, projectIDOrKey string) (int, er
 // Tags returns a list of tags used in the project's wiki pages.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-tag-list/
-func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string) ([]*Tag, error) {
+func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Tag, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
-	query := url.Values{}
 	query.Set("projectIdOrKey", projectIDOrKey)
 
-	resp, err := s.method.Get(ctx, "wikis/tags", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "wikis/tags", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -159,17 +161,19 @@ func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string) ([]*Tag, 
 // One returns a wiki page.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page/
-func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
+func (s *WikiService) One(ctx context.Context, wikiID int, opts ...RequestOption) (*Wiki, error) {
 	var ves validation.Errors
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID))
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

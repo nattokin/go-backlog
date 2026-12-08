@@ -53,7 +53,7 @@ func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, op
 // Add adds a user to the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-user/
-func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
+func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, userID int, opts ...RequestOption) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -61,19 +61,21 @@ func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, use
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "users")
-	return s.add(ctx, spath, userID)
+	return s.add(ctx, spath, form, userID, cfg)
 }
 
 // Remove removes a user from the project.
 // The user itself is not deleted from the space.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-user/
-func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
+func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, userID int, opts ...RequestOption) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -81,18 +83,20 @@ func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, 
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "users")
-	return s.delete(ctx, spath, userID)
+	return s.delete(ctx, spath, form, userID, cfg)
 }
 
 // AddAdmin adds an admin user to the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-administrator/
-func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
+func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string, userID int, opts ...RequestOption) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -100,28 +104,32 @@ func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "administrators")
-	return s.add(ctx, spath, userID)
+	return s.add(ctx, spath, form, userID, cfg)
 }
 
 // Admins returns a list of all admin users in the project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators/
-func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string) ([]*User, error) {
+func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "administrators")
-	return s.list(ctx, spath, nil, option.CallConfig{})
+	return s.list(ctx, spath, query, cfg)
 }
 
 // list returns the users at spath.
@@ -139,11 +147,11 @@ func (s *ProjectUserService) list(ctx context.Context, spath string, query url.V
 	return usersFromModel(v), nil
 }
 
-// add sends userID to spath with POST and returns the user in the response.
-func (s *ProjectUserService) add(ctx context.Context, spath string, userID int) (*User, error) {
-	form := url.Values{}
+// add sends userID in form to spath with POST and returns the user in the
+// response.
+func (s *ProjectUserService) add(ctx context.Context, spath string, form url.Values, userID int, cfg option.CallConfig) (*User, error) {
 	form.Set("userId", strconv.Itoa(userID))
-	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -156,11 +164,11 @@ func (s *ProjectUserService) add(ctx context.Context, spath string, userID int) 
 	return userFromModel(&v), nil
 }
 
-// delete sends userID to spath with DELETE and returns the user in the response.
-func (s *ProjectUserService) delete(ctx context.Context, spath string, userID int) (*User, error) {
-	form := url.Values{}
+// delete sends userID in form to spath with DELETE and returns the user in the
+// response.
+func (s *ProjectUserService) delete(ctx context.Context, spath string, form url.Values, userID int, cfg option.CallConfig) (*User, error) {
 	form.Set("userId", strconv.Itoa(userID))
-	resp, err := s.method.Delete(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -176,7 +184,7 @@ func (s *ProjectUserService) delete(ctx context.Context, spath string, userID in
 // RemoveAdmin removes the project administrator role from a user.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator/
-func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey string, userID int) (*User, error) {
+func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey string, userID int, opts ...RequestOption) (*User, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -184,12 +192,14 @@ func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey str
 	if ve := validation.UserID(userID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "administrators")
-	return s.delete(ctx, spath, userID)
+	return s.delete(ctx, spath, form, userID, cfg)
 }
 
 // ──────────────────────────────────────────────────────────────

@@ -469,17 +469,19 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 // Delete deletes an issue by its ID or key.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue/
-func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string) (*Issue, error) {
+func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Issue, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey)
-	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -495,17 +497,19 @@ func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string) (*Issue,
 // Participants returns a list of participants on an issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list/
-func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string) ([]*User, error) {
+func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*User, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "participants")
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -544,15 +548,15 @@ type IssueStarService struct {
 // Add adds a star to the issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
-func (s *IssueStarService) Add(ctx context.Context, issueID int) error {
-	return s.star.Add(ctx, s.star.Option.WithIssueID(issueID))
+func (s *IssueStarService) Add(ctx context.Context, issueID int, opts ...RequestOption) error {
+	return s.star.Add(ctx, s.star.Option.WithIssueID(issueID), opts...)
 }
 
 // Remove removes a star by its ID.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
-func (s *IssueStarService) Remove(ctx context.Context, starID int) error {
-	return s.star.Remove(ctx, starID)
+func (s *IssueStarService) Remove(ctx context.Context, starID int, opts ...RequestOption) error {
+	return s.star.Remove(ctx, starID, opts...)
 }
 
 // ──────────────────────────────────────────────────────────────
