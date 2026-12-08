@@ -61,12 +61,13 @@ func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...Reque
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, wikiHistoryListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, wikiHistoryListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "history")
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

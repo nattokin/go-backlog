@@ -77,12 +77,13 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, projectIssueTypeCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectIssueTypeCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "issueTypes")
-	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -116,12 +117,13 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 	if ve := validation.IssueTypeID(issueTypeID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, projectIssueTypeUpdateValidTypes, nil, options...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectIssueTypeUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "issueTypes", strconv.Itoa(issueTypeID))
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

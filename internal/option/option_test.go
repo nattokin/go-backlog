@@ -6,6 +6,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"net/http"
 	"net/url"
 	"testing"
 
@@ -241,9 +242,18 @@ func TestOption(t *testing.T) {
 			}()
 
 			v := url.Values{}
-			option.Apply(v, []option.ParamType{option.ParamKey}, nil, tc.option)
+			option.Apply(v, &option.CallConfig{}, []option.ParamType{option.ParamKey}, nil, tc.option)
 		})
 	}
+}
+
+func TestApply_nilCallConfig(t *testing.T) {
+	t.Parallel()
+
+	// Apply panics even when no option changes the config.
+	assert.PanicsWithValue(t, "option: Apply called with a nil CallConfig", func() {
+		_ = option.Apply(url.Values{}, nil, nil, nil)
+	})
 }
 
 func TestApply(t *testing.T) {
@@ -273,12 +283,31 @@ func TestApply(t *testing.T) {
 			SetFunc: func(url.Values) error { return errSet },
 		}
 	}
+	// untyped is an option without a type, such as a custom option that sends
+	// a parameter the operation does not list.
+	untyped := func(key, val string) *option.Option {
+		return &option.Option{
+			KeyFunc: func() string { return key },
+			SetFunc: func(v url.Values) error { v.Set(key, val); return nil },
+		}
+	}
+	// config is an option that sets only the CallConfig. Its ResponseFunc
+	// writes name to the response header, to tell which option set it.
+	config := func(name string) *option.Option {
+		return &option.Option{
+			SetFunc: func(url.Values) error { return nil },
+			ConfigFunc: func(c *option.CallConfig) {
+				c.ResponseFunc = func(r *http.Response) { r.Header.Set("X-Config", name) }
+			},
+		}
+	}
 
 	cases := map[string]struct {
 		fixed []*option.Option
 		opts  []*option.Option
 
 		want                  url.Values
+		wantConfig            string // the name of the config option whose ResponseFunc is set; empty for none
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -399,6 +428,44 @@ func TestApply(t *testing.T) {
 			fixed:       []*option.Option{failSet(option.ParamSummary)},
 			assertError: mock.ErrorIs(errSet),
 		},
+
+		"success-untyped-not-checked-against-valid-types": {
+			opts: []*option.Option{untyped("extra", "x"), ok(option.ParamKey, "KEY")},
+			want: url.Values{"extra": {"x"}, "key": {"KEY"}},
+		},
+		"error-untyped-duplicate-key": {
+			opts:        []*option.Option{untyped("extra", "x"), untyped("extra", "y")},
+			assertError: assertDuplicateKey("extra"),
+		},
+		"success-config": {
+			opts:       []*option.Option{ok(option.ParamKey, "KEY"), config("a")},
+			want:       url.Values{"key": {"KEY"}},
+			wantConfig: "a",
+		},
+		"success-config-fixed": {
+			fixed:      []*option.Option{config("a")},
+			want:       url.Values{},
+			wantConfig: "a",
+		},
+		"success-config-empty-key-not-duplicate": {
+			// Both are applied in order, so the second one is set.
+			opts:       []*option.Option{config("a"), config("b")},
+			want:       url.Values{},
+			wantConfig: "b",
+		},
+		"error-config-not-applied-on-unsupported": {
+			opts:        []*option.Option{config("a"), ok(option.ParamOffset, "1")},
+			assertError: mock.ErrorAs[*option.UnsupportedError](),
+		},
+		"error-config-not-applied-on-validation-error": {
+			opts:                  []*option.Option{config("a"), failCheck(option.ParamKey)},
+			want:                  url.Values{},
+			wantValidationTargets: []string{"key"},
+		},
+		"error-config-not-applied-on-set-error": {
+			opts:        []*option.Option{config("a"), failSet(option.ParamKey)},
+			assertError: mock.ErrorIs(errSet),
+		},
 	}
 
 	for name, tc := range cases {
@@ -406,7 +473,16 @@ func TestApply(t *testing.T) {
 			t.Parallel()
 
 			v := url.Values{}
-			err := option.Apply(v, validTypes, tc.fixed, tc.opts...)
+			var cfg option.CallConfig
+			err := option.Apply(v, &cfg, validTypes, tc.fixed, tc.opts...)
+
+			if tc.wantConfig == "" {
+				assert.Nil(t, cfg.ResponseFunc)
+			} else if assert.NotNil(t, cfg.ResponseFunc) {
+				resp := &http.Response{Header: http.Header{}}
+				cfg.ResponseFunc(resp)
+				assert.Equal(t, tc.wantConfig, resp.Header.Get("X-Config"))
+			}
 
 			if tc.wantValidationTargets != nil {
 				var ves validation.Errors
@@ -647,7 +723,7 @@ func TestApply_optionNames(t *testing.T) {
 	t.Run("unsupported", func(t *testing.T) {
 		t.Parallel()
 
-		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey}, nil, named(option.ParamName, "WithName"))
+		err := option.Apply(url.Values{}, &option.CallConfig{}, []option.ParamType{option.ParamKey}, nil, named(option.ParamName, "WithName"))
 
 		var target *option.UnsupportedError
 		require.ErrorAs(t, err, &target)
@@ -657,7 +733,7 @@ func TestApply_optionNames(t *testing.T) {
 	t.Run("duplicate", func(t *testing.T) {
 		t.Parallel()
 
-		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey}, nil,
+		err := option.Apply(url.Values{}, &option.CallConfig{}, []option.ParamType{option.ParamKey}, nil,
 			named(option.ParamKey, "WithKey"), named(option.ParamKey, "WithOtherKey"))
 
 		var target *option.DuplicateError
@@ -668,7 +744,7 @@ func TestApply_optionNames(t *testing.T) {
 	t.Run("duplicate-every-option-with-the-key", func(t *testing.T) {
 		t.Parallel()
 
-		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey, option.ParamName}, nil,
+		err := option.Apply(url.Values{}, &option.CallConfig{}, []option.ParamType{option.ParamKey, option.ParamName}, nil,
 			named(option.ParamKey, "WithKey"), named(option.ParamName, "WithName"),
 			named(option.ParamKey, "WithOtherKey"), named(option.ParamKey, "WithThirdKey"))
 
@@ -681,7 +757,7 @@ func TestApply_optionNames(t *testing.T) {
 		t.Parallel()
 
 		// The name key appears first, though the key key is duplicated first.
-		err := option.Apply(url.Values{}, []option.ParamType{option.ParamKey, option.ParamName}, nil,
+		err := option.Apply(url.Values{}, &option.CallConfig{}, []option.ParamType{option.ParamKey, option.ParamName}, nil,
 			named(option.ParamName, "WithName"), named(option.ParamKey, "WithKey"),
 			named(option.ParamKey, "WithOtherKey"), named(option.ParamName, "WithOtherName"))
 

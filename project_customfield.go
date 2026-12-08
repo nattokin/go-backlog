@@ -169,12 +169,13 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, projectCustomFieldCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectCustomFieldCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields")
-	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -220,12 +221,13 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 	if ve := validation.CustomFieldID(customFieldID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, projectCustomFieldUpdateValidTypes, nil, options...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectCustomFieldUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID))
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -281,12 +283,13 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 	if ve := validation.CustomFieldID(customFieldID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items")
-	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -316,12 +319,13 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 	if ve := validation.ItemID(itemID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, nil, fixed)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items", strconv.Itoa(itemID))
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

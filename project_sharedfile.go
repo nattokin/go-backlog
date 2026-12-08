@@ -53,7 +53,8 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 	}
 
 	query := url.Values{}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, projectSharedFileListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, projectSharedFileListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -63,7 +64,7 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 	// produced by leading, trailing or repeated slashes are dropped.
 	segments := append([]string{"projects", projectIDOrKey, "files", "metadata"}, splitDirPath(dirPath)...)
 	spath := client.PathJoin(segments...) + "/"
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

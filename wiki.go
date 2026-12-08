@@ -84,13 +84,14 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, wikiListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, wikiListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	query.Set("projectIdOrKey", projectIDOrKey)
 
-	resp, err := s.method.Get(ctx, "wikis", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "wikis", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -196,13 +197,14 @@ func (s *WikiService) Create(ctx context.Context, projectID int, name, content s
 	if ve := validation.ProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, wikiCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, wikiCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	form.Set("projectId", strconv.Itoa(projectID))
 
-	resp, err := s.method.Post(ctx, "wikis", form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, "wikis", form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -235,7 +237,8 @@ func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption,
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	optErr := option.Apply(form, wikiUpdateValidTypes, nil, options...)
+	var cfg option.CallConfig
+	optErr := option.Apply(form, &cfg, wikiUpdateValidTypes, nil, options...)
 	// Check that name or content is set only when the options are valid.
 	if optErr == nil && !form.Has(option.ParamName.Value()) && !form.Has(option.ParamContent.Value()) {
 		optErr = validation.Errors{validation.Invalid("opt", "must include WithName or WithContent")}
@@ -245,7 +248,7 @@ func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption,
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID))
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -272,12 +275,13 @@ func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOpt
 	if ve := validation.WikiID(wikiID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, wikiDeleteValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, wikiDeleteValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID))
-	resp, err := s.method.Delete(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

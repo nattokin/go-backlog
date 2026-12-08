@@ -229,10 +229,11 @@ type IssueService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list/
 func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issue, error) {
 	query := url.Values{}
-	if err := option.Apply(query, issueListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, issueListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
-	return s.list(ctx, query)
+	return s.list(ctx, query, cfg)
 }
 
 // All returns an iterator that lazily fetches all issues with automatic
@@ -286,14 +287,15 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*Issue, error], error) {
 	baseQuery := url.Values{}
 	fixed := []*option.Option{option.WithCount("perPage", perPage)}
-	if err := option.Apply(baseQuery, issueFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(baseQuery, &cfg, issueFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
 	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*Issue, error) {
 		q := maps.Clone(baseQuery)
 		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
-		return s.list(ctx, q)
+		return s.list(ctx, q, cfg)
 	}), nil
 }
 
@@ -306,11 +308,12 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-issue/
 func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
 	query := url.Values{}
-	if err := option.Apply(query, issueCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, issueCountValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return 0, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "issues/count", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "issues/count", query, cfg)
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -333,12 +336,13 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, issueOneValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, issueOneValidTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey)
-	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -386,13 +390,14 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 	if ve := validation.ProjectID(projectID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, issueCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, issueCreateValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	form.Set("projectId", strconv.Itoa(projectID))
 
-	resp, err := s.method.Post(ctx, "issues", form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, "issues", form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -442,12 +447,13 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, issueUpdateValidTypes, nil, options...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, issueUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey)
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -512,8 +518,8 @@ func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string) ([
 	return usersFromModel(v), nil
 }
 
-func (s *IssueService) list(ctx context.Context, query url.Values) ([]*Issue, error) {
-	resp, err := s.method.Get(ctx, "issues", query, option.CallConfig{})
+func (s *IssueService) list(ctx context.Context, query url.Values, cfg option.CallConfig) ([]*Issue, error) {
+	resp, err := s.method.Get(ctx, "issues", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

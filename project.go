@@ -101,11 +101,12 @@ type ProjectService struct {
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-list/
 func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Project, error) {
 	query := url.Values{}
-	if err := option.Apply(query, projectListValidTypes, nil, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, projectListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "projects", query, option.CallConfig{})
+	resp, err := s.method.Get(ctx, "projects", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -158,11 +159,12 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Proje
 func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...RequestOption) (*Project, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithKey("key", key), option.WithName("name", name)}
-	if err := option.Apply(form, projectCreateValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+	var cfg option.CallConfig
+	if err := option.Apply(form, &cfg, projectCreateValidTypes, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Post(ctx, "projects", form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, "projects", form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -197,12 +199,13 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(form, projectUpdateValidTypes, nil, options...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectUpdateValidTypes, nil, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey)
-	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

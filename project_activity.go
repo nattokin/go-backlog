@@ -39,12 +39,13 @@ func (s *ProjectActivityService) List(ctx context.Context, projectIDOrKey string
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if err := option.MergeValidationErrors(ves, option.Apply(query, activityValidOptionTypes, nil, toInnerOptions(opts)...)); err != nil {
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, activityValidOptionTypes, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "activities")
-	return s.base.list(ctx, spath, query)
+	return s.base.list(ctx, spath, query, cfg)
 }
 
 // ──────────────────────────────────────────────────────────────

@@ -15,18 +15,26 @@ import (
 // step fails:
 //
 //  1. For every option, it checks that the method supports its Type and that
-//     no other option has the same Key.
+//     no other option has the same Key. An option with an empty Type or Key
+//     skips that check.
 //  2. It calls Check on every option and collects the validation errors.
 //  3. Only when every check passes, it calls Set on every option.
 type RequestOption interface {
 	// Type returns the type of the API parameter the option sets, such as
 	// "keyword", "categoryId[]" or "customField". If the method does not
 	// support it, the method returns an *UnsupportedOptionError.
+	//
+	// An option that returns an empty string is accepted by every method.
+	// A custom option can use it to send a parameter that a method does not
+	// list yet; it is then up to the option not to break the request, such
+	// as by overwriting a parameter that the method sets from its arguments.
 	Type() string
 	// Key returns the request key the option writes. It is the same as Type
 	// for most options, but can differ, such as "customField_5" for an option
 	// of type "customField". If two options have the same key, the method
 	// returns a *DuplicateOptionError.
+	//
+	// An option that returns an empty string is not checked for duplicates.
 	Key() string
 	// Check validates the option's value and returns nil if it is valid.
 	// Validation errors from all options are collected and returned together;

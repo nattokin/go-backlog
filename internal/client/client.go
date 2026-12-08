@@ -400,6 +400,8 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 
 // Do executes the given HTTP request using the injected Doer.
 // All HTTP calls pass through this function, ensuring consistent error handling.
+// When cfg.ResponseFunc is set, Do calls it with the response before checking
+// its status.
 func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallConfig, opts ...*HTTPRequestOption) (*http.Response, error) {
 	req, err := c.NewRequest(ctx, Method, spath, opts...)
 	if err != nil {
@@ -409,6 +411,10 @@ func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallCo
 	resp, err := c.Doer.Do(req)
 	if err != nil {
 		return nil, err
+	}
+
+	if cfg.ResponseFunc != nil {
+		cfg.ResponseFunc(resp)
 	}
 
 	return CheckResponse(resp)
