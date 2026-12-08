@@ -346,7 +346,7 @@ func newClient(baseURL string, credential Credential, opts ...*Option) (*Client,
 // NewRequest builds a request for spath, a path relative to /api/v2/, with
 // the User-Agent and credential headers set. It rejects an empty spath and
 // any segment that would change the path structure, such as "..".
-func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*RequestOption) (*http.Request, error) {
+func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*HTTPRequestOption) (*http.Request, error) {
 	if spath == "" {
 		return nil, errors.New("spath must not be empty")
 	}
@@ -399,7 +399,7 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 
 // Do executes the given HTTP request using the injected Doer.
 // All HTTP calls pass through this function, ensuring consistent error handling.
-func (c *Client) Do(ctx context.Context, Method, spath string, opts ...*RequestOption) (*http.Response, error) {
+func (c *Client) Do(ctx context.Context, Method, spath string, opts ...*HTTPRequestOption) (*http.Response, error) {
 	req, err := c.NewRequest(ctx, Method, spath, opts...)
 	if err != nil {
 		return nil, err
