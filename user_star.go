@@ -53,7 +53,7 @@ func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestO
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "stars")
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -86,7 +86,7 @@ func (s *UserStarService) Count(ctx context.Context, userID int, opts ...Request
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "stars", "count")
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return 0, convertError(err)
 	}

@@ -26,7 +26,7 @@ type activityService struct {
 
 // list returns the activities at spath, requested with query.
 func (s *activityService) list(ctx context.Context, spath string, query url.Values) ([]*Activity, error) {
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -105,7 +105,7 @@ func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Pr
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "projects", query)
+	resp, err := s.method.Get(ctx, "projects", query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -131,7 +131,7 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Proje
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey)
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -162,7 +162,7 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Post(ctx, "projects", form)
+	resp, err := s.method.Post(ctx, "projects", form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -202,7 +202,7 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey)
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -228,7 +228,7 @@ func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string) (*Pr
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey)
-	resp, err := s.method.Delete(ctx, spath, url.Values{})
+	resp, err := s.method.Delete(ctx, spath, url.Values{}, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -254,7 +254,7 @@ func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "diskUsage")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -282,7 +282,7 @@ func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string) (*File
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "image")
-	resp, err := s.method.Download(ctx, spath, nil)
+	resp, err := s.method.Download(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -54,7 +54,7 @@ func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string) 
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -83,7 +83,7 @@ func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name,
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses")
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -120,7 +120,7 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses", strconv.Itoa(statusID))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -155,7 +155,7 @@ func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string
 	form.Set("substituteStatusId", strconv.Itoa(substituteStatusID))
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses", strconv.Itoa(statusID))
-	resp, err := s.method.Delete(ctx, spath, form)
+	resp, err := s.method.Delete(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -195,7 +195,7 @@ func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey s
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "statuses", "updateDisplayOrder")
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

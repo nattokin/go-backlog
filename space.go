@@ -78,7 +78,7 @@ type SpaceService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space/
 func (s *SpaceService) Info(ctx context.Context) (*Space, error) {
-	resp, err := s.method.Get(ctx, "space", nil)
+	resp, err := s.method.Get(ctx, "space", nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -95,7 +95,7 @@ func (s *SpaceService) Info(ctx context.Context) (*Space, error) {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage/
 func (s *SpaceService) DiskUsage(ctx context.Context) (*DiskUsageSpace, error) {
-	resp, err := s.method.Get(ctx, "space/diskUsage", nil)
+	resp, err := s.method.Get(ctx, "space/diskUsage", nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -112,7 +112,7 @@ func (s *SpaceService) DiskUsage(ctx context.Context) (*DiskUsageSpace, error) {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-notification/
 func (s *SpaceService) Notification(ctx context.Context) (*SpaceNotification, error) {
-	resp, err := s.method.Get(ctx, "space/notification", nil)
+	resp, err := s.method.Get(ctx, "space/notification", nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -137,7 +137,7 @@ func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Put(ctx, "space/notification", form)
+	resp, err := s.method.Put(ctx, "space/notification", form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -158,7 +158,7 @@ func (s *SpaceService) UpdateNotification(ctx context.Context, content string) (
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-logo/
 func (s *SpaceService) Icon(ctx context.Context) (*FileData, error) {
-	resp, err := s.method.Download(ctx, "space/image", nil)
+	resp, err := s.method.Download(ctx, "space/image", nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

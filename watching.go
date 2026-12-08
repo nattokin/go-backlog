@@ -65,7 +65,7 @@ func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestO
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "watchings")
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -101,7 +101,7 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 	}
 
 	spath := client.PathJoin("users", strconv.Itoa(userID), "watchings", "count")
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -123,7 +123,7 @@ func (s *WatchingService) One(ctx context.Context, watchingID int) (*Watching, e
 	}
 
 	spath := client.PathJoin("watchings", strconv.Itoa(watchingID))
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -156,7 +156,7 @@ func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...
 	}
 
 	form.Set("issueIdOrKey", issueIDOrKey)
-	resp, err := s.method.Post(ctx, "watchings", form)
+	resp, err := s.method.Post(ctx, "watchings", form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -184,7 +184,7 @@ func (s *WatchingService) Update(ctx context.Context, watchingID int, note strin
 	form := url.Values{}
 	form.Set(option.ParamNote.Value(), note)
 	spath := client.PathJoin("watchings", strconv.Itoa(watchingID))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -210,7 +210,7 @@ func (s *WatchingService) Delete(ctx context.Context, watchingID int) (*Watching
 	}
 
 	spath := client.PathJoin("watchings", strconv.Itoa(watchingID))
-	resp, err := s.method.Delete(ctx, spath, nil)
+	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -236,7 +236,7 @@ func (s *WatchingService) MarkAsRead(ctx context.Context, watchingID int) error 
 	}
 
 	spath := client.PathJoin("watchings", strconv.Itoa(watchingID), "markAsRead")
-	resp, err := s.method.Post(ctx, spath, nil)
+	resp, err := s.method.Post(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return convertError(err)
 	}

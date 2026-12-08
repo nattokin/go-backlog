@@ -6,6 +6,7 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -44,7 +45,7 @@ func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r 
 		return nil, convertError(ves)
 	}
 
-	resp, err := s.method.Upload(ctx, "space/attachment", fileName, r)
+	resp, err := s.method.Upload(ctx, "space/attachment", fileName, r, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -425,7 +425,7 @@ type Capture struct {
 // Example:
 //
 //	client, capture := mock.NewCaptureClient(t, "{}")
-//	_, _ = client.Method.Get(ctx, "/wikis", nil)
+//	_, _ = client.Method.Get(ctx, "/wikis", nil, option.CallConfig{})
 //	assert.Equal(t, "GET", capture.Method)
 //	assert.Equal(t, "/api/v2/wikis", capture.URL.Path)
 func NewCaptureClient(t testing.TB, responseJSON string) (*client.Client, *Capture) {
@@ -477,9 +477,9 @@ func NewMethod(t testing.TB) *client.Method {
 }
 
 // NewUnexpectedGetFn returns a mock function for http GET that fails if called.
-func NewUnexpectedGetFn(t testing.TB) func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+func NewUnexpectedGetFn(t testing.TB) func(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
 	t.Helper()
-	return func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+	return func(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
 		t.Helper()
 		t.Error("Get must not be called")
 		return nil, errors.New("unexpected call")
@@ -487,9 +487,9 @@ func NewUnexpectedGetFn(t testing.TB) func(ctx context.Context, spath string, qu
 }
 
 // NewUnexpectedPostFn returns a mock function for http POST that fails if called.
-func NewUnexpectedPostFn(t testing.TB) func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+func NewUnexpectedPostFn(t testing.TB) func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	t.Helper()
-	return func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+	return func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 		t.Helper()
 		t.Error("Post must not be called")
 		return nil, errors.New("unexpected call")
@@ -497,9 +497,9 @@ func NewUnexpectedPostFn(t testing.TB) func(ctx context.Context, spath string, f
 }
 
 // NewUnexpectedPatchFn returns a mock function for http PATCH that fails if called.
-func NewUnexpectedPatchFn(t testing.TB) func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+func NewUnexpectedPatchFn(t testing.TB) func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	t.Helper()
-	return func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+	return func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 		t.Helper()
 		t.Error("Patch must not be called")
 		return nil, errors.New("unexpected call")
@@ -507,9 +507,9 @@ func NewUnexpectedPatchFn(t testing.TB) func(ctx context.Context, spath string, 
 }
 
 // NewUnexpectedPutFn returns a mock function for http PUT that fails if called.
-func NewUnexpectedPutFn(t testing.TB) func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+func NewUnexpectedPutFn(t testing.TB) func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	t.Helper()
-	return func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+	return func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 		t.Helper()
 		t.Error("Put must not be called")
 		return nil, errors.New("unexpected call")
@@ -517,9 +517,9 @@ func NewUnexpectedPutFn(t testing.TB) func(ctx context.Context, spath string, fo
 }
 
 // NewUnexpectedDeleteFn returns a mock function for http DELETE that fails if called.
-func NewUnexpectedDeleteFn(t testing.TB) func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+func NewUnexpectedDeleteFn(t testing.TB) func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	t.Helper()
-	return func(ctx context.Context, spath string, form url.Values) (*http.Response, error) {
+	return func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 		t.Helper()
 		t.Error("Delete must not be called")
 		return nil, errors.New("unexpected call")
@@ -527,9 +527,9 @@ func NewUnexpectedDeleteFn(t testing.TB) func(ctx context.Context, spath string,
 }
 
 // NewUnexpectedUploadFn returns a mock function for http Upload that fails if called.
-func NewUnexpectedUploadFn(t testing.TB) func(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
+func NewUnexpectedUploadFn(t testing.TB) func(ctx context.Context, spath, fileName string, r io.Reader, cfg option.CallConfig) (*http.Response, error) {
 	t.Helper()
-	return func(ctx context.Context, spath, fileName string, r io.Reader) (*http.Response, error) {
+	return func(ctx context.Context, spath, fileName string, r io.Reader, cfg option.CallConfig) (*http.Response, error) {
 		t.Helper()
 		t.Error("Upload must not be called")
 		return nil, errors.New("unexpected call")
@@ -537,9 +537,9 @@ func NewUnexpectedUploadFn(t testing.TB) func(ctx context.Context, spath, fileNa
 }
 
 // NewUnexpectedDownloadFn returns a mock function for Download that fails if called.
-func NewUnexpectedDownloadFn(t testing.TB) func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+func NewUnexpectedDownloadFn(t testing.TB) func(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
 	t.Helper()
-	return func(ctx context.Context, spath string, query url.Values) (*http.Response, error) {
+	return func(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
 		t.Helper()
 		t.Error("Download must not be called")
 		return nil, errors.New("unexpected call")

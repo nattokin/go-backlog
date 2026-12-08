@@ -90,7 +90,7 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 
 	query.Set("projectIdOrKey", projectIDOrKey)
 
-	resp, err := s.method.Get(ctx, "wikis", query)
+	resp, err := s.method.Get(ctx, "wikis", query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -118,7 +118,7 @@ func (s *WikiService) Count(ctx context.Context, projectIDOrKey string) (int, er
 	query := url.Values{}
 	query.Set("projectIdOrKey", projectIDOrKey)
 
-	resp, err := s.method.Get(ctx, "wikis/count", query)
+	resp, err := s.method.Get(ctx, "wikis/count", query, option.CallConfig{})
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -142,7 +142,7 @@ func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string) ([]*Tag, 
 	query := url.Values{}
 	query.Set("projectIdOrKey", projectIDOrKey)
 
-	resp, err := s.method.Get(ctx, "wikis/tags", query)
+	resp, err := s.method.Get(ctx, "wikis/tags", query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -168,7 +168,7 @@ func (s *WikiService) One(ctx context.Context, wikiID int) (*Wiki, error) {
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID))
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -202,7 +202,7 @@ func (s *WikiService) Create(ctx context.Context, projectID int, name, content s
 
 	form.Set("projectId", strconv.Itoa(projectID))
 
-	resp, err := s.method.Post(ctx, "wikis", form)
+	resp, err := s.method.Post(ctx, "wikis", form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -245,7 +245,7 @@ func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption,
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -277,7 +277,7 @@ func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOpt
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID))
-	resp, err := s.method.Delete(ctx, spath, form)
+	resp, err := s.method.Delete(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

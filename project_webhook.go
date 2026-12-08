@@ -64,7 +64,7 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "webhooks")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -99,7 +99,7 @@ func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "webhooks")
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -128,7 +128,7 @@ func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, 
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "webhooks", strconv.Itoa(webhookID))
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -168,7 +168,7 @@ func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey strin
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "webhooks", strconv.Itoa(webhookID))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -197,7 +197,7 @@ func (s *ProjectWebhookService) Delete(ctx context.Context, projectIDOrKey strin
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "webhooks", strconv.Itoa(webhookID))
-	resp, err := s.method.Delete(ctx, spath, nil)
+	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

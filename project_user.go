@@ -125,7 +125,7 @@ func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string) 
 
 // list returns the users at spath.
 func (s *ProjectUserService) list(ctx context.Context, spath string, query url.Values) ([]*User, error) {
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -142,7 +142,7 @@ func (s *ProjectUserService) list(ctx context.Context, spath string, query url.V
 func (s *ProjectUserService) add(ctx context.Context, spath string, userID int) (*User, error) {
 	form := url.Values{}
 	form.Set("userId", strconv.Itoa(userID))
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -159,7 +159,7 @@ func (s *ProjectUserService) add(ctx context.Context, spath string, userID int) 
 func (s *ProjectUserService) delete(ctx context.Context, spath string, userID int) (*User, error) {
 	form := url.Values{}
 	form.Set("userId", strconv.Itoa(userID))
-	resp, err := s.method.Delete(ctx, spath, form)
+	resp, err := s.method.Delete(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

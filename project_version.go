@@ -50,7 +50,7 @@ func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "versions")
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -85,7 +85,7 @@ func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "versions")
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -125,7 +125,7 @@ func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey strin
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "versions", strconv.Itoa(versionID))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -154,7 +154,7 @@ func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey strin
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "versions", strconv.Itoa(versionID))
-	resp, err := s.method.Delete(ctx, spath, nil)
+	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

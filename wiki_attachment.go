@@ -49,7 +49,7 @@ func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachme
 		form.Add(option.ParamAttachmentIDs.Value(), strconv.Itoa(id))
 	}
 
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

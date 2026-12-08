@@ -66,7 +66,7 @@ func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...Reque
 	}
 
 	spath := client.PathJoin("wikis", strconv.Itoa(wikiID), "history")
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

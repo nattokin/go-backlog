@@ -203,7 +203,7 @@ func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, r
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", "count")
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -231,7 +231,7 @@ func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, rep
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber))
-	resp, err := s.method.Get(ctx, spath, nil)
+	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -275,7 +275,7 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests")
-	resp, err := s.method.Post(ctx, spath, form)
+	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -319,7 +319,7 @@ func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, 
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber))
-	resp, err := s.method.Patch(ctx, spath, form)
+	resp, err := s.method.Patch(ctx, spath, form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -335,7 +335,7 @@ func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, 
 // list returns the pull requests of the repository that match query.
 func (s *PullRequestService) list(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, query url.Values) ([]*PullRequest, error) {
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests")
-	resp, err := s.method.Get(ctx, spath, query)
+	resp, err := s.method.Get(ctx, spath, query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -70,7 +70,7 @@ func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOptio
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedIssues", query)
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedIssues", query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -98,7 +98,7 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 
 	form := url.Values{}
 	form.Set("issueIdOrKey", issueIDOrKey)
-	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedIssues", form)
+	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedIssues", form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -126,7 +126,7 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedProjects", query)
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedProjects", query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -154,7 +154,7 @@ func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedWikis", query)
+	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedWikis", query, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -181,7 +181,7 @@ func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int) (*Wiki,
 
 	form := url.Values{}
 	form.Set(option.ParamWikiID.Value(), strconv.Itoa(wikiID))
-	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedWikis", form)
+	resp, err := s.method.Post(ctx, "users/myself/recentlyViewedWikis", form, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -5,6 +5,7 @@ import (
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -20,7 +21,7 @@ type ResolutionService struct {
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-resolution-list/
 func (s *ResolutionService) List(ctx context.Context) ([]*Resolution, error) {
-	resp, err := s.method.Get(ctx, "resolutions", nil)
+	resp, err := s.method.Get(ctx, "resolutions", nil, option.CallConfig{})
 	if err != nil {
 		return nil, convertError(err)
 	}
