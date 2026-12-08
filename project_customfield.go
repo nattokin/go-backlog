@@ -114,17 +114,19 @@ type ProjectCustomFieldService struct {
 // List returns a list of custom fields in a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-custom-field-list/
-func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey string) ([]*CustomField, error) {
+func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*CustomField, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields")
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -243,7 +245,7 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 // Delete deletes a custom field from a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-custom-field/
-func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey string, customFieldID int) (*CustomField, error) {
+func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey string, customFieldID int, opts ...RequestOption) (*CustomField, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -251,12 +253,14 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 	if ve := validation.CustomFieldID(customFieldID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID))
-	resp, err := s.method.Delete(ctx, spath, url.Values{}, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -272,7 +276,7 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 // AddListItem adds a list item to a list type custom field.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field/
-func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOrKey string, customFieldID int, name string) (*CustomField, error) {
+func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOrKey string, customFieldID int, name string, opts ...RequestOption) (*CustomField, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName("name", name)}
 
@@ -284,7 +288,7 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -305,7 +309,7 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 // UpdateListItem updates a list item in a list type custom field.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-list-item-for-list-type-custom-field/
-func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, name string) (*CustomField, error) {
+func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, name string, opts ...RequestOption) (*CustomField, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithName("name", name)}
 
@@ -320,7 +324,7 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, fixed, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
@@ -341,7 +345,7 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 // DeleteListItem deletes a list item from a list type custom field.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-list-item-for-list-type-custom-field/
-func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int) (*CustomField, error) {
+func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, opts ...RequestOption) (*CustomField, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -352,12 +356,14 @@ func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectI
 	if ve := validation.ItemID(itemID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "customFields", strconv.Itoa(customFieldID), "items", strconv.Itoa(itemID))
-	resp, err := s.method.Delete(ctx, spath, url.Values{}, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

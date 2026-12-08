@@ -40,17 +40,19 @@ type RepositoryService struct {
 // List returns a list of Git repositories in a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-git-repositories/
-func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string) ([]*Repository, error) {
+func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Repository, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories")
-	resp, err := s.method.Get(ctx, spath, url.Values{}, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -66,7 +68,7 @@ func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string) ([]
 // One returns information about a specific Git repository.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-git-repository/
-func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string) (*Repository, error) {
+func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, opts ...RequestOption) (*Repository, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -74,12 +76,14 @@ func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repo
 	if ve := validation.RepositoryIDOrName(repositoryIDOrName); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName)
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

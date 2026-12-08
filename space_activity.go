@@ -48,17 +48,19 @@ func (s *SpaceActivityService) List(ctx context.Context, opts ...RequestOption) 
 // One returns a single activity by its ID.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-activity/
-func (s *SpaceActivityService) One(ctx context.Context, activityID int) (*Activity, error) {
+func (s *SpaceActivityService) One(ctx context.Context, activityID int, opts ...RequestOption) (*Activity, error) {
 	var ves validation.Errors
 	if ve := validation.ActivityID(activityID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("activities", strconv.Itoa(activityID))
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -54,11 +54,16 @@ type StarService struct {
 //   - [StarOptionService.WithPullRequestID]
 //   - [StarOptionService.WithPullRequestCommentID]
 //
+// The target must be given as opt. opts cannot set another target.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
-func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
+func (s *StarService) Add(ctx context.Context, opt RequestOption, opts ...RequestOption) error {
 	form := url.Values{}
 	var cfg option.CallConfig
 	if err := option.Apply(form, &cfg, starAddValidTypes, nil, toInnerOption(opt)); err != nil {
+		return convertError(err)
+	}
+	if err := option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
 		return convertError(err)
 	}
 
@@ -74,17 +79,19 @@ func (s *StarService) Add(ctx context.Context, opt RequestOption) error {
 // Remove removes a star by its ID.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
-func (s *StarService) Remove(ctx context.Context, starID int) error {
+func (s *StarService) Remove(ctx context.Context, starID int, opts ...RequestOption) error {
 	var ves validation.Errors
 	if ve := validation.StarID(starID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return convertError(err)
 	}
 
 	spath := client.PathJoin("stars", strconv.Itoa(starID))
-	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return convertError(err)
 	}

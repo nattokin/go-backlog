@@ -122,17 +122,19 @@ func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Pr
 // One returns one of the projects searched by ID or key.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project/
-func (s *ProjectService) One(ctx context.Context, projectIDOrKey string) (*Project, error) {
+func (s *ProjectService) One(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*Project, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey)
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -221,17 +223,19 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 // Delete deletes a project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project/
-func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string) (*Project, error) {
+func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*Project, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey)
-	resp, err := s.method.Delete(ctx, spath, url.Values{}, option.CallConfig{})
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -247,17 +251,19 @@ func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string) (*Pr
 // DiskUsage returns information about the disk usage of your project.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage/
-func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (*DiskUsageProject, error) {
+func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*DiskUsageProject, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "diskUsage")
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -275,17 +281,19 @@ func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string) (
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-icon/
-func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string) (*FileData, error) {
+func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*FileData, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "image")
-	resp, err := s.method.Download(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Download(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

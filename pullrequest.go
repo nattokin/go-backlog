@@ -218,7 +218,7 @@ func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, r
 // One returns a single pull request by its number.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request/
-func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int) (*PullRequest, error) {
+func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opts ...RequestOption) (*PullRequest, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -229,12 +229,14 @@ func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, rep
 	if ve := validation.PRNumber(prNumber); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber))
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -365,15 +367,15 @@ type PullRequestStarService struct {
 // Add adds a star to the pull request.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
-func (s *PullRequestStarService) Add(ctx context.Context, pullRequestID int) error {
-	return s.star.Add(ctx, s.star.Option.WithPullRequestID(pullRequestID))
+func (s *PullRequestStarService) Add(ctx context.Context, pullRequestID int, opts ...RequestOption) error {
+	return s.star.Add(ctx, s.star.Option.WithPullRequestID(pullRequestID), opts...)
 }
 
 // Remove removes a star by its ID.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
-func (s *PullRequestStarService) Remove(ctx context.Context, starID int) error {
-	return s.star.Remove(ctx, starID)
+func (s *PullRequestStarService) Remove(ctx context.Context, starID int, opts ...RequestOption) error {
+	return s.star.Remove(ctx, starID, opts...)
 }
 
 // ──────────────────────────────────────────────────────────────

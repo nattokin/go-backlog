@@ -17,8 +17,8 @@ type sharedFileService struct {
 }
 
 // list returns the shared files linked at spath.
-func (s *sharedFileService) list(ctx context.Context, spath string) ([]*SharedFile, error) {
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+func (s *sharedFileService) list(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) ([]*SharedFile, error) {
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -31,15 +31,14 @@ func (s *sharedFileService) list(ctx context.Context, spath string) ([]*SharedFi
 	return sharedFilesFromModel(v), nil
 }
 
-// link links the shared files identified by sharedFileIDs at spath and returns
-// the linked files.
-func (s *sharedFileService) link(ctx context.Context, spath string, sharedFileIDs []int) ([]*SharedFile, error) {
-	form := url.Values{}
+// link links the shared files identified by sharedFileIDs at spath, adding
+// them to form, and returns the linked files.
+func (s *sharedFileService) link(ctx context.Context, spath string, form url.Values, sharedFileIDs []int, cfg option.CallConfig) ([]*SharedFile, error) {
 	for _, id := range sharedFileIDs {
 		form.Add("fileId[]", strconv.Itoa(id))
 	}
 
-	resp, err := s.method.Post(ctx, spath, form, option.CallConfig{})
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}
@@ -53,8 +52,8 @@ func (s *sharedFileService) link(ctx context.Context, spath string, sharedFileID
 }
 
 // unlink removes the shared file link at spath and returns the unlinked file.
-func (s *sharedFileService) unlink(ctx context.Context, spath string) (*SharedFile, error) {
-	resp, err := s.method.Delete(ctx, spath, nil, option.CallConfig{})
+func (s *sharedFileService) unlink(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*SharedFile, error) {
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

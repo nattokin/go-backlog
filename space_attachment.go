@@ -3,6 +3,7 @@ package backlog
 import (
 	"context"
 	"io"
+	"net/url"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -33,7 +34,7 @@ type SpaceAttachmentService struct {
 // if that Doer follows redirects.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/post-attachment-file/
-func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r io.Reader) (*Attachment, error) {
+func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r io.Reader, opts ...RequestOption) (*Attachment, error) {
 	var ves validation.Errors
 	if ve := validation.NonEmptyString("fileName", fileName); ve != nil {
 		ves = append(ves, ve)
@@ -41,11 +42,14 @@ func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r 
 	if ve := validation.NonNilReader("r", r); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	// The request body is the file, so a parameter that an option writes is
+	// not sent.
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(url.Values{}, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Upload(ctx, "space/attachment", fileName, r, option.CallConfig{})
+	resp, err := s.method.Upload(ctx, "space/attachment", fileName, r, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

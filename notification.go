@@ -98,8 +98,14 @@ func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) 
 // It does not change resourceAlreadyRead; use [NotificationService.MarkAsRead] for that.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/reset-unread-notification-count/
-func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error) {
-	resp, err := s.method.Post(ctx, "notifications/markAsRead", nil, option.CallConfig{})
+func (s *NotificationService) ResetUnreadCount(ctx context.Context, opts ...RequestOption) (int, error) {
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return 0, convertError(err)
+	}
+
+	resp, err := s.method.Post(ctx, "notifications/markAsRead", form, cfg)
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -112,17 +118,19 @@ func (s *NotificationService) ResetUnreadCount(ctx context.Context) (int, error)
 // (sets resourceAlreadyRead to true).
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification/
-func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int) error {
+func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int, opts ...RequestOption) error {
 	var ves validation.Errors
 	if ve := validation.NotificationID(notificationID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return convertError(err)
 	}
 
 	spath := client.PathJoin("notifications", strconv.Itoa(notificationID), "markAsRead")
-	resp, err := s.method.Post(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return convertError(err)
 	}

@@ -82,7 +82,7 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-file/
-func (s *ProjectSharedFileService) Download(ctx context.Context, projectIDOrKey string, sharedFileID int) (*FileData, error) {
+func (s *ProjectSharedFileService) Download(ctx context.Context, projectIDOrKey string, sharedFileID int, opts ...RequestOption) (*FileData, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -90,12 +90,14 @@ func (s *ProjectSharedFileService) Download(ctx context.Context, projectIDOrKey 
 	if ve := validation.SharedFileID(sharedFileID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "files", strconv.Itoa(sharedFileID))
-	resp, err := s.method.Download(ctx, spath, nil, option.CallConfig{})
+	resp, err := s.method.Download(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

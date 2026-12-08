@@ -54,8 +54,8 @@ func (s *commentService) add(ctx context.Context, spath string, form url.Values,
 }
 
 // count returns the number of comments at spath.
-func (s *commentService) count(ctx context.Context, spath string) (int, error) {
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+func (s *commentService) count(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (int, error) {
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return 0, convertError(err)
 	}
@@ -65,8 +65,8 @@ func (s *commentService) count(ctx context.Context, spath string) (int, error) {
 }
 
 // one returns the comment at spath.
-func (s *commentService) one(ctx context.Context, spath string) (*Comment, error) {
-	resp, err := s.method.Get(ctx, spath, nil, option.CallConfig{})
+func (s *commentService) one(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*Comment, error) {
+	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"context"
+	"net/url"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -20,8 +21,14 @@ type PriorityService struct {
 // List returns a list of priorities.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-priority-list/
-func (s *PriorityService) List(ctx context.Context) ([]*Priority, error) {
-	resp, err := s.method.Get(ctx, "priorities", nil, option.CallConfig{})
+func (s *PriorityService) List(ctx context.Context, opts ...RequestOption) ([]*Priority, error) {
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "priorities", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

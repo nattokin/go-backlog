@@ -2,9 +2,11 @@ package backlog
 
 import (
 	"context"
+	"net/url"
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
+	"github.com/nattokin/go-backlog/internal/option"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -16,23 +18,25 @@ type IssueSharedFileService struct {
 // List returns a list of shared files linked to the issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-linked-shared-files/
-func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string) ([]*SharedFile, error) {
+func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*SharedFile, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "sharedFiles")
-	return s.base.list(ctx, spath)
+	return s.base.list(ctx, spath, query, cfg)
 }
 
 // Link links shared files to the issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-issue/
-func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, sharedFileIDs []int) ([]*SharedFile, error) {
+func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, sharedFileIDs []int, opts ...RequestOption) ([]*SharedFile, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -47,18 +51,20 @@ func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, 
 			}
 		}
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "sharedFiles")
-	return s.base.link(ctx, spath, sharedFileIDs)
+	return s.base.link(ctx, spath, form, sharedFileIDs, cfg)
 }
 
 // Unlink removes a shared file link from the issue.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-issue/
-func (s *IssueSharedFileService) Unlink(ctx context.Context, issueIDOrKey string, sharedFileID int) (*SharedFile, error) {
+func (s *IssueSharedFileService) Unlink(ctx context.Context, issueIDOrKey string, sharedFileID int, opts ...RequestOption) (*SharedFile, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -66,12 +72,14 @@ func (s *IssueSharedFileService) Unlink(ctx context.Context, issueIDOrKey string
 	if ve := validation.SharedFileID(sharedFileID); ve != nil {
 		ves = append(ves, ve)
 	}
-	if len(ves) > 0 {
-		return nil, convertError(ves)
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "sharedFiles", strconv.Itoa(sharedFileID))
-	return s.base.unlink(ctx, spath)
+	return s.base.unlink(ctx, spath, form, cfg)
 }
 
 func newIssueSharedFileService(method *client.Method) *IssueSharedFileService {
