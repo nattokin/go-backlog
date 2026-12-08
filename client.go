@@ -35,6 +35,8 @@ type Client struct {
 	Issue *IssueService
 	// Notification provides access to notification-related API endpoints.
 	Notification *NotificationService
+	// Option provides the options accepted by every method.
+	Option *OptionService
 	// Priority provides access to priority-related API endpoints.
 	Priority *PriorityService
 	// Project provides access to project-related API endpoints.
@@ -142,6 +144,8 @@ func initServices(c *Client) {
 
 	c.Notification = newNotificationService(c.httpClient.Method)
 
+	c.Option = newOptionService()
+
 	c.Priority = newPriorityService(c.httpClient.Method)
 
 	c.Project = newProjectService(c.httpClient.Method)
@@ -228,7 +232,7 @@ func WithUserAgent(userAgent string) *ClientOption {
 // ──────────────────────────────────────────────────────────────
 
 // ResponseHeader holds the headers of the response to a call, captured with
-// [CaptureHeader]. It embeds [net/http.Header], so its methods, such as Get,
+// [OptionService.CaptureHeader]. It embeds [net/http.Header], so its methods, such as Get,
 // can be called directly, and the Header field gives the standard type.
 //
 // The zero value holds no headers.

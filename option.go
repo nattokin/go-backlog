@@ -14,7 +14,8 @@ import (
 //
 // The With options build the request, and the doc comment of each method
 // lists the ones it accepts. Options that do not change the request, such
-// as [CaptureHeader], are accepted by every method and are not listed.
+// as [OptionService.CaptureHeader], are accepted by every method and are
+// not listed.
 //
 // A method applies its options in three steps, and sends no request if any
 // step fails:
@@ -101,8 +102,12 @@ func (s *ActivityOptionService) WithOrder(order Order) RequestOption {
 }
 
 // ──────────────────────────────────────────────────────────────
-//  Call options
+//  OptionService
 // ──────────────────────────────────────────────────────────────
+
+// OptionService provides the options accepted by every method, such as
+// [OptionService.CaptureHeader]. Use it through [Client.Option].
+type OptionService struct{}
 
 // CaptureHeader returns an option that stores the headers of the response to
 // the call in h, replacing what h held. Every method accepts it.
@@ -114,7 +119,7 @@ func (s *ActivityOptionService) WithOrder(order Order) RequestOption {
 //
 // h must not be nil. Unlike the With options, which build the request,
 // CaptureHeader does not change the request.
-func CaptureHeader(h *ResponseHeader) RequestOption {
+func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 	var store func(http.Header)
 	if h != nil {
 		store = func(header http.Header) { h.Header = header }
@@ -125,6 +130,10 @@ func CaptureHeader(h *ResponseHeader) RequestOption {
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
+
+func newOptionService() *OptionService {
+	return &OptionService{}
+}
 
 func newActivityOptionService() *ActivityOptionService {
 	return &ActivityOptionService{}

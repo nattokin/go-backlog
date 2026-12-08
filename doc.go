@@ -55,12 +55,13 @@
 // options that write the same parameter returns a [*DuplicateOptionError],
 // without sending a request.
 //
-// The With options build the request sent to the API. [CaptureHeader] does
-// not change the request: it is accepted by every method, and stores the
-// headers of the response, such as the rate limit status:
+// The With options build the request sent to the API. The options of
+// [Client.Option] are accepted by every method. [OptionService.CaptureHeader]
+// does not change the request, and stores the headers of the response, such
+// as the rate limit status:
 //
 //	var h backlog.ResponseHeader
-//	wikis, err := c.Wiki.List(ctx, "MYPROJECT", backlog.CaptureHeader(&h))
+//	wikis, err := c.Wiki.List(ctx, "MYPROJECT", c.Option.CaptureHeader(&h))
 //	rl := h.RateLimitStatus()
 //
 // # Pagination
@@ -92,7 +93,7 @@
 //
 //   - [*APIResponseError]: the API returned an error response.
 //     [APIResponseError.RateLimitStatus] reports the rate limit status. For a
-//     successful response, use [CaptureHeader].
+//     successful response, use [OptionService.CaptureHeader].
 //   - [*OAuthError]: the API rejected an OAuth 2.0 access token. It wraps an
 //     [*APIResponseError], so check for it first.
 //   - [*ValidationError]: an argument or option is invalid. No request is sent.

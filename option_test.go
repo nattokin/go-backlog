@@ -794,44 +794,44 @@ func newHeaderClient(t *testing.T, statusCode int, body string) *backlog.Client 
 	return c
 }
 
-func TestCaptureHeader(t *testing.T) {
+func TestOptionService_CaptureHeader(t *testing.T) {
 	t.Parallel()
 
 	c := newHeaderClient(t, http.StatusOK, `[]`)
 
 	var h backlog.ResponseHeader
-	_, err := c.Wiki.List(t.Context(), "PRJ", c.Wiki.Option.WithKeyword("design"), backlog.CaptureHeader(&h))
+	_, err := c.Wiki.List(t.Context(), "PRJ", c.Wiki.Option.WithKeyword("design"), c.Option.CaptureHeader(&h))
 
 	require.NoError(t, err)
 	assert.Equal(t, "ok", h.Get("X-Test"))
 }
 
-func TestCaptureHeader_errorResponse(t *testing.T) {
+func TestOptionService_CaptureHeader_errorResponse(t *testing.T) {
 	t.Parallel()
 
 	c := newHeaderClient(t, http.StatusTooManyRequests, `{"errors":[]}`)
 
 	var h backlog.ResponseHeader
-	_, err := c.Wiki.List(t.Context(), "PRJ", backlog.CaptureHeader(&h))
+	_, err := c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureHeader(&h))
 
 	mock.ErrorAs[*backlog.APIResponseError]()(t, err)
 	assert.Equal(t, "ok", h.Get("X-Test"))
 }
 
-func TestCaptureHeader_twice(t *testing.T) {
+func TestOptionService_CaptureHeader_twice(t *testing.T) {
 	t.Parallel()
 
 	c := newHeaderClient(t, http.StatusOK, `[]`)
 
 	var h1, h2 backlog.ResponseHeader
-	_, err := c.Wiki.List(t.Context(), "PRJ", backlog.CaptureHeader(&h1), backlog.CaptureHeader(&h2))
+	_, err := c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureHeader(&h1), c.Option.CaptureHeader(&h2))
 
 	require.NoError(t, err)
 	assert.Equal(t, "ok", h1.Get("X-Test"))
 	assert.Equal(t, "ok", h2.Get("X-Test"))
 }
 
-func TestCaptureHeader_nil(t *testing.T) {
+func TestOptionService_CaptureHeader_nil(t *testing.T) {
 	t.Parallel()
 
 	c, err := backlog.NewClient(
@@ -840,7 +840,7 @@ func TestCaptureHeader_nil(t *testing.T) {
 	)
 	require.NoError(t, err)
 
-	_, err = c.Wiki.List(t.Context(), "PRJ", backlog.CaptureHeader(nil))
+	_, err = c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureHeader(nil))
 
 	var ve *backlog.ValidationError
 	require.ErrorAs(t, err, &ve)
@@ -848,10 +848,10 @@ func TestCaptureHeader_nil(t *testing.T) {
 	assert.Equal(t, "CaptureHeader: invalid h: must not be nil", ve.Message())
 }
 
-// TestCaptureHeader_everyMethod checks that every method passes the option
+// TestOptionService_CaptureHeader_everyMethod checks that every method passes the option
 // down to the HTTP call. The headers are stored before the body is decoded,
 // so the body of the response does not matter.
-func TestCaptureHeader_everyMethod(t *testing.T) {
+func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 	t.Parallel()
 
 	methods := map[string]func(c *backlog.Client, opts ...backlog.RequestOption){
@@ -1293,7 +1293,7 @@ func TestCaptureHeader_everyMethod(t *testing.T) {
 			c := newHeaderClient(t, http.StatusOK, `{}`)
 
 			var h backlog.ResponseHeader
-			call(c, backlog.CaptureHeader(&h))
+			call(c, c.Option.CaptureHeader(&h))
 
 			assert.Equal(t, "ok", h.Get("X-Test"))
 		})

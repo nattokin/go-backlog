@@ -1523,9 +1523,9 @@ func ExampleRequestOption() {
 	// error: backlog: invalid keyword: must not be blank
 }
 
-// ExampleCaptureHeader demonstrates reading the rate limit status from the
+// ExampleOptionService_CaptureHeader demonstrates reading the rate limit status from the
 // headers of a successful response.
-func ExampleCaptureHeader() {
+func ExampleOptionService_CaptureHeader() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -1536,7 +1536,7 @@ func ExampleCaptureHeader() {
 	}
 
 	var h backlog.ResponseHeader
-	count, err := c.Wiki.Count(context.Background(), "PRJ", backlog.CaptureHeader(&h))
+	count, err := c.Wiki.Count(context.Background(), "PRJ", c.Option.CaptureHeader(&h))
 	if err != nil {
 		fmt.Println("error:", err)
 		return
