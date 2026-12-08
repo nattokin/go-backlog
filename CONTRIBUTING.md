@@ -109,6 +109,11 @@ There are two exceptions:
 - Attachments use `Attach` and `Delete`. Attaching consumes an uploaded file, so `Add` would read as adding a new file or linking an existing resource.
 - Links to shared files use `Link` and `Unlink`, as the API does. Shared files exist on their own, so `Add` would read as uploading a new file.
 
+Options are named by whether they are part of the request sent to the API:
+
+- An option that builds the request starts with `With`, such as `WithKeyword` and `WithCount`.
+- An option that does not change the request, such as one that handles the response of the call, does not start with `With` and is named after what it does, such as `CaptureHeader`.
+
 ### Arguments
 
 - Put the arguments that identify the target first, and the other arguments after them.
