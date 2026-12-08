@@ -114,7 +114,7 @@ There are two exceptions:
 - Put the arguments that identify the target first, and the other arguments after them.
 - Name ID arguments after the resource, such as `userID`, `projectIDOrKey` and `repositoryIDOrName`, not `id`.
 - Take parameters that the API requires as arguments, and optional parameters as options (`opts ...RequestOption`).
-- If a method accepts no options, do not give it an `opts` parameter.
+- Give every method an `opts ...RequestOption` parameter, even if it takes no API parameters as options, so that options for the call itself can be passed to any method (#871). Such a method calls `Apply` with no supported types.
 - When at least one value is required, express it in the signature, such as `opt RequestOption, opts ...RequestOption`.
 
 ### Typed values and IDs
