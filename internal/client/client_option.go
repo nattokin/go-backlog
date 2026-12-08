@@ -36,8 +36,8 @@ func WithUserAgent(userAgent string) *Option {
 	}
 }
 
-// RequestOption configures a request built by Client.NewRequest.
-type RequestOption struct {
+// HTTPRequestOption configures a request built by Client.NewRequest.
+type HTTPRequestOption struct {
 	set func(config *httpRequestConfig)
 }
 
@@ -49,8 +49,8 @@ type httpRequestConfig struct {
 
 // WithHeader sets the request headers. The header is cloned, so later
 // changes to it do not affect the request.
-func WithHeader(header http.Header) *RequestOption {
-	return &RequestOption{
+func WithHeader(header http.Header) *HTTPRequestOption {
+	return &HTTPRequestOption{
 		set: func(config *httpRequestConfig) {
 			config.Header = header
 		},
@@ -58,8 +58,8 @@ func WithHeader(header http.Header) *RequestOption {
 }
 
 // WithBody sets the request body.
-func WithBody(body io.Reader) *RequestOption {
-	return &RequestOption{
+func WithBody(body io.Reader) *HTTPRequestOption {
+	return &HTTPRequestOption{
 		set: func(config *httpRequestConfig) {
 			config.Body = body
 		},
@@ -67,8 +67,8 @@ func WithBody(body io.Reader) *RequestOption {
 }
 
 // WithQuery sets the query string of the request URL.
-func WithQuery(query url.Values) *RequestOption {
-	return &RequestOption{
+func WithQuery(query url.Values) *HTTPRequestOption {
+	return &HTTPRequestOption{
 		set: func(config *httpRequestConfig) {
 			config.Query = query
 		},
