@@ -247,6 +247,15 @@ func TestOption(t *testing.T) {
 	}
 }
 
+func TestApply_nilCallConfig(t *testing.T) {
+	t.Parallel()
+
+	// Apply panics even when no option changes the config.
+	assert.PanicsWithValue(t, "option: Apply called with a nil CallConfig", func() {
+		_ = option.Apply(url.Values{}, nil, nil, nil)
+	})
+}
+
 func TestApply(t *testing.T) {
 	t.Parallel()
 

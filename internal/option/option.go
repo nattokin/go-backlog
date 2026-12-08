@@ -349,7 +349,8 @@ func validateType(opt *Option, supported []ParamType) error {
 //
 // fixed are the options built from a method's fixed (required) arguments, and
 // opts are the options supplied by the caller. Pass nil for fixed when the
-// method has no fixed arguments. cfg must not be nil.
+// method has no fixed arguments. Apply panics if cfg is nil, even when no
+// option changes it, so that a method that passes nil fails in its tests.
 //
 // Apply works in three steps:
 //
@@ -373,6 +374,10 @@ func validateType(opt *Option, supported []ParamType) error {
 // Nothing is written to v unless every check passes, and nothing is written
 // to cfg unless every Set succeeds.
 func Apply(v url.Values, cfg *CallConfig, validTypes []ParamType, fixed []*Option, opts ...*Option) error {
+	if cfg == nil {
+		panic("option: Apply called with a nil CallConfig")
+	}
+
 	for _, opt := range opts {
 		if opt == nil {
 			return NewInvalidError("nil option is not allowed")
