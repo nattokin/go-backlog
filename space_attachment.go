@@ -42,14 +42,13 @@ func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r 
 	if ve := validation.NonNilReader("r", r); ve != nil {
 		ves = append(ves, ve)
 	}
-	// The request body is the file, so a parameter that an option writes is
-	// not sent.
+	form := url.Values{}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(url.Values{}, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
 		return nil, convertError(err)
 	}
 
-	resp, err := s.method.Upload(ctx, "space/attachment", fileName, r, cfg)
+	resp, err := s.method.Upload(ctx, "space/attachment", fileName, r, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
 	}

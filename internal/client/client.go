@@ -8,12 +8,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"mime"
 	"net/http"
 	"net/url"
 	"path"
 	"regexp"
 	"runtime/debug"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -239,7 +241,7 @@ type Method struct {
 	Patch    func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error)
 	Put      func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error)
 	Delete   func(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*http.Response, error)
-	Upload   func(ctx context.Context, spath, fileName string, r io.Reader, cfg option.CallConfig) (*http.Response, error)
+	Upload   func(ctx context.Context, spath, fileName string, r io.Reader, form url.Values, cfg option.CallConfig) (*http.Response, error)
 	Download func(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error)
 }
 
@@ -465,9 +467,9 @@ func (c *Client) Delete(ctx context.Context, spath string, form url.Values, cfg 
 	return c.Do(ctx, http.MethodDelete, spath, cfg, WithHeader(header), WithBody(strings.NewReader(form.Encode())))
 }
 
-// Upload sends a POST request with the content of r as a multipart form
-// file named fileName in the "file" field. fileName must not be empty and r
-// must not be nil.
+// Upload sends a POST request with the values of form as multipart fields,
+// followed by the content of r as a multipart form file named fileName in
+// the "file" field. fileName must not be empty and r must not be nil.
 //
 // The body is streamed while r is read, so the whole file is not held in
 // memory, and the request is sent without a Content-Length. A body that
@@ -475,7 +477,7 @@ func (c *Client) Delete(ctx context.Context, spath string, form url.Values, cfg 
 // WithDoer may follow. An error from building the body, such as one returned
 // by r, is returned as is or wrapped by the Doer, after part of the request
 // may already have been sent. Upload returns only after it stops reading r.
-func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader, cfg option.CallConfig) (*http.Response, error) {
+func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	if fileName == "" {
 		return nil, errors.New("fileName is required")
 	}
@@ -492,7 +494,7 @@ func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader
 
 	writeErr := make(chan error, 1)
 	go func() {
-		err := c.writeMultipart(mw, fileName, r)
+		err := c.writeMultipart(mw, form, fileName, r)
 		// A nil error closes the pipe with io.EOF, ending the body.
 		pw.CloseWithError(err)
 		writeErr <- err
@@ -525,9 +527,18 @@ func (c *Client) Upload(ctx context.Context, spath, fileName string, r io.Reader
 // after the request has finished.
 var errUploadFinished = errors.New("upload request finished before the body was fully sent")
 
-// writeMultipart writes the content of r to mw as a form file named fileName
-// in the "file" field, and closes mw.
-func (c *Client) writeMultipart(mw MultipartWriter, fileName string, r io.Reader) error {
+// writeMultipart writes the values of form to mw as fields, in the order of
+// their keys, then the content of r as a form file named fileName in the
+// "file" field, and closes mw.
+func (c *Client) writeMultipart(mw MultipartWriter, form url.Values, fileName string, r io.Reader) error {
+	for _, key := range slices.Sorted(maps.Keys(form)) {
+		for _, value := range form[key] {
+			if err := mw.WriteField(key, value); err != nil {
+				return err
+			}
+		}
+	}
+
 	fw, err := mw.CreateFormFile("file", fileName)
 	if err != nil {
 		return err

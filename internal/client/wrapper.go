@@ -14,6 +14,7 @@ type Wrapper interface {
 // MultipartWriter is the subset of *multipart.Writer used to build an
 // upload body.
 type MultipartWriter interface {
+	WriteField(fieldname, value string) error
 	CreateFormFile(fieldname, filename string) (io.Writer, error)
 	FormDataContentType() string
 	Close() error
@@ -36,6 +37,10 @@ func (*DefaultWrapper) NewMultipartWriter(w io.Writer) MultipartWriter {
 
 type defaultMultipartWriter struct {
 	*multipart.Writer
+}
+
+func (mw *defaultMultipartWriter) WriteField(fieldname, value string) error {
+	return mw.Writer.WriteField(fieldname, value)
 }
 
 func (mw *defaultMultipartWriter) CreateFormFile(fieldname, filename string) (io.Writer, error) {

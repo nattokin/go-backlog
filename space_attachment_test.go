@@ -30,6 +30,7 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 	cases := map[string]struct {
 		fileName string
 		nilR     bool
+		opts     []backlog.RequestOption
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
@@ -56,6 +57,35 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 				got, err := io.ReadAll(part)
 				require.NoError(t, err)
 				assert.Equal(t, content, got)
+				_, err = io.Copy(io.Discard, req.Body)
+				require.NoError(t, err)
+
+				return mock.NewResponse(fixture.Attachment.UploadJSON), nil
+			},
+			want: fixture.Attachment.Upload,
+		},
+
+		"success-option-fields": {
+			// A parameter written by an option is sent as a field before
+			// the file.
+			fileName: "testfile",
+			opts:     []backlog.RequestOption{&untypedOption{param: "extra", value: "x"}},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				_, params, err := mime.ParseMediaType(req.Header.Get("Content-Type"))
+				require.NoError(t, err)
+				mr := multipart.NewReader(req.Body, params["boundary"])
+
+				part, err := mr.NextPart()
+				require.NoError(t, err)
+				assert.Equal(t, "extra", part.FormName())
+				assert.Empty(t, part.FileName())
+				got, err := io.ReadAll(part)
+				require.NoError(t, err)
+				assert.Equal(t, "x", string(got))
+
+				part, err = mr.NextPart()
+				require.NoError(t, err)
+				assert.Equal(t, "file", part.FormName())
 				_, err = io.Copy(io.Discard, req.Body)
 				require.NoError(t, err)
 
@@ -125,7 +155,7 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 			if tc.nilR {
 				r = nil
 			}
-			got, err := c.Space.Attachment.Upload(ctx, tc.fileName, r)
+			got, err := c.Space.Attachment.Upload(ctx, tc.fileName, r, tc.opts...)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
