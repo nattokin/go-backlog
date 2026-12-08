@@ -171,7 +171,7 @@ func TestNewUnexpectedFns(t *testing.T) {
 		},
 		"NewUnexpectedUploadFn": {
 			call: func(tb testing.TB) (*http.Response, error) {
-				return mock.NewUnexpectedUploadFn(tb)(ctx, "", "", nil, option.CallConfig{})
+				return mock.NewUnexpectedUploadFn(tb)(ctx, "", "", nil, nil, option.CallConfig{})
 			},
 			wantMsg: "Upload must not be called",
 		},
@@ -231,7 +231,9 @@ func TestNewMethod(t *testing.T) {
 			wantMsg: "Delete must not be called",
 		},
 		"Upload": {
-			call:    func(m *client.Method) (*http.Response, error) { return m.Upload(ctx, "", "", nil, option.CallConfig{}) },
+			call: func(m *client.Method) (*http.Response, error) {
+				return m.Upload(ctx, "", "", nil, nil, option.CallConfig{})
+			},
 			wantMsg: "Upload must not be called",
 		},
 		"Download": {

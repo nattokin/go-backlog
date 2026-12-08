@@ -564,7 +564,7 @@ func TestClient_method_callConfig(t *testing.T) {
 			return c.Method.Delete(t.Context(), "path", nil, cfg)
 		},
 		"Upload": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
-			return c.Method.Upload(t.Context(), "path", "file.txt", strings.NewReader("data"), cfg)
+			return c.Method.Upload(t.Context(), "path", "file.txt", strings.NewReader("data"), nil, cfg)
 		},
 		"Download": func(c *client.Client, cfg option.CallConfig) (*http.Response, error) {
 			return c.Method.Download(t.Context(), "path", nil, cfg)
@@ -1090,7 +1090,7 @@ func TestClient_method(t *testing.T) {
 		"UPLOAD": {
 			call: func(c *client.Client) (*http.Response, error) {
 				buf := bytes.NewBufferString("dummyfiledata")
-				return c.Method.Upload(t.Context(), "/upload-path", "file.txt", buf, option.CallConfig{})
+				return c.Method.Upload(t.Context(), "/upload-path", "file.txt", buf, nil, option.CallConfig{})
 			},
 			check: func(t *testing.T, captured *mock.Capture) {
 				assert.Equal(t, "POST", captured.Method)
@@ -1220,7 +1220,7 @@ func TestClient_method_context(t *testing.T) {
 			return c.Method.Delete(ctx, "path", nil, option.CallConfig{})
 		},
 		"UPLOAD": func(ctx context.Context, c *client.Client) (*http.Response, error) {
-			return c.Method.Upload(ctx, "path", "file.txt", strings.NewReader("data"), option.CallConfig{})
+			return c.Method.Upload(ctx, "path", "file.txt", strings.NewReader("data"), nil, option.CallConfig{})
 		},
 		"DOWNLOAD": func(ctx context.Context, c *client.Client) (*http.Response, error) {
 			return c.Method.Download(ctx, "path", nil, option.CallConfig{})
@@ -1279,6 +1279,7 @@ func TestClient_method_context(t *testing.T) {
 func TestClient_methodUpload_errors(t *testing.T) {
 	t.Parallel()
 
+	errWriteField := errors.New("mock writeField error")
 	errCreate := errors.New("mock createFormFile error")
 	errCopy := errors.New("mock copy error")
 	errClose := errors.New("mock close error")
@@ -1296,6 +1297,7 @@ func TestClient_methodUpload_errors(t *testing.T) {
 		spath    string
 		fileName string
 		nilR     bool
+		form     url.Values
 		wrapper  client.Wrapper
 		doFunc   func(*http.Request) (*http.Response, error)
 		wantErr  error
@@ -1316,6 +1318,15 @@ func TestClient_methodUpload_errors(t *testing.T) {
 		"empty_spath": {
 			spath:    "",
 			fileName: "filename",
+		},
+
+		"writeField_error": {
+			spath:    "spath",
+			fileName: "filename",
+			form:     url.Values{"key": {"value"}},
+			wrapper:  mock.Wrapper{WriteFieldErr: errWriteField},
+			doFunc:   readBody,
+			wantErr:  errWriteField,
 		},
 
 		"createFormFile_error": {
@@ -1357,7 +1368,7 @@ func TestClient_methodUpload_errors(t *testing.T) {
 			if tc.nilR {
 				r = nil
 			}
-			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, r, option.CallConfig{})
+			resp, err := c.Method.Upload(t.Context(), tc.spath, tc.fileName, r, tc.form, option.CallConfig{})
 
 			require.Error(t, err)
 			assert.Nil(t, resp)
@@ -1435,7 +1446,7 @@ func TestClient_methodUpload_incompleteBody(t *testing.T) {
 				c.Wrapper = tc.wrapper
 			}
 
-			resp, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"), option.CallConfig{})
+			resp, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"), nil, option.CallConfig{})
 
 			assert.Nil(t, resp)
 			if tc.wantErr != nil {
@@ -1459,7 +1470,7 @@ func TestClient_methodUpload_writerGoroutineExits(t *testing.T) {
 
 	done := make(chan error, 1)
 	go func() {
-		_, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"), option.CallConfig{})
+		_, err := c.Method.Upload(t.Context(), "spath", "file.txt", strings.NewReader("dummyfiledata"), nil, option.CallConfig{})
 		done <- err
 	}()
 
@@ -1504,7 +1515,7 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		c, err := client.New(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
 		require.NoError(t, err)
 
-		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", strings.NewReader("dummyfiledata"), option.CallConfig{})
+		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", strings.NewReader("dummyfiledata"), nil, option.CallConfig{})
 		require.NoError(t, err)
 		require.NotNil(t, resp)
 		require.NoError(t, client.DecodeResponse(resp, &struct{}{}))
@@ -1513,6 +1524,54 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		assert.Equal(t, int64(-1), r.contentLength)
 		assert.Equal(t, "file.txt", r.fileName)
 		assert.Equal(t, "dummyfiledata", r.data)
+	})
+
+	t.Run("sends the form values as fields before the file", func(t *testing.T) {
+		t.Parallel()
+
+		type part struct {
+			name, fileName, data string
+		}
+		got := make(chan []part, 1)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			mr, err := r.MultipartReader()
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			var parts []part
+			for {
+				p, err := mr.NextPart()
+				if errors.Is(err, io.EOF) {
+					break
+				}
+				if err != nil {
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				data, _ := io.ReadAll(p)
+				parts = append(parts, part{name: p.FormName(), fileName: p.FileName(), data: string(data)})
+			}
+			got <- parts
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("{}"))
+		}))
+		defer server.Close()
+
+		c, err := client.New(server.URL, "apiKey", client.WithDoer(newDefaultDoerWithOwnTransport(t)))
+		require.NoError(t, err)
+
+		form := url.Values{"b": {"2", "3"}, "a": {"1"}}
+		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", strings.NewReader("dummyfiledata"), form, option.CallConfig{})
+		require.NoError(t, err)
+		require.NoError(t, client.DecodeResponse(resp, &struct{}{}))
+
+		assert.Equal(t, []part{
+			{name: "a", data: "1"},
+			{name: "b", data: "2"},
+			{name: "b", data: "3"},
+			{name: "file", fileName: "file.txt", data: "dummyfiledata"},
+		}, <-got)
 	})
 
 	t.Run("returns the error of the reader through the transport", func(t *testing.T) {
@@ -1528,7 +1587,7 @@ func TestClient_methodUpload_transport(t *testing.T) {
 		require.NoError(t, err)
 
 		errRead := errors.New("read error")
-		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", iotest.ErrReader(errRead), option.CallConfig{})
+		resp, err := c.Method.Upload(t.Context(), "space/attachment", "file.txt", iotest.ErrReader(errRead), nil, option.CallConfig{})
 
 		assert.Nil(t, resp)
 		require.ErrorIs(t, err, errRead)

@@ -52,13 +52,14 @@ func (m *Doer) Do(req *http.Request) (*http.Response, error) {
 // Wrapper is a client.Wrapper whose operations fail with the configured
 // errors, for testing upload error paths.
 type Wrapper struct {
-	CreateErr error
-	CopyErr   error
-	CloseErr  error
+	WriteFieldErr error
+	CreateErr     error
+	CopyErr       error
+	CloseErr      error
 }
 
 // NewMultipartWriter returns a client.MultipartWriter that fails with
-// CreateErr or CloseErr when they are set.
+// WriteFieldErr, CreateErr or CloseErr when they are set.
 func (w Wrapper) NewMultipartWriter(_ io.Writer) client.MultipartWriter {
 	return &multipartWriter{wrapper: w}
 }
@@ -72,6 +73,7 @@ type multipartWriter struct {
 	wrapper Wrapper
 }
 
+func (mw *multipartWriter) WriteField(_, _ string) error { return mw.wrapper.WriteFieldErr }
 func (mw *multipartWriter) CreateFormFile(fieldname, filename string) (io.Writer, error) {
 	if mw.wrapper.CreateErr != nil {
 		return nil, mw.wrapper.CreateErr
@@ -527,9 +529,9 @@ func NewUnexpectedDeleteFn(t testing.TB) func(ctx context.Context, spath string,
 }
 
 // NewUnexpectedUploadFn returns a mock function for http Upload that fails if called.
-func NewUnexpectedUploadFn(t testing.TB) func(ctx context.Context, spath, fileName string, r io.Reader, cfg option.CallConfig) (*http.Response, error) {
+func NewUnexpectedUploadFn(t testing.TB) func(ctx context.Context, spath, fileName string, r io.Reader, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 	t.Helper()
-	return func(ctx context.Context, spath, fileName string, r io.Reader, cfg option.CallConfig) (*http.Response, error) {
+	return func(ctx context.Context, spath, fileName string, r io.Reader, form url.Values, cfg option.CallConfig) (*http.Response, error) {
 		t.Helper()
 		t.Error("Upload must not be called")
 		return nil, errors.New("unexpected call")
