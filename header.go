@@ -31,8 +31,8 @@ func (h ResponseHeader) RateLimitStatus() *RateLimitStatus {
 // no response is received. With an iterator, such as the one returned by
 // [IssueService.All], h holds the headers of the last page fetched.
 //
-// h must not be nil. Unlike the With options, CaptureHeader sets no API
-// parameter.
+// h must not be nil. Unlike the With options, which build the request,
+// CaptureHeader does not change the request.
 func CaptureHeader(h *ResponseHeader) RequestOption {
 	var store func(http.Header)
 	if h != nil {

@@ -55,8 +55,9 @@
 // that write the same parameter returns a [*DuplicateOptionError], without
 // sending a request.
 //
-// [CaptureHeader] is accepted by every method. It sets no API parameter, and
-// stores the headers of the response, such as the rate limit status:
+// The With options build the request sent to the API. [CaptureHeader] does
+// not change the request: it is accepted by every method, and stores the
+// headers of the response, such as the rate limit status:
 //
 //	var h backlog.ResponseHeader
 //	wikis, err := c.Wiki.List(ctx, "MYPROJECT", backlog.CaptureHeader(&h))
