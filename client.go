@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 )
@@ -34,6 +35,8 @@ type Client struct {
 	Issue *IssueService
 	// Notification provides access to notification-related API endpoints.
 	Notification *NotificationService
+	// Option provides the options accepted by every method.
+	Option *OptionService
 	// Priority provides access to priority-related API endpoints.
 	Priority *PriorityService
 	// Project provides access to project-related API endpoints.
@@ -141,6 +144,8 @@ func initServices(c *Client) {
 
 	c.Notification = newNotificationService(c.httpClient.Method)
 
+	c.Option = newOptionService()
+
 	c.Priority = newPriorityService(c.httpClient.Method)
 
 	c.Project = newProjectService(c.httpClient.Method)
@@ -220,4 +225,50 @@ func WithDoer(doer Doer) *ClientOption {
 // userAgent is empty or contains control characters.
 func WithUserAgent(userAgent string) *ClientOption {
 	return &ClientOption{inner: client.WithUserAgent(userAgent)}
+}
+
+// ──────────────────────────────────────────────────────────────
+//  Response headers
+// ──────────────────────────────────────────────────────────────
+
+// ResponseHeader holds the headers of the response to a call, captured with
+// [OptionService.CaptureHeader]. It embeds [net/http.Header], so its methods, such as Get,
+// can be called directly, and the Header field gives the standard type.
+//
+// The zero value holds no headers.
+type ResponseHeader struct {
+	http.Header
+}
+
+// RateLimitStatus returns the rate limit status reported in the
+// X-RateLimit-* headers, or nil when the headers are missing or cannot be
+// parsed.
+func (h ResponseHeader) RateLimitStatus() *RateLimitStatus {
+	return rateLimitStatusFromClient(client.ParseRateLimitStatus(h.Header))
+}
+
+// RateLimitStatus represents the rate limit status of one request type
+// (read, update, search or icon). The request type is not reported in the
+// response headers; it is implied by the request.
+type RateLimitStatus struct {
+	// Limit is the maximum number of requests accepted per minute.
+	Limit int
+	// Remaining is the number of requests accepted until Reset.
+	Remaining int
+	// Reset is the time at which the request count is reset.
+	Reset Timestamp
+}
+
+// rateLimitStatusFromClient converts the rate limit status parsed by the
+// client, returning nil for nil.
+func rateLimitStatusFromClient(rl *client.RateLimitStatus) *RateLimitStatus {
+	if rl == nil {
+		return nil
+	}
+
+	return &RateLimitStatus{
+		Limit:     rl.Limit,
+		Remaining: rl.Remaining,
+		Reset:     Timestamp{time.Unix(rl.Reset, 0).UTC()},
+	}
 }

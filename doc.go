@@ -50,10 +50,19 @@
 //		c.Wiki.Option.WithKeyword("design"),
 //	)
 //
-// The doc comment of each method lists the options it accepts. Passing any
-// other option returns an [*UnsupportedOptionError], and passing two options
-// that write the same parameter returns a [*DuplicateOptionError], without
-// sending a request.
+// The doc comment of each method lists the With options it accepts. Passing
+// any other With option returns an [*UnsupportedOptionError], and passing two
+// options that write the same parameter returns a [*DuplicateOptionError],
+// without sending a request.
+//
+// The With options build the request sent to the API. The options of
+// [Client.Option] are accepted by every method. [OptionService.CaptureHeader]
+// does not change the request, and stores the headers of the response, such
+// as the rate limit status:
+//
+//	var h backlog.ResponseHeader
+//	wikis, err := c.Wiki.List(ctx, "MYPROJECT", c.Option.CaptureHeader(&h))
+//	rl := h.RateLimitStatus()
 //
 // # Pagination
 //
@@ -83,7 +92,8 @@
 // apart:
 //
 //   - [*APIResponseError]: the API returned an error response.
-//     [APIResponseError.RateLimitStatus] reports the rate limit status.
+//     [APIResponseError.RateLimitStatus] reports the rate limit status. For a
+//     successful response, use [OptionService.CaptureHeader].
 //   - [*OAuthError]: the API rejected an OAuth 2.0 access token. It wraps an
 //     [*APIResponseError], so check for it first.
 //   - [*ValidationError]: an argument or option is invalid. No request is sent.

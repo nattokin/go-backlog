@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"net/http"
 	"net/url"
 
 	"github.com/nattokin/go-backlog/internal/option"
@@ -10,6 +11,11 @@ import (
 // RequestOption defines a common interface for all option types.
 // It allows unified validation and application handling across different request-level options.
 // Callers can implement this interface to provide custom options (e.g. for mocking in tests).
+//
+// The With options build the request, and the doc comment of each method
+// lists the ones it accepts. Options that do not change the request, such
+// as [OptionService.CaptureHeader], are accepted by every method and are
+// not listed.
 //
 // A method applies its options in three steps, and sends no request if any
 // step fails:
@@ -62,6 +68,32 @@ func (o *requestOption) Check() *ValidationError {
 func (o *requestOption) Set(v url.Values) error { return o.opt.Set(v) }
 
 // ──────────────────────────────────────────────────────────────
+//  OptionService
+// ──────────────────────────────────────────────────────────────
+
+// OptionService provides the options accepted by every method, such as
+// [OptionService.CaptureHeader]. Use it through [Client.Option].
+type OptionService struct{}
+
+// CaptureHeader returns an option that stores the headers of the response to
+// the call in h, replacing what h held. Every method accepts it.
+//
+// The headers are stored for an error response too, so they can be read
+// when the method returns an [*APIResponseError]. They are not stored when
+// no response is received. With an iterator, such as the one returned by
+// [IssueService.All], h holds the headers of the last page fetched.
+//
+// h must not be nil. Unlike the With options, which build the request,
+// CaptureHeader does not change the request.
+func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
+	var store func(http.Header)
+	if h != nil {
+		store = func(header http.Header) { h.Header = header }
+	}
+	return &requestOption{opt: option.CaptureHeader("h", store).SetName("CaptureHeader")}
+}
+
+// ──────────────────────────────────────────────────────────────
 //  ActivityOptionService
 // ──────────────────────────────────────────────────────────────
 
@@ -98,6 +130,10 @@ func (s *ActivityOptionService) WithOrder(order Order) RequestOption {
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
+
+func newOptionService() *OptionService {
+	return &OptionService{}
+}
 
 func newActivityOptionService() *ActivityOptionService {
 	return &ActivityOptionService{}

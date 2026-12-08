@@ -220,7 +220,7 @@ var exampleRoutes = map[string]respondFunc{
 	"GET /wikis":       jsonBody(fixture.Wiki.ListJSON),
 	"GET /wikis/tags":  jsonBody(`[{"id": 1, "name": "test"}]`),
 	"POST /wikis":      jsonBody(fixture.Wiki.MinimumJSON),
-	"GET /wikis/count": jsonBody(`{"count": 5}`),
+	"GET /wikis/count": withRateLimit(jsonBody(`{"count": 5}`)),
 	"GET /wikis/34":    jsonBody(fixture.Wiki.MinimumJSON),
 	"PATCH /wikis/34":  jsonBody(fixture.Wiki.MinimumJSON),
 	"DELETE /wikis/34": jsonBody(fixture.Wiki.MinimumJSON),
@@ -256,6 +256,23 @@ func rateLimitedDoFunc(_ *http.Request) (*http.Response, error) {
 	resp.Header.Set("X-RateLimit-Remaining", "0")
 	resp.Header.Set("X-RateLimit-Reset", "1735689600")
 	return resp, nil
+}
+
+// withRateLimit adds the X-RateLimit-* headers to the response of respond.
+func withRateLimit(respond respondFunc) respondFunc {
+	return func(req *http.Request) (*http.Response, error) {
+		resp, err := respond(req)
+		if err != nil {
+			return nil, err
+		}
+		if resp.Header == nil {
+			resp.Header = http.Header{}
+		}
+		resp.Header.Set("X-RateLimit-Limit", "600")
+		resp.Header.Set("X-RateLimit-Remaining", "599")
+		resp.Header.Set("X-RateLimit-Reset", "1735689600")
+		return resp, nil
+	}
 }
 
 // expiredTokenDoFunc responds with HTTP 401 Unauthorized and a Bearer error
