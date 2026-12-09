@@ -193,8 +193,8 @@ type IssueService struct {
 
 // List returns a list of issues.
 //
-// This method supports options returned by methods in [IssueOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [IssueOptionService]:
 //   - [IssueOptionService.WithProjectIDs]
 //   - [IssueOptionService.WithIssueTypeIDs]
 //   - [IssueOptionService.WithCategoryIDs]
@@ -226,6 +226,8 @@ type IssueService struct {
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
 //
+// It also accepts the options of [OptionService], which every method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list/
 func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issue, error) {
 	query := url.Values{}
@@ -252,8 +254,8 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 // such as [IssueSortCreated] with [IssueOptionService.WithSort], and
 // de-duplicate the results by their ID field.
 //
-// This method supports filter options returned by methods in [IssueOptionService],
-// such as:
+// This method supports the following filter options returned by methods
+// in [IssueOptionService]:
 //   - [IssueOptionService.WithProjectIDs]
 //   - [IssueOptionService.WithIssueTypeIDs]
 //   - [IssueOptionService.WithCategoryIDs]
@@ -283,6 +285,8 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
 //
+// It also accepts the options of [OptionService], which every method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-list/
 func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*Issue, error], error) {
 	baseQuery := url.Values{}
@@ -305,6 +309,8 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 // [IssueOptionService.WithSort], [IssueOptionService.WithOrder] and
 // [IssueOptionService.WithExpand].
 //
+// It also accepts the options of [OptionService], which every method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-issue/
 func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
 	query := url.Values{}
@@ -324,9 +330,11 @@ func (s *IssueService) Count(ctx context.Context, opts ...RequestOption) (int, e
 
 // One returns a single issue by its ID or key.
 //
-// This method supports options returned by methods in [IssueOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [IssueOptionService]:
 //   - [IssueOptionService.WithExpand]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue/
 func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Issue, error) {
@@ -357,8 +365,8 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 
 // Create creates a new issue.
 //
-// This method supports options returned by methods in [IssueOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [IssueOptionService]:
 //   - [IssueOptionService.WithDescription]
 //   - [IssueOptionService.WithStartDate]
 //   - [IssueOptionService.WithDueDate]
@@ -376,6 +384,8 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 //   - [IssueOptionService.WithCustomFieldDate]
 //   - [IssueOptionService.WithCustomFieldItems]
 //   - [IssueOptionService.WithCustomFieldOther]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue/
 func (s *IssueService) Create(ctx context.Context, projectID int, summary string, issueTypeID int, priorityID int, opts ...RequestOption) (*Issue, error) {
@@ -412,8 +422,8 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 
 // Update updates an existing issue.
 //
-// At least one option is required. This method supports options returned by
-// methods in [IssueOptionService], such as:
+// At least one option is required. This method supports the following
+// options returned by methods in [IssueOptionService]:
 //   - [IssueOptionService.WithSummary]
 //   - [IssueOptionService.WithDescription]
 //   - [IssueOptionService.WithIssueTypeID]
@@ -437,6 +447,8 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 //   - [IssueOptionService.WithCustomFieldDate]
 //   - [IssueOptionService.WithCustomFieldItems]
 //   - [IssueOptionService.WithCustomFieldOther]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-issue/
 func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt RequestOption, opts ...RequestOption) (*Issue, error) {
@@ -468,6 +480,9 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 
 // Delete deletes an issue by its ID or key.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue/
 func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Issue, error) {
 	var ves validation.Errors
@@ -495,6 +510,9 @@ func (s *IssueService) Delete(ctx context.Context, issueIDOrKey string, opts ...
 }
 
 // Participants returns a list of participants on an issue.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list/
 func (s *IssueService) Participants(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*User, error) {
@@ -547,12 +565,18 @@ type IssueStarService struct {
 
 // Add adds a star to the issue.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
 func (s *IssueStarService) Add(ctx context.Context, issueID int, opts ...RequestOption) error {
 	return s.star.Add(ctx, s.star.Option.WithIssueID(issueID), opts...)
 }
 
 // Remove removes a star by its ID.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
 func (s *IssueStarService) Remove(ctx context.Context, starID int, opts ...RequestOption) error {

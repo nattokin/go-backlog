@@ -93,10 +93,12 @@ type ProjectService struct {
 
 // List returns a list of projects.
 //
-// This method supports options returned by methods in [ProjectOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectOptionService]:
 //   - [ProjectOptionService.WithAll]
 //   - [ProjectOptionService.WithArchived]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-list/
 func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Project, error) {
@@ -120,6 +122,9 @@ func (s *ProjectService) List(ctx context.Context, opts ...RequestOption) ([]*Pr
 }
 
 // One returns one of the projects searched by ID or key.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project/
 func (s *ProjectService) One(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*Project, error) {
@@ -149,13 +154,15 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string, opts ..
 
 // Create creates a new project.
 //
-// This method supports options returned by methods in [ProjectOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectOptionService]:
 //   - [ProjectOptionService.WithChartEnabled]
 //   - [ProjectOptionService.WithGrandchildIssueEnabled]
 //   - [ProjectOptionService.WithProjectLeaderCanEditProjectLeader]
 //   - [ProjectOptionService.WithSubtaskingEnabled]
 //   - [ProjectOptionService.WithTextFormattingRule]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project/
 func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...RequestOption) (*Project, error) {
@@ -181,8 +188,8 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 
 // Update updates a project.
 //
-// At least one option is required. This method supports options returned by
-// methods in [ProjectOptionService], such as:
+// At least one option is required. This method supports the following
+// options returned by methods in [ProjectOptionService]:
 //   - [ProjectOptionService.WithArchived]
 //   - [ProjectOptionService.WithChartEnabled]
 //   - [ProjectOptionService.WithGrandchildIssueEnabled]
@@ -191,6 +198,8 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 //   - [ProjectOptionService.WithProjectLeaderCanEditProjectLeader]
 //   - [ProjectOptionService.WithSubtaskingEnabled]
 //   - [ProjectOptionService.WithTextFormattingRule]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-project/
 func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt RequestOption, opts ...RequestOption) (*Project, error) {
@@ -222,6 +231,9 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 
 // Delete deletes a project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project/
 func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*Project, error) {
 	var ves validation.Errors
@@ -249,6 +261,9 @@ func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string, opts
 }
 
 // DiskUsage returns information about the disk usage of your project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage/
 func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*DiskUsageProject, error) {
@@ -279,6 +294,9 @@ func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string, o
 // Icon returns the icon image of a project.
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-icon/
 func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*FileData, error) {

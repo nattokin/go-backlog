@@ -54,6 +54,8 @@ type StarService struct {
 //   - [StarOptionService.WithPullRequestID]
 //   - [StarOptionService.WithPullRequestCommentID]
 //
+// It also accepts the options of [OptionService], which every method accepts.
+//
 // The target must be given as opt. opts cannot set another target.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
@@ -77,6 +79,9 @@ func (s *StarService) Add(ctx context.Context, opt RequestOption, opts ...Reques
 }
 
 // Remove removes a star by its ID.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
 func (s *StarService) Remove(ctx context.Context, starID int, opts ...RequestOption) error {

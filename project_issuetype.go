@@ -37,6 +37,9 @@ type ProjectIssueTypeService struct {
 
 // List returns a list of issue types in a project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-issue-type-list/
 func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*IssueType, error) {
 	var ves validation.Errors
@@ -65,10 +68,12 @@ func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey strin
 
 // Create creates a new issue type in the project.
 //
-// This method supports options returned by methods in [ProjectIssueTypeOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectIssueTypeOptionService]:
 //   - [ProjectIssueTypeOptionService.WithTemplateDescription]
 //   - [ProjectIssueTypeOptionService.WithTemplateSummary]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-issue-type/
 func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, name, color string, opts ...RequestOption) (*IssueType, error) {
@@ -100,12 +105,14 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 
 // Update updates an issue type in a project.
 //
-// This method supports options returned by methods in [ProjectIssueTypeOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectIssueTypeOptionService]:
 //   - [ProjectIssueTypeOptionService.WithColor]
 //   - [ProjectIssueTypeOptionService.WithName]
 //   - [ProjectIssueTypeOptionService.WithTemplateDescription]
 //   - [ProjectIssueTypeOptionService.WithTemplateSummary]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-issue-type/
 func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey string, issueTypeID int, opt RequestOption, opts ...RequestOption) (*IssueType, error) {
@@ -139,6 +146,9 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 }
 
 // Delete deletes an issue type from a project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-issue-type/
 func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey string, issueTypeID, substituteIssueTypeID int, opts ...RequestOption) (*IssueType, error) {

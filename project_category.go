@@ -35,6 +35,9 @@ type ProjectCategoryService struct {
 
 // List returns a list of categories in a project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-category-list/
 func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Category, error) {
 	var ves validation.Errors
@@ -62,6 +65,9 @@ func (s *ProjectCategoryService) List(ctx context.Context, projectIDOrKey string
 }
 
 // Create creates a new category in the project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-category/
 func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey string, name string, opts ...RequestOption) (*Category, error) {
@@ -92,6 +98,9 @@ func (s *ProjectCategoryService) Create(ctx context.Context, projectIDOrKey stri
 }
 
 // Update updates a category in a project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-category/
 func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey string, categoryID int, name string, opts ...RequestOption) (*Category, error) {
@@ -125,6 +134,9 @@ func (s *ProjectCategoryService) Update(ctx context.Context, projectIDOrKey stri
 }
 
 // Delete deletes a category from a project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-category/
 func (s *ProjectCategoryService) Delete(ctx context.Context, projectIDOrKey string, categoryID int, opts ...RequestOption) (*Category, error) {

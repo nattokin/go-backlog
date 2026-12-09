@@ -23,6 +23,9 @@ type WikiStarService struct {
 
 // List returns a list of stars on the wiki page.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-star/
 func (s *WikiStarService) List(ctx context.Context, wikiID int, opts ...RequestOption) ([]*Star, error) {
 	var ves validation.Errors
@@ -51,12 +54,18 @@ func (s *WikiStarService) List(ctx context.Context, wikiID int, opts ...RequestO
 
 // Add adds a star to the wiki page.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
 func (s *WikiStarService) Add(ctx context.Context, wikiID int, opts ...RequestOption) error {
 	return s.star.Add(ctx, s.star.Option.WithWikiID(wikiID), opts...)
 }
 
 // Remove removes a star by its ID.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
 func (s *WikiStarService) Remove(ctx context.Context, starID int, opts ...RequestOption) error {

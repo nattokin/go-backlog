@@ -33,12 +33,14 @@ type UserStarService struct {
 
 // List returns a list of stars received by the user with the given ID.
 //
-// This method supports options returned by methods in [UserStarOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [UserStarOptionService]:
 //   - [UserStarOptionService.WithCount]
 //   - [UserStarOptionService.WithMaxID]
 //   - [UserStarOptionService.WithMinID]
 //   - [UserStarOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-received-star-list/
 func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestOption) ([]*Star, error) {
@@ -69,10 +71,12 @@ func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestO
 
 // Count returns the number of stars received by the user with the given ID.
 //
-// This method supports options returned by methods in [UserStarOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [UserStarOptionService]:
 //   - [UserStarOptionService.WithSince]
 //   - [UserStarOptionService.WithUntil]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-user-received-stars/
 func (s *UserStarService) Count(ctx context.Context, userID int, opts ...RequestOption) (int, error) {

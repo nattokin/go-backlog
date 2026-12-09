@@ -43,14 +43,16 @@ type WatchingService struct {
 
 // List returns a list of watchings of the user with the given ID.
 //
-// This method supports options returned by methods in [WatchingOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [WatchingOptionService]:
 //   - [WatchingOptionService.WithCount]
 //   - [WatchingOptionService.WithIssueIDs]
 //   - [WatchingOptionService.WithOffset]
 //   - [WatchingOptionService.WithOrder]
 //   - [WatchingOptionService.WithResourceAlreadyRead]
 //   - [WatchingOptionService.WithSort]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-watching-list/
 func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestOption) ([]*Watching, error) {
@@ -81,10 +83,12 @@ func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestO
 
 // Count returns the number of watchings of the user with the given ID.
 //
-// This method supports options returned by methods in [WatchingOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [WatchingOptionService]:
 //   - [WatchingOptionService.WithAlreadyRead]
 //   - [WatchingOptionService.WithResourceAlreadyRead]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // If both options are given, the API ignores
 // [WatchingOptionService.WithResourceAlreadyRead].
@@ -113,6 +117,9 @@ func (s *WatchingService) Count(ctx context.Context, userID int, opts ...Request
 }
 
 // One returns the watching with the given ID.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-watching/
 func (s *WatchingService) One(ctx context.Context, watchingID int, opts ...RequestOption) (*Watching, error) {
@@ -143,9 +150,11 @@ func (s *WatchingService) One(ctx context.Context, watchingID int, opts ...Reque
 // Add adds a watching to an issue.
 // issueIDOrKey can be an issue ID or an issue key.
 //
-// This method supports options returned by methods in [WatchingOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [WatchingOptionService]:
 //   - [WatchingOptionService.WithNote]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-watching/
 func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Watching, error) {
@@ -176,6 +185,9 @@ func (s *WatchingService) Add(ctx context.Context, issueIDOrKey string, opts ...
 
 // Update updates the note of the watching with the given ID.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-watching/
 func (s *WatchingService) Update(ctx context.Context, watchingID int, note string, opts ...RequestOption) (*Watching, error) {
 	var ves validation.Errors
@@ -205,6 +217,9 @@ func (s *WatchingService) Update(ctx context.Context, watchingID int, note strin
 
 // Delete deletes the watching with the given ID.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-watching/
 func (s *WatchingService) Delete(ctx context.Context, watchingID int, opts ...RequestOption) (*Watching, error) {
 	var ves validation.Errors
@@ -232,6 +247,9 @@ func (s *WatchingService) Delete(ctx context.Context, watchingID int, opts ...Re
 }
 
 // MarkAsRead marks the watching with the given ID as read.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/mark-watching-as-read/
 func (s *WatchingService) MarkAsRead(ctx context.Context, watchingID int, opts ...RequestOption) error {

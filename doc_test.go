@@ -186,7 +186,8 @@ func TestDocLinksResolve(t *testing.T) {
 
 // TestDocOptionListsMatchService checks that the options a method lists in its
 // doc comment belong to the option service of its receiver, that is, the type
-// of the receiver's Option field.
+// of the receiver's Option field. Links to [OptionService], whose options
+// every method accepts, are not checked.
 func TestDocOptionListsMatchService(t *testing.T) {
 	p := loadPackageDoc(t)
 	strict := p.Parser()
@@ -204,7 +205,7 @@ func TestDocOptionListsMatchService(t *testing.T) {
 				if service == "" {
 					service = l.Name
 				}
-				if l.ImportPath != "" || !strings.HasSuffix(service, "OptionService") {
+				if l.ImportPath != "" || !strings.HasSuffix(service, "OptionService") || service == "OptionService" {
 					continue
 				}
 				if service != optionType {
@@ -214,6 +215,63 @@ func TestDocOptionListsMatchService(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestDocMethodsPointToOptionService checks that the doc comment of every
+// method that takes options points to [OptionService], whose options every
+// method accepts: after the list of its options, or, when it lists none, with
+// a sentence saying that it accepts only those.
+func TestDocMethodsPointToOptionService(t *testing.T) {
+	const (
+		withList    = "It also accepts the options of [OptionService], which every method accepts."
+		withoutList = "This method accepts only the options of [OptionService], which every method accepts."
+	)
+
+	p := loadPackageDoc(t)
+	strict := p.Parser()
+
+	for _, typ := range p.Types {
+		for _, m := range typ.Methods {
+			if !takesRequestOptions(m.Decl) {
+				continue
+			}
+			where := typ.Name + "." + m.Name
+
+			listsOptions := false
+			for _, l := range docLinks(strict.Parse(m.Doc)) {
+				if l.ImportPath == "" && l.Recv != "" && strings.HasSuffix(l.Recv, "OptionService") {
+					listsOptions = true
+				}
+			}
+			want, other := withoutList, withList
+			if listsOptions {
+				want, other = withList, withoutList
+			}
+
+			text := strings.Join(strings.Fields(m.Doc), " ")
+			if !strings.Contains(text, want) {
+				t.Errorf("%s: doc comment does not contain %q", where, want)
+			}
+			if strings.Contains(text, other) {
+				t.Errorf("%s: doc comment contains %q", where, other)
+			}
+		}
+	}
+}
+
+// takesRequestOptions reports whether the last parameter of fn is
+// ...RequestOption.
+func takesRequestOptions(fn *ast.FuncDecl) bool {
+	params := fn.Type.Params.List
+	if len(params) == 0 {
+		return false
+	}
+	ellipsis, ok := params[len(params)-1].Type.(*ast.Ellipsis)
+	if !ok {
+		return false
+	}
+	ident, ok := ellipsis.Elt.(*ast.Ident)
+	return ok && ident.Name == "RequestOption"
 }
 
 // optionFieldType returns the type name of the Option field of typ, or "" if

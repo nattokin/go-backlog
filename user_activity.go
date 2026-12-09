@@ -24,13 +24,15 @@ type UserActivityService struct {
 
 // List returns a list of user activities.
 //
-// This method supports options returned by methods in [ActivityOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ActivityOptionService]:
 //   - [ActivityOptionService.WithActivityTypeIDs]
 //   - [ActivityOptionService.WithCount]
 //   - [ActivityOptionService.WithMaxID]
 //   - [ActivityOptionService.WithMinID]
 //   - [ActivityOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-recent-updates/
 func (s *UserActivityService) List(ctx context.Context, userID int, opts ...RequestOption) ([]*Activity, error) {

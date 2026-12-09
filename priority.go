@@ -20,6 +20,9 @@ type PriorityService struct {
 
 // List returns a list of priorities.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-priority-list/
 func (s *PriorityService) List(ctx context.Context, opts ...RequestOption) ([]*Priority, error) {
 	query := url.Values{}

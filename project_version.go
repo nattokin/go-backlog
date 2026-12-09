@@ -39,6 +39,9 @@ type ProjectVersionService struct {
 
 // List returns a list of versions/milestones in the project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-version-milestone-list/
 func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Version, error) {
 	var ves validation.Errors
@@ -67,11 +70,13 @@ func (s *ProjectVersionService) List(ctx context.Context, projectIDOrKey string,
 
 // Create creates a version/milestone in the project.
 //
-// This method supports options returned by methods in [ProjectVersionOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectVersionOptionService]:
 //   - [ProjectVersionOptionService.WithDescription]
 //   - [ProjectVersionOptionService.WithReleaseDueDate]
 //   - [ProjectVersionOptionService.WithStartDate]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-version-milestone/
 func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name string, opts ...RequestOption) (*Version, error) {
@@ -103,13 +108,15 @@ func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name
 
 // Update updates a version/milestone.
 //
-// At least one option is required. This method supports options returned by
-// methods in [ProjectVersionOptionService], such as:
+// At least one option is required. This method supports the following
+// options returned by methods in [ProjectVersionOptionService]:
 //   - [ProjectVersionOptionService.WithArchived]
 //   - [ProjectVersionOptionService.WithDescription]
 //   - [ProjectVersionOptionService.WithName]
 //   - [ProjectVersionOptionService.WithReleaseDueDate]
 //   - [ProjectVersionOptionService.WithStartDate]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-version-milestone/
 func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey string, versionID int, opt RequestOption, opts ...RequestOption) (*Version, error) {
@@ -143,6 +150,9 @@ func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey strin
 }
 
 // Delete deletes a version/milestone.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-version/
 func (s *ProjectVersionService) Delete(ctx context.Context, projectIDOrKey string, versionID int, opts ...RequestOption) (*Version, error) {

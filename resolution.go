@@ -20,6 +20,9 @@ type ResolutionService struct {
 
 // List returns a list of resolutions.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-resolution-list/
 func (s *ResolutionService) List(ctx context.Context, opts ...RequestOption) ([]*Resolution, error) {
 	query := url.Values{}

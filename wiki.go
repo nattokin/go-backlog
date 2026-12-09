@@ -72,9 +72,11 @@ type WikiService struct {
 
 // List returns a list of all wiki pages in the project.
 //
-// This method supports options returned by methods in [WikiOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [WikiOptionService]:
 //   - [WikiOptionService.WithKeyword]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-list/
 func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Wiki, error) {
@@ -106,6 +108,9 @@ func (s *WikiService) List(ctx context.Context, projectIDOrKey string, opts ...R
 
 // Count returns the number of wiki pages in the project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-wiki-page/
 func (s *WikiService) Count(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (int, error) {
 	var ves validation.Errors
@@ -130,6 +135,9 @@ func (s *WikiService) Count(ctx context.Context, projectIDOrKey string, opts ...
 }
 
 // Tags returns a list of tags used in the project's wiki pages.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-tag-list/
 func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Tag, error) {
@@ -160,6 +168,9 @@ func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string, opts ...R
 
 // One returns a wiki page.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page/
 func (s *WikiService) One(ctx context.Context, wikiID int, opts ...RequestOption) (*Wiki, error) {
 	var ves validation.Errors
@@ -188,9 +199,11 @@ func (s *WikiService) One(ctx context.Context, wikiID int, opts ...RequestOption
 
 // Create creates a new wiki page.
 //
-// This method supports options returned by methods in [WikiOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [WikiOptionService]:
 //   - [WikiOptionService.WithMailNotify]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-wiki-page/
 func (s *WikiService) Create(ctx context.Context, projectID int, name, content string, opts ...RequestOption) (*Wiki, error) {
@@ -226,11 +239,13 @@ func (s *WikiService) Create(ctx context.Context, projectID int, name, content s
 // The options must include [WikiOptionService.WithName] or
 // [WikiOptionService.WithContent].
 //
-// This method supports options returned by methods in [WikiOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [WikiOptionService]:
 //   - [WikiOptionService.WithContent]
 //   - [WikiOptionService.WithMailNotify]
 //   - [WikiOptionService.WithName]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-wiki-page/
 func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption, opts ...RequestOption) (*Wiki, error) {
@@ -267,9 +282,11 @@ func (s *WikiService) Update(ctx context.Context, wikiID int, opt RequestOption,
 
 // Delete deletes a wiki page.
 //
-// This method supports options returned by methods in [WikiOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [WikiOptionService]:
 //   - [WikiOptionService.WithMailNotify]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-wiki-page/
 func (s *WikiService) Delete(ctx context.Context, wikiID int, opts ...RequestOption) (*Wiki, error) {

@@ -46,12 +46,14 @@ type WikiHistoryService struct {
 
 // List returns the version history of a wiki page.
 //
-// This method supports options returned by methods in [WikiHistoryOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [WikiHistoryOptionService]:
 //   - [WikiHistoryOptionService.WithCount]
 //   - [WikiHistoryOptionService.WithOrder]
 //   - [WikiHistoryOptionService.WithVersionAfter]
 //   - [WikiHistoryOptionService.WithVersionBefore]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-history/
 func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...RequestOption) ([]*WikiHistory, error) {

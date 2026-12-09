@@ -23,6 +23,9 @@ type WikiAttachmentService struct {
 
 // Attach attaches files uploaded to the space to the specified wiki.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/attach-file-to-wiki/
 func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachmentIDs []int, opts ...RequestOption) ([]*Attachment, error) {
 	var ves validation.Errors
@@ -65,6 +68,9 @@ func (s *WikiAttachmentService) Attach(ctx context.Context, wikiID int, attachme
 
 // List returns a list of files attached to the wiki page.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-wiki-attachments/
 func (s *WikiAttachmentService) List(ctx context.Context, wikiID int, opts ...RequestOption) ([]*Attachment, error) {
 	var ves validation.Errors
@@ -82,6 +88,9 @@ func (s *WikiAttachmentService) List(ctx context.Context, wikiID int, opts ...Re
 }
 
 // Delete deletes a file attached to the wiki page.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-wiki-attachment/
 func (s *WikiAttachmentService) Delete(ctx context.Context, wikiID, attachmentID int, opts ...RequestOption) (*Attachment, error) {
@@ -105,6 +114,9 @@ func (s *WikiAttachmentService) Delete(ctx context.Context, wikiID, attachmentID
 // Download downloads a file attached to the wiki page.
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-attachment/
 func (s *WikiAttachmentService) Download(ctx context.Context, wikiID, attachmentID int, opts ...RequestOption) (*FileData, error) {
