@@ -375,6 +375,9 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 		"PullRequest.Update": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.PullRequest.Update(t.Context(), "PRJ", "repo", 1, c.PullRequest.Option.WithSummary("summary"), opts...)
 		},
+		"RateLimit.Info": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.RateLimit.Info(t.Context(), opts...)
+		},
 		"RecentlyViewed.AddIssue": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.RecentlyViewed.AddIssue(t.Context(), "PRJ-1", opts...)
 		},
@@ -1005,6 +1008,10 @@ func TestRequestOption_methodsWithoutAPIOptions(t *testing.T) {
 		},
 		"PullRequest.Star.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
 			return c.PullRequest.Star.Remove(t.Context(), 1, opts...)
+		},
+		"RateLimit.Info": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.RateLimit.Info(t.Context(), opts...)
+			return err
 		},
 		"RecentlyViewed.AddIssue": func(c *backlog.Client, opts ...backlog.RequestOption) error {
 			_, err := c.RecentlyViewed.AddIssue(t.Context(), "PRJ-1", opts...)

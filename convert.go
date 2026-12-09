@@ -1,6 +1,10 @@
 package backlog
 
-import "github.com/nattokin/go-backlog/internal/model"
+import (
+	"time"
+
+	"github.com/nattokin/go-backlog/internal/model"
+)
 
 func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 	if m == nil {
@@ -633,6 +637,29 @@ func pullRequestStatusFromModel(m *model.Status) *PullRequestStatus {
 	return &PullRequestStatus{
 		ID:   m.ID,
 		Name: m.Name,
+	}
+}
+
+func rateLimitFromModel(m *model.RateLimit) *RateLimit {
+	if m == nil {
+		return nil
+	}
+	return &RateLimit{
+		Read:   rateLimitStatusFromModel(m.Read),
+		Update: rateLimitStatusFromModel(m.Update),
+		Search: rateLimitStatusFromModel(m.Search),
+		Icon:   rateLimitStatusFromModel(m.Icon),
+	}
+}
+
+func rateLimitStatusFromModel(m *model.RateLimitTypeStatus) *RateLimitStatus {
+	if m == nil {
+		return nil
+	}
+	return &RateLimitStatus{
+		Limit:     m.Limit,
+		Remaining: m.Remaining,
+		Reset:     Timestamp{time.Unix(m.Reset, 0).UTC()},
 	}
 }
 
