@@ -652,7 +652,7 @@ func rateLimitFromModel(m *model.RateLimit) *RateLimit {
 	}
 }
 
-func rateLimitStatusFromModel(m *model.APIRateLimit) *RateLimitStatus {
+func rateLimitStatusFromModel(m *model.RateLimitTypeInfo) *RateLimitStatus {
 	if m == nil {
 		return nil
 	}
