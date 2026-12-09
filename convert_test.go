@@ -810,6 +810,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"pull_request":             {call: func() any { return pullRequestFromModel(nil) }},
 		"pull_request_status":      {call: func() any { return pullRequestStatusFromModel(nil) }},
 		"pull_requests":            {call: func() any { return pullRequestsFromModel(nil) }},
+		"rate_limit":               {call: func() any { return rateLimitFromModel(nil) }},
+		"rate_limit_status":        {call: func() any { return rateLimitStatusFromModel(nil) }},
 		"recently_viewed_issue":    {call: func() any { return recentlyViewedIssueFromModel(nil) }},
 		"recently_viewed_issues":   {call: func() any { return recentlyViewedIssuesFromModel(nil) }},
 		"recently_viewed_project":  {call: func() any { return recentlyViewedProjectFromModel(nil) }},

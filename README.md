@@ -197,6 +197,10 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 - [Get Number of Pull Request Comments](https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-request-comments/) - Returns the number of comments on a pull request.
 - [Update Pull Request Comment Information](https://developer.nulab.com/docs/backlog/api/2/update-pull-request-comment-information/) - Updates a comment on a pull request.
 
+### Client.[RateLimit](https://pkg.go.dev/github.com/nattokin/go-backlog#RateLimitService)
+
+- [Get Rate Limit](https://developer.nulab.com/docs/backlog/api/2/get-rate-limit/) - Returns the rate limits currently applied to you.
+
 ### Client.[RecentlyViewed](https://pkg.go.dev/github.com/nattokin/go-backlog#RecentlyViewedService)
 
 - [Get Recently Viewed Issues](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues/) - Returns a list of recently viewed issues.
