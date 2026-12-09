@@ -58,6 +58,19 @@ Pull requests are squash merged, and the title and description become the commit
 - Do not put issue numbers in the title. The pull request number is appended on merge.
 - `test`, `chore` and `ci` changes do not appear in the release notes.
 
+A workflow checks that `docs`, `test`, `ci` and `chore` pull requests leave the library unchanged, so that a change that affects users does not drop out of the release notes:
+
+| Type | Allowed changes |
+|---|---|
+| `docs` | Markdown files, comments in Go files, examples (`example_*_test.go`) and `doc_test.go` |
+| `test` | Markdown files, test files (`*_test.go`), `internal/testutil` and comments in Go files |
+| `ci` | Markdown files and files under `.github/` |
+| `chore` | Markdown files, other files outside `.github/` that are not Go files, and the `require` directives of `go.mod` |
+
+- These types must not have `!`. A change that breaks users needs a type that appears in the release notes.
+- Directive comments, such as `//go:build`, count as code.
+- In `go.mod`, a change other than `require` affects users. Raise the minimum Go version with `feat`; it is not treated as a breaking change.
+
 ### Description
 
 Follow the pull request template:

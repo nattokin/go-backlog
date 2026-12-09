@@ -1,0 +1,48 @@
+name: Check PR Scope
+
+# Checks that a PR whose title type leaves the library unchanged (docs, test,
+# ci and chore) changes only what that type allows. cliff.toml leaves ci,
+# chore and test out of the release notes, so a change that affects users
+# must not hide behind them.
+#
+# This runs on pull_request, not pull_request_target: it needs no write
+# permission, and it reads the files of the PR.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check changes against the title
+    # On edits, run only when the title changed.
+    if: github.event.action != 'edited' || github.event.changes.title != null
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .github/tools/prscope/go.mod
+          cache-dependency-path: .github/tools/prscope/go.sum
+
+      - name: Test the checker
+        working-directory: .github/tools/prscope
+        run: go test ./...
+
+      - name: Build the checker
+        run: go -C .github/tools/prscope build -o "$RUNNER_TEMP/prscope" .
+
+      - name: Check the changed files
+        run: '"$RUNNER_TEMP/prscope" -title "$PR_TITLE" -base "$BASE_SHA" -head "$HEAD_SHA"'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
