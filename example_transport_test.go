@@ -163,6 +163,9 @@ var exampleRoutes = map[string]respondFunc{
 	"GET /projects/TEST/git/repositories/myrepo/pullRequests/1/comments/count": jsonBody(`{"count":2}`),
 	"PATCH /projects/TEST/git/repositories/myrepo/pullRequests/1/comments/1":   jsonBody(fixture.Comment.SingleJSON),
 
+	// RateLimit
+	"GET /rateLimit": jsonBody(fixture.RateLimit.RateLimitJSON),
+
 	// RecentlyViewed
 	"GET /users/myself/recentlyViewedIssues":   jsonBody(fixture.RecentlyViewed.IssueListJSON),
 	"POST /users/myself/recentlyViewedIssues":  jsonBody(fixture.RecentlyViewed.IssueSingleJSON),

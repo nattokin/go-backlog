@@ -64,6 +64,9 @@
 //	wikis, err := c.Wiki.List(ctx, "MYPROJECT", c.Option.CaptureHeader(&h))
 //	rl := h.RateLimitStatus()
 //
+// To get the rate limits of every request type at once, use
+// [RateLimitService.Info].
+//
 // # Pagination
 //
 // [IssueService.All] and [PullRequestService.All] return an iterator that

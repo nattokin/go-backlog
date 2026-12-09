@@ -43,6 +43,8 @@ type Client struct {
 	Project *ProjectService
 	// PullRequest provides access to pull request-related API endpoints.
 	PullRequest *PullRequestService
+	// RateLimit provides access to rate limit-related API endpoints.
+	RateLimit *RateLimitService
 	// RecentlyViewed provides access to recently viewed resource endpoints.
 	RecentlyViewed *RecentlyViewedService
 	// Repository provides access to Git repository endpoints.
@@ -151,6 +153,8 @@ func initServices(c *Client) {
 	c.Project = newProjectService(c.httpClient.Method)
 
 	c.PullRequest = newPullRequestService(c.httpClient.Method)
+
+	c.RateLimit = newRateLimitService(c.httpClient.Method)
 
 	c.RecentlyViewed = newRecentlyViewedService(c.httpClient.Method)
 
