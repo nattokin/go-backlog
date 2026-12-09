@@ -34,6 +34,9 @@ type RateLimitService struct {
 
 // Info returns the rate limits currently applied to you.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-rate-limit/
 func (s *RateLimitService) Info(ctx context.Context, opts ...RequestOption) (*RateLimit, error) {
 	query := url.Values{}
