@@ -645,14 +645,14 @@ func rateLimitFromModel(m *model.RateLimit) *RateLimit {
 		return nil
 	}
 	return &RateLimit{
-		Read:   rateLimitStatusFromModel(m.RateLimit.Read),
-		Update: rateLimitStatusFromModel(m.RateLimit.Update),
-		Search: rateLimitStatusFromModel(m.RateLimit.Search),
-		Icon:   rateLimitStatusFromModel(m.RateLimit.Icon),
+		Read:   rateLimitStatusFromModel(m.Read),
+		Update: rateLimitStatusFromModel(m.Update),
+		Search: rateLimitStatusFromModel(m.Search),
+		Icon:   rateLimitStatusFromModel(m.Icon),
 	}
 }
 
-func rateLimitStatusFromModel(m *model.RateLimitTypeInfo) *RateLimitStatus {
+func rateLimitStatusFromModel(m *model.RateLimitTypeStatus) *RateLimitStatus {
 	if m == nil {
 		return nil
 	}

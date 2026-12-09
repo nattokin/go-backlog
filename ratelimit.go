@@ -47,12 +47,12 @@ func (s *RateLimitService) Info(ctx context.Context, opts ...RequestOption) (*Ra
 		return nil, convertError(err)
 	}
 
-	v := model.RateLimit{}
+	v := model.RateLimitInfo{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
 		return nil, convertError(err)
 	}
 
-	return rateLimitFromModel(&v), nil
+	return rateLimitFromModel(&v.RateLimit), nil
 }
 
 // ──────────────────────────────────────────────────────────────
