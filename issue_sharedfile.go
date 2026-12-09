@@ -17,6 +17,9 @@ type IssueSharedFileService struct {
 
 // List returns a list of shared files linked to the issue.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-linked-shared-files/
 func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*SharedFile, error) {
 	var ves validation.Errors
@@ -34,6 +37,9 @@ func (s *IssueSharedFileService) List(ctx context.Context, issueIDOrKey string, 
 }
 
 // Link links shared files to the issue.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-issue/
 func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, sharedFileIDs []int, opts ...RequestOption) ([]*SharedFile, error) {
@@ -62,6 +68,9 @@ func (s *IssueSharedFileService) Link(ctx context.Context, issueIDOrKey string, 
 }
 
 // Unlink removes a shared file link from the issue.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-issue/
 func (s *IssueSharedFileService) Unlink(ctx context.Context, issueIDOrKey string, sharedFileID int, opts ...RequestOption) (*SharedFile, error) {

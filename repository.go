@@ -39,6 +39,9 @@ type RepositoryService struct {
 
 // List returns a list of Git repositories in a project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-git-repositories/
 func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Repository, error) {
 	var ves validation.Errors
@@ -66,6 +69,9 @@ func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string, opt
 }
 
 // One returns information about a specific Git repository.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-git-repository/
 func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, opts ...RequestOption) (*Repository, error) {

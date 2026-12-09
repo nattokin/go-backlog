@@ -113,6 +113,9 @@ type ProjectCustomFieldService struct {
 
 // List returns a list of custom fields in a project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-custom-field-list/
 func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*CustomField, error) {
 	var ves validation.Errors
@@ -144,8 +147,8 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 // fieldType specifies the custom field type.
 // Use the [CustomFieldType] constants; other positive values are sent to the API as is.
 //
-// This method supports options returned by methods in [ProjectCustomFieldOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectCustomFieldOptionService]:
 //   - [ProjectCustomFieldOptionService.WithDescription]
 //   - [ProjectCustomFieldOptionService.WithRequired]
 //   - [ProjectCustomFieldOptionService.WithApplicableIssueTypeIDs]
@@ -161,6 +164,8 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 //   - [ProjectCustomFieldOptionService.WithItems] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowInput] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowAddItem] (List types)
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-custom-field/
 func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey string, fieldType CustomFieldType, name string, opts ...RequestOption) (*CustomField, error) {
@@ -192,8 +197,8 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 
 // Update updates a custom field in a project.
 //
-// At least one option must be provided. This method supports options returned
-// by methods in [ProjectCustomFieldOptionService], such as:
+// At least one option must be provided. This method supports the following
+// options returned by methods in [ProjectCustomFieldOptionService]:
 //   - [ProjectCustomFieldOptionService.WithName]
 //   - [ProjectCustomFieldOptionService.WithDescription]
 //   - [ProjectCustomFieldOptionService.WithRequired]
@@ -210,6 +215,8 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 //   - [ProjectCustomFieldOptionService.WithItems] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowInput] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowAddItem] (List types)
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-custom-field/
 func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey string, customFieldID int, opt RequestOption, opts ...RequestOption) (*CustomField, error) {
@@ -244,6 +251,9 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 
 // Delete deletes a custom field from a project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-custom-field/
 func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey string, customFieldID int, opts ...RequestOption) (*CustomField, error) {
 	var ves validation.Errors
@@ -274,6 +284,9 @@ func (s *ProjectCustomFieldService) Delete(ctx context.Context, projectIDOrKey s
 }
 
 // AddListItem adds a list item to a list type custom field.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field/
 func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOrKey string, customFieldID int, name string, opts ...RequestOption) (*CustomField, error) {
@@ -307,6 +320,9 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 }
 
 // UpdateListItem updates a list item in a list type custom field.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-list-item-for-list-type-custom-field/
 func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, name string, opts ...RequestOption) (*CustomField, error) {
@@ -343,6 +359,9 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 }
 
 // DeleteListItem deletes a list item from a list type custom field.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-list-item-for-list-type-custom-field/
 func (s *ProjectCustomFieldService) DeleteListItem(ctx context.Context, projectIDOrKey string, customFieldID, itemID int, opts ...RequestOption) (*CustomField, error) {

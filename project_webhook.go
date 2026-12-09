@@ -53,6 +53,9 @@ type ProjectWebhookService struct {
 
 // List returns a list of webhooks in the project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-webhooks/
 func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Webhook, error) {
 	var ves validation.Errors
@@ -81,11 +84,13 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string,
 
 // Create creates a webhook in the project.
 //
-// This method supports options returned by methods in [ProjectWebhookOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectWebhookOptionService]:
 //   - [ProjectWebhookOptionService.WithActivityTypeIDs]
 //   - [ProjectWebhookOptionService.WithAllEvent]
 //   - [ProjectWebhookOptionService.WithDescription]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-webhook/
 func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name, hookURL string, opts ...RequestOption) (*Webhook, error) {
@@ -116,6 +121,9 @@ func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name
 }
 
 // One returns a webhook in the project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-webhook/
 func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, webhookID int, opts ...RequestOption) (*Webhook, error) {
@@ -148,13 +156,15 @@ func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, 
 
 // Update updates a webhook.
 //
-// At least one option is required. This method supports options returned by
-// methods in [ProjectWebhookOptionService], such as:
+// At least one option is required. This method supports the following
+// options returned by methods in [ProjectWebhookOptionService]:
 //   - [ProjectWebhookOptionService.WithActivityTypeIDs]
 //   - [ProjectWebhookOptionService.WithAllEvent]
 //   - [ProjectWebhookOptionService.WithDescription]
 //   - [ProjectWebhookOptionService.WithHookURL]
 //   - [ProjectWebhookOptionService.WithName]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-webhook/
 func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey string, webhookID int, opt RequestOption, opts ...RequestOption) (*Webhook, error) {
@@ -188,6 +198,9 @@ func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey strin
 }
 
 // Delete deletes a webhook.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-webhook/
 func (s *ProjectWebhookService) Delete(ctx context.Context, projectIDOrKey string, webhookID int, opts ...RequestOption) (*Webhook, error) {

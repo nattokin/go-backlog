@@ -57,11 +57,13 @@ type RecentlyViewedService struct {
 
 // Issues returns a list of issues recently viewed by the authenticated user.
 //
-// This method supports options returned by methods in [RecentlyViewedOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [RecentlyViewedOptionService]:
 //   - [RecentlyViewedOptionService.WithCount]
 //   - [RecentlyViewedOptionService.WithOffset]
 //   - [RecentlyViewedOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues/
 func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedIssue, error) {
@@ -86,6 +88,9 @@ func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOptio
 
 // AddIssue adds an issue to the recently viewed list of the authenticated user.
 // issueIDOrKey can be an issue ID or an issue key.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue/
 func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (*Issue, error) {
@@ -115,11 +120,13 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 
 // Projects returns a list of projects recently viewed by the authenticated user.
 //
-// This method supports options returned by methods in [RecentlyViewedOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [RecentlyViewedOptionService]:
 //   - [RecentlyViewedOptionService.WithCount]
 //   - [RecentlyViewedOptionService.WithOffset]
 //   - [RecentlyViewedOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects/
 func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedProject, error) {
@@ -144,11 +151,13 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 
 // Wikis returns a list of Wiki pages recently viewed by the authenticated user.
 //
-// This method supports options returned by methods in [RecentlyViewedOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [RecentlyViewedOptionService]:
 //   - [RecentlyViewedOptionService.WithCount]
 //   - [RecentlyViewedOptionService.WithOffset]
 //   - [RecentlyViewedOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis/
 func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption) ([]*RecentlyViewedWiki, error) {
@@ -172,6 +181,9 @@ func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption
 }
 
 // AddWiki adds a Wiki page to the recently viewed list of the authenticated user.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki/
 func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int, opts ...RequestOption) (*Wiki, error) {

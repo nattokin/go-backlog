@@ -23,12 +23,14 @@ type PullRequestCommentService struct {
 
 // List returns a list of comments on a pull request.
 //
-// This method supports options returned by methods in [PullRequestCommentOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [PullRequestCommentOptionService]:
 //   - [PullRequestCommentOptionService.WithMinID]
 //   - [PullRequestCommentOptionService.WithMaxID]
 //   - [PullRequestCommentOptionService.WithCount]
 //   - [PullRequestCommentOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-comment/
 func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opts ...RequestOption) ([]*Comment, error) {
@@ -55,9 +57,11 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 
 // Add adds a comment to a pull request.
 //
-// This method supports options returned by methods in [PullRequestCommentOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [PullRequestCommentOptionService]:
 //   - [PullRequestCommentOptionService.WithNotifiedUserIDs]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request-comment/
 func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, content string, opts ...RequestOption) (*Comment, error) {
@@ -85,6 +89,9 @@ func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey stri
 
 // Count returns the number of comments on a pull request.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-request-comments/
 func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opts ...RequestOption) (int, error) {
 	var ves validation.Errors
@@ -108,6 +115,9 @@ func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey st
 }
 
 // Update updates a comment on a pull request.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request-comment-information/
 func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, commentID int, content string, opts ...RequestOption) (*Comment, error) {

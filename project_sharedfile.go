@@ -36,11 +36,13 @@ type ProjectSharedFileService struct {
 // Use "/" to list the project root. The path is always sent with a trailing
 // slash, so "/design" and "/design/" are equivalent.
 //
-// This method supports options returned by methods in [ProjectSharedFileOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectSharedFileOptionService]:
 //   - [ProjectSharedFileOptionService.WithCount]
 //   - [ProjectSharedFileOptionService.WithOffset]
 //   - [ProjectSharedFileOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files/
 func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dirPath string, opts ...RequestOption) ([]*SharedFile, error) {
@@ -80,6 +82,9 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 // Download downloads a shared file from the project.
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-file/
 func (s *ProjectSharedFileService) Download(ctx context.Context, projectIDOrKey string, sharedFileID int, opts ...RequestOption) (*FileData, error) {

@@ -72,6 +72,9 @@ type SpaceService struct {
 
 // Info returns information about your space.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space/
 func (s *SpaceService) Info(ctx context.Context, opts ...RequestOption) (*Space, error) {
 	query := url.Values{}
@@ -95,6 +98,9 @@ func (s *SpaceService) Info(ctx context.Context, opts ...RequestOption) (*Space,
 
 // DiskUsage returns information about the disk usage of your space.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage/
 func (s *SpaceService) DiskUsage(ctx context.Context, opts ...RequestOption) (*DiskUsageSpace, error) {
 	query := url.Values{}
@@ -117,6 +123,9 @@ func (s *SpaceService) DiskUsage(ctx context.Context, opts ...RequestOption) (*D
 }
 
 // Notification returns the space notification.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-notification/
 func (s *SpaceService) Notification(ctx context.Context, opts ...RequestOption) (*SpaceNotification, error) {
@@ -142,6 +151,9 @@ func (s *SpaceService) Notification(ctx context.Context, opts ...RequestOption) 
 // UpdateNotification updates the space notification.
 //
 // content must not be empty.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-space-notification/
 func (s *SpaceService) UpdateNotification(ctx context.Context, content string, opts ...RequestOption) (*SpaceNotification, error) {
@@ -170,6 +182,9 @@ func (s *SpaceService) UpdateNotification(ctx context.Context, content string, o
 // If the API responds with 204 No Content, it returns [ErrNoContent].
 //
 // The English API docs call this endpoint "Get Space Logo".
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-logo/
 func (s *SpaceService) Icon(ctx context.Context, opts ...RequestOption) (*FileData, error) {

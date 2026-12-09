@@ -39,13 +39,15 @@ type NotificationService struct {
 
 // List returns a list of notifications for the authenticated user.
 //
-// This method supports options returned by methods in [NotificationOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [NotificationOptionService]:
 //   - [NotificationOptionService.WithCount]
 //   - [NotificationOptionService.WithMaxID]
 //   - [NotificationOptionService.WithMinID]
 //   - [NotificationOptionService.WithOrder]
 //   - [NotificationOptionService.WithSenderID]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-notification/
 func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) ([]*Notification, error) {
@@ -70,10 +72,12 @@ func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) (
 
 // Count returns the number of notifications for the authenticated user.
 //
-// This method supports options returned by methods in [NotificationOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [NotificationOptionService]:
 //   - [NotificationOptionService.WithAlreadyRead]
 //   - [NotificationOptionService.WithResourceAlreadyRead]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-notification/
 func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) (int, error) {
@@ -97,6 +101,9 @@ func (s *NotificationService) Count(ctx context.Context, opts ...RequestOption) 
 // the number of notifications that were marked.
 // It does not change resourceAlreadyRead; use [NotificationService.MarkAsRead] for that.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/reset-unread-notification-count/
 func (s *NotificationService) ResetUnreadCount(ctx context.Context, opts ...RequestOption) (int, error) {
 	form := url.Values{}
@@ -116,6 +123,9 @@ func (s *NotificationService) ResetUnreadCount(ctx context.Context, opts ...Requ
 
 // MarkAsRead marks the target of the notification with the given ID as checked
 // (sets resourceAlreadyRead to true).
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/read-notification/
 func (s *NotificationService) MarkAsRead(ctx context.Context, notificationID int, opts ...RequestOption) error {

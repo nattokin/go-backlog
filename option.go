@@ -14,8 +14,8 @@ import (
 //
 // The With options build the request, and the doc comment of each method
 // lists the ones it accepts. Options that do not change the request, such
-// as [OptionService.CaptureHeader], are accepted by every method and are
-// not listed.
+// as [OptionService.CaptureHeader], are accepted by every method. The doc
+// comment of each method points to [OptionService] instead of listing them.
 //
 // A method applies its options in three steps, and sends no request if any
 // step fails:

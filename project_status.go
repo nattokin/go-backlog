@@ -43,6 +43,9 @@ type ProjectStatusService struct {
 
 // List returns a list of statuses in a project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-status-list-of-project/
 func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Status, error) {
 	var ves validation.Errors
@@ -70,6 +73,9 @@ func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string, 
 }
 
 // Create creates a new status in the project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-status/
 func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name, color string, opts ...RequestOption) (*Status, error) {
@@ -101,10 +107,12 @@ func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name,
 
 // Update updates a status in a project.
 //
-// At least one option is required. This method supports options returned by
-// methods in [ProjectStatusOptionService], such as:
+// At least one option is required. This method supports the following
+// options returned by methods in [ProjectStatusOptionService]:
 //   - [ProjectStatusOptionService.WithColor]
 //   - [ProjectStatusOptionService.WithName]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-status/
 func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string, statusID int, opt RequestOption, opts ...RequestOption) (*Status, error) {
@@ -138,6 +146,9 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 }
 
 // Delete deletes a status from a project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-status/
 func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string, statusID, substituteStatusID int, opts ...RequestOption) (*Status, error) {
@@ -174,6 +185,9 @@ func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string
 }
 
 // UpdateOrder updates the display order of statuses in a project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-order-of-status/
 func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey string, statusIDs []int, opts ...RequestOption) ([]*Status, error) {

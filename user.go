@@ -39,6 +39,9 @@ type UserService struct {
 
 // List returns all users in your space.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-list/
 func (s *UserService) List(ctx context.Context, opts ...RequestOption) ([]*User, error) {
 	query := url.Values{}
@@ -62,6 +65,9 @@ func (s *UserService) List(ctx context.Context, opts ...RequestOption) ([]*User,
 
 // One returns a user in your space.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user/
 func (s *UserService) One(ctx context.Context, userID int, opts ...RequestOption) (*User, error) {
 	var ves validation.Errors
@@ -80,6 +86,9 @@ func (s *UserService) One(ctx context.Context, userID int, opts ...RequestOption
 
 // Me returns your own user.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-own-user/
 func (s *UserService) Me(ctx context.Context, opts ...RequestOption) (*User, error) {
 	query := url.Values{}
@@ -94,6 +103,9 @@ func (s *UserService) Me(ctx context.Context, opts ...RequestOption) (*User, err
 // Icon returns the icon image of a user.
 // The caller is responsible for closing the Body of the returned [FileData].
 // If the API responds with 204 No Content, it returns [ErrNoContent].
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-user-icon/
 func (s *UserService) Icon(ctx context.Context, userID int, opts ...RequestOption) (*FileData, error) {

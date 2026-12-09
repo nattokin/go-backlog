@@ -26,12 +26,14 @@ type IssueCommentService struct {
 
 // List returns a list of comments on an issue.
 //
-// This method supports options returned by methods in [IssueCommentOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [IssueCommentOptionService]:
 //   - [IssueCommentOptionService.WithMinID]
 //   - [IssueCommentOptionService.WithMaxID]
 //   - [IssueCommentOptionService.WithCount]
 //   - [IssueCommentOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment-list/
 func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*Comment, error) {
@@ -52,10 +54,12 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 
 // Add adds a comment to an issue.
 //
-// This method supports options returned by methods in [IssueCommentOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [IssueCommentOptionService]:
 //   - [IssueCommentOptionService.WithNotifiedUserIDs]
 //   - [IssueCommentOptionService.WithAttachmentIDs]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment/
 func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, content string, opts ...RequestOption) (*Comment, error) {
@@ -77,6 +81,9 @@ func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, cont
 
 // Count returns the number of comments on an issue.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-comment/
 func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string, opts ...RequestOption) (int, error) {
 	var ves validation.Errors
@@ -94,6 +101,9 @@ func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string, op
 }
 
 // One returns information about a specific comment.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment/
 func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) (*Comment, error) {
@@ -115,6 +125,9 @@ func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, comm
 }
 
 // Delete deletes a comment from an issue.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-comment/
 func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) (*Comment, error) {
@@ -147,6 +160,9 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 
 // Update updates a comment on an issue.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment/
 func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string, opts ...RequestOption) (*Comment, error) {
 	form := url.Values{}
@@ -169,6 +185,9 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 }
 
 // Notifications returns a list of notifications on a comment.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications/
 func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) ([]*Notification, error) {
@@ -200,6 +219,9 @@ func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey st
 }
 
 // Notify sends notifications for a comment.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment-notification/
 func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, commentID int, userIDs []int, opts ...RequestOption) (*Comment, error) {

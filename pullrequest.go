@@ -106,14 +106,16 @@ type PullRequestService struct {
 
 // List returns a list of pull requests.
 //
-// This method supports options returned by methods in [PullRequestOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [PullRequestOptionService]:
 //   - [PullRequestOptionService.WithStatusIDs]
 //   - [PullRequestOptionService.WithAssigneeIDs]
 //   - [PullRequestOptionService.WithIssueIDs]
 //   - [PullRequestOptionService.WithCreatedUserIDs]
 //   - [PullRequestOptionService.WithOffset]
 //   - [PullRequestOptionService.WithCount]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-list/
 func (s *PullRequestService) List(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, opts ...RequestOption) ([]*PullRequest, error) {
@@ -148,12 +150,14 @@ func (s *PullRequestService) List(ctx context.Context, projectIDOrKey string, re
 // skipped or returned more than once. When consistency matters, de-duplicate
 // the results by their ID field.
 //
-// This method supports filter options returned by methods in [PullRequestOptionService],
-// such as:
+// This method supports the following filter options returned by methods
+// in [PullRequestOptionService]:
 //   - [PullRequestOptionService.WithStatusIDs]
 //   - [PullRequestOptionService.WithAssigneeIDs]
 //   - [PullRequestOptionService.WithIssueIDs]
 //   - [PullRequestOptionService.WithCreatedUserIDs]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-list/
 func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, perPage int, opts ...RequestOption) (iter.Seq2[*PullRequest, error], error) {
@@ -182,12 +186,14 @@ func (s *PullRequestService) All(ctx context.Context, projectIDOrKey string, rep
 
 // Count returns the number of pull requests.
 //
-// This method supports options returned by methods in [PullRequestOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [PullRequestOptionService]:
 //   - [PullRequestOptionService.WithStatusIDs]
 //   - [PullRequestOptionService.WithAssigneeIDs]
 //   - [PullRequestOptionService.WithIssueIDs]
 //   - [PullRequestOptionService.WithCreatedUserIDs]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-number-of-pull-requests/
 func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, opts ...RequestOption) (int, error) {
@@ -216,6 +222,9 @@ func (s *PullRequestService) Count(ctx context.Context, projectIDOrKey string, r
 }
 
 // One returns a single pull request by its number.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request/
 func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opts ...RequestOption) (*PullRequest, error) {
@@ -251,12 +260,14 @@ func (s *PullRequestService) One(ctx context.Context, projectIDOrKey string, rep
 
 // Create creates a new pull request.
 //
-// This method supports options returned by methods in [PullRequestOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [PullRequestOptionService]:
 //   - [PullRequestOptionService.WithIssueID]
 //   - [PullRequestOptionService.WithAssigneeID]
 //   - [PullRequestOptionService.WithNotifiedUserIDs]
 //   - [PullRequestOptionService.WithAttachmentIDs]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request/
 func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, summary string, description string, base string, branch string, opts ...RequestOption) (*PullRequest, error) {
@@ -296,14 +307,16 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 
 // Update updates an existing pull request.
 //
-// At least one option is required. This method supports options returned by
-// methods in [PullRequestOptionService], such as:
+// At least one option is required. This method supports the following
+// options returned by methods in [PullRequestOptionService]:
 //   - [PullRequestOptionService.WithSummary]
 //   - [PullRequestOptionService.WithDescription]
 //   - [PullRequestOptionService.WithIssueID]
 //   - [PullRequestOptionService.WithAssigneeID]
 //   - [PullRequestOptionService.WithNotifiedUserIDs]
 //   - [PullRequestOptionService.WithComment]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request/
 func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opt RequestOption, opts ...RequestOption) (*PullRequest, error) {
@@ -366,12 +379,18 @@ type PullRequestStarService struct {
 
 // Add adds a star to the pull request.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-star/
 func (s *PullRequestStarService) Add(ctx context.Context, pullRequestID int, opts ...RequestOption) error {
 	return s.star.Add(ctx, s.star.Option.WithPullRequestID(pullRequestID), opts...)
 }
 
 // Remove removes a star by its ID.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-star/
 func (s *PullRequestStarService) Remove(ctx context.Context, starID int, opts ...RequestOption) error {

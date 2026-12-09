@@ -33,6 +33,9 @@ type SpaceAttachmentService struct {
 // streamed body cannot be resent, so the upload fails on a 307 or 308 redirect
 // if that Doer follows redirects.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/post-attachment-file/
 func (s *SpaceAttachmentService) Upload(ctx context.Context, fileName string, r io.Reader, opts ...RequestOption) (*Attachment, error) {
 	var ves validation.Errors

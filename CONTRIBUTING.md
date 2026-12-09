@@ -146,7 +146,7 @@ Options are provided by the `Option` field that matches where they are accepted:
 
 - Every exported identifier needs a doc comment, including those in internal packages. The linter checks this.
 - Link the doc comment of a method to the page of the endpoint in the [Backlog API documentation](https://developer.nulab.com/docs/backlog/).
-- List in the doc comment of a method the `With` options it accepts. Do not list the options of `OptionService`, which every method accepts.
+- List in the doc comment of a method all the `With` options it accepts, introduced as "the following options" so that the list reads as complete. Do not list the options of `OptionService`, which every method accepts. Point to them instead, with "It also accepts the options of [OptionService], which every method accepts." after the list, or "This method accepts only the options of [OptionService], which every method accepts." when the method accepts no `With` option. A test checks that every method mentions `[OptionService]`.
 - Write only facts that can be verified. Do not write limits or behavior that you cannot confirm.
 - Keep the list of supported endpoints in `README.md` in one-to-one correspondence with the official documentation. Do not list services that only delegate to another service, or endpoints that the documentation does not describe.
 - Add or update `Example` functions for new public APIs.

@@ -29,9 +29,11 @@ type ProjectUserService struct {
 
 // List returns all users in the project.
 //
-// This method supports options returned by methods in [ProjectUserOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ProjectUserOptionService]:
 //   - [ProjectUserOptionService.WithExcludeGroupMembers]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-user-list/
 func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*User, error) {
@@ -51,6 +53,9 @@ func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, op
 }
 
 // Add adds a user to the project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-user/
 func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, userID int, opts ...RequestOption) (*User, error) {
@@ -74,6 +79,9 @@ func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, use
 // Remove removes a user from the project.
 // The user itself is not deleted from the space.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-user/
 func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, userID int, opts ...RequestOption) (*User, error) {
 	var ves validation.Errors
@@ -95,6 +103,9 @@ func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, 
 
 // AddAdmin adds an admin user to the project.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-project-administrator/
 func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string, userID int, opts ...RequestOption) (*User, error) {
 	var ves validation.Errors
@@ -115,6 +126,9 @@ func (s *ProjectUserService) AddAdmin(ctx context.Context, projectIDOrKey string
 }
 
 // Admins returns a list of all admin users in the project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators/
 func (s *ProjectUserService) Admins(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*User, error) {
@@ -182,6 +196,9 @@ func (s *ProjectUserService) delete(ctx context.Context, spath string, form url.
 }
 
 // RemoveAdmin removes the project administrator role from a user.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator/
 func (s *ProjectUserService) RemoveAdmin(ctx context.Context, projectIDOrKey string, userID int, opts ...RequestOption) (*User, error) {

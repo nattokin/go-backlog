@@ -26,13 +26,15 @@ type SpaceActivityService struct {
 
 // List returns a list of activities in your space.
 //
-// This method supports options returned by methods in [ActivityOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ActivityOptionService]:
 //   - [ActivityOptionService.WithActivityTypeIDs]
 //   - [ActivityOptionService.WithCount]
 //   - [ActivityOptionService.WithMaxID]
 //   - [ActivityOptionService.WithMinID]
 //   - [ActivityOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-recent-updates/
 func (s *SpaceActivityService) List(ctx context.Context, opts ...RequestOption) ([]*Activity, error) {
@@ -46,6 +48,9 @@ func (s *SpaceActivityService) List(ctx context.Context, opts ...RequestOption) 
 }
 
 // One returns a single activity by its ID.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-activity/
 func (s *SpaceActivityService) One(ctx context.Context, activityID int, opts ...RequestOption) (*Activity, error) {

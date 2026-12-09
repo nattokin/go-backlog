@@ -21,6 +21,9 @@ type WikiSharedFileService struct {
 
 // List returns a list of shared files linked to the wiki page.
 //
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files-on-wiki/
 func (s *WikiSharedFileService) List(ctx context.Context, wikiID int, opts ...RequestOption) ([]*SharedFile, error) {
 	var ves validation.Errors
@@ -38,6 +41,9 @@ func (s *WikiSharedFileService) List(ctx context.Context, wikiID int, opts ...Re
 }
 
 // Link links shared files to the wiki page.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/link-shared-files-to-wiki/
 func (s *WikiSharedFileService) Link(ctx context.Context, wikiID int, sharedFileIDs []int, opts ...RequestOption) ([]*SharedFile, error) {
@@ -66,6 +72,9 @@ func (s *WikiSharedFileService) Link(ctx context.Context, wikiID int, sharedFile
 }
 
 // Unlink removes a shared file link from the wiki page.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/remove-link-to-shared-file-from-wiki/
 func (s *WikiSharedFileService) Unlink(ctx context.Context, wikiID, sharedFileID int, opts ...RequestOption) (*SharedFile, error) {

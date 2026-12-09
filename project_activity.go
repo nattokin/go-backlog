@@ -23,13 +23,15 @@ type ProjectActivityService struct {
 
 // List returns a list of activities in the project.
 //
-// This method supports options returned by methods in [ActivityOptionService],
-// such as:
+// This method supports the following options returned by methods in
+// [ActivityOptionService]:
 //   - [ActivityOptionService.WithActivityTypeIDs]
 //   - [ActivityOptionService.WithCount]
 //   - [ActivityOptionService.WithMaxID]
 //   - [ActivityOptionService.WithMinID]
 //   - [ActivityOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-recent-updates/
 func (s *ProjectActivityService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Activity, error) {
