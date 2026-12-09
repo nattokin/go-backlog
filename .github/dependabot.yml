@@ -12,3 +12,9 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "chore"
+  - package-ecosystem: "gomod"
+    directory: "/.github/tools/prscope"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
