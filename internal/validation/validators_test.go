@@ -649,6 +649,7 @@ func TestIntIDs(t *testing.T) {
 		"SharedFileID":   {fn: validation.SharedFileID, target: "sharedFileID"},
 		"StarID":         {fn: validation.StarID, target: "starID"},
 		"StatusID":       {fn: validation.StatusID, target: "statusID"},
+		"TeamID":         {fn: validation.TeamID, target: "teamID"},
 		"UserID":         {fn: validation.UserID, target: "userID"},
 		"VersionID":      {fn: validation.VersionID, target: "versionID"},
 		"WatchingID":     {fn: validation.WatchingID, target: "watchingID"},

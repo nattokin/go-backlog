@@ -78,6 +78,8 @@ type ProjectService struct {
 	IssueType *ProjectIssueTypeService
 	// Status provides access to project status-related API endpoints.
 	Status *ProjectStatusService
+	// Team provides access to project team-related API endpoints.
+	Team *ProjectTeamService
 	// User provides access to project user-related API endpoints.
 	User *ProjectUserService
 	// SharedFile provides access to project shared file-related API endpoints.
@@ -388,6 +390,7 @@ func newProjectService(method *client.Method) *ProjectService {
 		CustomField: newProjectCustomFieldService(method),
 		IssueType:   newProjectIssueTypeService(method),
 		Status:      newProjectStatusService(method),
+		Team:        newProjectTeamService(method),
 		User:        newProjectUserService(method),
 		SharedFile:  newProjectSharedFileService(method),
 		Webhook:     newProjectWebhookService(method),

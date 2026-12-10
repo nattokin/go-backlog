@@ -132,6 +132,10 @@ var exampleRoutes = map[string]respondFunc{
 	"DELETE /projects/TEST/statuses/1":                 jsonBody(fixture.Status.SingleJSON),
 	"PATCH /projects/TEST/statuses/updateDisplayOrder": jsonBody(fixture.Status.ListJSON),
 
+	"GET /projects/TEST/teams":    jsonBody(fixture.Team.ListJSON),
+	"POST /projects/TEST/teams":   jsonBody(fixture.Team.SingleJSON),
+	"DELETE /projects/TEST/teams": jsonBody(fixture.Team.SingleJSON),
+
 	"GET /projects/TEST/users":    jsonBody(fixture.User.ListJSON),
 	"POST /projects/TEST/users":   jsonBody(fixture.User.SingleJSON),
 	"DELETE /projects/TEST/users": jsonBody(fixture.User.SingleJSON),
@@ -194,6 +198,11 @@ var exampleRoutes = map[string]respondFunc{
 	// Star
 	"POST /stars":      noContent(),
 	"DELETE /stars/42": noContent(),
+
+	// Team
+	"GET /teams":        jsonBody(fixture.Team.ListJSON),
+	"GET /teams/1":      jsonBody(fixture.Team.SingleJSON),
+	"GET /teams/1/icon": binary("team.png"),
 
 	// User
 	"GET /users":      jsonBody(fixture.User.ListJSON),

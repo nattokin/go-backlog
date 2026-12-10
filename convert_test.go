@@ -833,6 +833,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"statuses":                 {call: func() any { return statusesFromModel(nil) }},
 		"tag":                      {call: func() any { return tagFromModel(nil) }},
 		"tags":                     {call: func() any { return tagsFromModel(nil) }},
+		"team":                     {call: func() any { return teamFromModel(nil) }},
+		"teams":                    {call: func() any { return teamsFromModel(nil) }},
 		"user":                     {call: func() any { return userFromModel(nil) }},
 		"users":                    {call: func() any { return usersFromModel(nil) }},
 		"version":                  {call: func() any { return versionFromModel(nil) }},

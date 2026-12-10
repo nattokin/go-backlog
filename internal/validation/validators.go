@@ -219,6 +219,11 @@ func StatusID(statusID int) *Error {
 	return PositiveInt("statusID", statusID)
 }
 
+// TeamID validates that teamID is at least 1.
+func TeamID(teamID int) *Error {
+	return PositiveInt("teamID", teamID)
+}
+
 // UserID validates that userID is at least 1.
 func UserID(userID int) *Error {
 	return PositiveInt("userID", userID)

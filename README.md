@@ -152,6 +152,12 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 - [Get List of Shared Files](https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files/) - Returns a list of shared files in a directory of a project.
 - [Get File](https://developer.nulab.com/docs/backlog/api/2/get-file/) - Downloads a shared file.
 
+### Client.Project.[Team](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectTeamService)
+
+- [Get Project Team List](https://developer.nulab.com/docs/backlog/api/2/get-project-team-list/) - Returns a list of teams in a project.
+- [Add Project Team](https://developer.nulab.com/docs/backlog/api/2/add-project-team/) - Adds a team to a project.
+- [Delete Project Team](https://developer.nulab.com/docs/backlog/api/2/delete-project-team/) - Removes a team from a project.
+
 ### Client.Project.[User](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectUserService)
 
 - [Add Project User](https://developer.nulab.com/docs/backlog/api/2/add-project-user/) - Adds a user to the list of project members.
@@ -240,6 +246,12 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 - [Add Star](https://developer.nulab.com/docs/backlog/api/2/add-star/) - Adds a star to a resource.
 - [Remove Star](https://developer.nulab.com/docs/backlog/api/2/remove-star/) - Removes a star by its ID.
+
+### Client.[Team](https://pkg.go.dev/github.com/nattokin/go-backlog#TeamService)
+
+- [Get List of Teams](https://developer.nulab.com/docs/backlog/api/2/get-list-of-teams/) - Returns a list of teams.
+- [Get Team](https://developer.nulab.com/docs/backlog/api/2/get-team/) - Returns information about a specific team.
+- [Get Team Icon](https://developer.nulab.com/docs/backlog/api/2/get-team-icon/) - Returns the icon of a team.
 
 ### Client.[User](https://pkg.go.dev/github.com/nattokin/go-backlog#UserService)
 
