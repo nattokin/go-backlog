@@ -1,0 +1,41 @@
+name: Check Milestone
+
+# Checks the milestone of a pull request against main, so that it can be
+# released (see .github/scripts/check-milestone.js). The release workflow
+# checks again at release, as main may change after this check.
+#
+# This runs on pull_request, not pull_request_target: it only reads.
+# Milestone Sync may set the milestone from the issues that the pull request
+# closes without triggering this workflow, so the script takes that milestone
+# into account itself.
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, edited, reopened, synchronize, milestoned, demilestoned]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  check:
+    name: Check the milestone against main
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the milestone
+        run: node .github/scripts/check-milestone.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: origin/${{ github.event.pull_request.base.ref }}

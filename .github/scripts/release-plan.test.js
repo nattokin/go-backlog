@@ -3,15 +3,16 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { checkVersion, prNumberOf, planRelease } = require('./release-plan');
+const { checkVersion, planRelease } = require('./release-plan');
 
 /**
  * @param {number | null} pr
  * @param {string | null} milestone
+ * @param {string} [type] the type of the title; fix appears in the release notes
  */
-function commit(pr, milestone) {
+function commit(pr, milestone, type = 'fix') {
   const sha = String(pr ?? 0).padStart(40, '0');
-  const subject = pr === null ? 'direct commit' : `fix: change (#${pr})`;
+  const subject = pr === null ? 'direct commit' : `${type}: change (#${pr})`;
   return { sha, subject, pr, milestone };
 }
 
@@ -34,14 +35,8 @@ test('checkVersion rejects a version that is not stable', () => {
   }
 });
 
-test('prNumberOf reads the suffix of a squash commit title', () => {
-  assert.equal(prNumberOf('ci: automate release tagging (#864)'), 864);
-  assert.equal(prNumberOf('fix: refer to #12 in a message'), null);
-  assert.equal(prNumberOf('Merge branch main'), null);
-});
-
 test('planRelease tags the newest pull request of the milestone', () => {
-  const commits = [commit(901, 'v0.40.1'), commit(902, null), commit(904, 'v0.40.1'), commit(903, 'v0.41.0')];
+  const commits = [commit(901, 'v0.40.1'), commit(902, null, 'ci'), commit(904, 'v0.40.1'), commit(903, 'v0.41.0')];
   const plan = planRelease('v0.40.1', commits);
   assert.equal(plan.error, null);
   if (plan.error !== null) return;
@@ -50,8 +45,8 @@ test('planRelease tags the newest pull request of the milestone', () => {
   assert.deepEqual(plan.left.map(c => c.pr), [903]);
 });
 
-test('planRelease leaves pull requests without a milestone after the target', () => {
-  const plan = planRelease('v0.40.1', [commit(901, 'v0.40.1'), commit(902, null)]);
+test('planRelease leaves pull requests that need no milestone after the target', () => {
+  const plan = planRelease('v0.40.1', [commit(901, 'v0.40.1'), commit(902, null, 'chore')]);
   assert.equal(plan.error, null);
   if (plan.error !== null) return;
   assert.equal(plan.target.pr, 901);
@@ -59,13 +54,13 @@ test('planRelease leaves pull requests without a milestone after the target', ()
 });
 
 test('planRelease fails when no pull request has the milestone', () => {
-  const plan = planRelease('v0.40.1', [commit(902, null), commit(903, 'v0.41.0')]);
+  const plan = planRelease('v0.40.1', [commit(902, null, 'ci'), commit(903, 'v0.41.0')]);
   assert.match(plan.error ?? '', /No pull request with milestone "v0.40.1"/);
   assert.match(planRelease('v0.40.1', []).error ?? '', /No pull request/);
 });
 
 test('planRelease fails when another milestone comes before the target', () => {
-  const commits = [commit(901, 'v0.40.1'), commit(902, null), commit(903, 'v0.41.0'), commit(904, 'v0.40.1')];
+  const commits = [commit(901, 'v0.40.1'), commit(902, null, 'test'), commit(903, 'v0.41.0'), commit(904, 'v0.40.1')];
   const plan = planRelease('v0.40.1', commits);
   assert.match(plan.error ?? '', /#903 has milestone "v0.41.0"/);
 });
@@ -78,4 +73,23 @@ test('planRelease fails when a commit without a pull request is included', () =>
 test('planRelease ignores a commit without a pull request after the target', () => {
   const plan = planRelease('v0.40.1', [commit(901, 'v0.40.1'), commit(null, null)]);
   assert.equal(plan.error, null);
+});
+
+test('planRelease fails when a pull request in the release notes has no milestone', () => {
+  for (const type of ['feat', 'fix', 'refactor', 'docs', 'feat!']) {
+    const before = planRelease('v0.40.1', [commit(902, null, type), commit(901, 'v0.40.1')]);
+    assert.match(before.error ?? '', /must have a milestone: #902 "/, `${type} before the target`);
+    const after = planRelease('v0.40.1', [commit(901, 'v0.40.1'), commit(902, null, type)]);
+    assert.match(after.error ?? '', /must have a milestone: #902 "/, `${type} after the target`);
+  }
+});
+
+test('planRelease lists every pull request in the release notes without a milestone', () => {
+  const plan = planRelease('v0.40.1', [commit(902, null, 'feat'), commit(901, 'v0.40.1'), commit(903, null, 'docs')]);
+  assert.match(plan.error ?? '', /#902 "feat: change \(#902\)", #903 "docs: change \(#903\)"\.$/);
+});
+
+test('planRelease needs no milestone for ci, chore and test', () => {
+  const commits = [commit(902, null, 'ci'), commit(903, null, 'chore'), commit(901, 'v0.40.1'), commit(904, null, 'test')];
+  assert.equal(planRelease('v0.40.1', commits).error, null);
 });

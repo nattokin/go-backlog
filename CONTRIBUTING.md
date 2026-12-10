@@ -184,3 +184,7 @@ Until v1.0.0, breaking changes are accepted when they make the API better. Mark 
 ## Releases
 
 The maintainer publishes releases with a release workflow, based on milestones. Contributors do not need to set milestones or tags.
+
+- A pull request that appears in the release notes (`feat`, `fix`, `refactor` and `docs`) must have a milestone. The maintainer sets it, so the milestone check of a contributor's pull request may fail until then.
+- The milestone must be open and greater than the previous release, and no pull request already on `main` may have a greater milestone. Otherwise its version could not be released.
+- The release workflow checks the same again at release, for every pull request since the previous release.
