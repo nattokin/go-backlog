@@ -94,43 +94,6 @@ type FileData struct {
 	ContentType string
 }
 
-// Licence represents the licence information for a Backlog space.
-type Licence struct {
-	Active                            bool
-	AttachmentLimit                   int
-	AttachmentLimitPerFile            int
-	AttachmentNumLimit                int
-	Attribute                         bool
-	AttributeLimit                    int
-	Burndown                          bool
-	CommentLimit                      int
-	ComponentLimit                    int
-	FileSharing                       bool
-	Gantt                             bool
-	Git                               bool
-	IssueLimit                        int
-	LicenceTypeID                     int
-	LimitDate                         Timestamp
-	NulabAccount                      bool
-	ParentChildIssue                  bool
-	PostIssueByMail                   bool
-	ProjectGroup                      bool
-	ProjectLimit                      int
-	PullRequestAttachmentLimitPerFile int
-	PullRequestAttachmentNumLimit     int
-	RemoteAddress                     bool
-	RemoteAddressLimit                int
-	StartedOn                         Timestamp
-	StorageLimit                      int64
-	Subversion                        bool
-	SubversionExternal                bool
-	UserLimit                         int
-	VersionLimit                      int
-	WikiAttachment                    bool
-	WikiAttachmentLimitPerFile        int
-	WikiAttachmentNumLimit            int
-}
-
 // Notification represents a notification delivered to a user.
 type Notification struct {
 	ID          int

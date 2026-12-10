@@ -220,6 +220,7 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ### Client.[Space](https://pkg.go.dev/github.com/nattokin/go-backlog#SpaceService)
 
+- [Get Licence](https://developer.nulab.com/docs/backlog/api/2/get-licence/) - Returns the licence information of your space.
 - [Get Space](https://developer.nulab.com/docs/backlog/api/2/get-space/) - Returns information about your space.
 - [Get Space Disk Usage](https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage/) - Returns disk usage of your space.
 - [Get Space Logo](https://developer.nulab.com/docs/backlog/api/2/get-space-logo/) - Returns the icon of a space.

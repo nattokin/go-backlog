@@ -420,6 +420,9 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 		"Space.Info": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Space.Info(t.Context(), opts...)
 		},
+		"Space.Licence": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Space.Licence(t.Context(), opts...)
+		},
 		"Space.Notification": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Space.Notification(t.Context(), opts...)
 		},
@@ -1051,6 +1054,10 @@ func TestRequestOption_methodsWithoutAPIOptions(t *testing.T) {
 		},
 		"Space.Info": func(c *backlog.Client, opts ...backlog.RequestOption) error {
 			_, err := c.Space.Info(t.Context(), opts...)
+			return err
+		},
+		"Space.Licence": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Space.Licence(t.Context(), opts...)
 			return err
 		},
 		"Space.Notification": func(c *backlog.Client, opts ...backlog.RequestOption) error {

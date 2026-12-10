@@ -9,6 +9,8 @@ type spaceFixtures struct {
 	Space            *backlog.Space
 	DiskUsageJSON    string
 	DiskUsage        *backlog.DiskUsageSpace
+	LicenceJSON      string
+	Licence          *backlog.Licence
 	NotificationJSON string
 	Notification     *backlog.SpaceNotification
 }
@@ -80,6 +82,70 @@ var Space = spaceFixtures{
 				GitLFS:     65536,
 			},
 		},
+	},
+	LicenceJSON: `
+{
+    "active": true,
+    "attachmentLimit": 0,
+    "attachmentLimitPerFile": 10485760,
+    "attachmentNumLimit": 50,
+    "attribute": true,
+    "attributeLimit": 100,
+    "burndown": true,
+    "commentLimit": 0,
+    "componentLimit": 0,
+    "fileSharing": true,
+    "gantt": true,
+    "git": true,
+    "issueLimit": 0,
+    "licenceTypeId": 51,
+    "limitDate": "2019-01-02T15:00:00Z",
+    "nulabAccount": true,
+    "parentChildIssue": true,
+    "grandchildIssueEnabled": false,
+    "postIssueByMail": true,
+    "projectLimit": 0,
+    "pullRequestAttachmentLimitPerFile": 10485760,
+    "pullRequestAttachmentNumLimit": 50,
+    "remoteAddress": true,
+    "remoteAddressLimit": 100,
+    "startedOn": "2018-01-03T15:00:00Z",
+    "storageLimit": 1073741824000,
+    "subversion": true,
+    "subversionExternal": true,
+    "userLimit": 0,
+    "versionLimit": 0,
+    "wikiAttachment": true,
+    "wikiAttachmentLimitPerFile": 10485760,
+    "wikiAttachmentNumLimit": 50
+}
+`,
+	Licence: &backlog.Licence{
+		Active:                            true,
+		AttachmentLimitPerFile:            10485760,
+		AttachmentNumLimit:                50,
+		Attribute:                         true,
+		AttributeLimit:                    100,
+		Burndown:                          true,
+		FileSharing:                       true,
+		Gantt:                             true,
+		Git:                               true,
+		LicenceTypeID:                     51,
+		LimitDate:                         mustTimestamp("2019-01-02T15:00:00Z"),
+		NulabAccount:                      true,
+		ParentChildIssue:                  true,
+		PostIssueByMail:                   true,
+		PullRequestAttachmentLimitPerFile: 10485760,
+		PullRequestAttachmentNumLimit:     50,
+		RemoteAddress:                     true,
+		RemoteAddressLimit:                100,
+		StartedOn:                         mustTimestamp("2018-01-03T15:00:00Z"),
+		StorageLimit:                      1073741824000,
+		Subversion:                        true,
+		SubversionExternal:                true,
+		WikiAttachment:                    true,
+		WikiAttachmentLimitPerFile:        10485760,
+		WikiAttachmentNumLimit:            50,
 	},
 	NotificationJSON: `
 {

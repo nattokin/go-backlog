@@ -801,6 +801,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"issues":                   {call: func() any { return issuesFromModel(nil) }},
 		"issue_type":               {call: func() any { return issueTypeFromModel(nil) }},
 		"issue_types":              {call: func() any { return issueTypesFromModel(nil) }},
+		"licence":                  {call: func() any { return licenceFromModel(nil) }},
 		"notification":             {call: func() any { return notificationFromModel(nil) }},
 		"notifications":            {call: func() any { return notificationsFromModel(nil) }},
 		"priorities":               {call: func() any { return prioritiesFromModel(nil) }},
