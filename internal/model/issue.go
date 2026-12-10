@@ -42,6 +42,14 @@ type ChildIssueSummary struct {
 	Closed int `json:"closed,omitempty"`
 }
 
+// RelatedIssue represents an issue related to another issue.
+// It has the fields of [Issue] and the type of the relation.
+type RelatedIssue struct {
+	Issue
+
+	Type string `json:"type,omitempty"`
+}
+
 // IssueType represents the type of an issue.
 type IssueType struct {
 	ID           int    `json:"id,omitempty"`

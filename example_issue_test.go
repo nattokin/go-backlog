@@ -414,6 +414,66 @@ func ExampleIssueSharedFileService_Link() {
 	// ID: 454403, Name: 01_buz.png
 }
 
+func ExampleIssueRelatedIssueService_List() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issues, err := c.Issue.RelatedIssue.List(context.Background(), "TEST-1")
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("IssueKey: %s, Type: %s\n", issues[0].IssueKey, issues[0].Type)
+	// Output:
+	// IssueKey: PRJ-1, Type: RELATES
+}
+
+func ExampleIssueRelatedIssueService_Add() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issue, err := c.Issue.RelatedIssue.Add(context.Background(), "TEST-1", 1)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("IssueKey: %s, Type: %s\n", issue.IssueKey, issue.Type)
+	// Output:
+	// IssueKey: PRJ-1, Type: RELATES
+}
+
+func ExampleIssueRelatedIssueService_Remove() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issue, err := c.Issue.RelatedIssue.Remove(context.Background(), "TEST-1", 1)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("IssueKey: %s, Type: %s\n", issue.IssueKey, issue.Type)
+	// Output:
+	// IssueKey: PRJ-1, Type: RELATES
+}
+
 func ExampleIssueSharedFileService_List() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
