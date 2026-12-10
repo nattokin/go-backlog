@@ -276,6 +276,15 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 		"Project.Status.UpdateOrder": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Project.Status.UpdateOrder(t.Context(), "PRJ", []int{1}, opts...)
 		},
+		"Project.Team.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Project.Team.Add(t.Context(), "PRJ", 1, opts...)
+		},
+		"Project.Team.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Project.Team.List(t.Context(), "PRJ", opts...)
+		},
+		"Project.Team.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Project.Team.Remove(t.Context(), "PRJ", 1, opts...)
+		},
 		"Project.Update": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Project.Update(t.Context(), "PRJ", c.Project.Option.WithName("name"), opts...)
 		},
@@ -437,6 +446,15 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 		},
 		"User.Activity.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.User.Activity.List(t.Context(), 1, opts...)
+		},
+		"Team.Icon": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Team.Icon(t.Context(), 1, opts...)
+		},
+		"Team.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Team.List(t.Context(), opts...)
+		},
+		"Team.One": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Team.One(t.Context(), 1, opts...)
 		},
 		"User.Icon": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.User.Icon(t.Context(), 1, opts...)
@@ -942,6 +960,18 @@ func TestRequestOption_methodsWithoutAPIOptions(t *testing.T) {
 			_, err := c.Project.Status.UpdateOrder(t.Context(), "PRJ", []int{1}, opts...)
 			return err
 		},
+		"Project.Team.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Team.Add(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
+		"Project.Team.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Team.List(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Project.Team.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Project.Team.Remove(t.Context(), "PRJ", 1, opts...)
+			return err
+		},
 		"Project.User.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
 			_, err := c.Project.User.Add(t.Context(), "PRJ", 1, opts...)
 			return err
@@ -1070,6 +1100,14 @@ func TestRequestOption_methodsWithoutAPIOptions(t *testing.T) {
 		},
 		"Star.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
 			return c.Star.Remove(t.Context(), 1, opts...)
+		},
+		"Team.Icon": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Team.Icon(t.Context(), 1, opts...)
+			return err
+		},
+		"Team.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Team.One(t.Context(), 1, opts...)
+			return err
 		},
 		"User.Icon": func(c *backlog.Client, opts ...backlog.RequestOption) error {
 			_, err := c.User.Icon(t.Context(), 1, opts...)

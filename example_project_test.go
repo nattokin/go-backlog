@@ -516,6 +516,66 @@ func ExampleProjectSharedFileService_Download() {
 	// ContentType: image/png, FileName: shared.png
 }
 
+func ExampleProjectTeamService_List() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	teams, err := c.Project.Team.List(context.Background(), "TEST")
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", teams[0].ID, teams[0].Name)
+	// Output:
+	// ID: 1, Name: test
+}
+
+func ExampleProjectTeamService_Add() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	team, err := c.Project.Team.Add(context.Background(), "TEST", 1)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", team.ID, team.Name)
+	// Output:
+	// ID: 1, Name: test
+}
+
+func ExampleProjectTeamService_Remove() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	team, err := c.Project.Team.Remove(context.Background(), "TEST", 1)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", team.ID, team.Name)
+	// Output:
+	// ID: 1, Name: test
+}
+
 func ExampleProjectUserService_List() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

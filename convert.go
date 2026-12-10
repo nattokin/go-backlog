@@ -897,6 +897,33 @@ func starsFromModel(ms []*model.Star) []*Star {
 	return result
 }
 
+func teamFromModel(m *model.Team) *Team {
+	if m == nil {
+		return nil
+	}
+	return &Team{
+		ID:           m.ID,
+		Name:         m.Name,
+		Members:      usersFromModel(m.Members),
+		DisplayOrder: m.DisplayOrder,
+		CreatedUser:  userFromModel(m.CreatedUser),
+		Created:      Timestamp{m.Created},
+		UpdatedUser:  userFromModel(m.UpdatedUser),
+		Updated:      Timestamp{m.Updated},
+	}
+}
+
+func teamsFromModel(ms []*model.Team) []*Team {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Team, len(ms))
+	for i, v := range ms {
+		result[i] = teamFromModel(v)
+	}
+	return result
+}
+
 func userFromModel(m *model.User) *User {
 	if m == nil {
 		return nil

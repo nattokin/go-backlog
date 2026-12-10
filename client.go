@@ -55,6 +55,8 @@ type Client struct {
 	Space *SpaceService
 	// Star provides access to star-related API endpoints.
 	Star *StarService
+	// Team provides access to team-related API endpoints.
+	Team *TeamService
 	// User provides access to user-related API endpoints.
 	User *UserService
 	// Watching provides access to watching-related API endpoints.
@@ -165,6 +167,8 @@ func initServices(c *Client) {
 	c.Space = newSpaceService(c.httpClient.Method)
 
 	c.Star = newStarService(c.httpClient.Method)
+
+	c.Team = newTeamService(c.httpClient.Method)
 
 	c.User = newUserService(c.httpClient.Method)
 

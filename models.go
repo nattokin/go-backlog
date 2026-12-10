@@ -132,18 +132,6 @@ type Tag struct {
 	Name string
 }
 
-// Team represents a team within a space.
-type Team struct {
-	ID           int
-	Name         string
-	Members      []*User
-	DisplayOrder int
-	CreatedUser  *User
-	Created      Timestamp
-	UpdatedUser  *User
-	Updated      Timestamp
-}
-
 // Version represents a version or milestone in a project.
 //
 // StartDate and ReleaseDueDate hold midnight of the date in the space's time zone, expressed in UTC
