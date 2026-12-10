@@ -74,43 +74,6 @@ type FileData struct {
 	ContentType string
 }
 
-// Licence represents the licence settings of a Backlog space.
-type Licence struct {
-	Active                            bool      `json:"active,omitempty"`
-	AttachmentLimit                   int       `json:"attachmentLimit,omitempty"`
-	AttachmentLimitPerFile            int       `json:"attachmentLimitPerFile,omitempty"`
-	AttachmentNumLimit                int       `json:"attachmentNumLimit,omitempty"`
-	Attribute                         bool      `json:"attribute,omitempty"`
-	AttributeLimit                    int       `json:"attributeLimit,omitempty"`
-	Burndown                          bool      `json:"burndown,omitempty"`
-	CommentLimit                      int       `json:"commentLimit,omitempty"`
-	ComponentLimit                    int       `json:"componentLimit,omitempty"`
-	FileSharing                       bool      `json:"fileSharing,omitempty"`
-	Gantt                             bool      `json:"gantt,omitempty"`
-	Git                               bool      `json:"git,omitempty"`
-	IssueLimit                        int       `json:"issueLimit,omitempty"`
-	LicenceTypeID                     int       `json:"licenceTypeId,omitempty"`
-	LimitDate                         time.Time `json:"limitDate,omitempty"`
-	NulabAccount                      bool      `json:"nulabAccount,omitempty"`
-	ParentChildIssue                  bool      `json:"parentChildIssue,omitempty"`
-	PostIssueByMail                   bool      `json:"postIssueByMail,omitempty"`
-	ProjectGroup                      bool      `json:"projectGroup,omitempty"`
-	ProjectLimit                      int       `json:"projectLimit,omitempty"`
-	PullRequestAttachmentLimitPerFile int       `json:"pullRequestAttachmentLimitPerFile,omitempty"`
-	PullRequestAttachmentNumLimit     int       `json:"pullRequestAttachmentNumLimit,omitempty"`
-	RemoteAddress                     bool      `json:"remoteAddress,omitempty"`
-	RemoteAddressLimit                int       `json:"remoteAddressLimit,omitempty"`
-	StartedOn                         time.Time `json:"startedOn,omitempty"`
-	StorageLimit                      int64     `json:"storageLimit,omitempty"`
-	Subversion                        bool      `json:"subversion,omitempty"`
-	SubversionExternal                bool      `json:"subversionExternal,omitempty"`
-	UserLimit                         int       `json:"userLimit,omitempty"`
-	VersionLimit                      int       `json:"versionLimit,omitempty"`
-	WikiAttachment                    bool      `json:"wikiAttachment,omitempty"`
-	WikiAttachmentLimitPerFile        int       `json:"wikiAttachmentLimitPerFile,omitempty"`
-	WikiAttachmentNumLimit            int       `json:"wikiAttachmentNumLimit,omitempty"`
-}
-
 // Notification represents a notification sent to a user.
 type Notification struct {
 	ID                  int          `json:"id,omitempty"`

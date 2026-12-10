@@ -187,6 +187,7 @@ var exampleRoutes = map[string]respondFunc{
 	"POST /space/attachment":  jsonBody(fixture.Attachment.UploadJSON),
 	"GET /space/diskUsage":    jsonBody(fixture.Space.DiskUsageJSON),
 	"GET /space/image":        binary("space.png"),
+	"GET /space/licence":      jsonBody(fixture.Space.LicenceJSON),
 	"GET /space/notification": jsonBody(fixture.Space.NotificationJSON),
 	"PUT /space/notification": jsonBody(fixture.Space.NotificationJSON),
 

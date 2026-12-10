@@ -821,6 +821,47 @@ func diskUsageSpaceFromModel(m *model.DiskUsageSpace) *DiskUsageSpace {
 	}
 }
 
+func licenceFromModel(m *model.Licence) *Licence {
+	if m == nil {
+		return nil
+	}
+	return &Licence{
+		Active:                            m.Active,
+		AttachmentLimit:                   m.AttachmentLimit,
+		AttachmentLimitPerFile:            m.AttachmentLimitPerFile,
+		AttachmentNumLimit:                m.AttachmentNumLimit,
+		Attribute:                         m.Attribute,
+		AttributeLimit:                    m.AttributeLimit,
+		Burndown:                          m.Burndown,
+		CommentLimit:                      m.CommentLimit,
+		ComponentLimit:                    m.ComponentLimit,
+		FileSharing:                       m.FileSharing,
+		Gantt:                             m.Gantt,
+		Git:                               m.Git,
+		GrandchildIssueEnabled:            m.GrandchildIssueEnabled,
+		IssueLimit:                        m.IssueLimit,
+		LicenceTypeID:                     m.LicenceTypeID,
+		LimitDate:                         Timestamp{m.LimitDate},
+		NulabAccount:                      m.NulabAccount,
+		ParentChildIssue:                  m.ParentChildIssue,
+		PostIssueByMail:                   m.PostIssueByMail,
+		ProjectLimit:                      m.ProjectLimit,
+		PullRequestAttachmentLimitPerFile: m.PullRequestAttachmentLimitPerFile,
+		PullRequestAttachmentNumLimit:     m.PullRequestAttachmentNumLimit,
+		RemoteAddress:                     m.RemoteAddress,
+		RemoteAddressLimit:                m.RemoteAddressLimit,
+		StartedOn:                         Timestamp{m.StartedOn},
+		StorageLimit:                      m.StorageLimit,
+		Subversion:                        m.Subversion,
+		SubversionExternal:                m.SubversionExternal,
+		UserLimit:                         m.UserLimit,
+		VersionLimit:                      m.VersionLimit,
+		WikiAttachment:                    m.WikiAttachment,
+		WikiAttachmentLimitPerFile:        m.WikiAttachmentLimitPerFile,
+		WikiAttachmentNumLimit:            m.WikiAttachmentNumLimit,
+	}
+}
+
 func spaceNotificationFromModel(m *model.SpaceNotification) *SpaceNotification {
 	if m == nil {
 		return nil

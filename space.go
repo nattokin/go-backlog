@@ -37,6 +37,43 @@ type DiskUsageSpace struct {
 	Details    []*DiskUsageProject
 }
 
+// Licence represents the licence information for a Backlog space.
+type Licence struct {
+	Active                            bool
+	AttachmentLimit                   int
+	AttachmentLimitPerFile            int
+	AttachmentNumLimit                int
+	Attribute                         bool
+	AttributeLimit                    int
+	Burndown                          bool
+	CommentLimit                      int
+	ComponentLimit                    int
+	FileSharing                       bool
+	Gantt                             bool
+	Git                               bool
+	GrandchildIssueEnabled            bool
+	IssueLimit                        int
+	LicenceTypeID                     int
+	LimitDate                         Timestamp
+	NulabAccount                      bool
+	ParentChildIssue                  bool
+	PostIssueByMail                   bool
+	ProjectLimit                      int
+	PullRequestAttachmentLimitPerFile int
+	PullRequestAttachmentNumLimit     int
+	RemoteAddress                     bool
+	RemoteAddressLimit                int
+	StartedOn                         Timestamp
+	StorageLimit                      int64
+	Subversion                        bool
+	SubversionExternal                bool
+	UserLimit                         int
+	VersionLimit                      int
+	WikiAttachment                    bool
+	WikiAttachmentLimitPerFile        int
+	WikiAttachmentNumLimit            int
+}
+
 // Space represents a Backlog space.
 type Space struct {
 	SpaceKey           string
@@ -120,6 +157,32 @@ func (s *SpaceService) DiskUsage(ctx context.Context, opts ...RequestOption) (*D
 	}
 
 	return diskUsageSpaceFromModel(&v), nil
+}
+
+// Licence returns the licence information of your space.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-licence/
+func (s *SpaceService) Licence(ctx context.Context, opts ...RequestOption) (*Licence, error) {
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	resp, err := s.method.Get(ctx, "space/licence", query, cfg)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Licence{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return licenceFromModel(&v), nil
 }
 
 // Notification returns the space notification.

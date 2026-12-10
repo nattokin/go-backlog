@@ -48,6 +48,26 @@ func ExampleSpaceService_DiskUsage() {
 	// Capacity: 1073741824, Issue: 119511
 }
 
+func ExampleSpaceService_Licence() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	licence, err := c.Space.Licence(context.Background())
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Active: %t, StorageLimit: %d\n", licence.Active, licence.StorageLimit)
+	// Output:
+	// Active: true, StorageLimit: 1073741824000
+}
+
 func ExampleSpaceService_Notification() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
