@@ -8,8 +8,10 @@
 //   no open issues or pull requests.
 // - The commits from the previous release to HEAD are matched with the pull
 //   requests in the "(#N)" suffix of their titles (squash merges). Only the
-//   milestone of the pull request is used; pull requests without a milestone
-//   are not checked.
+//   milestone of the pull request is used.
+// - Every pull request that appears in the release notes (see
+//   RELEASE_NOTES_TYPES in release-lib.js) must have a milestone, wherever it
+//   is in the range. Pull requests of other types need none.
 // - The commit to tag is the newest commit whose pull request has the target
 //   milestone, not HEAD, because changes for two unreleased versions can be on
 //   main at the same time. Every commit up to it must have a pull request, and
@@ -20,21 +22,14 @@
 
 'use strict';
 
-const https = require('https');
 const fs = require('fs');
-const { execFileSync } = require('child_process');
-
-const STABLE_VERSION = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const PR_SUFFIX = /\(#(\d+)\)$/;
-
-/**
- * @param {string} version
- * @returns {number[] | null}
- */
-function parseVersion(version) {
-  const m = STABLE_VERSION.exec(version);
-  return m ? m.slice(1, 4).map(Number) : null;
-}
+const {
+  parseVersion,
+  compareVersions,
+  inReleaseNotes,
+  createGitHubClient,
+  loadCommits,
+} = require('./release-lib');
 
 /**
  * Check the requested version against the previous release.
@@ -43,38 +38,30 @@ function parseVersion(version) {
  * @returns {string | null} an error message, or null
  */
 function checkVersion(version, previous) {
-  const v = parseVersion(version);
-  if (!v) return `"${version}" is not a stable version such as v1.2.3.`;
-  const p = parseVersion(previous);
-  if (!p) return `The previous release "${previous}" is not a stable version.`;
-  for (let i = 0; i < 3; i++) {
-    if (v[i] > p[i]) return null;
-    if (v[i] < p[i]) break;
-  }
+  if (!parseVersion(version)) return `"${version}" is not a stable version such as v1.2.3.`;
+  if (!parseVersion(previous)) return `The previous release "${previous}" is not a stable version.`;
+  if (/** @type {number} */ (compareVersions(version, previous)) > 0) return null;
   return `${version} is not greater than the previous release ${previous}.`;
 }
 
 /**
- * @param {string} subject the first line of a commit message
- * @returns {number | null}
- */
-function prNumberOf(subject) {
-  const m = PR_SUFFIX.exec(subject.trim());
-  return m ? Number(m[1]) : null;
-}
-
-/**
- * @typedef {{ sha: string, subject: string, pr: number | null, milestone: string | null }} Commit
+ * @typedef {import('./release-lib').Commit} Commit
  * @typedef {{ error: string } | { error: null, target: Commit, included: Commit[], left: Commit[] }} Plan
  */
 
 /**
  * Decide which commit to tag.
  * @param {string} version the target milestone
- * @param {Commit[]} commits from oldest to newest
+ * @param {Pick<Commit, 'sha' | 'subject' | 'pr' | 'milestone'>[]} commits from oldest to newest
  * @returns {Plan}
  */
 function planRelease(version, commits) {
+  const missing = commits.filter(c => c.pr !== null && c.milestone === null && inReleaseNotes(c.subject));
+  if (missing.length > 0) {
+    const list = missing.map(c => `#${c.pr} "${c.subject}"`).join(', ');
+    return { error: `Pull requests that appear in the release notes must have a milestone: ${list}.` };
+  }
+
   let last = -1;
   commits.forEach((c, i) => {
     if (c.milestone === version) last = i;
@@ -109,69 +96,12 @@ function planRelease(version, commits) {
 
 const owner = process.env.REPO_OWNER;
 const repo = process.env.REPO_NAME;
-const token = process.env.GITHUB_TOKEN;
-
-/**
- * @param {string} method
- * @param {string} path
- * @param {{ allow404?: boolean }} [opts]
- */
-function githubRequest(method, path, opts = {}) {
-  return new Promise((resolve, reject) => {
-    const options = {
-      hostname: 'api.github.com',
-      path,
-      method,
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Accept': 'application/vnd.github+json',
-        'User-Agent': 'release-plan-script',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-    };
-
-    const req = https.request(options, res => {
-      let raw = '';
-      res.on('data', chunk => { raw += chunk; });
-      res.on('end', () => {
-        if (res.statusCode === 404 && opts.allow404) {
-          resolve(null);
-          return;
-        }
-        if (res.statusCode >= 400) {
-          reject(new Error(`GitHub API ${method} ${path} failed: ${res.statusCode} ${raw}`));
-          return;
-        }
-        resolve(raw ? JSON.parse(raw) : null);
-      });
-    });
-
-    req.on('error', reject);
-    req.end();
-  });
-}
-
-/**
- * List the first-parent commits in the range, from oldest to newest.
- * @param {string} range
- * @returns {{ sha: string, subject: string }[]}
- */
-function listCommits(range) {
-  const out = execFileSync('git', ['log', '--first-parent', '--reverse', '--format=%H%x1f%s', range], {
-    encoding: 'utf8',
-  });
-  return out
-    .split('\n')
-    .filter(line => line !== '')
-    .map(line => {
-      const [sha, subject] = line.split('\x1f');
-      return { sha, subject };
-    });
-}
+const githubRequest = createGitHubClient(process.env.GITHUB_TOKEN, 'release-plan-script');
 
 /** @param {string} message */
 function fail(message) {
   console.log(`::error title=Release aborted::${message}`);
+  addSummary(`### Release aborted\n\n${message}`);
   process.exit(1);
 }
 
@@ -215,19 +145,11 @@ async function run() {
     fail(`Milestone "${version}" has ${milestone.open_issues} open issue(s) or pull request(s).`);
   }
 
-  /** @type {Commit[]} */
-  const commits = [];
-  for (const { sha, subject } of listCommits(`${previous}..HEAD`)) {
-    const pr = prNumberOf(subject);
-    let prMilestone = null;
-    if (pr !== null) {
-      const data = await githubRequest('GET', `/repos/${owner}/${repo}/pulls/${pr}`, { allow404: true });
-      if (!data || data.merge_commit_sha !== sha) {
-        fail(`${sha.slice(0, 7)} "${subject}" is not the merge commit of pull request #${pr}.`);
-      }
-      prMilestone = data.milestone ? data.milestone.title : null;
+  const commits = await loadCommits(`${previous}..HEAD`, githubRequest, owner, repo);
+  for (const c of commits) {
+    if (c.pr !== null && c.mergeCommitSha !== c.sha) {
+      fail(`${c.sha.slice(0, 7)} "${c.subject}" is not the merge commit of pull request #${c.pr}.`);
     }
-    commits.push({ sha, subject, pr, milestone: prMilestone });
   }
 
   const plan = planRelease(version, commits);
@@ -262,4 +184,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { checkVersion, prNumberOf, planRelease };
+module.exports = { checkVersion, planRelease };
