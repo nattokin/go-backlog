@@ -156,6 +156,15 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 		"Issue.Participants": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Issue.Participants(t.Context(), "PRJ-1", opts...)
 		},
+		"Issue.RelatedIssue.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Issue.RelatedIssue.Add(t.Context(), "PRJ-1", 1, opts...)
+		},
+		"Issue.RelatedIssue.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Issue.RelatedIssue.List(t.Context(), "PRJ-1", opts...)
+		},
+		"Issue.RelatedIssue.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Issue.RelatedIssue.Remove(t.Context(), "PRJ-1", 1, opts...)
+		},
 		"Issue.SharedFile.Link": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Issue.SharedFile.Link(t.Context(), "PRJ-1", []int{1}, opts...)
 		},
@@ -849,6 +858,18 @@ func TestRequestOption_methodsWithoutAPIOptions(t *testing.T) {
 		},
 		"Issue.Participants": func(c *backlog.Client, opts ...backlog.RequestOption) error {
 			_, err := c.Issue.Participants(t.Context(), "PRJ-1", opts...)
+			return err
+		},
+		"Issue.RelatedIssue.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.RelatedIssue.Add(t.Context(), "PRJ-1", 1, opts...)
+			return err
+		},
+		"Issue.RelatedIssue.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.RelatedIssue.List(t.Context(), "PRJ-1", opts...)
+			return err
+		},
+		"Issue.RelatedIssue.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Issue.RelatedIssue.Remove(t.Context(), "PRJ-1", 1, opts...)
 			return err
 		},
 		"Issue.SharedFile.Link": func(c *backlog.Client, opts ...backlog.RequestOption) error {

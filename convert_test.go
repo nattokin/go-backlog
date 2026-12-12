@@ -819,6 +819,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"recently_viewed_projects": {call: func() any { return recentlyViewedProjectsFromModel(nil) }},
 		"recently_viewed_wiki":     {call: func() any { return recentlyViewedWikiFromModel(nil) }},
 		"recently_viewed_wikis":    {call: func() any { return recentlyViewedWikisFromModel(nil) }},
+		"related_issue":            {call: func() any { return relatedIssueFromModel(nil) }},
+		"related_issues":           {call: func() any { return relatedIssuesFromModel(nil) }},
 		"repository":               {call: func() any { return repositoryFromModel(nil) }},
 		"repositories":             {call: func() any { return repositoriesFromModel(nil) }},
 		"resolution":               {call: func() any { return resolutionFromModel(nil) }},

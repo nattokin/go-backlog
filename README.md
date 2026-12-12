@@ -84,6 +84,12 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 - [Get List of Comment Notifications](https://developer.nulab.com/docs/backlog/api/2/get-list-of-comment-notifications/) - Returns notifications for a comment.
 - [Add Comment Notification](https://developer.nulab.com/docs/backlog/api/2/add-comment-notification/) - Sends notifications for a comment.
 
+### Client.Issue.[RelatedIssue](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueRelatedIssueService)
+
+- [Get List of Related Issues](https://developer.nulab.com/docs/backlog/api/2/get-list-of-related-issues/) - Returns the issues related to an issue.
+- [Add Related Issue](https://developer.nulab.com/docs/backlog/api/2/add-related-issue/) - Relates an issue to an issue.
+- [Remove Related Issue](https://developer.nulab.com/docs/backlog/api/2/remove-related-issue/) - Removes the relation between an issue and a related issue.
+
 ### Client.Issue.[SharedFile](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueSharedFileService)
 
 - [Get List of Linked Shared Files](https://developer.nulab.com/docs/backlog/api/2/get-list-of-linked-shared-files/) - Returns shared files linked to an issue.

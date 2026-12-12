@@ -182,6 +182,8 @@ type IssueService struct {
 	Attachment *IssueAttachmentService
 	// Comment provides access to issue comment-related API endpoints.
 	Comment *IssueCommentService
+	// RelatedIssue provides access to related issue-related API endpoints.
+	RelatedIssue *IssueRelatedIssueService
 	// SharedFile provides access to issue shared file-related API endpoints.
 	SharedFile *IssueSharedFileService
 	// Star provides access to issue star-related API endpoints.
@@ -904,10 +906,11 @@ func newIssueService(method *client.Method) *IssueService {
 	return &IssueService{
 		method: method,
 
-		Attachment: newIssueAttachmentService(method),
-		Comment:    newIssueCommentService(method),
-		SharedFile: newIssueSharedFileService(method),
-		Star:       newIssueStarService(method),
+		Attachment:   newIssueAttachmentService(method),
+		Comment:      newIssueCommentService(method),
+		RelatedIssue: newIssueRelatedIssueService(method),
+		SharedFile:   newIssueSharedFileService(method),
+		Star:         newIssueStarService(method),
 
 		Option: newIssueOptionService(),
 	}

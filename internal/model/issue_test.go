@@ -83,6 +83,25 @@ func TestChildIssueSummary_decode(t *testing.T) {
 	})
 }
 
+func TestRelatedIssue_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "issueKey": "TEST-1",
+    "summary": "summary",
+    "type": "RELATES"
+}`, RelatedIssue{
+		Issue: Issue{
+			ID:       1,
+			IssueKey: "TEST-1",
+			Summary:  "summary",
+		},
+		Type: "RELATES",
+	})
+}
+
 func TestIssueType_decode(t *testing.T) {
 	t.Parallel()
 

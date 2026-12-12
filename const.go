@@ -174,6 +174,17 @@ func (f Format) String() string {
 	}
 }
 
+// IssueRelationType defines the type of the relation between an issue and a
+// related issue.
+type IssueRelationType string
+
+// IssueRelationType constants for the Type field of [RelatedIssue].
+const (
+	// IssueRelationTypeRelates means that the issues are related.
+	// It is the only type the API returns at present.
+	IssueRelationTypeRelates IssueRelationType = "RELATES"
+)
+
 // IssueSort defines the field to sort issue list results by.
 type IssueSort string
 

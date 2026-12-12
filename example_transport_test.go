@@ -75,6 +75,10 @@ var exampleRoutes = map[string]respondFunc{
 	"GET /issues/TEST-1/attachments/2":    binary("A.png"),
 	"DELETE /issues/TEST-1/attachments/8": jsonBody(fixture.Attachment.SingleJSON),
 
+	"GET /issues/TEST-1/relatedIssues":      jsonBody(fixture.RelatedIssue.ListJSON),
+	"POST /issues/TEST-1/relatedIssues":     jsonBody(fixture.RelatedIssue.SingleJSON),
+	"DELETE /issues/TEST-1/relatedIssues/1": jsonBody(fixture.RelatedIssue.SingleJSON),
+
 	"GET /issues/TEST-1/sharedFiles":           jsonBody(fixture.SharedFile.ListJSON),
 	"POST /issues/TEST-1/sharedFiles":          jsonBody(fixture.SharedFile.ListJSON),
 	"DELETE /issues/TEST-1/sharedFiles/454403": jsonBody(fixture.SharedFile.SingleJSON),

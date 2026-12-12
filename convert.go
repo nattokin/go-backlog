@@ -326,6 +326,27 @@ func issuesFromModel(m []*model.Issue) []*Issue {
 	return result
 }
 
+func relatedIssueFromModel(m *model.RelatedIssue) *RelatedIssue {
+	if m == nil {
+		return nil
+	}
+	return &RelatedIssue{
+		Issue: *issueFromModel(&m.Issue),
+		Type:  IssueRelationType(m.Type),
+	}
+}
+
+func relatedIssuesFromModel(ms []*model.RelatedIssue) []*RelatedIssue {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*RelatedIssue, len(ms))
+	for i, v := range ms {
+		result[i] = relatedIssueFromModel(v)
+	}
+	return result
+}
+
 func priorityFromModel(m *model.Priority) *Priority {
 	if m == nil {
 		return nil
