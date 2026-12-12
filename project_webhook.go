@@ -53,6 +53,8 @@ type ProjectWebhookService struct {
 
 // List returns a list of webhooks in the project.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -83,6 +85,8 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string,
 }
 
 // Create creates a webhook in the project.
+//
+// Only administrators and project administrators can use this method.
 //
 // This method supports the following options returned by methods in
 // [ProjectWebhookOptionService]:
@@ -122,6 +126,8 @@ func (s *ProjectWebhookService) Create(ctx context.Context, projectIDOrKey, name
 
 // One returns a webhook in the project.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -155,6 +161,8 @@ func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, 
 }
 
 // Update updates a webhook.
+//
+// Only administrators and project administrators can use this method.
 //
 // At least one option is required. This method supports the following
 // options returned by methods in [ProjectWebhookOptionService]:
@@ -198,6 +206,8 @@ func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey strin
 }
 
 // Delete deletes a webhook.
+//
+// Only administrators and project administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.

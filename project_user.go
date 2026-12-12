@@ -54,6 +54,8 @@ func (s *ProjectUserService) List(ctx context.Context, projectIDOrKey string, op
 
 // Add adds a user to the project.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -79,6 +81,8 @@ func (s *ProjectUserService) Add(ctx context.Context, projectIDOrKey string, use
 // Remove removes a user from the project.
 // The user itself is not deleted from the space.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -102,6 +106,8 @@ func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, 
 }
 
 // AddAdmin adds an admin user to the project.
+//
+// Only administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.
@@ -196,6 +202,8 @@ func (s *ProjectUserService) delete(ctx context.Context, spath string, form url.
 }
 
 // RemoveAdmin removes the project administrator role from a user.
+//
+// Only administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.
