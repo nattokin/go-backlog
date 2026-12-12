@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/nattokin/go-backlog/internal/model"
@@ -196,6 +197,163 @@ func tagsFromModel(ms []*model.Tag) []*Tag {
 	result := make([]*Tag, len(ms))
 	for i, v := range ms {
 		result[i] = tagFromModel(v)
+	}
+	return result
+}
+
+func documentFromModel(m *model.Document) *Document {
+	if m == nil {
+		return nil
+	}
+	createdUserID := m.CreatedUserID
+	if m.CreatedUser != nil {
+		createdUserID = m.CreatedUser.ID
+	}
+	updatedUserID := m.UpdatedUserID
+	if m.UpdatedUser != nil {
+		updatedUserID = m.UpdatedUser.ID
+	}
+	return &Document{
+		ID:            m.ID,
+		ProjectID:     m.ProjectID,
+		Title:         m.Title,
+		Plain:         m.Plain,
+		JSON:          documentJSONFromModel(m.JSON),
+		StatusID:      m.StatusID,
+		Emoji:         m.Emoji,
+		Attachments:   attachmentsFromModel(m.Attachments),
+		Tags:          tagsFromModel(m.Tags),
+		CreatedUser:   userFromModel(m.CreatedUser),
+		CreatedUserID: createdUserID,
+		Created:       Timestamp{m.Created},
+		UpdatedUser:   userFromModel(m.UpdatedUser),
+		UpdatedUserID: updatedUserID,
+		Updated:       Timestamp{m.Updated},
+	}
+}
+
+// documentJSONFromModel returns the json value of a document as JSON text.
+// The API returns it as a JSON-encoded string in the full form and as an
+// object in the shorter form; null and a missing value become "".
+func documentJSONFromModel(raw json.RawMessage) string {
+	var s string
+	if err := json.Unmarshal(raw, &s); err == nil {
+		return s
+	}
+	return string(raw)
+}
+
+func documentsFromModel(ms []*model.Document) []*Document {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*Document, len(ms))
+	for i, v := range ms {
+		result[i] = documentFromModel(v)
+	}
+	return result
+}
+
+func documentContentUpdateFromModel(m *model.DocumentContentUpdate) *DocumentContentUpdate {
+	if m == nil {
+		return nil
+	}
+	return &DocumentContentUpdate{
+		Document: *documentFromModel(&m.Document),
+		Code:     m.Code,
+	}
+}
+
+func documentTreeFromModel(m *model.DocumentTree) *DocumentTree {
+	if m == nil {
+		return nil
+	}
+	return &DocumentTree{
+		ProjectID:  m.ProjectID,
+		ActiveTree: documentTreeNodeFromModel(m.ActiveTree),
+		TrashTree:  documentTreeNodeFromModel(m.TrashTree),
+	}
+}
+
+func documentTreeNodeFromModel(m *model.DocumentTreeNode) *DocumentTreeNode {
+	if m == nil {
+		return nil
+	}
+	return &DocumentTreeNode{
+		ID:       m.ID,
+		Name:     m.Name,
+		Emoji:    m.Emoji,
+		Children: documentTreeNodesFromModel(m.Children),
+	}
+}
+
+func documentTreeNodesFromModel(ms []*model.DocumentTreeNode) []*DocumentTreeNode {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*DocumentTreeNode, len(ms))
+	for i, v := range ms {
+		result[i] = documentTreeNodeFromModel(v)
+	}
+	return result
+}
+
+func documentCommentFromModel(m *model.DocumentComment) *DocumentComment {
+	if m == nil {
+		return nil
+	}
+	return &DocumentComment{
+		ID:            m.ID,
+		DocumentID:    m.DocumentID,
+		StatusID:      m.StatusID,
+		Content:       m.Content,
+		Plain:         m.Plain,
+		CommentType:   m.CommentType,
+		CreatedUser:   userFromModel(m.CreatedUser),
+		CreatedUserID: m.CreatedUserID,
+		Created:       Timestamp{m.Created},
+		UpdatedUserID: m.UpdatedUserID,
+		Updated:       Timestamp{m.Updated},
+		Replies:       documentCommentRepliesFromModel(m.Replies),
+	}
+}
+
+func documentCommentsFromModel(ms []*model.DocumentComment) []*DocumentComment {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*DocumentComment, len(ms))
+	for i, v := range ms {
+		result[i] = documentCommentFromModel(v)
+	}
+	return result
+}
+
+func documentCommentReplyFromModel(m *model.DocumentCommentReply) *DocumentCommentReply {
+	if m == nil {
+		return nil
+	}
+	return &DocumentCommentReply{
+		ID:            m.ID,
+		DocumentID:    m.DocumentID,
+		CommentID:     m.CommentID,
+		Content:       m.Content,
+		Plain:         m.Plain,
+		CreatedUser:   userFromModel(m.CreatedUser),
+		CreatedUserID: m.CreatedUserID,
+		Created:       Timestamp{m.Created},
+		UpdatedUserID: m.UpdatedUserID,
+		Updated:       Timestamp{m.Updated},
+	}
+}
+
+func documentCommentRepliesFromModel(ms []*model.DocumentCommentReply) []*DocumentCommentReply {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*DocumentCommentReply, len(ms))
+	for i, v := range ms {
+		result[i] = documentCommentReplyFromModel(v)
 	}
 	return result
 }

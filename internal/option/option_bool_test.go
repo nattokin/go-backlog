@@ -19,6 +19,16 @@ func TestOptionService_bool(t *testing.T) {
 		key       string
 		wantValue bool
 	}{
+		"WithAddLast-false": {
+			option:    option.WithAddLast(false),
+			key:       option.ParamAddLast.Value(),
+			wantValue: false,
+		},
+		"WithAddLast-true": {
+			option:    option.WithAddLast(true),
+			key:       option.ParamAddLast.Value(),
+			wantValue: true,
+		},
 		"WithAll-false": {
 			option:    option.WithAll(false),
 			key:       option.ParamAll.Value(),

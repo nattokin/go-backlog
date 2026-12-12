@@ -153,6 +153,21 @@ func (t CustomFieldType) ID() int {
 	return int(t)
 }
 
+// DocumentSort defines the field to sort document list results by.
+type DocumentSort string
+
+// DocumentSort constants for [DocumentOptionService.WithSort].
+const (
+	// DocumentSortScore sorts by relevance to the keyword. It is the default.
+	DocumentSortScore DocumentSort = "score"
+	// DocumentSortTitle sorts by title.
+	DocumentSortTitle DocumentSort = "title"
+	// DocumentSortCreated sorts by creation date.
+	DocumentSortCreated DocumentSort = "created"
+	// DocumentSortUpdated sorts by last update date.
+	DocumentSortUpdated DocumentSort = "updated"
+)
+
 // Format defines the text formatting rule for the Backlog wiki.
 type Format string
 

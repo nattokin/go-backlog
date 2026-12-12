@@ -195,6 +195,50 @@ func TestNonEmptyInts(t *testing.T) {
 	}
 }
 
+func TestNonEmptyStrings(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		values     []string
+		wantErrMsg string
+	}{
+		"valid-single":   {values: []string{"tag"}},
+		"valid-multiple": {values: []string{"tag1", "tag2"}},
+		"invalid-nil": {
+			values:     nil,
+			wantErrMsg: "invalid tagNames: must not be empty",
+		},
+		"invalid-empty": {
+			values:     []string{},
+			wantErrMsg: "invalid tagNames: must not be empty",
+		},
+		"invalid-empty-element": {
+			values:     []string{"tag", ""},
+			wantErrMsg: "invalid tagNames: must not contain empty values",
+		},
+		"invalid-whitespace-element": {
+			values:     []string{" "},
+			wantErrMsg: "invalid tagNames: must not contain empty values",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ve := validation.NonEmptyStrings("tagNames", tc.values)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "tagNames", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
+				return
+			}
+			assert.Nil(t, ve)
+		})
+	}
+}
+
 func TestNonNilReader(t *testing.T) {
 	t.Parallel()
 
@@ -476,6 +520,50 @@ func TestDirPath(t *testing.T) {
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "dirPath", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
+				return
+			}
+			assert.Nil(t, ve)
+		})
+	}
+}
+
+func TestDocumentID(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		documentID string
+		wantErrMsg string
+	}{
+		"valid":      {documentID: "0193b335c62173de9547bab5dd0b5324"},
+		"valid-zero": {documentID: "0"},
+		"error-validation-empty": {
+			documentID: "",
+			wantErrMsg: "invalid documentID: must not be empty",
+		},
+		"error-validation-whitespace": {
+			documentID: " \t",
+			wantErrMsg: "invalid documentID: must not be empty",
+		},
+		"error-validation-slash": {
+			documentID: "a/b",
+			wantErrMsg: `invalid documentID: must not contain '/' or '\'`,
+		},
+		"error-validation-dot-dot": {
+			documentID: "..",
+			wantErrMsg: "invalid documentID: must not be '.' or '..'",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ve := validation.DocumentID(tc.documentID)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "documentID", ve.Target())
 					assert.Equal(t, tc.wantErrMsg, ve.Message())
 				}
 				return

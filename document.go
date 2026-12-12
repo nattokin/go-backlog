@@ -1,0 +1,486 @@
+package backlog
+
+import (
+	"context"
+	"net/url"
+	"strconv"
+
+	"github.com/nattokin/go-backlog/internal/client"
+	"github.com/nattokin/go-backlog/internal/model"
+	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/validation"
+)
+
+// ──────────────────────────────────────────────────────────────
+//  Document models
+// ──────────────────────────────────────────────────────────────
+
+// Document represents a document page.
+//
+// The API returns a document in two forms. [DocumentService.One] and
+// [DocumentService.List] return the full form. [DocumentService.Create],
+// [DocumentService.Update], [DocumentService.UpdateContent] and
+// [DocumentService.Delete] return a shorter form, in which Attachments, Tags,
+// CreatedUser and UpdatedUser are nil; [DocumentService.Update] and
+// [DocumentService.Delete] also leave Plain and JSON empty.
+// CreatedUserID and UpdatedUserID are set in both forms.
+type Document struct {
+	// ID is the document ID. Unlike most IDs in the API, it is a string.
+	ID        string
+	ProjectID int
+	Title     string
+	// Plain is the content as Markdown. To update the content, edit it and
+	// pass it to [DocumentService.UpdateContent].
+	Plain string
+	// JSON is the content as a ProseMirror document, in JSON text.
+	JSON     string
+	StatusID int
+	// Emoji is the emoji shown before the title, or "" if there is none.
+	Emoji         string
+	Attachments   []*Attachment
+	Tags          []*Tag
+	CreatedUser   *User
+	CreatedUserID int
+	Created       Timestamp
+	UpdatedUser   *User
+	UpdatedUserID int
+	Updated       Timestamp
+}
+
+// DocumentContentUpdate represents the result of [DocumentService.UpdateContent].
+// It has the fields of [Document] in the shorter form.
+type DocumentContentUpdate struct {
+	Document
+
+	// Code is "NO_CHANGE" when the content was the same as the current content
+	// and the document was not updated, and "" when the document was updated.
+	Code string
+}
+
+// DocumentTree represents the document tree of a project.
+type DocumentTree struct {
+	ProjectID int
+	// ActiveTree is the root of the documents in use. Its ID is "Active".
+	ActiveTree *DocumentTreeNode
+	// TrashTree is the root of the documents in the trash. Its ID is "Trash".
+	TrashTree *DocumentTreeNode
+}
+
+// DocumentTreeNode represents a node of a document tree.
+// Except for the roots of [DocumentTree], each node is a document, and ID is
+// the document ID.
+type DocumentTreeNode struct {
+	ID       string
+	Name     string
+	Emoji    string
+	Children []*DocumentTreeNode
+}
+
+// ──────────────────────────────────────────────────────────────
+//  DocumentService
+// ──────────────────────────────────────────────────────────────
+
+var (
+	documentListValidTypes = []option.ParamType{
+		option.ParamProjectIDs,
+		option.ParamKeyword,
+		option.ParamSort,
+		option.ParamOrder,
+		option.ParamCount,
+	}
+	documentCreateValidTypes = []option.ParamType{
+		option.ParamTitle,
+		option.ParamContent,
+		option.ParamEmoji,
+		option.ParamParentID,
+		option.ParamAddLast,
+	}
+	documentUpdateValidTypes = []option.ParamType{
+		option.ParamTitle,
+		option.ParamEmoji,
+	}
+)
+
+// DocumentService handles communication with the document-related methods of the Backlog API.
+type DocumentService struct {
+	method *client.Method
+
+	// Attachment provides access to document attachment-related API endpoints.
+	Attachment *DocumentAttachmentService
+	// Comment provides access to document comment-related API endpoints.
+	Comment *DocumentCommentService
+	// Tag provides access to document tag-related API endpoints.
+	Tag *DocumentTagService
+
+	// Option provides the options accepted by [DocumentService] methods.
+	Option *DocumentOptionService
+}
+
+// List returns a list of documents, skipping the first offset documents.
+//
+// This method supports the following options returned by methods in
+// [DocumentOptionService]:
+//   - [DocumentOptionService.WithProjectIDs]
+//   - [DocumentOptionService.WithKeyword]
+//   - [DocumentOptionService.WithSort]
+//   - [DocumentOptionService.WithOrder]
+//   - [DocumentOptionService.WithCount]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-document-list/
+func (s *DocumentService) List(ctx context.Context, offset int, opts ...RequestOption) ([]*Document, error) {
+	var ves validation.Errors
+	if ve := validation.NonNegativeInt("offset", offset); ve != nil {
+		ves = append(ves, ve)
+	}
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, documentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	query.Set("offset", strconv.Itoa(offset))
+	resp, err := s.method.Get(ctx, "documents", query, cfg)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := []*model.Document{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return documentsFromModel(v), nil
+}
+
+// Count returns the number of documents in the project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/count-document/
+func (s *DocumentService) Count(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (int, error) {
+	var ves validation.Errors
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return 0, convertError(err)
+	}
+
+	query.Set("projectIdOrKey", projectIDOrKey)
+	resp, err := s.method.Get(ctx, "documents/count", query, cfg)
+	if err != nil {
+		return 0, convertError(err)
+	}
+
+	v, err := client.DecodeCount(resp)
+	return v, convertError(err)
+}
+
+// Tree returns the document tree of the project.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-document-tree/
+func (s *DocumentService) Tree(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*DocumentTree, error) {
+	var ves validation.Errors
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	query.Set("projectIdOrKey", projectIDOrKey)
+	resp, err := s.method.Get(ctx, "documents/tree", query, cfg)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.DocumentTree{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return documentTreeFromModel(&v), nil
+}
+
+// One returns a document.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-document/
+func (s *DocumentService) One(ctx context.Context, documentID string, opts ...RequestOption) (*Document, error) {
+	var ves validation.Errors
+	if ve := validation.DocumentID(documentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	query := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("documents", documentID)
+	resp, err := s.method.Get(ctx, spath, query, cfg)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Document{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return documentFromModel(&v), nil
+}
+
+// Create creates a document in the project.
+// The returned [Document] is in the shorter form.
+//
+// This method supports the following options returned by methods in
+// [DocumentOptionService]:
+//   - [DocumentOptionService.WithTitle]
+//   - [DocumentOptionService.WithContent]
+//   - [DocumentOptionService.WithEmoji]
+//   - [DocumentOptionService.WithParentID]
+//   - [DocumentOptionService.WithAddLast]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-document/
+func (s *DocumentService) Create(ctx context.Context, projectID int, opts ...RequestOption) (*Document, error) {
+	var ves validation.Errors
+	if ve := validation.ProjectID(projectID); ve != nil {
+		ves = append(ves, ve)
+	}
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, documentCreateValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	form.Set("projectId", strconv.Itoa(projectID))
+	resp, err := s.method.Post(ctx, "documents", form, cfg)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Document{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return documentFromModel(&v), nil
+}
+
+// Update updates the title or the emoji of a document.
+// To update the content, use [DocumentService.UpdateContent].
+// The returned [Document] is in the shorter form.
+//
+// The options must include [DocumentOptionService.WithTitle] or
+// [DocumentOptionService.WithEmoji].
+//
+// This method supports the following options returned by methods in
+// [DocumentOptionService]:
+//   - [DocumentOptionService.WithTitle]
+//   - [DocumentOptionService.WithEmoji]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-document-title-and-emoji/
+func (s *DocumentService) Update(ctx context.Context, documentID string, opt RequestOption, opts ...RequestOption) (*Document, error) {
+	form := url.Values{}
+	options := append([]*option.Option{toInnerOption(opt)}, toInnerOptions(opts)...)
+
+	var ves validation.Errors
+	if ve := validation.DocumentID(documentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	var cfg option.CallConfig
+	optErr := option.Apply(form, &cfg, documentUpdateValidTypes, nil, options...)
+	// Check that title or emoji is set only when the options are valid.
+	if optErr == nil && !form.Has(option.ParamTitle.Value()) && !form.Has(option.ParamEmoji.Value()) {
+		optErr = validation.Errors{validation.Invalid("opt", "must include WithTitle or WithEmoji")}
+	}
+	if err := option.MergeValidationErrors(ves, optErr); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("documents", documentID)
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Document{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return documentFromModel(&v), nil
+}
+
+// UpdateContent replaces the content of a document with content, which is
+// parsed as Markdown. To update the title or the emoji, use
+// [DocumentService.Update].
+//
+// The intended use is to edit [Document.Plain] of a document and pass it as
+// content. If the Markdown cannot be converted without losing content, the API
+// rejects the update and leaves the document unchanged.
+// The Plain of the result is the content converted back to Markdown, which may
+// differ from content.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-document-content/
+func (s *DocumentService) UpdateContent(ctx context.Context, documentID string, content string, opts ...RequestOption) (*DocumentContentUpdate, error) {
+	var ves validation.Errors
+	if ve := validation.DocumentID(documentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	form.Set("content", content)
+	spath := client.PathJoin("documents", documentID, "content")
+	resp, err := s.method.Patch(ctx, spath, form, cfg)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.DocumentContentUpdate{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return documentContentUpdateFromModel(&v), nil
+}
+
+// Delete deletes a document.
+// The returned [Document] is in the shorter form.
+//
+// This method accepts only the options of [OptionService], which every
+// method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-document/
+func (s *DocumentService) Delete(ctx context.Context, documentID string, opts ...RequestOption) (*Document, error) {
+	var ves validation.Errors
+	if ve := validation.DocumentID(documentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	form := url.Values{}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	spath := client.PathJoin("documents", documentID)
+	resp, err := s.method.Delete(ctx, spath, form, cfg)
+	if err != nil {
+		return nil, convertError(err)
+	}
+
+	v := model.Document{}
+	if err := client.DecodeResponse(resp, &v); err != nil {
+		return nil, convertError(err)
+	}
+
+	return documentFromModel(&v), nil
+}
+
+// ──────────────────────────────────────────────────────────────
+//  DocumentOptionService
+// ──────────────────────────────────────────────────────────────
+
+// DocumentOptionService provides the option builders for the methods of
+// DocumentService.
+type DocumentOptionService struct{}
+
+// WithAddLast sets whether to add the document as the last of its siblings in
+// the tree. By default, it is added as the first.
+func (s *DocumentOptionService) WithAddLast(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithAddLast(enabled).SetName("WithAddLast")}
+}
+
+// WithContent sets the content of the document, which is parsed as Markdown.
+func (s *DocumentOptionService) WithContent(content string) RequestOption {
+	return &requestOption{opt: option.WithContent("content", content).SetName("WithContent")}
+}
+
+// WithCount sets the number of documents to retrieve (1-100).
+func (s *DocumentOptionService) WithCount(count int) RequestOption {
+	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
+}
+
+// WithEmoji sets the emoji shown before the title of the document.
+// In [DocumentService.Update], an empty value removes the emoji.
+func (s *DocumentOptionService) WithEmoji(emoji string) RequestOption {
+	return &requestOption{opt: option.WithEmoji(emoji).SetName("WithEmoji")}
+}
+
+// WithKeyword filters documents by keyword.
+func (s *DocumentOptionService) WithKeyword(keyword string) RequestOption {
+	return &requestOption{opt: option.WithKeyword(keyword).SetName("WithKeyword")}
+}
+
+// WithOrder sets the sort order of results.
+// Use the [Order] constants; other non-empty values are sent to the API as is.
+func (s *DocumentOptionService) WithOrder(order Order) RequestOption {
+	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
+}
+
+// WithParentID sets the ID of the parent document. The document is added as
+// a child of it in the tree.
+func (s *DocumentOptionService) WithParentID(parentID string) RequestOption {
+	return &requestOption{opt: option.WithParentID("parentID", parentID).SetName("WithParentID")}
+}
+
+// WithProjectIDs filters documents by project IDs.
+func (s *DocumentOptionService) WithProjectIDs(ids []int) RequestOption {
+	return &requestOption{opt: option.WithProjectIDs("ids", ids).SetName("WithProjectIDs")}
+}
+
+// WithSort sets the field to sort results by.
+// Use the [DocumentSort] constants; other non-empty values are sent to the API as is.
+func (s *DocumentOptionService) WithSort(sort DocumentSort) RequestOption {
+	return &requestOption{opt: option.WithDocumentSort("sort", string(sort)).SetName("WithSort")}
+}
+
+// WithTitle sets the title of the document.
+// In [DocumentService.Update], an empty value clears the title.
+func (s *DocumentOptionService) WithTitle(title string) RequestOption {
+	return &requestOption{opt: option.WithTitle(title).SetName("WithTitle")}
+}
+
+// ──────────────────────────────────────────────────────────────
+//  Constructors
+// ──────────────────────────────────────────────────────────────
+
+func newDocumentService(method *client.Method) *DocumentService {
+	return &DocumentService{
+		method: method,
+
+		Attachment: newDocumentAttachmentService(method),
+		Comment:    newDocumentCommentService(method),
+		Tag:        newDocumentTagService(method),
+
+		Option: newDocumentOptionService(),
+	}
+}
+
+func newDocumentOptionService() *DocumentOptionService {
+	return &DocumentOptionService{}
+}
