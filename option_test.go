@@ -96,6 +96,45 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 	t.Parallel()
 
 	methods := map[string]func(c *backlog.Client, opts ...backlog.RequestOption){
+		"Document.Attachment.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Attachment.Add(t.Context(), "doc", "f.txt", strings.NewReader("x"), opts...)
+		},
+		"Document.Attachment.Download": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Attachment.Download(t.Context(), "doc", 1, opts...)
+		},
+		"Document.Comment.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Comment.List(t.Context(), "doc", opts...)
+		},
+		"Document.Count": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Count(t.Context(), "PRJ", opts...)
+		},
+		"Document.Create": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Create(t.Context(), 1, opts...)
+		},
+		"Document.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Delete(t.Context(), "doc", opts...)
+		},
+		"Document.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.List(t.Context(), 0, opts...)
+		},
+		"Document.One": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.One(t.Context(), "doc", opts...)
+		},
+		"Document.Tag.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Tag.Add(t.Context(), "doc", []string{"tag"}, opts...)
+		},
+		"Document.Tag.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_ = c.Document.Tag.Remove(t.Context(), "doc", []string{"tag"}, opts...)
+		},
+		"Document.Tree": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Tree(t.Context(), "PRJ", opts...)
+		},
+		"Document.Update": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.Update(t.Context(), "doc", c.Document.Option.WithTitle("t"), opts...)
+		},
+		"Document.UpdateContent": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.Document.UpdateContent(t.Context(), "doc", "content", opts...)
+		},
 		"Issue.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			seq, err := c.Issue.All(t.Context(), 1, opts...)
 			if err != nil {
@@ -816,6 +855,46 @@ func TestRequestOption_methodsWithoutAPIOptions(t *testing.T) {
 	t.Parallel()
 
 	methods := map[string]func(c *backlog.Client, opts ...backlog.RequestOption) error{
+		"Document.Attachment.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.Attachment.Add(t.Context(), "doc", "f.txt", strings.NewReader("x"), opts...)
+			return err
+		},
+		"Document.Attachment.Download": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.Attachment.Download(t.Context(), "doc", 1, opts...)
+			return err
+		},
+		"Document.Comment.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.Comment.List(t.Context(), "doc", opts...)
+			return err
+		},
+		"Document.Count": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.Count(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Document.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.Delete(t.Context(), "doc", opts...)
+			return err
+		},
+		"Document.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.One(t.Context(), "doc", opts...)
+			return err
+		},
+		"Document.Tag.Add": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.Tag.Add(t.Context(), "doc", []string{"tag"}, opts...)
+			return err
+		},
+		"Document.Tag.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			err := c.Document.Tag.Remove(t.Context(), "doc", []string{"tag"}, opts...)
+			return err
+		},
+		"Document.Tree": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.Tree(t.Context(), "PRJ", opts...)
+			return err
+		},
+		"Document.UpdateContent": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.Document.UpdateContent(t.Context(), "doc", "content", opts...)
+			return err
+		},
 		"Issue.Attachment.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) error {
 			_, err := c.Issue.Attachment.Delete(t.Context(), "PRJ-1", 1, opts...)
 			return err

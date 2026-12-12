@@ -108,6 +108,16 @@ func TestOptionService_string(t *testing.T) {
 			key:       option.ParamDescription.Value(),
 			wantValue: "desc",
 		},
+		"WithEmoji-empty": {
+			option:    option.WithEmoji(""),
+			key:       option.ParamEmoji.Value(),
+			wantValue: "",
+		},
+		"WithEmoji-non-empty": {
+			option:    option.WithEmoji("📝"),
+			key:       option.ParamEmoji.Value(),
+			wantValue: "📝",
+		},
 		"WithHookURL-empty": {
 			option:        option.WithHookURL("hookUrl", ""),
 			key:           option.ParamHookURL.Value(),
@@ -169,6 +179,23 @@ func TestOptionService_string(t *testing.T) {
 			key:       option.ParamName.Value(),
 			wantValue: "testname",
 		},
+		"WithParentID-empty": {
+			option:        option.WithParentID("parentID", ""),
+			key:           option.ParamParentID.Value(),
+			wantErrTarget: "parentID",
+			wantErrMsg:    "invalid parentID: must not be empty",
+		},
+		"WithParentID-whitespace": {
+			option:        option.WithParentID("parentID", "   "),
+			key:           option.ParamParentID.Value(),
+			wantErrTarget: "parentID",
+			wantErrMsg:    "invalid parentID: must not be empty",
+		},
+		"WithParentID-valid": {
+			option:    option.WithParentID("parentID", "0193b335c62173de9547bab5dd0b5324"),
+			key:       option.ParamParentID.Value(),
+			wantValue: "0193b335c62173de9547bab5dd0b5324",
+		},
 		"WithSummary-empty": {
 			option:        option.WithSummary("summary", ""),
 			key:           option.ParamSummary.Value(),
@@ -205,6 +232,16 @@ func TestOptionService_string(t *testing.T) {
 			option:    option.WithTemplateSummary("default summary"),
 			key:       option.ParamTemplateSummary.Value(),
 			wantValue: "default summary",
+		},
+		"WithTitle-empty": {
+			option:    option.WithTitle(""),
+			key:       option.ParamTitle.Value(),
+			wantValue: "",
+		},
+		"WithTitle-non-empty": {
+			option:    option.WithTitle("title"),
+			key:       option.ParamTitle.Value(),
+			wantValue: "title",
 		},
 		"WithUnit-empty": {
 			option:    option.WithUnit(""),
@@ -325,6 +362,43 @@ func TestOptionService_string(t *testing.T) {
 				t.Parallel()
 
 				opt := option.WithIssueSort("sort", tc.sort)
+				q := url.Values{}
+				ve := opt.Check()
+				if tc.wantErrMsg != "" {
+					if assert.NotNil(t, ve) {
+						assert.Equal(t, option.ParamSort.Value(), ve.Target())
+						assert.Equal(t, tc.wantErrMsg, ve.Message())
+					}
+					return
+				}
+				require.Nil(t, ve)
+				require.NoError(t, opt.Set(q))
+				assert.Equal(t, tc.sort, q.Get(option.ParamSort.Value()))
+			})
+		}
+	})
+
+	// --- DocumentSort option ------------------------------------------------------
+	t.Run("WithDocumentSort", func(t *testing.T) {
+		cases := map[string]struct {
+			sort       string
+			wantErrMsg string
+		}{
+			"score":   {sort: "score"},
+			"title":   {sort: "title"},
+			"created": {sort: "created"},
+			"updated": {sort: "updated"},
+
+			"unknown": {sort: "unknown"},
+
+			"empty": {sort: "", wantErrMsg: "invalid sort: must not be empty"},
+		}
+
+		for name, tc := range cases {
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+
+				opt := option.WithDocumentSort("sort", tc.sort)
 				q := url.Values{}
 				ve := opt.Check()
 				if tc.wantErrMsg != "" {

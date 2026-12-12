@@ -52,6 +52,21 @@ func (exampleTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 // the ID of the fixture that the route returns, so that the output matches
 // the argument. Error cases use IDs that no fixture has.
 var exampleRoutes = map[string]respondFunc{
+	// Document
+	"GET /documents":       jsonBody(fixture.Document.ListJSON),
+	"GET /documents/count": jsonBody(`{"count": 11}`),
+	"GET /documents/tree":  jsonBody(fixture.Document.TreeJSON),
+	"POST /documents":      jsonBody(fixture.Document.CreateJSON),
+	"GET /documents/0193b335c62173de9547bab5dd0b5324":                   jsonBody(fixture.Document.SingleJSON),
+	"PATCH /documents/019b4e27b88b7cc4ae16d72c3de62299":                 jsonBody(fixture.Document.UpdateJSON),
+	"PATCH /documents/019b4e27b88b7cc4ae16d72c3de62299/content":         jsonBody(fixture.Document.ContentUpdateJSON),
+	"DELETE /documents/019b4e27b88b7cc4ae16d72c3de62299":                jsonBody(fixture.Document.DeleteJSON),
+	"POST /documents/0193b335c62173de9547bab5dd0b5324/attachments":      jsonBody(fixture.Document.AttachmentJSON),
+	"GET /documents/0193b335c62173de9547bab5dd0b5324/attachments/22067": binary("test.png"),
+	"GET /documents/0193b335c62173de9547bab5dd0b5324/comments":          jsonBody(fixture.Document.CommentListJSON),
+	"POST /documents/0193b335c62173de9547bab5dd0b5324/tags":             jsonBody(fixture.Document.TagListJSON),
+	"DELETE /documents/0193b335c62173de9547bab5dd0b5324/tags":           noContent(),
+
 	// Issue
 	"GET /issues":          jsonBody(fixture.Issue.ListJSON),
 	"POST /issues":         jsonBody(fixture.Issue.SingleJSON),

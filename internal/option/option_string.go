@@ -46,6 +46,22 @@ func WithDescription(description string) *Option {
 	}
 }
 
+// WithDocumentSort sets `sort` for the document list endpoint.
+// Only empty or whitespace-only values are rejected; the known sort keys are not checked
+// so that values added to the API later can be used.
+func WithDocumentSort(target string, sort string) *Option {
+	return nonEmptyStringOption(ParamSort, target, sort)
+}
+
+// WithEmoji sets `emoji`.
+// An empty value is allowed: the document update endpoint removes the emoji with it.
+func WithEmoji(emoji string) *Option {
+	return &Option{
+		Type:    ParamEmoji,
+		SetFunc: setStringFunc(ParamEmoji, emoji),
+	}
+}
+
 // WithHookURL sets `hookUrl`.
 // The value must not be empty or whitespace-only.
 func WithHookURL(target string, hookURL string) *Option {
@@ -94,6 +110,12 @@ func WithOrder(target string, order string) *Option {
 	return nonEmptyStringOption(ParamOrder, target, order)
 }
 
+// WithParentID sets `parentId`.
+// The value must not be empty or whitespace-only.
+func WithParentID(target string, parentID string) *Option {
+	return nonEmptyStringOption(ParamParentID, target, parentID)
+}
+
 // WithSummary sets `summary`.
 // The value must not be empty or whitespace-only.
 func WithSummary(target string, summary string) *Option {
@@ -121,6 +143,15 @@ func WithTemplateSummary(summary string) *Option {
 // so that values added to the API later can be used.
 func WithTextFormattingRule(target string, format string) *Option {
 	return nonEmptyStringOption(ParamTextFormattingRule, target, format)
+}
+
+// WithTitle sets `title`.
+// An empty value is allowed: the document update endpoint clears the title with it.
+func WithTitle(title string) *Option {
+	return &Option{
+		Type:    ParamTitle,
+		SetFunc: setStringFunc(ParamTitle, title),
+	}
 }
 
 // WithUnit sets `unit` for Number type custom fields.
