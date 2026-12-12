@@ -156,6 +156,8 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string, opts ..
 
 // Create creates a new project.
 //
+// Only administrators can use this method.
+//
 // This method supports the following options returned by methods in
 // [ProjectOptionService]:
 //   - [ProjectOptionService.WithChartEnabled]
@@ -189,6 +191,8 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 }
 
 // Update updates a project.
+//
+// Only administrators and project administrators can use this method.
 //
 // At least one option is required. This method supports the following
 // options returned by methods in [ProjectOptionService]:
@@ -233,6 +237,8 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 
 // Delete deletes a project.
 //
+// Only administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -263,6 +269,8 @@ func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string, opts
 }
 
 // DiskUsage returns information about the disk usage of your project.
+//
+// Only administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.

@@ -147,6 +147,8 @@ func (s *ProjectCustomFieldService) List(ctx context.Context, projectIDOrKey str
 // fieldType specifies the custom field type.
 // Use the [CustomFieldType] constants; other positive values are sent to the API as is.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method supports the following options returned by methods in
 // [ProjectCustomFieldOptionService]:
 //   - [ProjectCustomFieldOptionService.WithDescription]
@@ -196,6 +198,8 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 }
 
 // Update updates a custom field in a project.
+//
+// Only administrators and project administrators can use this method.
 //
 // At least one option must be provided. This method supports the following
 // options returned by methods in [ProjectCustomFieldOptionService]:
@@ -250,6 +254,8 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 }
 
 // Delete deletes a custom field from a project.
+//
+// Only administrators and project administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.
@@ -321,6 +327,8 @@ func (s *ProjectCustomFieldService) AddListItem(ctx context.Context, projectIDOr
 
 // UpdateListItem updates a list item in a list type custom field.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -359,6 +367,8 @@ func (s *ProjectCustomFieldService) UpdateListItem(ctx context.Context, projectI
 }
 
 // DeleteListItem deletes a list item from a list type custom field.
+//
+// Only administrators and project administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.

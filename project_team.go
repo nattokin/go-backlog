@@ -53,6 +53,8 @@ func (s *ProjectTeamService) List(ctx context.Context, projectIDOrKey string, op
 
 // Add adds a team to the project.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -88,6 +90,8 @@ func (s *ProjectTeamService) Add(ctx context.Context, projectIDOrKey string, tea
 
 // Remove removes a team from the project.
 // The team itself is not deleted from the space.
+//
+// Only administrators and project administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.

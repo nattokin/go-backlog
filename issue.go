@@ -482,6 +482,8 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 
 // Delete deletes an issue by its ID or key.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
