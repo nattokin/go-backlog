@@ -459,9 +459,9 @@ func TestDocumentService_Create(t *testing.T) {
 				assert.Empty(t, req.URL.RawQuery)
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{"projectId": {"1"}}, req.PostForm)
-				return mock.NewResponse(fixture.Document.ShortJSON), nil
+				return mock.NewResponse(fixture.Document.CreateJSON), nil
 			},
-			want: fixture.Document.Short,
+			want: fixture.Document.Create,
 		},
 		"success-multiple-options": {
 			projectID: 1,
@@ -482,9 +482,9 @@ func TestDocumentService_Create(t *testing.T) {
 					"parentId":  {"0193b335c62173de9547bab5dd0b5324"},
 					"addLast":   {"true"},
 				}, req.PostForm)
-				return mock.NewResponse(fixture.Document.ShortJSON), nil
+				return mock.NewResponse(fixture.Document.CreateJSON), nil
 			},
-			want: fixture.Document.Short,
+			want: fixture.Document.Create,
 		},
 
 		"error-validation-projectID-zero": {
@@ -596,9 +596,9 @@ func TestDocumentService_Update(t *testing.T) {
 				assert.Empty(t, req.URL.RawQuery)
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{"title": {"Updated title"}}, req.PostForm)
-				return mock.NewResponse(fixture.Document.NullJSONShortJSON), nil
+				return mock.NewResponse(fixture.Document.UpdateJSON), nil
 			},
-			want: fixture.Document.NullJSONShort,
+			want: fixture.Document.Update,
 		},
 		"success-title-and-emoji": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
@@ -610,9 +610,9 @@ func TestDocumentService_Update(t *testing.T) {
 					"title": {"Updated title"},
 					"emoji": {"📝"},
 				}, req.PostForm)
-				return mock.NewResponse(fixture.Document.NullJSONShortJSON), nil
+				return mock.NewResponse(fixture.Document.UpdateJSON), nil
 			},
-			want: fixture.Document.NullJSONShort,
+			want: fixture.Document.Update,
 		},
 		"success-clear-emoji": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
@@ -620,9 +620,9 @@ func TestDocumentService_Update(t *testing.T) {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{"emoji": {""}}, req.PostForm)
-				return mock.NewResponse(fixture.Document.NullJSONShortJSON), nil
+				return mock.NewResponse(fixture.Document.UpdateJSON), nil
 			},
-			want: fixture.Document.NullJSONShort,
+			want: fixture.Document.Update,
 		},
 
 		"error-validation-documentID-empty": {
@@ -840,9 +840,9 @@ func TestDocumentService_Delete(t *testing.T) {
 				body, err := io.ReadAll(req.Body)
 				require.NoError(t, err)
 				assert.Empty(t, string(body))
-				return mock.NewResponse(fixture.Document.NullJSONShortJSON), nil
+				return mock.NewResponse(fixture.Document.DeleteJSON), nil
 			},
-			want: fixture.Document.NullJSONShort,
+			want: fixture.Document.Delete,
 		},
 
 		"error-validation-documentID-empty": {

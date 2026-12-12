@@ -18,14 +18,14 @@ func ExampleDocumentService_List() {
 		return
 	}
 
-	documents, err := c.Document.List(context.Background(), 0, c.Document.Option.WithKeyword("top"))
+	documents, err := c.Document.List(context.Background(), 0, c.Document.Option.WithKeyword("hello"))
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
 	fmt.Printf("ID: %s, Title: %s\n", documents[0].ID, documents[0].Title)
 	// Output:
-	// ID: 0193b335c62173de9547bab5dd0b5324, Title: top
+	// ID: 01939983409c79d5a06a49859789e38f, Title: Hello
 }
 
 func ExampleDocumentService_Count() {
