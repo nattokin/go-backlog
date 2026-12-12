@@ -372,6 +372,8 @@ func (s *DocumentService) UpdateContent(ctx context.Context, documentID string, 
 // Delete deletes a document.
 // The returned [Document] is in the shorter form.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
