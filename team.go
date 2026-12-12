@@ -47,6 +47,8 @@ type TeamService struct {
 
 // List returns a list of teams in your space.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method supports the following options returned by methods in
 // [TeamOptionService]:
 //   - [TeamOptionService.WithCount]
@@ -77,6 +79,8 @@ func (s *TeamService) List(ctx context.Context, opts ...RequestOption) ([]*Team,
 }
 
 // One returns a team in your space.
+//
+// Only administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.

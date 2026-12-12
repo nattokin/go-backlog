@@ -74,6 +74,8 @@ func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string, 
 
 // Create creates a new status in the project.
 //
+// Only administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -106,6 +108,8 @@ func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name,
 }
 
 // Update updates a status in a project.
+//
+// Only administrators can use this method.
 //
 // At least one option is required. This method supports the following
 // options returned by methods in [ProjectStatusOptionService]:
@@ -147,6 +151,8 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 
 // Delete deletes a status from a project.
 //
+// Only administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -185,6 +191,8 @@ func (s *ProjectStatusService) Delete(ctx context.Context, projectIDOrKey string
 }
 
 // UpdateOrder updates the display order of statuses in a project.
+//
+// Only administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.

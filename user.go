@@ -39,6 +39,8 @@ type UserService struct {
 
 // List returns all users in your space.
 //
+// Only administrators and project administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //

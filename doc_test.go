@@ -259,6 +259,76 @@ func TestDocMethodsPointToOptionService(t *testing.T) {
 	}
 }
 
+// methodRoles lists the methods that the official documentation limits to
+// some roles. Every other method is available to all roles.
+var methodRoles = map[string]string{
+	"IssueService.Delete":                      roleAdminAndProjectAdmin,
+	"ProjectCustomFieldService.Create":         roleAdminAndProjectAdmin,
+	"ProjectCustomFieldService.Delete":         roleAdminAndProjectAdmin,
+	"ProjectCustomFieldService.DeleteListItem": roleAdminAndProjectAdmin,
+	"ProjectCustomFieldService.Update":         roleAdminAndProjectAdmin,
+	"ProjectCustomFieldService.UpdateListItem": roleAdminAndProjectAdmin,
+	"ProjectService.Create":                    roleAdmin,
+	"ProjectService.Delete":                    roleAdmin,
+	"ProjectService.DiskUsage":                 roleAdmin,
+	"ProjectService.Update":                    roleAdminAndProjectAdmin,
+	"ProjectStatusService.Create":              roleAdmin,
+	"ProjectStatusService.Delete":              roleAdmin,
+	"ProjectStatusService.Update":              roleAdmin,
+	"ProjectStatusService.UpdateOrder":         roleAdmin,
+	"ProjectTeamService.Add":                   roleAdminAndProjectAdmin,
+	"ProjectTeamService.Remove":                roleAdminAndProjectAdmin,
+	"ProjectUserService.Add":                   roleAdminAndProjectAdmin,
+	"ProjectUserService.AddAdmin":              roleAdmin,
+	"ProjectUserService.Remove":                roleAdminAndProjectAdmin,
+	"ProjectUserService.RemoveAdmin":           roleAdmin,
+	"ProjectWebhookService.Create":             roleAdminAndProjectAdmin,
+	"ProjectWebhookService.Delete":             roleAdminAndProjectAdmin,
+	"ProjectWebhookService.List":               roleAdminAndProjectAdmin,
+	"ProjectWebhookService.One":                roleAdminAndProjectAdmin,
+	"ProjectWebhookService.Update":             roleAdminAndProjectAdmin,
+	"SpaceService.DiskUsage":                   roleAdmin,
+	"SpaceService.UpdateNotification":          roleAdmin,
+	"TeamService.List":                         roleAdminAndProjectAdmin,
+	"TeamService.One":                          roleAdmin,
+	"UserService.List":                         roleAdminAndProjectAdmin,
+}
+
+const (
+	roleAdmin                = "Only administrators can use this method."
+	roleAdminAndProjectAdmin = "Only administrators and project administrators can use this method."
+)
+
+func TestDocMethodsStateRole(t *testing.T) {
+	p := loadPackageDoc(t)
+
+	found := map[string]bool{}
+	for _, typ := range p.Types {
+		for _, m := range typ.Methods {
+			where := typ.Name + "." + m.Name
+			text := strings.Join(strings.Fields(m.Doc), " ")
+
+			want, limited := methodRoles[where]
+			if limited {
+				found[where] = true
+				if !strings.Contains(text, want) {
+					t.Errorf("%s: doc comment does not contain %q", where, want)
+				}
+			}
+			for _, sentence := range []string{roleAdmin, roleAdminAndProjectAdmin} {
+				if sentence != want && strings.Contains(text, sentence) {
+					t.Errorf("%s: doc comment contains %q", where, sentence)
+				}
+			}
+		}
+	}
+	for where := range methodRoles {
+		if !found[where] {
+			t.Errorf("%s: method not found", where)
+		}
+	}
+}
+
 // takesRequestOptions reports whether the last parameter of fn is
 // ...RequestOption.
 func takesRequestOptions(fn *ast.FuncDecl) bool {

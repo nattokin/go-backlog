@@ -135,6 +135,8 @@ func (s *SpaceService) Info(ctx context.Context, opts ...RequestOption) (*Space,
 
 // DiskUsage returns information about the disk usage of your space.
 //
+// Only administrators can use this method.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -214,6 +216,8 @@ func (s *SpaceService) Notification(ctx context.Context, opts ...RequestOption) 
 // UpdateNotification updates the space notification.
 //
 // content must not be empty.
+//
+// Only administrators can use this method.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.
