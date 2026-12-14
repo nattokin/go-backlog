@@ -23,7 +23,7 @@ type DocumentComment struct {
 	Status DocumentCommentStatus
 	// Content is the comment as a document in JSON text.
 	Content string
-	// Plain is the comment as plain text.
+	// Plain is the text of the comment.
 	Plain         string
 	Type          DocumentCommentType
 	CreatedUser   *User
@@ -43,7 +43,7 @@ type DocumentCommentReply struct {
 	CommentID string
 	// Content is the reply as a document in JSON text.
 	Content string
-	// Plain is the reply as plain text.
+	// Plain is the text of the reply.
 	Plain         string
 	CreatedUser   *User
 	CreatedUserID int
