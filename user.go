@@ -25,13 +25,14 @@ type User struct {
 	NulabAccount *NulabAccount
 
 	// Keyword is not described by the official API documentation.
-	// It is returned on a real space, for example for the users of documents,
-	// and is empty when the API does not return it.
+	// On a real space, it has been seen for the users of documents
+	// and of their attachments.
 	Keyword string
 
 	// UniqueID and Icon are not described by the official API documentation.
-	// They are returned on a real space for the users of document comments,
-	// which have no NulabAccount, and are empty otherwise.
+	// On a real space, they have been seen for the users of document comments,
+	// which have no NulabAccount, and not for the users of documents
+	// or of their attachments.
 	UniqueID string
 	Icon     string
 
@@ -45,8 +46,7 @@ type NulabAccount struct {
 	UniqueID string
 
 	// IconURL is not described by the official API documentation.
-	// It is returned on a real space, for example for the users of documents,
-	// and is empty when the API does not return it.
+	// On a real space, it has been seen for the users of documents.
 	IconURL string
 }
 
