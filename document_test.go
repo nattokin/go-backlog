@@ -923,6 +923,8 @@ func TestDocumentService_Delete(t *testing.T) {
 }
 
 func TestDocumentOptionService(t *testing.T) {
+	t.Parallel()
+
 	c, err := backlog.NewClient("https://example.backlog.com", "apiKey")
 	require.NoError(t, err)
 	o := c.Document.Option
