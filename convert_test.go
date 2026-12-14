@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -294,6 +295,44 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 			t.Parallel()
 
 			assert.Equal(t, tc.want, diskUsageSpaceFromModel(tc.input))
+		})
+	}
+}
+
+func Test_documentJSONFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input json.RawMessage
+		want  json.RawMessage
+	}{
+		"missing": {
+			input: nil,
+			want:  nil,
+		},
+		"null": {
+			input: json.RawMessage(`null`),
+			want:  nil,
+		},
+		"object": {
+			input: json.RawMessage(`{"type":"doc"}`),
+			want:  json.RawMessage(`{"type":"doc"}`),
+		},
+		"json_encoded_string": {
+			input: json.RawMessage(`"{\"type\":\"doc\"}"`),
+			want:  json.RawMessage(`{"type":"doc"}`),
+		},
+		"string_not_json": {
+			input: json.RawMessage(`"text"`),
+			want:  json.RawMessage(`"text"`),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, tc.want, documentJSONFromModel(tc.input))
 		})
 	}
 }

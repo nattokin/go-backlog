@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 	"strconv"
 
@@ -24,7 +25,7 @@ import (
 // CreatedUser and UpdatedUser are nil. CreatedUserID and UpdatedUserID are
 // set in both forms.
 //
-// JSON is empty in the results of [DocumentService.List],
+// JSON is nil in the results of [DocumentService.List],
 // [DocumentService.Update] and [DocumentService.Delete], which do not return
 // the content as JSON. [DocumentService.Update] and [DocumentService.Delete]
 // also leave Plain empty.
@@ -36,8 +37,9 @@ type Document struct {
 	// Plain is the content as Markdown. To update the content, edit it and
 	// pass it to [DocumentService.UpdateContent].
 	Plain string
-	// JSON is the content as a ProseMirror document, in JSON text.
-	JSON string
+	// JSON is the content as a ProseMirror document in JSON.
+	// Unmarshal it with [encoding/json] to read the document.
+	JSON json.RawMessage
 	// Status is the status of the document. Its values are not described in
 	// the official documentation.
 	Status DocumentStatus

@@ -233,16 +233,20 @@ func documentFromModel(m *model.Document) *Document {
 	}
 }
 
-// documentJSONFromModel returns the json value of a document as JSON text.
-// The API returns it as an object or null; the examples of the official
-// documentation also show a JSON-encoded string, which is decoded.
-// null and a missing value become "".
-func documentJSONFromModel(raw json.RawMessage) string {
-	var s string
-	if err := json.Unmarshal(raw, &s); err == nil {
-		return s
+// documentJSONFromModel returns a ProseMirror document that the API returns
+// as JSON: json of a document and content of a comment.
+// The API returns json as an object or null; the examples of the official
+// documentation also show a JSON-encoded string, whose content is returned
+// when it is valid JSON. null and a missing value become nil.
+func documentJSONFromModel(raw json.RawMessage) json.RawMessage {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
 	}
-	return string(raw)
+	var s string
+	if err := json.Unmarshal(raw, &s); err == nil && json.Valid([]byte(s)) {
+		return json.RawMessage(s)
+	}
+	return raw
 }
 
 func documentsFromModel(ms []*model.Document) []*Document {
@@ -308,7 +312,7 @@ func documentCommentFromModel(m *model.DocumentComment) *DocumentComment {
 		ID:            m.ID,
 		DocumentID:    m.DocumentID,
 		Status:        DocumentCommentStatus(m.StatusID),
-		Content:       m.Content,
+		Content:       documentJSONFromModel(m.Content),
 		Plain:         m.Plain,
 		Type:          DocumentCommentType(m.CommentType),
 		CreatedUser:   userFromModel(m.CreatedUser),
@@ -339,7 +343,7 @@ func documentCommentReplyFromModel(m *model.DocumentCommentReply) *DocumentComme
 		ID:            m.ID,
 		DocumentID:    m.DocumentID,
 		CommentID:     m.CommentID,
-		Content:       m.Content,
+		Content:       documentJSONFromModel(m.Content),
 		Plain:         m.Plain,
 		CreatedUser:   userFromModel(m.CreatedUser),
 		CreatedUserID: m.CreatedUserID,
