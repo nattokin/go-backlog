@@ -8,10 +8,12 @@ import (
 // Document represents a document page.
 //
 // Get document and Get document list return the full form, with createdUser,
-// updatedUser, attachments and tags, and json as a JSON-encoded string.
-// Add, Update and Delete return a shorter form with createdUserId and
-// updatedUserId instead, and json as an object or null.
-// JSON keeps the raw value so that both forms can be decoded.
+// updatedUser, attachments and tags. Add, Update and Delete return a shorter
+// form with createdUserId and updatedUserId instead.
+// json is an object in the responses of Get document, Add document and Update
+// document content, and null in the others. The examples of the official
+// documentation show it as a JSON-encoded string for Get document and Get
+// document list. JSON keeps the raw value so that all of them can be decoded.
 type Document struct {
 	ID            string          `json:"id,omitempty"`
 	ProjectID     int             `json:"projectId,omitempty"`

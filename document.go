@@ -21,9 +21,13 @@ import (
 // [DocumentService.List] return the full form. [DocumentService.Create],
 // [DocumentService.Update], [DocumentService.UpdateContent] and
 // [DocumentService.Delete] return a shorter form, in which Attachments, Tags,
-// CreatedUser and UpdatedUser are nil; [DocumentService.Update] and
-// [DocumentService.Delete] also leave Plain and JSON empty.
-// CreatedUserID and UpdatedUserID are set in both forms.
+// CreatedUser and UpdatedUser are nil. CreatedUserID and UpdatedUserID are
+// set in both forms.
+//
+// JSON is empty in the results of [DocumentService.List],
+// [DocumentService.Update] and [DocumentService.Delete], which do not return
+// the content as JSON. [DocumentService.Update] and [DocumentService.Delete]
+// also leave Plain empty.
 type Document struct {
 	// ID is the document ID. Unlike most IDs in the API, it is a string.
 	ID        string
@@ -86,6 +90,7 @@ var (
 		option.ParamKeyword,
 		option.ParamSort,
 		option.ParamOrder,
+		option.ParamOffset,
 		option.ParamCount,
 	}
 	documentCreateValidTypes = []option.ParamType{
@@ -116,7 +121,7 @@ type DocumentService struct {
 	Option *DocumentOptionService
 }
 
-// List returns a list of documents, skipping the first offset documents.
+// List returns a list of documents.
 //
 // This method supports the following options returned by methods in
 // [DocumentOptionService]:
@@ -124,23 +129,19 @@ type DocumentService struct {
 //   - [DocumentOptionService.WithKeyword]
 //   - [DocumentOptionService.WithSort]
 //   - [DocumentOptionService.WithOrder]
+//   - [DocumentOptionService.WithOffset]
 //   - [DocumentOptionService.WithCount]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-document-list/
-func (s *DocumentService) List(ctx context.Context, offset int, opts ...RequestOption) ([]*Document, error) {
-	var ves validation.Errors
-	if ve := validation.NonNegativeInt("offset", offset); ve != nil {
-		ves = append(ves, ve)
-	}
+func (s *DocumentService) List(ctx context.Context, opts ...RequestOption) ([]*Document, error) {
 	query := url.Values{}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(query, &cfg, documentListValidTypes, nil, toInnerOptions(opts)...)); err != nil {
+	if err := option.Apply(query, &cfg, documentListValidTypes, nil, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)
 	}
 
-	query.Set("offset", strconv.Itoa(offset))
 	resp, err := s.method.Get(ctx, "documents", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
@@ -334,8 +335,9 @@ func (s *DocumentService) Update(ctx context.Context, documentID string, opt Req
 // [DocumentService.Update].
 //
 // The intended use is to edit [Document.Plain] of a document and pass it as
-// content. If the Markdown cannot be converted without losing content, the API
-// rejects the update and leaves the document unchanged.
+// content, which must not be empty. If the Markdown cannot be converted
+// without losing content, the API rejects the update and leaves the document
+// unchanged.
 // The Plain of the result is the content converted back to Markdown, which may
 // differ from content.
 //
@@ -346,6 +348,9 @@ func (s *DocumentService) Update(ctx context.Context, documentID string, opt Req
 func (s *DocumentService) UpdateContent(ctx context.Context, documentID string, content string, opts ...RequestOption) (*DocumentContentUpdate, error) {
 	var ves validation.Errors
 	if ve := validation.DocumentID(documentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validation.NonEmptyString("content", content); ve != nil {
 		ves = append(ves, ve)
 	}
 	form := url.Values{}
@@ -369,7 +374,8 @@ func (s *DocumentService) UpdateContent(ctx context.Context, documentID string, 
 	return documentContentUpdateFromModel(&v), nil
 }
 
-// Delete deletes a document.
+// Delete deletes a document. The document is deleted permanently; it is not
+// moved to the trash of the document tree.
 // The returned [Document] is in the shorter form.
 //
 // Only administrators and project administrators can use this method.
@@ -436,6 +442,11 @@ func (s *DocumentOptionService) WithEmoji(emoji string) RequestOption {
 // WithKeyword filters documents by keyword.
 func (s *DocumentOptionService) WithKeyword(keyword string) RequestOption {
 	return &requestOption{opt: option.WithKeyword(keyword).SetName("WithKeyword")}
+}
+
+// WithOffset sets the number of documents to skip. The default is 0.
+func (s *DocumentOptionService) WithOffset(offset int) RequestOption {
+	return &requestOption{opt: option.WithOffset("offset", offset).SetName("WithOffset")}
 }
 
 // WithOrder sets the sort order of results.

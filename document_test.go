@@ -27,8 +27,7 @@ func TestDocumentService_List(t *testing.T) {
 	o := oc.Document.Option
 
 	cases := map[string]struct {
-		offset int
-		opts   []backlog.RequestOption
+		opts []backlog.RequestOption
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
@@ -37,22 +36,21 @@ func TestDocumentService_List(t *testing.T) {
 		wantValidationTargets []string
 	}{
 		"success-no-option": {
-			offset: 0,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/documents", req.URL.Path)
-				assert.Equal(t, url.Values{"offset": {"0"}}, req.URL.Query())
+				assert.Empty(t, req.URL.RawQuery)
 				return mock.NewResponse(fixture.Document.ListJSON), nil
 			},
 			want: fixture.Document.List,
 		},
 		"success-multiple-options": {
-			offset: 20,
 			opts: []backlog.RequestOption{
 				o.WithProjectIDs([]int{1, 2}),
 				o.WithKeyword("design"),
 				o.WithSort(backlog.DocumentSortUpdated),
 				o.WithOrder(backlog.OrderAsc),
+				o.WithOffset(20),
 				o.WithCount(10),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -76,16 +74,15 @@ func TestDocumentService_List(t *testing.T) {
 		},
 
 		"error-validation-offset-negative": {
-			offset:                -1,
+			opts:                  []backlog.RequestOption{o.WithOffset(-1)},
 			wantValidationTargets: []string{"offset"},
 		},
-		"error-validation-opt": {
+		"error-validation-count-zero": {
 			opts:                  []backlog.RequestOption{o.WithCount(0)},
 			wantValidationTargets: []string{"count"},
 		},
 		"error-validation-all": {
-			offset:                -1,
-			opts:                  []backlog.RequestOption{o.WithCount(0)},
+			opts:                  []backlog.RequestOption{o.WithOffset(-1), o.WithCount(0)},
 			wantValidationTargets: []string{"offset", "count"},
 		},
 
@@ -95,19 +92,16 @@ func TestDocumentService_List(t *testing.T) {
 		},
 
 		"error-client-network": {
-
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
 			assertError: mock.ErrorIs(mock.ErrNetwork),
 		},
 		"error-response-api-error": {
-
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			assertError: mock.ErrorAs[*backlog.APIResponseError](),
 		},
 		"error-response-invalid-json": {
-
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -130,7 +124,7 @@ func TestDocumentService_List(t *testing.T) {
 			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
-			got, err := c.Document.List(ctx, tc.offset, tc.opts...)
+			got, err := c.Document.List(ctx, tc.opts...)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -749,17 +743,30 @@ func TestDocumentService_UpdateContent(t *testing.T) {
 			},
 		},
 
+		"error-validation-content-empty": {
+			documentID:            "0193b335c62173de9547bab5dd0b5324",
+			content:               "",
+			wantValidationTargets: []string{"content"},
+		},
+		"error-validation-all": {
+			documentID:            "",
+			content:               "",
+			wantValidationTargets: []string{"documentID", "content"},
+		},
 		"error-validation-documentID-empty": {
 			documentID:            "",
+			content:               "hello",
 			wantValidationTargets: []string{"documentID"},
 		},
 		"error-validation-documentID-slash": {
 			documentID:            "a/b",
+			content:               "hello",
 			wantValidationTargets: []string{"documentID"},
 		},
 
 		"error-client-network": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
+			content:    "hello",
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
 				return nil, mock.ErrNetwork
 			},
@@ -767,11 +774,13 @@ func TestDocumentService_UpdateContent(t *testing.T) {
 		},
 		"error-response-api-error": {
 			documentID:  "0193b335c62173de9547bab5dd0b5324",
+			content:     "hello",
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
 			assertError: mock.ErrorAs[*backlog.APIResponseError](),
 		},
 		"error-response-invalid-json": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
+			content:    "hello",
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
@@ -952,6 +961,11 @@ func TestDocumentOptionService(t *testing.T) {
 			option:    o.WithKeyword("design"),
 			key:       option.ParamKeyword.Value(),
 			wantValue: []string{"design"},
+		},
+		"with-offset": {
+			option:    o.WithOffset(20),
+			key:       option.ParamOffset.Value(),
+			wantValue: []string{"20"},
 		},
 		"with-order": {
 			option:    o.WithOrder(backlog.OrderDesc),

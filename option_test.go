@@ -115,7 +115,7 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 			_, _ = c.Document.Delete(t.Context(), "doc", opts...)
 		},
 		"Document.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
-			_, _ = c.Document.List(t.Context(), 0, opts...)
+			_, _ = c.Document.List(t.Context(), opts...)
 		},
 		"Document.One": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Document.One(t.Context(), "doc", opts...)

@@ -18,7 +18,7 @@ func ExampleDocumentService_List() {
 		return
 	}
 
-	documents, err := c.Document.List(context.Background(), 0, c.Document.Option.WithKeyword("hello"))
+	documents, err := c.Document.List(context.Background(), c.Document.Option.WithKeyword("hello"))
 	if err != nil {
 		fmt.Println("error:", err)
 		return

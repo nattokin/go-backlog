@@ -153,6 +153,34 @@ func (t CustomFieldType) ID() int {
 	return int(t)
 }
 
+// DocumentCommentStatus defines the status of a comment on a document.
+type DocumentCommentStatus int
+
+// DocumentCommentStatus constants for the Status field of [DocumentComment].
+const (
+	// DocumentCommentStatusUnresolved is a comment that is not resolved.
+	DocumentCommentStatusUnresolved DocumentCommentStatus = 0
+	// DocumentCommentStatusResolved is a resolved comment.
+	DocumentCommentStatusResolved DocumentCommentStatus = 1
+	// DocumentCommentStatusResolvedHidden is a resolved comment that is hidden.
+	DocumentCommentStatusResolvedHidden DocumentCommentStatus = 2
+)
+
+// ID returns the status ID used by the Backlog API.
+func (s DocumentCommentStatus) ID() int {
+	return int(s)
+}
+
+// DocumentCommentType defines the type of a comment on a document.
+type DocumentCommentType string
+
+// DocumentCommentType constants for the Type field of [DocumentComment].
+const (
+	// DocumentCommentTypeComment is a comment. It is the only type seen in
+	// responses of the API so far.
+	DocumentCommentTypeComment DocumentCommentType = "comment"
+)
+
 // DocumentSort defines the field to sort document list results by.
 type DocumentSort string
 

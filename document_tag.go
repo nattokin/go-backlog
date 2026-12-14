@@ -19,7 +19,9 @@ type DocumentTagService struct {
 	method *client.Method
 }
 
-// Add adds tags to a document by name.
+// Add adds tags to a document by name. A tag that does not exist is created,
+// and a tag that is already on the document is not added again.
+// The result contains the tags in tagNames, not all the tags of the document.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.
@@ -56,7 +58,8 @@ func (s *DocumentTagService) Add(ctx context.Context, documentID string, tagName
 	return tagsFromModel(v), nil
 }
 
-// Remove removes tags from a document by name.
+// Remove removes tags from a document by name. A tag that is not on the
+// document is ignored.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.

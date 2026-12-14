@@ -19,12 +19,13 @@ type DocumentComment struct {
 	// ID is the comment ID. Like document IDs, it is a string.
 	ID         string
 	DocumentID string
-	StatusID   int
+	// Status is whether the comment is resolved and hidden.
+	Status DocumentCommentStatus
 	// Content is the comment as a document in JSON text.
 	Content string
 	// Plain is the comment as plain text.
 	Plain         string
-	CommentType   string
+	Type          DocumentCommentType
 	CreatedUser   *User
 	CreatedUserID int
 	Created       Timestamp
@@ -34,6 +35,7 @@ type DocumentComment struct {
 }
 
 // DocumentCommentReply represents a reply to a comment on a document.
+// Unlike a comment, a reply has no status and no type.
 type DocumentCommentReply struct {
 	ID         string
 	DocumentID string

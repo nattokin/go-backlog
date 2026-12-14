@@ -233,8 +233,9 @@ func documentFromModel(m *model.Document) *Document {
 }
 
 // documentJSONFromModel returns the json value of a document as JSON text.
-// The API returns it as a JSON-encoded string in the full form and as an
-// object in the shorter form; null and a missing value become "".
+// The API returns it as an object or null; the examples of the official
+// documentation also show a JSON-encoded string, which is decoded.
+// null and a missing value become "".
 func documentJSONFromModel(raw json.RawMessage) string {
 	var s string
 	if err := json.Unmarshal(raw, &s); err == nil {
@@ -305,10 +306,10 @@ func documentCommentFromModel(m *model.DocumentComment) *DocumentComment {
 	return &DocumentComment{
 		ID:            m.ID,
 		DocumentID:    m.DocumentID,
-		StatusID:      m.StatusID,
+		Status:        DocumentCommentStatus(m.StatusID),
 		Content:       m.Content,
 		Plain:         m.Plain,
-		CommentType:   m.CommentType,
+		Type:          DocumentCommentType(m.CommentType),
 		CreatedUser:   userFromModel(m.CreatedUser),
 		CreatedUserID: m.CreatedUserID,
 		Created:       Timestamp{m.Created},

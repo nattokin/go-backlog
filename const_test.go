@@ -213,6 +213,32 @@ func TestNotificationReason_ID(t *testing.T) {
 	}
 }
 
+func TestDocumentCommentStatus_ID(t *testing.T) {
+	cases := map[string]struct {
+		status backlog.DocumentCommentStatus
+		want   int
+	}{
+		"Unresolved": {
+			status: backlog.DocumentCommentStatusUnresolved,
+			want:   0,
+		},
+		"Resolved": {
+			status: backlog.DocumentCommentStatusResolved,
+			want:   1,
+		},
+		"ResolvedHidden": {
+			status: backlog.DocumentCommentStatusResolvedHidden,
+			want:   2,
+		},
+	}
+
+	for n, tc := range cases {
+		t.Run(n, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.status.ID())
+		})
+	}
+}
+
 func TestPullRequestStatusType_ID(t *testing.T) {
 	cases := map[string]struct {
 		statusType backlog.PullRequestStatusType
