@@ -24,15 +24,12 @@ type User struct {
 	// or nil if the user has no Nulab account.
 	NulabAccount *NulabAccount
 
-	// Keyword is not described by the official API documentation.
-	// On a real space, it has been seen for the users of documents
-	// and of their attachments.
+	// Keyword is not described in the official documentation,
+	// and may be empty.
 	Keyword string
 
-	// UniqueID and Icon are not described by the official API documentation.
-	// On a real space, they have been seen for the users of document comments,
-	// which have no NulabAccount, and not for the users of documents
-	// or of their attachments.
+	// UniqueID and Icon are not described in the official documentation,
+	// and may be empty.
 	UniqueID string
 	Icon     string
 
@@ -45,8 +42,8 @@ type NulabAccount struct {
 	Name     string
 	UniqueID string
 
-	// IconURL is not described by the official API documentation.
-	// On a real space, it has been seen for the users of documents.
+	// IconURL is not described in the official documentation,
+	// and may be empty.
 	IconURL string
 }
 
