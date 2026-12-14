@@ -31,6 +31,8 @@ type Doer interface {
 type Client struct {
 	httpClient *client.Client
 
+	// Document provides access to document-related API endpoints.
+	Document *DocumentService
 	// Issue provides access to issue-related API endpoints.
 	Issue *IssueService
 	// Notification provides access to notification-related API endpoints.
@@ -144,6 +146,8 @@ func newClient(httpClient *client.Client, err error) (*Client, error) {
 // ──────────────────────────────────────────────────────────────
 
 func initServices(c *Client) {
+	c.Document = newDocumentService(c.httpClient.Method)
+
 	c.Issue = newIssueService(c.httpClient.Method)
 
 	c.Notification = newNotificationService(c.httpClient.Method)

@@ -262,6 +262,7 @@ func TestDocMethodsPointToOptionService(t *testing.T) {
 // methodRoles lists the methods that the official documentation limits to
 // some roles. Every other method is available to all roles.
 var methodRoles = map[string]string{
+	"DocumentService.Delete":                   roleAdminAndProjectAdmin,
 	"IssueService.Delete":                      roleAdminAndProjectAdmin,
 	"ProjectCustomFieldService.Create":         roleAdminAndProjectAdmin,
 	"ProjectCustomFieldService.Delete":         roleAdminAndProjectAdmin,

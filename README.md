@@ -57,6 +57,31 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ## Supported API endpoints
 
+### Client.[Document](https://pkg.go.dev/github.com/nattokin/go-backlog#DocumentService)
+
+- [Get Document List](https://developer.nulab.com/docs/backlog/api/2/get-document-list/) - Returns a list of documents.
+- [Count Document](https://developer.nulab.com/docs/backlog/api/2/count-document/) - Returns the number of documents in a project.
+- [Get Document Tree](https://developer.nulab.com/docs/backlog/api/2/get-document-tree/) - Returns the document tree of a project.
+- [Get Document](https://developer.nulab.com/docs/backlog/api/2/get-document/) - Returns information about a document.
+- [Add Document](https://developer.nulab.com/docs/backlog/api/2/add-document/) - Adds a document.
+- [Update Document Title and Emoji](https://developer.nulab.com/docs/backlog/api/2/update-document-title-and-emoji/) - Updates the title or the emoji of a document.
+- [Update Document Content](https://developer.nulab.com/docs/backlog/api/2/update-document-content/) - Replaces the content of a document.
+- [Delete Document](https://developer.nulab.com/docs/backlog/api/2/delete-document/) - Deletes a document.
+
+### Client.Document.[Attachment](https://pkg.go.dev/github.com/nattokin/go-backlog#DocumentAttachmentService)
+
+- [Add Document Attachment](https://developer.nulab.com/docs/backlog/api/2/add-document-attachment/) - Attaches a file to a document.
+- [Get Document Attachments](https://developer.nulab.com/docs/backlog/api/2/get-document-attachments/) - Downloads a file attached to a document.
+
+### Client.Document.[Comment](https://pkg.go.dev/github.com/nattokin/go-backlog#DocumentCommentService)
+
+- [Get Document Comment](https://developer.nulab.com/docs/backlog/api/2/get-document-comment/) - Returns the comments on a document.
+
+### Client.Document.[Tag](https://pkg.go.dev/github.com/nattokin/go-backlog#DocumentTagService)
+
+- [Add Document Tag](https://developer.nulab.com/docs/backlog/api/2/add-document-tag/) - Adds tags to a document.
+- [Remove Document Tag](https://developer.nulab.com/docs/backlog/api/2/remove-document-tag/) - Removes tags from a document.
+
 ### Client.[Issue](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueService)
 
 - [Get Issue List](https://developer.nulab.com/docs/backlog/api/2/get-issue-list/) - Returns a list of issues.

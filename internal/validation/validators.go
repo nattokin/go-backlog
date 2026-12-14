@@ -54,6 +54,20 @@ func NonEmptyInts(field string, values []int) *Error {
 	return nil
 }
 
+// NonEmptyStrings validates that values has at least one element and that no
+// element is empty or whitespace-only.
+func NonEmptyStrings(field string, values []string) *Error {
+	if len(values) == 0 {
+		return Invalid(field, "must not be empty")
+	}
+	for _, v := range values {
+		if strings.TrimSpace(v) == "" {
+			return Invalid(field, "must not contain empty values")
+		}
+	}
+	return nil
+}
+
 // NonNilReader validates that r is not nil.
 func NonNilReader(field string, r io.Reader) *Error {
 	if r == nil {
@@ -162,6 +176,16 @@ func DirPath(dirPath string) *Error {
 		}
 	}
 	return nil
+}
+
+// DocumentID validates that documentID is not empty/whitespace-only and is
+// usable as a single path segment (see PathSegment).
+// Unlike most IDs, a document ID is a string.
+func DocumentID(documentID string) *Error {
+	if ve := NonEmptyString("documentID", documentID); ve != nil {
+		return ve
+	}
+	return PathSegment("documentID", documentID)
 }
 
 // IssueIDOrKey validates issueIDOrKey with IDOrKey.

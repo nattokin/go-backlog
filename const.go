@@ -153,6 +153,60 @@ func (t CustomFieldType) ID() int {
 	return int(t)
 }
 
+// DocumentStatus defines the status of a document.
+//
+// The official documentation does not describe its values, so no constants
+// are defined yet. Only 1 has been seen, also for a document in the trash.
+type DocumentStatus int
+
+// ID returns the status ID used by the Backlog API.
+func (s DocumentStatus) ID() int {
+	return int(s)
+}
+
+// DocumentCommentStatus defines the status of a comment on a document.
+type DocumentCommentStatus int
+
+// DocumentCommentStatus constants for the Status field of [DocumentComment].
+const (
+	// DocumentCommentStatusUnresolved is a comment that is not resolved.
+	DocumentCommentStatusUnresolved DocumentCommentStatus = 0
+	// DocumentCommentStatusResolved is a resolved comment.
+	DocumentCommentStatusResolved DocumentCommentStatus = 1
+	// DocumentCommentStatusResolvedHidden is a resolved comment that is hidden.
+	DocumentCommentStatusResolvedHidden DocumentCommentStatus = 2
+)
+
+// ID returns the status ID used by the Backlog API.
+func (s DocumentCommentStatus) ID() int {
+	return int(s)
+}
+
+// DocumentCommentType defines the type of a comment on a document.
+type DocumentCommentType string
+
+// DocumentCommentType constants for the Type field of [DocumentComment].
+const (
+	// DocumentCommentTypeComment is a comment. It is the only type seen in
+	// responses of the API so far.
+	DocumentCommentTypeComment DocumentCommentType = "comment"
+)
+
+// DocumentSort defines the field to sort document list results by.
+type DocumentSort string
+
+// DocumentSort constants for [DocumentOptionService.WithSort].
+const (
+	// DocumentSortScore sorts by relevance to the keyword. It is the default.
+	DocumentSortScore DocumentSort = "score"
+	// DocumentSortTitle sorts by title.
+	DocumentSortTitle DocumentSort = "title"
+	// DocumentSortCreated sorts by creation date.
+	DocumentSortCreated DocumentSort = "created"
+	// DocumentSortUpdated sorts by last update date.
+	DocumentSortUpdated DocumentSort = "updated"
+)
+
 // Format defines the text formatting rule for the Backlog wiki.
 type Format string
 

@@ -5,6 +5,11 @@ import (
 	"strconv"
 )
 
+// WithAddLast sets `addLast`.
+func WithAddLast(enabled bool) *Option {
+	return boolOption(ParamAddLast, enabled)
+}
+
 // WithAll sets `all`.
 func WithAll(enabled bool) *Option {
 	return boolOption(ParamAll, enabled)
