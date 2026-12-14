@@ -319,6 +319,7 @@ func documentWoody(mailAddress string) *backlog.User {
 		RoleType:      backlog.RoleAdministrator,
 		Lang:          "en",
 		MailAddress:   mailAddress,
+		Keyword:       "Woody",
 		LastLoginTime: mustTimestamp("2025-05-28T22:24:36Z"),
 	}
 }
@@ -336,7 +337,14 @@ func documentAttachments() []*backlog.Attachment {
 				RoleType:      backlog.RoleNormalUser,
 				Lang:          "ja",
 				MailAddress:   "woody@nulab.com",
+				Keyword:       "woody",
 				LastLoginTime: mustTimestamp("2025-05-22T23:04:03Z"),
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "aaa",
+					Name:     "woody",
+					UniqueID: "woody",
+					IconURL:  "https://photo",
+				},
 			},
 			Created: mustTimestamp("2025-05-29T02:19:54Z"),
 		},
@@ -350,6 +358,7 @@ func documentCommentAdmin() *backlog.User {
 		Name:        "管理者",
 		MailAddress: "yamamoto@nulab.co.jp",
 		RoleType:    backlog.RoleAdministrator,
+		Icon:        "icons/person_168.gif",
 	}
 }
 
@@ -653,6 +662,7 @@ var Document = documentFixtures{
 						Name:        "Test Two",
 						MailAddress: "test02@a.com",
 						RoleType:    backlog.RoleNormalUser,
+						Icon:        "icons/default/09.png",
 					},
 					CreatedUserID: 5,
 					Created:       mustTimestamp("2026-04-01T00:11:37Z"),
@@ -726,7 +736,13 @@ var Document = documentFixtures{
 			RoleType:      backlog.RoleAdministrator,
 			Lang:          "ja",
 			MailAddress:   "eguchi@nulab.example",
+			Keyword:       "admin admin",
 			LastLoginTime: mustTimestamp("2025-12-24T02:10:00Z"),
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+			},
 		},
 		Created: mustTimestamp("2025-12-24T02:19:42Z"),
 	},

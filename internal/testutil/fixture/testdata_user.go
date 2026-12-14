@@ -21,6 +21,11 @@ var User = userFixtures{
     "roleType": 1,
     "lang": "ja",
     "mailAddress": "eguchi@nulab.example",
+    "nulabAccount": {
+        "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+        "name": "admin",
+        "uniqueId": "admin"
+    },
     "lastLoginTime": "2022-09-01T06:35:39Z"
 }
 `,
@@ -31,6 +36,11 @@ var User = userFixtures{
 		RoleType:    backlog.RoleAdministrator,
 		Lang:        "ja",
 		MailAddress: "eguchi@nulab.example",
+		NulabAccount: &backlog.NulabAccount{
+			NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+			Name:     "admin",
+			UniqueID: "admin",
+		},
 
 		LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 	},
@@ -42,7 +52,12 @@ var User = userFixtures{
         "name": "admin", 
         "roleType": 1, 
         "lang": "ja", 
-        "mailAddress": "eguchi@nulab.example" 
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin"
+        }
     },
     { 
         "id": 2, 
@@ -50,7 +65,8 @@ var User = userFixtures{
         "name": "normal_user", 
         "roleType": 2, 
         "lang": "ja", 
-        "mailAddress": "sato@nulab.example" 
+        "mailAddress": "sato@nulab.example",
+        "nulabAccount": null
     },
     { 
         "id": 3, 
@@ -78,6 +94,11 @@ var User = userFixtures{
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "eguchi@nulab.example",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+			},
 		},
 		{
 			ID:          2,

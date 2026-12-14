@@ -20,7 +20,31 @@ type User struct {
 	Lang        string
 	MailAddress string
 
+	// NulabAccount is the Nulab account linked to the user,
+	// or nil if the user has no Nulab account.
+	NulabAccount *NulabAccount
+
+	// Keyword is not described in the official documentation,
+	// and may be empty.
+	Keyword string
+
+	// UniqueID and Icon are not described in the official documentation,
+	// and may be empty.
+	UniqueID string
+	Icon     string
+
 	LastLoginTime Timestamp
+}
+
+// NulabAccount represents the Nulab account linked to a Backlog user.
+type NulabAccount struct {
+	NulabID  string
+	Name     string
+	UniqueID string
+
+	// IconURL is not described in the official documentation,
+	// and may be empty.
+	IconURL string
 }
 
 // ──────────────────────────────────────────────────────────────
