@@ -303,12 +303,12 @@ const documentContentUpdateJSON = `
 
 // rawJSONField returns the value of key in the JSON object as it is written,
 // so that a fixture can expect the exact text that the API returned.
-func rawJSONField(object string, key string) string {
+func rawJSONField(object string, key string) json.RawMessage {
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(object), &fields); err != nil {
 		panic(err)
 	}
-	return string(fields[key])
+	return fields[key]
 }
 
 func documentWoody(mailAddress string) *backlog.User {
@@ -370,7 +370,7 @@ var Document = documentFixtures{
 		ProjectID:     1,
 		Title:         "top",
 		Plain:         "hello",
-		JSON:          "{}",
+		JSON:          json.RawMessage(`{}`),
 		Status:        1,
 		Attachments:   documentAttachments(),
 		Tags:          []*backlog.Tag{{ID: 1, Name: "Backlog"}},
@@ -389,7 +389,7 @@ var Document = documentFixtures{
 			ProjectID:     1,
 			Title:         "Hello",
 			Plain:         "hello",
-			JSON:          "{}",
+			JSON:          json.RawMessage(`{}`),
 			Status:        1,
 			Emoji:         "🎉",
 			Attachments:   documentAttachments(),
@@ -406,7 +406,7 @@ var Document = documentFixtures{
 			ProjectID:     1,
 			Title:         "top",
 			Plain:         "hello",
-			JSON:          "{}",
+			JSON:          json.RawMessage(`{}`),
 			Status:        1,
 			Attachments:   []*backlog.Attachment{},
 			Tags:          []*backlog.Tag{},
@@ -640,7 +640,7 @@ var Document = documentFixtures{
 		{
 			ID:            "019d465a795177e3a63069a79bbfe0e8",
 			DocumentID:    "019d46599c2d7e19adfa562d5b9019a6",
-			Content:       `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"What's this?"}]}]}`,
+			Content:       json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"What's this?"}]}]}`),
 			Plain:         "What's this?",
 			Status:        backlog.DocumentCommentStatusUnresolved,
 			Type:          backlog.DocumentCommentTypeComment,
@@ -654,7 +654,7 @@ var Document = documentFixtures{
 					ID:         "019d4661a4cc781ba6d94ac1d73e3af6",
 					DocumentID: "019d46599c2d7e19adfa562d5b9019a6",
 					CommentID:  "019d465a795177e3a63069a79bbfe0e8",
-					Content:    `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"This is the one we talked about before."}]}]}`,
+					Content:    json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"This is the one we talked about before."}]}]}`),
 					Plain:      "This is the one we talked about before.",
 					CreatedUser: &backlog.User{
 						ID:          5,
@@ -674,7 +674,7 @@ var Document = documentFixtures{
 		{
 			ID:            "019d465ab46f7418999f1c2818550f39",
 			DocumentID:    "019d46599c2d7e19adfa562d5b9019a6",
-			Content:       `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"It's OK."}]}]}`,
+			Content:       json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"It's OK."}]}]}`),
 			Plain:         "It's OK.",
 			Status:        backlog.DocumentCommentStatusUnresolved,
 			Type:          backlog.DocumentCommentTypeComment,

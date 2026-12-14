@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 
 	"github.com/nattokin/go-backlog/internal/client"
@@ -21,8 +22,9 @@ type DocumentComment struct {
 	DocumentID string
 	// Status is whether the comment is resolved and hidden.
 	Status DocumentCommentStatus
-	// Content is the comment as a document in JSON text.
-	Content string
+	// Content is the comment as a ProseMirror document in JSON.
+	// Unmarshal it with [encoding/json] to read the document.
+	Content json.RawMessage
 	// Plain is the text of the comment.
 	Plain         string
 	Type          DocumentCommentType
@@ -41,8 +43,9 @@ type DocumentCommentReply struct {
 	DocumentID string
 	// CommentID is the ID of the comment replied to.
 	CommentID string
-	// Content is the reply as a document in JSON text.
-	Content string
+	// Content is the reply as a ProseMirror document in JSON.
+	// Unmarshal it with [encoding/json] to read the document.
+	Content json.RawMessage
 	// Plain is the text of the reply.
 	Plain         string
 	CreatedUser   *User

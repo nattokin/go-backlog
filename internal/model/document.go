@@ -64,7 +64,7 @@ type DocumentComment struct {
 	ID            string                  `json:"id,omitempty"`
 	DocumentID    string                  `json:"documentId,omitempty"`
 	StatusID      int                     `json:"statusId,omitempty"`
-	Content       string                  `json:"content,omitempty"`
+	Content       json.RawMessage         `json:"content,omitempty"`
 	Plain         string                  `json:"plain,omitempty"`
 	CommentType   string                  `json:"commentType,omitempty"`
 	CreatedUserID int                     `json:"createdUserId,omitempty"`
@@ -77,14 +77,14 @@ type DocumentComment struct {
 
 // DocumentCommentReply represents a reply to a comment on a document.
 type DocumentCommentReply struct {
-	ID            string    `json:"id,omitempty"`
-	DocumentID    string    `json:"documentId,omitempty"`
-	CommentID     string    `json:"commentId,omitempty"`
-	Content       string    `json:"content,omitempty"`
-	Plain         string    `json:"plain,omitempty"`
-	CreatedUserID int       `json:"createdUserId,omitempty"`
-	Created       time.Time `json:"created,omitempty"`
-	UpdatedUserID int       `json:"updatedUserId,omitempty"`
-	Updated       time.Time `json:"updated,omitempty"`
-	CreatedUser   *User     `json:"createdUser,omitempty"`
+	ID            string          `json:"id,omitempty"`
+	DocumentID    string          `json:"documentId,omitempty"`
+	CommentID     string          `json:"commentId,omitempty"`
+	Content       json.RawMessage `json:"content,omitempty"`
+	Plain         string          `json:"plain,omitempty"`
+	CreatedUserID int             `json:"createdUserId,omitempty"`
+	Created       time.Time       `json:"created,omitempty"`
+	UpdatedUserID int             `json:"updatedUserId,omitempty"`
+	Updated       time.Time       `json:"updated,omitempty"`
+	CreatedUser   *User           `json:"createdUser,omitempty"`
 }
