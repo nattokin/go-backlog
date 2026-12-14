@@ -366,7 +366,7 @@ func TestOptionService_string(t *testing.T) {
 				ve := opt.Check()
 				if tc.wantErrMsg != "" {
 					if assert.NotNil(t, ve) {
-						assert.Equal(t, option.ParamSort.Value(), ve.Target())
+						assert.Equal(t, "sort", ve.Target())
 						assert.Equal(t, tc.wantErrMsg, ve.Message())
 					}
 					return
@@ -403,7 +403,7 @@ func TestOptionService_string(t *testing.T) {
 				ve := opt.Check()
 				if tc.wantErrMsg != "" {
 					if assert.NotNil(t, ve) {
-						assert.Equal(t, option.ParamSort.Value(), ve.Target())
+						assert.Equal(t, "sort", ve.Target())
 						assert.Equal(t, tc.wantErrMsg, ve.Message())
 					}
 					return
@@ -439,7 +439,7 @@ func TestOptionService_string(t *testing.T) {
 				ve := opt.Check()
 				if tc.wantErrMsg != "" {
 					if assert.NotNil(t, ve) {
-						assert.Equal(t, option.ParamSort.Value(), ve.Target())
+						assert.Equal(t, "sort", ve.Target())
 						assert.Equal(t, tc.wantErrMsg, ve.Message())
 					}
 					return
