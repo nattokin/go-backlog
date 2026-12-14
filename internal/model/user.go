@@ -11,5 +11,18 @@ type User struct {
 	Lang        string `json:"lang,omitempty"`
 	MailAddress string `json:"mailAddress,omitempty"`
 
+	NulabAccount *NulabAccount `json:"nulabAccount,omitempty"`
+	Keyword      string        `json:"keyword,omitempty"`
+	UniqueID     string        `json:"uniqueId,omitempty"`
+	Icon         string        `json:"icon,omitempty"`
+
 	LastLoginTime time.Time `json:"lastLoginTime,omitempty"`
+}
+
+// NulabAccount represents the Nulab account linked to a Backlog user.
+type NulabAccount struct {
+	NulabID  string `json:"nulabId,omitempty"`
+	Name     string `json:"name,omitempty"`
+	UniqueID string `json:"uniqueId,omitempty"`
+	IconURL  string `json:"iconUrl,omitempty"`
 }

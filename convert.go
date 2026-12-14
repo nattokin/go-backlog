@@ -1117,7 +1117,24 @@ func userFromModel(m *model.User) *User {
 		Lang:        m.Lang,
 		MailAddress: m.MailAddress,
 
+		NulabAccount: nulabAccountFromModel(m.NulabAccount),
+		Keyword:      m.Keyword,
+		UniqueID:     m.UniqueID,
+		Icon:         m.Icon,
+
 		LastLoginTime: Timestamp{m.LastLoginTime},
+	}
+}
+
+func nulabAccountFromModel(m *model.NulabAccount) *NulabAccount {
+	if m == nil {
+		return nil
+	}
+	return &NulabAccount{
+		NulabID:  m.NulabID,
+		Name:     m.Name,
+		UniqueID: m.UniqueID,
+		IconURL:  m.IconURL,
 	}
 }
 

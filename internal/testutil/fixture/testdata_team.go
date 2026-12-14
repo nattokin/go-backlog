@@ -72,6 +72,11 @@ func newTeam() *backlog.Team {
 			Lang:          "ja",
 			MailAddress:   "eguchi@nulab.example",
 			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+			},
 		}
 	}
 	return &backlog.Team{
@@ -85,6 +90,11 @@ func newTeam() *backlog.Team {
 				RoleType:      backlog.RoleNormalUser,
 				MailAddress:   "developer@nulab.example",
 				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "wZmTYcgsR75zebBQpyYRNES4cBZySC5rRizXxNeLJ83swN4nrS",
+					Name:     "developer",
+					UniqueID: "developer",
+				},
 			},
 		},
 		CreatedUser: admin(),

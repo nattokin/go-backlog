@@ -20,7 +20,34 @@ type User struct {
 	Lang        string
 	MailAddress string
 
+	// NulabAccount is the Nulab account linked to the user,
+	// or nil if the user has no Nulab account.
+	NulabAccount *NulabAccount
+
+	// Keyword is not described by the official API documentation.
+	// It is returned on a real space, for example for the users of documents,
+	// and is empty when the API does not return it.
+	Keyword string
+
+	// UniqueID and Icon are not described by the official API documentation.
+	// They are returned on a real space for the users of document comments,
+	// which have no NulabAccount, and are empty otherwise.
+	UniqueID string
+	Icon     string
+
 	LastLoginTime Timestamp
+}
+
+// NulabAccount represents the Nulab account linked to a Backlog user.
+type NulabAccount struct {
+	NulabID  string
+	Name     string
+	UniqueID string
+
+	// IconURL is not described by the official API documentation.
+	// It is returned on a real space, for example for the users of documents,
+	// and is empty when the API does not return it.
+	IconURL string
 }
 
 // ──────────────────────────────────────────────────────────────
