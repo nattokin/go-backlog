@@ -21,6 +21,33 @@ jobs:
       contents: read
 
     steps:
+      # Compatibility is checked against the latest release, not the base, so
+      # that changing an API that is not released yet is not reported.
+      - name: Find the latest release
+        id: release
+        run: |
+          if tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> "$RUNNER_TEMP/release-error.txt"); then
+            echo "Latest release: $tag"
+            echo "ref=refs/tags/$tag" >> "$GITHUB_OUTPUT"
+            echo "name=$tag" >> "$GITHUB_OUTPUT"
+          elif grep -q 'HTTP 404' "$RUNNER_TEMP/release-error.txt"; then
+            echo "No release yet. Comparing with the base instead."
+            echo "ref=$BASE_SHA" >> "$GITHUB_OUTPUT"
+            echo "name=the base" >> "$GITHUB_OUTPUT"
+          else
+            cat "$RUNNER_TEMP/release-error.txt" >&2
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+      - name: Check out the latest release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.ref }}
+          path: release
+
       - name: Check out base
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,18 +68,25 @@ jobs:
       - name: Install apidiff
         run: go install golang.org/x/exp/cmd/apidiff@v0.0.0-20261113113407-e3970619a1a4
 
+      # The incompatible changes against the latest release that are already on
+      # the base were added by earlier pull requests, so only the ones that are
+      # not on the base are reported. If there is no release, the release is
+      # the base and this is the same as comparing the base with head.
       - name: Compare public API
         id: apidiff
         run: |
           MODULE=$(cd head && go list -m)
-          (cd base && apidiff -m -w "$RUNNER_TEMP/base.export" "$MODULE")
-          (cd head && apidiff -m -w "$RUNNER_TEMP/head.export" "$MODULE")
-          apidiff -m -incompatible "$RUNNER_TEMP/base.export" "$RUNNER_TEMP/head.export" > "$RUNNER_TEMP/apidiff.txt"
+          for dir in release base head; do
+            (cd "$dir" && apidiff -m -w "$RUNNER_TEMP/$dir.export" "$MODULE")
+          done
+          apidiff -m -incompatible "$RUNNER_TEMP/release.export" "$RUNNER_TEMP/head.export" > "$RUNNER_TEMP/head.txt"
+          apidiff -m -incompatible "$RUNNER_TEMP/release.export" "$RUNNER_TEMP/base.export" > "$RUNNER_TEMP/base.txt"
+          grep -Fxv -f "$RUNNER_TEMP/base.txt" "$RUNNER_TEMP/head.txt" > "$RUNNER_TEMP/apidiff.txt" || [ $? -eq 1 ]
 
           if [ -s "$RUNNER_TEMP/apidiff.txt" ]; then
             echo "incompatible=true" >> "$GITHUB_OUTPUT"
             {
-              echo "## Incompatible API changes"
+              echo "## Incompatible API changes against $RELEASE"
               echo
               echo '```'
               cat "$RUNNER_TEMP/apidiff.txt"
@@ -61,8 +95,10 @@ jobs:
             cat "$RUNNER_TEMP/apidiff.txt"
           else
             echo "incompatible=false" >> "$GITHUB_OUTPUT"
-            echo "No incompatible API changes." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "No incompatible API changes against $RELEASE." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+        env:
+          RELEASE: ${{ steps.release.outputs.name }}
 
       # The "breaking change" label is applied by label-pr.yml using GITHUB_TOKEN,
       # which does not trigger a new run. The title "!" is checked as well so the
