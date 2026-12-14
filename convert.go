@@ -214,21 +214,22 @@ func documentFromModel(m *model.Document) *Document {
 		updatedUserID = m.UpdatedUser.ID
 	}
 	return &Document{
-		ID:            m.ID,
-		ProjectID:     m.ProjectID,
-		Title:         m.Title,
-		Plain:         m.Plain,
-		JSON:          documentJSONFromModel(m.JSON),
-		StatusID:      m.StatusID,
-		Emoji:         m.Emoji,
-		Attachments:   attachmentsFromModel(m.Attachments),
-		Tags:          tagsFromModel(m.Tags),
-		CreatedUser:   userFromModel(m.CreatedUser),
-		CreatedUserID: createdUserID,
-		Created:       Timestamp{m.Created},
-		UpdatedUser:   userFromModel(m.UpdatedUser),
-		UpdatedUserID: updatedUserID,
-		Updated:       Timestamp{m.Updated},
+		ID:               m.ID,
+		ProjectID:        m.ProjectID,
+		Title:            m.Title,
+		Plain:            m.Plain,
+		JSON:             documentJSONFromModel(m.JSON),
+		Status:           DocumentStatus(m.StatusID),
+		Emoji:            m.Emoji,
+		Attachments:      attachmentsFromModel(m.Attachments),
+		Tags:             tagsFromModel(m.Tags),
+		ChildDocumentIDs: m.ChildDocumentIDs,
+		CreatedUser:      userFromModel(m.CreatedUser),
+		CreatedUserID:    createdUserID,
+		Created:          Timestamp{m.Created},
+		UpdatedUser:      userFromModel(m.UpdatedUser),
+		UpdatedUserID:    updatedUserID,
+		Updated:          Timestamp{m.Updated},
 	}
 }
 

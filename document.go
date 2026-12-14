@@ -37,18 +37,24 @@ type Document struct {
 	// pass it to [DocumentService.UpdateContent].
 	Plain string
 	// JSON is the content as a ProseMirror document, in JSON text.
-	JSON     string
-	StatusID int
+	JSON string
+	// Status is the status of the document. Its values are not described in
+	// the official documentation.
+	Status DocumentStatus
 	// Emoji is the emoji shown before the title, or "" if there is none.
-	Emoji         string
-	Attachments   []*Attachment
-	Tags          []*Tag
-	CreatedUser   *User
-	CreatedUserID int
-	Created       Timestamp
-	UpdatedUser   *User
-	UpdatedUserID int
-	Updated       Timestamp
+	Emoji       string
+	Attachments []*Attachment
+	Tags        []*Tag
+	// ChildDocumentIDs are the IDs of the child documents in the document
+	// tree. The official documentation does not describe it, but
+	// [DocumentService.One] returns it.
+	ChildDocumentIDs []string
+	CreatedUser      *User
+	CreatedUserID    int
+	Created          Timestamp
+	UpdatedUser      *User
+	UpdatedUserID    int
+	Updated          Timestamp
 }
 
 // DocumentContentUpdate represents the result of [DocumentService.UpdateContent].

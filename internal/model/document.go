@@ -15,21 +15,24 @@ import (
 // documentation show it as a JSON-encoded string for Get document and Get
 // document list. JSON keeps the raw value so that all of them can be decoded.
 type Document struct {
-	ID            string          `json:"id,omitempty"`
-	ProjectID     int             `json:"projectId,omitempty"`
-	Title         string          `json:"title,omitempty"`
-	Plain         string          `json:"plain,omitempty"`
-	JSON          json.RawMessage `json:"json,omitempty"`
-	StatusID      int             `json:"statusId,omitempty"`
-	Emoji         string          `json:"emoji,omitempty"`
-	Attachments   []*Attachment   `json:"attachments,omitempty"`
-	Tags          []*Tag          `json:"tags,omitempty"`
-	CreatedUser   *User           `json:"createdUser,omitempty"`
-	CreatedUserID int             `json:"createdUserId,omitempty"`
-	Created       time.Time       `json:"created,omitempty"`
-	UpdatedUser   *User           `json:"updatedUser,omitempty"`
-	UpdatedUserID int             `json:"updatedUserId,omitempty"`
-	Updated       time.Time       `json:"updated,omitempty"`
+	ID          string          `json:"id,omitempty"`
+	ProjectID   int             `json:"projectId,omitempty"`
+	Title       string          `json:"title,omitempty"`
+	Plain       string          `json:"plain,omitempty"`
+	JSON        json.RawMessage `json:"json,omitempty"`
+	StatusID    int             `json:"statusId,omitempty"`
+	Emoji       string          `json:"emoji,omitempty"`
+	Attachments []*Attachment   `json:"attachments,omitempty"`
+	Tags        []*Tag          `json:"tags,omitempty"`
+	// ChildDocumentIDs is not in the official documentation, but Get document
+	// returns it.
+	ChildDocumentIDs []string  `json:"childDocumentIds,omitempty"`
+	CreatedUser      *User     `json:"createdUser,omitempty"`
+	CreatedUserID    int       `json:"createdUserId,omitempty"`
+	Created          time.Time `json:"created,omitempty"`
+	UpdatedUser      *User     `json:"updatedUser,omitempty"`
+	UpdatedUserID    int       `json:"updatedUserId,omitempty"`
+	Updated          time.Time `json:"updated,omitempty"`
 }
 
 // DocumentContentUpdate represents the response of Update document content.

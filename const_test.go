@@ -213,6 +213,10 @@ func TestNotificationReason_ID(t *testing.T) {
 	}
 }
 
+func TestDocumentStatus_ID(t *testing.T) {
+	assert.Equal(t, 1, backlog.DocumentStatus(1).ID())
+}
+
 func TestDocumentCommentStatus_ID(t *testing.T) {
 	cases := map[string]struct {
 		status backlog.DocumentCommentStatus

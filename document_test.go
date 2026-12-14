@@ -357,6 +357,21 @@ func TestDocumentService_One(t *testing.T) {
 			},
 			want: fixture.Document.Single,
 		},
+		"success-child-document-ids": {
+			documentID: "01a272607a2174c3bc1912a5d3a51d8b",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`{
+    "id": "01a272607a2174c3bc1912a5d3a51d8b",
+    "statusId": 1,
+    "childDocumentIds": ["01a23a98cabb76ffad67b6d294525f27"]
+}`), nil
+			},
+			want: &backlog.Document{
+				ID:               "01a272607a2174c3bc1912a5d3a51d8b",
+				Status:           1,
+				ChildDocumentIDs: []string{"01a23a98cabb76ffad67b6d294525f27"},
+			},
+		},
 
 		"error-validation-documentID-empty": {
 			documentID:            "",
