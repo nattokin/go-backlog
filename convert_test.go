@@ -94,6 +94,29 @@ func Test_changeLogFromModel(t *testing.T) {
 	}
 }
 
+func Test_commentFromModel(t *testing.T) {
+	t.Parallel()
+
+	created := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+	input := &model.Comment{
+		ID:            1,
+		Content:       "content",
+		ChangeLogs:    []*model.ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
+		Created:       created,
+		Updated:       created,
+		Notifications: []*model.Notification{{ID: 2, Reason: 2}},
+	}
+	want := &Comment{
+		ID:            1,
+		Content:       "content",
+		ChangeLogs:    []*ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
+		Created:       Timestamp{created},
+		Updated:       Timestamp{created},
+		Notifications: []*Notification{{ID: 2, Reason: 2}},
+	}
+	assert.Equal(t, want, commentFromModel(input))
+}
+
 func Test_customFieldFromModel(t *testing.T) {
 	t.Parallel()
 
@@ -867,6 +890,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"activity":                 {call: func() any { return activityFromModel(nil) }},
 		"activities":               {call: func() any { return activitiesFromModel(nil) }},
 		"activity_content":         {call: func() any { return activityContentFromModel(nil) }},
+		"activity_document":        {call: func() any { return activityDocumentFromModel(nil) }},
+		"activity_issue":           {call: func() any { return activityIssueFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},
 		"attachment":               {call: func() any { return attachmentFromModel(nil) }},
 		"categories":               {call: func() any { return categoriesFromModel(nil) }},

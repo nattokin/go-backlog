@@ -1,6 +1,9 @@
 package model
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 // Activity represents a recent update or change in the project or space.
 type Activity struct {
@@ -13,11 +16,91 @@ type Activity struct {
 	Created       time.Time        `json:"created,omitempty"`
 }
 
-// ActivityContent represents the detailed content of an activity.
+// UnmarshalJSON decodes content by the resource that type is about, since
+// content has a different shape for each resource.
+func (a *Activity) UnmarshalJSON(data []byte) error {
+	type activity Activity
+	aux := struct {
+		*activity
+		Content json.RawMessage `json:"content"`
+	}{activity: (*activity)(a)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+
+	a.Content = nil
+	if len(aux.Content) == 0 || string(aux.Content) == "null" {
+		return nil
+	}
+
+	content := &ActivityContent{}
+	var target any
+	switch {
+	case a.Type >= 1 && a.Type <= 4:
+		content.Issue = &ActivityIssue{}
+		target = content.Issue
+	case a.Type >= 36 && a.Type <= 46:
+		content.Document = &ActivityDocument{}
+		target = content.Document
+	default:
+		content.Raw = aux.Content
+		a.Content = content
+		return nil
+	}
+	if err := json.Unmarshal(aux.Content, target); err != nil {
+		return err
+	}
+	a.Content = content
+	return nil
+}
+
+// ActivityContent holds the content of an activity. Exactly one field is set,
+// depending on the type of the activity.
 type ActivityContent struct {
-	ID          int      `json:"id,omitempty"`
-	KeyID       int      `json:"key_id,omitempty"`
-	Summary     string   `json:"summary,omitempty"`
-	Description string   `json:"description,omitempty"`
-	Comment     *Comment `json:"comment,omitempty"`
+	Issue    *ActivityIssue
+	Document *ActivityDocument
+	// Raw is the content of the activity types that no other field covers.
+	Raw json.RawMessage
+}
+
+// ActivityIssue represents the content of an activity about an issue.
+type ActivityIssue struct {
+	ID          int                   `json:"id,omitempty"`
+	KeyID       int                   `json:"key_id,omitempty"`
+	Summary     string                `json:"summary,omitempty"`
+	Description string                `json:"description,omitempty"`
+	Comment     *ActivityIssueComment `json:"comment,omitempty"`
+}
+
+// ActivityIssueComment represents the comment in the content of an activity
+// about an issue.
+type ActivityIssueComment struct {
+	ID      int    `json:"id,omitempty"`
+	Content string `json:"content,omitempty"`
+}
+
+// ActivityDocument represents the content of an activity about a document.
+type ActivityDocument struct {
+	ID        string                        `json:"id,omitempty"`
+	Title     string                        `json:"title,omitempty"`
+	IsDeleted bool                          `json:"isDeleted,omitempty"`
+	Comment   *ActivityDocumentComment      `json:"comment,omitempty"`
+	Reply     *ActivityDocumentCommentReply `json:"reply,omitempty"`
+}
+
+// ActivityDocumentComment represents the comment in the content of an
+// activity about a document.
+type ActivityDocumentComment struct {
+	ID        string `json:"id,omitempty"`
+	Content   string `json:"content,omitempty"`
+	IsDeleted bool   `json:"isDeleted,omitempty"`
+}
+
+// ActivityDocumentCommentReply represents the reply in the content of an
+// activity about a document.
+type ActivityDocumentCommentReply struct {
+	ID        string `json:"id,omitempty"`
+	CommentID string `json:"commentId,omitempty"`
+	Content   string `json:"content,omitempty"`
+	IsDeleted bool   `json:"isDeleted,omitempty"`
 }

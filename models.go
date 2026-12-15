@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"encoding/json"
 	"io"
 )
 
@@ -19,20 +20,78 @@ type Activity struct {
 	ID      int
 	Project *Project
 	// Type is the type of the activity, such as [ActivityTypeIssueCreated].
-	Type          ActivityType
-	Content       *ActivityContent
+	Type    ActivityType
+	Content *ActivityContent
+	// Notifications is always empty in the lists of activities, since Backlog
+	// stopped returning it there. It is set only by [SpaceActivityService.One].
 	Notifications []*Notification
 	CreatedUser   *User
 	Created       Timestamp
 }
 
-// ActivityContent represents the detailed content of an activity.
+// ActivityContent holds the content of an activity. The content has a
+// different shape for each resource that the activity is about, so exactly one
+// field is set, depending on the Type of the [Activity].
 type ActivityContent struct {
+	// Issue is set for the activities about an issue
+	// ([ActivityTypeIssueCreated] to [ActivityTypeIssueDeleted]).
+	Issue *ActivityIssue
+	// Document is set for the activities about a document
+	// ([ActivityTypeDocumentCreated] to [ActivityTypeDocumentAttachmentAdded]).
+	Document *ActivityDocument
+	// Raw is the content as JSON, set for the activity types that no other
+	// field covers. Unmarshal it with [encoding/json] to read the content.
+	Raw json.RawMessage
+}
+
+// ActivityIssue represents the issue in the content of an activity.
+type ActivityIssue struct {
 	ID          int
 	KeyID       int
 	Summary     string
 	Description string
-	Comment     *Comment
+	// Comment is set for the activities that add a comment.
+	Comment *ActivityIssueComment
+}
+
+// ActivityIssueComment represents the comment in the content of an activity
+// about an issue. It holds only what the activity returns; get the issue
+// comment with this ID for the rest.
+type ActivityIssueComment struct {
+	ID      int
+	Content string
+}
+
+// ActivityDocument represents the document in the content of an activity.
+type ActivityDocument struct {
+	// ID is the document ID. Like in [Document], it is a string.
+	ID        string
+	Title     string
+	IsDeleted bool
+	// Comment is set for the activities about a comment on the document.
+	Comment *ActivityDocumentComment
+	// Reply is set for the activities about a reply to a comment on the
+	// document.
+	Reply *ActivityDocumentCommentReply
+}
+
+// ActivityDocumentComment represents the comment in the content of an activity
+// about a document. It holds only what the activity returns.
+type ActivityDocumentComment struct {
+	// ID is the comment ID. Like in [DocumentComment], it is a string.
+	ID        string
+	Content   string
+	IsDeleted bool
+}
+
+// ActivityDocumentCommentReply represents the reply in the content of an
+// activity about a document. It holds only what the activity returns.
+type ActivityDocumentCommentReply struct {
+	ID string
+	// CommentID is the ID of the comment replied to.
+	CommentID string
+	Content   string
+	IsDeleted bool
 }
 
 // ChangeLog represents a history of changes made to an issue.

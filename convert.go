@@ -12,12 +12,56 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		return nil
 	}
 	return &ActivityContent{
+		Issue:    activityIssueFromModel(m.Issue),
+		Document: activityDocumentFromModel(m.Document),
+		Raw:      m.Raw,
+	}
+}
+
+func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityIssue{
 		ID:          m.ID,
 		KeyID:       m.KeyID,
 		Summary:     m.Summary,
 		Description: m.Description,
-		Comment:     commentFromModel(m.Comment),
 	}
+	if m.Comment != nil {
+		out.Comment = &ActivityIssueComment{
+			ID:      m.Comment.ID,
+			Content: m.Comment.Content,
+		}
+	}
+	return out
+}
+
+func activityDocumentFromModel(m *model.ActivityDocument) *ActivityDocument {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityDocument{
+		ID:        m.ID,
+		Title:     m.Title,
+		IsDeleted: m.IsDeleted,
+	}
+	if m.Comment != nil {
+		out.Comment = &ActivityDocumentComment{
+			ID:        m.Comment.ID,
+			Content:   m.Comment.Content,
+			IsDeleted: m.Comment.IsDeleted,
+		}
+	}
+	if m.Reply != nil {
+		out.Reply = &ActivityDocumentCommentReply{
+			ID:        m.Reply.ID,
+			CommentID: m.Reply.CommentID,
+			Content:   m.Reply.Content,
+			IsDeleted: m.Reply.IsDeleted,
+		}
+	}
+	return out
 }
 
 func activityFromModel(m *model.Activity) *Activity {
