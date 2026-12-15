@@ -757,33 +757,33 @@ func Test_versionsFromModel(t *testing.T) {
 	}
 }
 
-func Test_tagsFromModel(t *testing.T) {
+func Test_wikiTagsFromModel(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
 		input []*model.Tag
-		want  []*Tag
+		want  []*WikiTag
 	}{
 		"with_elements": {
 			input: []*model.Tag{
 				{ID: 1, Name: "tag1"},
 				{ID: 2, Name: "tag2"},
 			},
-			want: []*Tag{
+			want: []*WikiTag{
 				{ID: 1, Name: "tag1"},
 				{ID: 2, Name: "tag2"},
 			},
 		},
 		"empty": {
 			input: []*model.Tag{},
-			want:  []*Tag{},
+			want:  []*WikiTag{},
 		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tc.want, tagsFromModel(tc.input))
+			assert.Equal(t, tc.want, wikiTagsFromModel(tc.input))
 		})
 	}
 }
@@ -955,8 +955,6 @@ func Test_fromModel_nil(t *testing.T) {
 		"stars":                    {call: func() any { return starsFromModel(nil) }},
 		"status":                   {call: func() any { return statusFromModel(nil) }},
 		"statuses":                 {call: func() any { return statusesFromModel(nil) }},
-		"tag":                      {call: func() any { return tagFromModel(nil) }},
-		"tags":                     {call: func() any { return tagsFromModel(nil) }},
 		"team":                     {call: func() any { return teamFromModel(nil) }},
 		"teams":                    {call: func() any { return teamsFromModel(nil) }},
 		"user":                     {call: func() any { return userFromModel(nil) }},
@@ -970,6 +968,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"wiki":                     {call: func() any { return wikiFromModel(nil) }},
 		"wiki_history":             {call: func() any { return wikiHistoryFromModel(nil) }},
 		"wiki_histories":           {call: func() any { return wikiHistoriesFromModel(nil) }},
+		"wiki_tag":                 {call: func() any { return wikiTagFromModel(nil) }},
+		"wiki_tags":                {call: func() any { return wikiTagsFromModel(nil) }},
 		"wikis":                    {call: func() any { return wikisFromModel(nil) }},
 	}
 

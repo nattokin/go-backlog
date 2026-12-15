@@ -125,7 +125,7 @@ var Wiki = wikiFixtures{
 		ProjectID: 56,
 		Name:      "Maximum Wiki Page",
 		Content:   "This is a muximal wiki page.",
-		Tags: []*backlog.Tag{
+		Tags: []*backlog.WikiTag{
 			{ID: 12, Name: "proceedings"},
 		},
 		Attachments: []*backlog.Attachment{
@@ -261,7 +261,7 @@ var Wiki = wikiFixtures{
 		ProjectID: 56,
 		Name:      "Minimum Wiki Page",
 		Content:   "This is a minimal wiki page.",
-		Tags: []*backlog.Tag{
+		Tags: []*backlog.WikiTag{
 			{ID: 12, Name: "proceedings"},
 		},
 		Attachments: []*backlog.Attachment{},
@@ -353,7 +353,7 @@ var Wiki = wikiFixtures{
 			ID:          112,
 			ProjectID:   56,
 			Name:        "test1",
-			Tags:        []*backlog.Tag{{ID: 12, Name: "proceedings"}},
+			Tags:        []*backlog.WikiTag{{ID: 12, Name: "proceedings"}},
 			Attachments: []*backlog.Attachment{},
 			SharedFiles: []*backlog.SharedFile{},
 			Stars:       []*backlog.Star{},
@@ -380,7 +380,7 @@ var Wiki = wikiFixtures{
 			ID:          115,
 			ProjectID:   56,
 			Name:        "test2",
-			Tags:        []*backlog.Tag{{ID: 12, Name: "proceedings"}},
+			Tags:        []*backlog.WikiTag{{ID: 12, Name: "proceedings"}},
 			Attachments: []*backlog.Attachment{},
 			SharedFiles: []*backlog.SharedFile{},
 			Stars:       []*backlog.Star{},

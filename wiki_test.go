@@ -287,7 +287,7 @@ func TestWikiService_Tags(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  []*backlog.Tag
+		want                  []*backlog.WikiTag
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -301,7 +301,7 @@ func TestWikiService_Tags(t *testing.T) {
 				}, req.URL.Query())
 				return mock.NewResponse(`[{"id": 1, "name": "tag1"}]`), nil
 			},
-			want: []*backlog.Tag{{ID: 1, Name: "tag1"}},
+			want: []*backlog.WikiTag{{ID: 1, Name: "tag1"}},
 		},
 		"success-key": {
 			projectIDOrKey: "TEST",
@@ -311,7 +311,7 @@ func TestWikiService_Tags(t *testing.T) {
 				}, req.URL.Query())
 				return mock.NewResponse(`[{"id": 1, "name": "tag1"}]`), nil
 			},
-			want: []*backlog.Tag{{ID: 1, Name: "tag1"}},
+			want: []*backlog.WikiTag{{ID: 1, Name: "tag1"}},
 		},
 
 		"error-validation-projectIDOrKey-empty": {

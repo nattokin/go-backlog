@@ -185,8 +185,11 @@ type SharedFile struct {
 	ProjectID int
 }
 
-// Tag represents a tag attached to a wiki page.
-type Tag struct {
+// WikiTag represents a tag attached to a wiki page.
+//
+// The tags of wiki pages are separate from the tags of documents
+// ([DocumentTag]), and their IDs do not refer to the same tags.
+type WikiTag struct {
 	ID   int
 	Name string
 }
