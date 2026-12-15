@@ -48,6 +48,9 @@ type ActivityContent struct {
 	// Git is set for the activities about a Git repository
 	// ([ActivityTypeGitPushed] and [ActivityTypeGitRepositoryCreated]).
 	Git *ActivityGit
+	// PullRequest is set for the activities about a pull request
+	// ([ActivityTypePullRequestAdded] to [ActivityTypePullRequestDeleted]).
+	PullRequest *ActivityPullRequest
 	// Raw is the content as JSON, set for the activity types that no other
 	// field covers. Unmarshal it with [encoding/json] to read the content.
 	Raw json.RawMessage
@@ -155,6 +158,36 @@ type ActivityGitRevision struct {
 	Rev string
 	// Comment is the commit message.
 	Comment string
+}
+
+// ActivityPullRequest represents the pull request in the content of an
+// activity.
+type ActivityPullRequest struct {
+	ID          int
+	Number      int
+	Summary     string
+	Description string
+	// Comment is set for the activities that add a comment.
+	Comment *ActivityPullRequestComment
+	// Changes is the changes made by the update.
+	Changes    []*ActivityChange
+	Repository *ActivityGitRepository
+}
+
+// ActivityPullRequestComment represents the comment in the content of an
+// activity about a pull request. It holds only what the activity returns; get
+// the pull request comment with this ID for the rest.
+type ActivityPullRequestComment struct {
+	ID      int
+	Content string
+}
+
+// ActivityChange represents a change in the content of an activity.
+type ActivityChange struct {
+	// Field is the name of the changed field, such as "status" or "assignee".
+	Field    string
+	NewValue string
+	OldValue string
 }
 
 // ChangeLog represents a history of changes made to an issue.

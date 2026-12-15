@@ -48,6 +48,9 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type == 12 || a.Type == 13:
 		content.Git = &ActivityGit{}
 		target = content.Git
+	case a.Type >= 18 && a.Type <= 21:
+		content.PullRequest = &ActivityPullRequest{}
+		target = content.PullRequest
 	case a.Type >= 36 && a.Type <= 46:
 		content.Document = &ActivityDocument{}
 		target = content.Document
@@ -66,11 +69,12 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 // ActivityContent holds the content of an activity. Exactly one field is set,
 // depending on the type of the activity.
 type ActivityContent struct {
-	Issue    *ActivityIssue
-	Document *ActivityDocument
-	Wiki     *ActivityWiki
-	File     *ActivityFile
-	Git      *ActivityGit
+	Issue       *ActivityIssue
+	Document    *ActivityDocument
+	Wiki        *ActivityWiki
+	File        *ActivityFile
+	Git         *ActivityGit
+	PullRequest *ActivityPullRequest
 	// Raw is the content of the activity types that no other field covers.
 	Raw json.RawMessage
 }
@@ -131,6 +135,32 @@ type ActivityGitRepository struct {
 type ActivityGitRevision struct {
 	Rev     string `json:"rev,omitempty"`
 	Comment string `json:"comment,omitempty"`
+}
+
+// ActivityPullRequest represents the content of an activity about a pull
+// request.
+type ActivityPullRequest struct {
+	ID          int                         `json:"id,omitempty"`
+	Number      int                         `json:"number,omitempty"`
+	Summary     string                      `json:"summary,omitempty"`
+	Description string                      `json:"description,omitempty"`
+	Comment     *ActivityPullRequestComment `json:"comment,omitempty"`
+	Changes     []*ActivityChange           `json:"changes,omitempty"`
+	Repository  *ActivityGitRepository      `json:"repository,omitempty"`
+}
+
+// ActivityPullRequestComment represents the comment in the content of an
+// activity about a pull request.
+type ActivityPullRequestComment struct {
+	ID      int    `json:"id,omitempty"`
+	Content string `json:"content,omitempty"`
+}
+
+// ActivityChange represents a change in the content of an activity.
+type ActivityChange struct {
+	Field    string `json:"field,omitempty"`
+	NewValue string `json:"new_value,omitempty"`
+	OldValue string `json:"old_value,omitempty"`
 }
 
 // ActivityDocument represents the content of an activity about a document.
