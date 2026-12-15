@@ -2,15 +2,15 @@ package fixture
 
 import backlog "github.com/nattokin/go-backlog"
 
-type repositoryFixtures struct {
+type gitRepositoryFixtures struct {
 	SingleJSON string
-	Single     backlog.Repository
+	Single     backlog.GitRepository
 	ListJSON   string
-	List       []*backlog.Repository
+	List       []*backlog.GitRepository
 }
 
-// Repository provides test fixtures for Repository-related tests.
-var Repository = repositoryFixtures{
+// GitRepository provides test fixtures for GitRepository-related tests.
+var GitRepository = gitRepositoryFixtures{
 	SingleJSON: `
 {
     "id": 5,
@@ -42,7 +42,7 @@ var Repository = repositoryFixtures{
     "updated": "2024-01-10T09:00:00Z"
 }
 `,
-	Single: backlog.Repository{
+	Single: backlog.GitRepository{
 		ID:           5,
 		ProjectID:    3,
 		Name:         "foo",
@@ -133,7 +133,7 @@ var Repository = repositoryFixtures{
     }
 ]
 `,
-	List: []*backlog.Repository{
+	List: []*backlog.GitRepository{
 		{
 			ID:           5,
 			ProjectID:    3,

@@ -998,11 +998,11 @@ func recentlyViewedWikisFromModel(ms []*model.RecentlyViewedWiki) []*RecentlyVie
 	return result
 }
 
-func repositoryFromModel(m *model.Repository) *Repository {
+func gitRepositoryFromModel(m *model.Repository) *GitRepository {
 	if m == nil {
 		return nil
 	}
-	return &Repository{
+	return &GitRepository{
 		ID:           m.ID,
 		ProjectID:    m.ProjectID,
 		Name:         m.Name,
@@ -1019,13 +1019,13 @@ func repositoryFromModel(m *model.Repository) *Repository {
 	}
 }
 
-func repositoriesFromModel(ms []*model.Repository) []*Repository {
+func gitRepositoriesFromModel(ms []*model.Repository) []*GitRepository {
 	if ms == nil {
 		return nil
 	}
-	result := make([]*Repository, len(ms))
+	result := make([]*GitRepository, len(ms))
 	for i, v := range ms {
-		result[i] = repositoryFromModel(v)
+		result[i] = gitRepositoryFromModel(v)
 	}
 	return result
 }

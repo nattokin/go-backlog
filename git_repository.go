@@ -11,8 +11,8 @@ import (
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-// Repository represents a Git repository in a project.
-type Repository struct {
+// GitRepository represents a Git repository in a project.
+type GitRepository struct {
 	ID           int
 	ProjectID    int
 	Name         string
@@ -29,11 +29,11 @@ type Repository struct {
 }
 
 // ──────────────────────────────────────────────────────────────
-//  RepositoryService
+//  GitRepositoryService
 // ──────────────────────────────────────────────────────────────
 
-// RepositoryService handles communication with the repository-related methods of the Backlog API.
-type RepositoryService struct {
+// GitRepositoryService handles communication with the Git repository-related methods of the Backlog API.
+type GitRepositoryService struct {
 	method *client.Method
 }
 
@@ -43,7 +43,7 @@ type RepositoryService struct {
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-git-repositories/
-func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Repository, error) {
+func (s *GitRepositoryService) List(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*GitRepository, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -65,7 +65,7 @@ func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string, opt
 		return nil, convertError(err)
 	}
 
-	return repositoriesFromModel(v), nil
+	return gitRepositoriesFromModel(v), nil
 }
 
 // One returns information about a specific Git repository.
@@ -74,7 +74,7 @@ func (s *RepositoryService) List(ctx context.Context, projectIDOrKey string, opt
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-git-repository/
-func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, opts ...RequestOption) (*Repository, error) {
+func (s *GitRepositoryService) One(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, opts ...RequestOption) (*GitRepository, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -99,15 +99,15 @@ func (s *RepositoryService) One(ctx context.Context, projectIDOrKey string, repo
 		return nil, convertError(err)
 	}
 
-	return repositoryFromModel(&v), nil
+	return gitRepositoryFromModel(&v), nil
 }
 
 // ──────────────────────────────────────────────────────────────
 //  Constructors
 // ──────────────────────────────────────────────────────────────
 
-func newRepositoryService(method *client.Method) *RepositoryService {
-	return &RepositoryService{
+func newGitRepositoryService(method *client.Method) *GitRepositoryService {
+	return &GitRepositoryService{
 		method: method,
 	}
 }

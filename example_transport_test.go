@@ -196,9 +196,9 @@ var exampleRoutes = map[string]respondFunc{
 	"GET /users/myself/recentlyViewedWikis":    jsonBody(fixture.RecentlyViewed.WikiListJSON),
 	"POST /users/myself/recentlyViewedWikis":   jsonBody(fixture.RecentlyViewed.WikiSingleJSON),
 
-	// Repository
-	"GET /projects/TEST/git/repositories":     jsonBody(fixture.Repository.ListJSON),
-	"GET /projects/TEST/git/repositories/foo": jsonBody(fixture.Repository.SingleJSON),
+	// GitRepository
+	"GET /projects/TEST/git/repositories":     jsonBody(fixture.GitRepository.ListJSON),
+	"GET /projects/TEST/git/repositories/foo": jsonBody(fixture.GitRepository.SingleJSON),
 
 	// Resolution
 	"GET /resolutions": jsonBody(fixture.Resolution.ListJSON),
