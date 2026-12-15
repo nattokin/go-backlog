@@ -156,7 +156,7 @@ func (t CustomFieldType) ID() int {
 // DocumentStatus defines the status of a document.
 //
 // The official documentation does not describe its values, so no constants
-// are defined yet. Only 1 has been seen, also for a document in the trash.
+// are defined yet.
 type DocumentStatus int
 
 // ID returns the status ID used by the Backlog API.
