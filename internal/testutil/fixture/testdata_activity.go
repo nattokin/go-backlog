@@ -13,13 +13,15 @@ type activityFixtures struct {
 	Single     *backlog.Activity
 }
 
-// activityFileContentJSON is the content of the file activity in
-// Activity.ListJSON, kept apart so that Activity.List can hold it as is.
-const activityFileContentJSON = `{
-            "id": 825,
-            "dir": "/docs/",
-            "name": "manual.pdf",
-            "size": 2048
+// activityGitRepositoryContentJSON is the content of the Git repository
+// activity in Activity.ListJSON, kept apart so that Activity.List can hold it
+// as is.
+const activityGitRepositoryContentJSON = `{
+            "repository": {
+                "id": 21,
+                "name": "app",
+                "description": null
+            }
         }`
 
 // Activity provides test fixtures for Activity-related tests.
@@ -201,7 +203,12 @@ var Activity = activityFixtures{
             "useDocument": true
         },
         "type": 8,
-        "content": ` + activityFileContentJSON + `,
+        "content": {
+            "id": 825,
+            "dir": "/docs/",
+            "name": "manual.pdf",
+            "size": 2048
+        },
         "notifications": [],
         "createdUser": {
             "id": 1,
@@ -212,6 +219,33 @@ var Activity = activityFixtures{
             "mailAddress": "eguchi@nulab.example"
         },
         "created": "2014-07-22T04:00:00Z"
+    },
+    {
+        "id": 3158,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "subtaskingEnabled": true,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true
+        },
+        "type": 13,
+        "content": ` + activityGitRepositoryContentJSON + `,
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example"
+        },
+        "created": "2014-07-22T05:00:00Z"
     }
 ]
 `,
@@ -304,11 +338,27 @@ var Activity = activityFixtures{
 			Project: activityProject(),
 			Type:    backlog.ActivityTypeFileAdded,
 			Content: &backlog.ActivityContent{
-				Raw: json.RawMessage(activityFileContentJSON),
+				File: &backlog.ActivityFile{
+					ID:   825,
+					Dir:  "/docs/",
+					Name: "manual.pdf",
+					Size: 2048,
+				},
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T04:00:00Z"),
+		},
+		{
+			ID:      3158,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypeGitRepositoryCreated,
+			Content: &backlog.ActivityContent{
+				Raw: json.RawMessage(activityGitRepositoryContentJSON),
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T05:00:00Z"),
 		},
 	},
 	SingleJSON: `{

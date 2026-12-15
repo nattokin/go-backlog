@@ -63,9 +63,17 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 7, "content": {"id": 20}}`,
 			want:  &ActivityContent{Wiki: &ActivityWiki{ID: 20}},
 		},
+		"file_added": {
+			input: `{"type": 8, "content": {"id": 30}}`,
+			want:  &ActivityContent{File: &ActivityFile{ID: 30}},
+		},
+		"file_deleted": {
+			input: `{"type": 10, "content": {"id": 30}}`,
+			want:  &ActivityContent{File: &ActivityFile{ID: 30}},
+		},
 		"other": {
-			input: `{"type": 8, "content": {"id": 30, "name": "a.txt"}}`,
-			want:  &ActivityContent{Raw: json.RawMessage(`{"id": 30, "name": "a.txt"}`)},
+			input: `{"type": 13, "content": {"repository": {"id": 40}}}`,
+			want:  &ActivityContent{Raw: json.RawMessage(`{"repository": {"id": 40}}`)},
 		},
 		"unknown_type": {
 			input: `{"type": 999, "content": {"id": "x"}}`,
@@ -102,6 +110,7 @@ func TestActivity_UnmarshalJSON_error(t *testing.T) {
 		"invalid_issue":    {input: `{"type": 1, "content": {"id": "10"}}`},
 		"invalid_document": {input: `{"type": 36, "content": {"id": 10}}`},
 		"invalid_wiki":     {input: `{"type": 5, "content": {"id": "20"}}`},
+		"invalid_file":     {input: `{"type": 8, "content": {"id": "30"}}`},
 	}
 
 	for name, tc := range cases {
@@ -213,5 +222,22 @@ func TestActivityWiki_decode(t *testing.T) {
 		Content: "content",
 		Diff:    "diff",
 		Version: 2,
+	})
+}
+
+func TestActivityFile_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "dir": "/docs/",
+    "name": "manual.pdf",
+    "size": 2048
+}`, ActivityFile{
+		ID:   1,
+		Dir:  "/docs/",
+		Name: "manual.pdf",
+		Size: 2048,
 	})
 }

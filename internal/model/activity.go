@@ -42,6 +42,9 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type >= 5 && a.Type <= 7:
 		content.Wiki = &ActivityWiki{}
 		target = content.Wiki
+	case a.Type >= 8 && a.Type <= 10:
+		content.File = &ActivityFile{}
+		target = content.File
 	case a.Type >= 36 && a.Type <= 46:
 		content.Document = &ActivityDocument{}
 		target = content.Document
@@ -63,6 +66,7 @@ type ActivityContent struct {
 	Issue    *ActivityIssue
 	Document *ActivityDocument
 	Wiki     *ActivityWiki
+	File     *ActivityFile
 	// Raw is the content of the activity types that no other field covers.
 	Raw json.RawMessage
 }
@@ -90,6 +94,14 @@ type ActivityWiki struct {
 	Content string `json:"content,omitempty"`
 	Diff    string `json:"diff,omitempty"`
 	Version int    `json:"version,omitempty"`
+}
+
+// ActivityFile represents the content of an activity about a shared file.
+type ActivityFile struct {
+	ID   int    `json:"id,omitempty"`
+	Dir  string `json:"dir,omitempty"`
+	Name string `json:"name,omitempty"`
+	Size int    `json:"size,omitempty"`
 }
 
 // ActivityDocument represents the content of an activity about a document.
