@@ -100,21 +100,44 @@ func Test_commentFromModel(t *testing.T) {
 	created := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
 	input := &model.Comment{
 		ID:            1,
+		ProjectID:     3,
+		IssueID:       4,
 		Content:       "content",
 		ChangeLogs:    []*model.ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
 		Created:       created,
 		Updated:       created,
 		Notifications: []*model.Notification{{ID: 2, Reason: 2}},
 	}
-	want := &Comment{
-		ID:            1,
-		Content:       "content",
-		ChangeLogs:    []*ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
-		Created:       Timestamp{created},
-		Updated:       Timestamp{created},
-		Notifications: []*Notification{{ID: 2, Reason: 2}},
-	}
-	assert.Equal(t, want, commentFromModel(input))
+
+	t.Run("issue", func(t *testing.T) {
+		t.Parallel()
+
+		want := &IssueComment{
+			ID:            1,
+			ProjectID:     3,
+			IssueID:       4,
+			Content:       "content",
+			ChangeLogs:    []*ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
+			Created:       Timestamp{created},
+			Updated:       Timestamp{created},
+			Notifications: []*Notification{{ID: 2, Reason: 2}},
+		}
+		assert.Equal(t, want, issueCommentFromModel(input))
+	})
+
+	t.Run("pull_request", func(t *testing.T) {
+		t.Parallel()
+
+		want := &PullRequestComment{
+			ID:            1,
+			Content:       "content",
+			ChangeLogs:    []*ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
+			Created:       Timestamp{created},
+			Updated:       Timestamp{created},
+			Notifications: []*Notification{{ID: 2, Reason: 2}},
+		}
+		assert.Equal(t, want, pullRequestCommentFromModel(input))
+	})
 }
 
 func Test_customFieldFromModel(t *testing.T) {
@@ -898,8 +921,6 @@ func Test_fromModel_nil(t *testing.T) {
 		"category":                 {call: func() any { return categoryFromModel(nil) }},
 		"change_log":               {call: func() any { return changeLogFromModel(nil) }},
 		"child_issue_summary":      {call: func() any { return childIssueSummaryFromModel(nil) }},
-		"comment":                  {call: func() any { return commentFromModel(nil) }},
-		"comments":                 {call: func() any { return commentsFromModel(nil) }},
 		"custom_field":             {call: func() any { return customFieldFromModel(nil) }},
 		"custom_fields":            {call: func() any { return customFieldsFromModel(nil) }},
 		"custom_field_item":        {call: func() any { return customFieldItemFromModel(nil) }},
@@ -922,6 +943,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"git_repository":           {call: func() any { return gitRepositoryFromModel(nil) }},
 		"git_repositories":         {call: func() any { return gitRepositoriesFromModel(nil) }},
 		"issue":                    {call: func() any { return issueFromModel(nil) }},
+		"issue_comment":            {call: func() any { return issueCommentFromModel(nil) }},
+		"issue_comments":           {call: func() any { return issueCommentsFromModel(nil) }},
 		"issues":                   {call: func() any { return issuesFromModel(nil) }},
 		"issue_type":               {call: func() any { return issueTypeFromModel(nil) }},
 		"issue_types":              {call: func() any { return issueTypesFromModel(nil) }},
@@ -933,6 +956,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"project":                  {call: func() any { return projectFromModel(nil) }},
 		"projects":                 {call: func() any { return projectsFromModel(nil) }},
 		"pull_request":             {call: func() any { return pullRequestFromModel(nil) }},
+		"pull_request_comment":     {call: func() any { return pullRequestCommentFromModel(nil) }},
+		"pull_request_comments":    {call: func() any { return pullRequestCommentsFromModel(nil) }},
 		"pull_request_status":      {call: func() any { return pullRequestStatusFromModel(nil) }},
 		"pull_requests":            {call: func() any { return pullRequestsFromModel(nil) }},
 		"rate_limit":               {call: func() any { return rateLimitFromModel(nil) }},

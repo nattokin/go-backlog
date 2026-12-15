@@ -33,7 +33,7 @@ type PullRequestCommentService struct {
 // It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-pull-request-comment/
-func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opts ...RequestOption) ([]*Comment, error) {
+func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, opts ...RequestOption) ([]*PullRequestComment, error) {
 	query := url.Values{}
 
 	var ves validation.Errors
@@ -52,7 +52,8 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments")
-	return s.base.list(ctx, spath, query, cfg)
+	v, err := s.base.list(ctx, spath, query, cfg)
+	return pullRequestCommentsFromModel(v), err
 }
 
 // Add adds a comment to a pull request.
@@ -64,7 +65,7 @@ func (s *PullRequestCommentService) List(ctx context.Context, projectIDOrKey str
 // It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-pull-request-comment/
-func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, content string, opts ...RequestOption) (*Comment, error) {
+func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, content string, opts ...RequestOption) (*PullRequestComment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent("content", content)}
 
@@ -84,7 +85,8 @@ func (s *PullRequestCommentService) Add(ctx context.Context, projectIDOrKey stri
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments")
-	return s.base.add(ctx, spath, form, cfg)
+	v, err := s.base.add(ctx, spath, form, cfg)
+	return pullRequestCommentFromModel(v), err
 }
 
 // Count returns the number of comments on a pull request.
@@ -120,7 +122,7 @@ func (s *PullRequestCommentService) Count(ctx context.Context, projectIDOrKey st
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-pull-request-comment-information/
-func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, commentID int, content string, opts ...RequestOption) (*Comment, error) {
+func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey string, repositoryIDOrName string, prNumber int, commentID int, content string, opts ...RequestOption) (*PullRequestComment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent("content", content)}
 
@@ -143,7 +145,8 @@ func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey s
 	}
 
 	spath := client.PathJoin("projects", projectIDOrKey, "git", "repositories", repositoryIDOrName, "pullRequests", strconv.Itoa(prNumber), "comments", strconv.Itoa(commentID))
-	return s.base.update(ctx, spath, form, cfg)
+	v, err := s.base.update(ctx, spath, form, cfg)
+	return pullRequestCommentFromModel(v), err
 }
 
 // PullRequestCommentOptionService provides the option builders for the methods of

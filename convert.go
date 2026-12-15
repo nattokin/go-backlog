@@ -147,31 +147,59 @@ func attachmentsFromModel(m []*model.Attachment) []*Attachment {
 	return result
 }
 
-func commentFromModel(m *model.Comment) *Comment {
+func issueCommentFromModel(m *model.Comment) *IssueComment {
 	if m == nil {
 		return nil
 	}
-	changeLogs := make([]*ChangeLog, len(m.ChangeLogs))
-	for i, v := range m.ChangeLogs {
-		changeLogs[i] = changeLogFromModel(v)
-	}
-	notifications := make([]*Notification, len(m.Notifications))
-	for i, v := range m.Notifications {
-		notifications[i] = notificationFromModel(v)
-	}
-	return &Comment{
+	return &IssueComment{
 		ID:            m.ID,
+		ProjectID:     m.ProjectID,
+		IssueID:       m.IssueID,
 		Content:       m.Content,
-		ChangeLogs:    changeLogs,
+		ChangeLogs:    changeLogsFromModel(m.ChangeLogs),
 		CreatedUser:   userFromModel(m.CreatedUser),
 		Created:       Timestamp{m.Created},
 		Updated:       Timestamp{m.Updated},
 		Stars:         starsFromModel(m.Stars),
-		Notifications: notifications,
-
-		ProjectID: m.ProjectID,
-		IssueID:   m.IssueID,
+		Notifications: commentNotificationsFromModel(m.Notifications),
 	}
+}
+
+func pullRequestCommentFromModel(m *model.Comment) *PullRequestComment {
+	if m == nil {
+		return nil
+	}
+	return &PullRequestComment{
+		ID:            m.ID,
+		Content:       m.Content,
+		ChangeLogs:    changeLogsFromModel(m.ChangeLogs),
+		CreatedUser:   userFromModel(m.CreatedUser),
+		Created:       Timestamp{m.Created},
+		Updated:       Timestamp{m.Updated},
+		Stars:         starsFromModel(m.Stars),
+		Notifications: commentNotificationsFromModel(m.Notifications),
+	}
+}
+
+// changeLogsFromModel converts the change logs of a comment. Unlike the other
+// slice conversions, it returns an empty slice for nil, as the comment
+// conversion always has.
+func changeLogsFromModel(ms []*model.ChangeLog) []*ChangeLog {
+	result := make([]*ChangeLog, len(ms))
+	for i, v := range ms {
+		result[i] = changeLogFromModel(v)
+	}
+	return result
+}
+
+// commentNotificationsFromModel converts the notifications of a comment. Like
+// changeLogsFromModel, it returns an empty slice for nil.
+func commentNotificationsFromModel(ms []*model.Notification) []*Notification {
+	result := make([]*Notification, len(ms))
+	for i, v := range ms {
+		result[i] = notificationFromModel(v)
+	}
+	return result
 }
 
 func notificationFromModel(m *model.Notification) *Notification {
@@ -185,9 +213,9 @@ func notificationFromModel(m *model.Notification) *Notification {
 		ResourceAlreadyRead: m.ResourceAlreadyRead,
 		Project:             projectFromModel(m.Project),
 		Issue:               issueFromModel(m.Issue),
-		Comment:             commentFromModel(m.Comment),
+		IssueComment:        issueCommentFromModel(m.Comment),
 		PullRequest:         pullRequestFromModel(m.PullRequest),
-		PullRequestComment:  commentFromModel(m.PullRequestComment),
+		PullRequestComment:  pullRequestCommentFromModel(m.PullRequestComment),
 		Sender:              userFromModel(m.Sender),
 		User:                userFromModel(m.User),
 		Created:             Timestamp{m.Created},
@@ -496,13 +524,24 @@ func versionsFromModel(m []*model.Version) []*Version {
 	return result
 }
 
-func commentsFromModel(m []*model.Comment) []*Comment {
+func issueCommentsFromModel(m []*model.Comment) []*IssueComment {
 	if m == nil {
 		return nil
 	}
-	result := make([]*Comment, len(m))
+	result := make([]*IssueComment, len(m))
 	for i, v := range m {
-		result[i] = commentFromModel(v)
+		result[i] = issueCommentFromModel(v)
+	}
+	return result
+}
+
+func pullRequestCommentsFromModel(m []*model.Comment) []*PullRequestComment {
+	if m == nil {
+		return nil
+	}
+	result := make([]*PullRequestComment, len(m))
+	for i, v := range m {
+		result[i] = pullRequestCommentFromModel(v)
 	}
 	return result
 }
