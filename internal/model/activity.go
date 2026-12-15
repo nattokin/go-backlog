@@ -18,6 +18,10 @@ type Activity struct {
 
 // UnmarshalJSON decodes content by the resource that type is about, since
 // content has a different shape for each resource.
+//
+// Content is left empty, instead of returning an error, for a type that no
+// field covers and for a content that does not decode as expected, so that
+// one activity never makes a whole list fail.
 func (a *Activity) UnmarshalJSON(data []byte) error {
 	type activity Activity
 	aux := struct {
@@ -55,18 +59,18 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 		content.Document = &ActivityDocument{}
 		target = content.Document
 	default:
-		content.Raw = aux.Content
 		a.Content = content
 		return nil
 	}
 	if err := json.Unmarshal(aux.Content, target); err != nil {
-		return err
+		a.Content = &ActivityContent{}
+		return nil
 	}
 	a.Content = content
 	return nil
 }
 
-// ActivityContent holds the content of an activity. Exactly one field is set,
+// ActivityContent holds the content of an activity. At most one field is set,
 // depending on the type of the activity.
 type ActivityContent struct {
 	Issue       *ActivityIssue
@@ -75,8 +79,6 @@ type ActivityContent struct {
 	File        *ActivityFile
 	Git         *ActivityGit
 	PullRequest *ActivityPullRequest
-	// Raw is the content of the activity types that no other field covers.
-	Raw json.RawMessage
 }
 
 // ActivityIssue represents the content of an activity about an issue.

@@ -87,13 +87,40 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 21, "content": {"id": 60}}`,
 			want:  &ActivityContent{PullRequest: &ActivityPullRequest{ID: 60}},
 		},
+		// The content of a type that no field covers is left empty.
 		"other": {
 			input: `{"type": 11, "content": {"rev": 50}}`,
-			want:  &ActivityContent{Raw: json.RawMessage(`{"rev": 50}`)},
+			want:  &ActivityContent{},
 		},
 		"unknown_type": {
 			input: `{"type": 999, "content": {"id": "x"}}`,
-			want:  &ActivityContent{Raw: json.RawMessage(`{"id": "x"}`)},
+			want:  &ActivityContent{},
+		},
+		// A content that does not have the expected shape is left empty
+		// instead of failing, like the string IDs of documents did in #949.
+		"invalid_issue": {
+			input: `{"type": 1, "content": {"id": "10"}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_document": {
+			input: `{"type": 36, "content": {"id": 10}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_wiki": {
+			input: `{"type": 5, "content": {"id": "20"}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_file": {
+			input: `{"type": 8, "content": {"id": "30"}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_git": {
+			input: `{"type": 12, "content": {"revision_count": "1"}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_pr": {
+			input: `{"type": 18, "content": {"id": "60"}}`,
+			want:  &ActivityContent{},
 		},
 		"null": {
 			input: `{"type": 1, "content": null}`,
@@ -123,12 +150,6 @@ func TestActivity_UnmarshalJSON_error(t *testing.T) {
 		input string
 	}{
 		"invalid_activity": {input: `{"type": "1"}`},
-		"invalid_issue":    {input: `{"type": 1, "content": {"id": "10"}}`},
-		"invalid_document": {input: `{"type": 36, "content": {"id": 10}}`},
-		"invalid_wiki":     {input: `{"type": 5, "content": {"id": "20"}}`},
-		"invalid_file":     {input: `{"type": 8, "content": {"id": "30"}}`},
-		"invalid_git":      {input: `{"type": 12, "content": {"revision_count": "1"}}`},
-		"invalid_pr":       {input: `{"type": 18, "content": {"id": "60"}}`},
 	}
 
 	for name, tc := range cases {

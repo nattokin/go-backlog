@@ -1,7 +1,6 @@
 package backlog
 
 import (
-	"encoding/json"
 	"io"
 )
 
@@ -30,8 +29,13 @@ type Activity struct {
 }
 
 // ActivityContent holds the content of an activity. The content has a
-// different shape for each resource that the activity is about, so exactly one
-// field is set, depending on the Type of the [Activity].
+// different shape for each resource that the activity is about, so one field
+// is set, depending on the Type of the [Activity].
+//
+// No field is set for an activity type that the library does not cover yet,
+// or for a content that does not have the shape the library expects. Listing
+// activities does not fail on them; use [OptionService.CaptureRawJSON] to
+// read their content.
 type ActivityContent struct {
 	// Issue is set for the activities about an issue
 	// ([ActivityTypeIssueCreated] to [ActivityTypeIssueDeleted]).
@@ -51,9 +55,6 @@ type ActivityContent struct {
 	// PullRequest is set for the activities about a pull request
 	// ([ActivityTypePullRequestAdded] to [ActivityTypePullRequestDeleted]).
 	PullRequest *ActivityPullRequest
-	// Raw is the content as JSON, set for the activity types that no other
-	// field covers. Unmarshal it with [encoding/json] to read the content.
-	Raw json.RawMessage
 }
 
 // ActivityIssue represents the issue in the content of an activity.
