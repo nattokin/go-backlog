@@ -7,7 +7,7 @@ import (
 	backlog "github.com/nattokin/go-backlog"
 )
 
-func ExampleRepositoryService_List() {
+func ExampleGitRepositoryService_List() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -17,7 +17,7 @@ func ExampleRepositoryService_List() {
 		return
 	}
 
-	repos, err := c.Repository.List(context.Background(), "TEST")
+	repos, err := c.GitRepository.List(context.Background(), "TEST")
 	if err != nil {
 		fmt.Println("error:", err)
 		return
@@ -27,7 +27,7 @@ func ExampleRepositoryService_List() {
 	// Count: 2, ID: 5, Name: foo
 }
 
-func ExampleRepositoryService_One() {
+func ExampleGitRepositoryService_One() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -37,7 +37,7 @@ func ExampleRepositoryService_One() {
 		return
 	}
 
-	repo, err := c.Repository.One(context.Background(), "TEST", "foo")
+	repo, err := c.GitRepository.One(context.Background(), "TEST", "foo")
 	if err != nil {
 		fmt.Println("error:", err)
 		return

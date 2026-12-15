@@ -14,7 +14,7 @@ import (
 	"github.com/nattokin/go-backlog/internal/testutil/mock"
 )
 
-func TestRepositoryService_List(t *testing.T) {
+func TestGitRepositoryService_List(t *testing.T) {
 	t.Parallel()
 
 	type ctxKey struct{}
@@ -24,7 +24,7 @@ func TestRepositoryService_List(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  []*backlog.Repository
+		want                  []*backlog.GitRepository
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -34,9 +34,9 @@ func TestRepositoryService_List(t *testing.T) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.Repository.ListJSON), nil
+				return mock.NewResponse(fixture.GitRepository.ListJSON), nil
 			},
-			want: fixture.Repository.List,
+			want: fixture.GitRepository.List,
 		},
 
 		"error-validation-projectIDOrKey-empty": {
@@ -84,7 +84,7 @@ func TestRepositoryService_List(t *testing.T) {
 			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
-			got, err := c.Repository.List(ctx, tc.projectIDOrKey)
+			got, err := c.GitRepository.List(ctx, tc.projectIDOrKey)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)
@@ -107,7 +107,7 @@ func TestRepositoryService_List(t *testing.T) {
 	}
 }
 
-func TestRepositoryService_One(t *testing.T) {
+func TestGitRepositoryService_One(t *testing.T) {
 	t.Parallel()
 
 	type ctxKey struct{}
@@ -118,7 +118,7 @@ func TestRepositoryService_One(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.Repository
+		want                  *backlog.GitRepository
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -129,9 +129,9 @@ func TestRepositoryService_One(t *testing.T) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/foo", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.Repository.SingleJSON), nil
+				return mock.NewResponse(fixture.GitRepository.SingleJSON), nil
 			},
-			want: &fixture.Repository.Single,
+			want: &fixture.GitRepository.Single,
 		},
 
 		"error-validation-projectIDOrKey-empty": {
@@ -199,7 +199,7 @@ func TestRepositoryService_One(t *testing.T) {
 			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
 			require.NoError(t, err)
 
-			got, err := c.Repository.One(ctx, tc.projectIDOrKey, tc.repositoryIDOrName)
+			got, err := c.GitRepository.One(ctx, tc.projectIDOrKey, tc.repositoryIDOrName)
 
 			if len(tc.wantValidationTargets) > 0 {
 				assert.Nil(t, got)

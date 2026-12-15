@@ -246,7 +246,7 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 - [Add Recently Viewed Issue](https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue/) - Adds an issue to recently viewed list.
 - [Add Recently Viewed Wiki](https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki/) - Adds a wiki to recently viewed list.
 
-### Client.[Repository](https://pkg.go.dev/github.com/nattokin/go-backlog#RepositoryService)
+### Client.[GitRepository](https://pkg.go.dev/github.com/nattokin/go-backlog#GitRepositoryService)
 
 - [Get List of Git Repositories](https://developer.nulab.com/docs/backlog/api/2/get-list-of-git-repositories/) - Returns a list of Git repositories in a project.
 - [Get Git Repository](https://developer.nulab.com/docs/backlog/api/2/get-git-repository/) - Returns information about a specific Git repository.

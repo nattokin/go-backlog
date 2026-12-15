@@ -450,11 +450,11 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 		"RecentlyViewed.Wikis": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.RecentlyViewed.Wikis(t.Context(), opts...)
 		},
-		"Repository.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
-			_, _ = c.Repository.List(t.Context(), "PRJ", opts...)
+		"GitRepository.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.GitRepository.List(t.Context(), "PRJ", opts...)
 		},
-		"Repository.One": func(c *backlog.Client, opts ...backlog.RequestOption) {
-			_, _ = c.Repository.One(t.Context(), "PRJ", "repo", opts...)
+		"GitRepository.One": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			_, _ = c.GitRepository.One(t.Context(), "PRJ", "repo", opts...)
 		},
 		"Resolution.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Resolution.List(t.Context(), opts...)
@@ -1154,12 +1154,12 @@ func TestRequestOption_methodsWithoutAPIOptions(t *testing.T) {
 			_, err := c.RecentlyViewed.AddWiki(t.Context(), 1, opts...)
 			return err
 		},
-		"Repository.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
-			_, err := c.Repository.List(t.Context(), "PRJ", opts...)
+		"GitRepository.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.GitRepository.List(t.Context(), "PRJ", opts...)
 			return err
 		},
-		"Repository.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
-			_, err := c.Repository.One(t.Context(), "PRJ", "repo", opts...)
+		"GitRepository.One": func(c *backlog.Client, opts ...backlog.RequestOption) error {
+			_, err := c.GitRepository.One(t.Context(), "PRJ", "repo", opts...)
 			return err
 		},
 		"Resolution.List": func(c *backlog.Client, opts ...backlog.RequestOption) error {

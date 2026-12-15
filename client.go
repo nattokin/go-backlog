@@ -33,6 +33,8 @@ type Client struct {
 
 	// Document provides access to document-related API endpoints.
 	Document *DocumentService
+	// GitRepository provides access to Git repository endpoints.
+	GitRepository *GitRepositoryService
 	// Issue provides access to issue-related API endpoints.
 	Issue *IssueService
 	// Notification provides access to notification-related API endpoints.
@@ -49,8 +51,6 @@ type Client struct {
 	RateLimit *RateLimitService
 	// RecentlyViewed provides access to recently viewed resource endpoints.
 	RecentlyViewed *RecentlyViewedService
-	// Repository provides access to Git repository endpoints.
-	Repository *RepositoryService
 	// Resolution provides access to resolution-related API endpoints.
 	Resolution *ResolutionService
 	// Space provides access to space-related API endpoints.
@@ -148,6 +148,8 @@ func newClient(httpClient *client.Client, err error) (*Client, error) {
 func initServices(c *Client) {
 	c.Document = newDocumentService(c.httpClient.Method)
 
+	c.GitRepository = newGitRepositoryService(c.httpClient.Method)
+
 	c.Issue = newIssueService(c.httpClient.Method)
 
 	c.Notification = newNotificationService(c.httpClient.Method)
@@ -163,8 +165,6 @@ func initServices(c *Client) {
 	c.RateLimit = newRateLimitService(c.httpClient.Method)
 
 	c.RecentlyViewed = newRecentlyViewedService(c.httpClient.Method)
-
-	c.Repository = newRepositoryService(c.httpClient.Method)
 
 	c.Resolution = newResolutionService(c.httpClient.Method)
 
