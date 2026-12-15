@@ -95,19 +95,16 @@ type ActivityDocumentCommentReply struct {
 }
 
 // ChangeLog represents a history of changes made to an issue.
+//
+// AttachmentInfo has only ID and Name set, since the change log returns only
+// them.
 type ChangeLog struct {
 	Field            string
 	NewValue         string
 	OriginalValue    string
-	AttachmentInfo   *ChangeLogAttachmentInfo
+	AttachmentInfo   *Attachment
 	AttributeInfo    *ChangeLogAttributeInfo
 	NotificationInfo *ChangeLogNotificationInfo
-}
-
-// ChangeLogAttachmentInfo represents the attachment involved in a change log entry.
-type ChangeLogAttachmentInfo struct {
-	ID   int
-	Name string
 }
 
 // ChangeLogAttributeInfo represents the custom field involved in a change log entry.

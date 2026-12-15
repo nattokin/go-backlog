@@ -104,7 +104,7 @@ func changeLogFromModel(m *model.ChangeLog) *ChangeLog {
 		OriginalValue: m.OriginalValue,
 	}
 	if m.AttachmentInfo != nil {
-		out.AttachmentInfo = &ChangeLogAttachmentInfo{
+		out.AttachmentInfo = &Attachment{
 			ID:   m.AttachmentInfo.ID,
 			Name: m.AttachmentInfo.Name,
 		}

@@ -28,7 +28,7 @@ func Test_changeLogFromModel(t *testing.T) {
 			},
 			want: &ChangeLog{
 				Field:          "attachment",
-				AttachmentInfo: &ChangeLogAttachmentInfo{ID: 10, Name: "file.txt"},
+				AttachmentInfo: &Attachment{ID: 10, Name: "file.txt"},
 			},
 		},
 		"with_attribute_info": {
@@ -64,7 +64,7 @@ func Test_changeLogFromModel(t *testing.T) {
 				Field:            "status",
 				NewValue:         "4",
 				OriginalValue:    "1",
-				AttachmentInfo:   &ChangeLogAttachmentInfo{ID: 10, Name: "file.txt"},
+				AttachmentInfo:   &Attachment{ID: 10, Name: "file.txt"},
 				AttributeInfo:    &ChangeLogAttributeInfo{ID: 5, TypeID: "text"},
 				NotificationInfo: &ChangeLogNotificationInfo{Type: "issueAssigned"},
 			},
