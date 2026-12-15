@@ -21,7 +21,7 @@ type Wiki struct {
 	ProjectID   int
 	Name        string
 	Content     string
-	Tags        []*Tag
+	Tags        []*WikiTag
 	Attachments []*Attachment
 	SharedFiles []*SharedFile
 	Stars       []*Star
@@ -140,7 +140,7 @@ func (s *WikiService) Count(ctx context.Context, projectIDOrKey string, opts ...
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-tag-list/
-func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*Tag, error) {
+func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string, opts ...RequestOption) ([]*WikiTag, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -163,7 +163,7 @@ func (s *WikiService) Tags(ctx context.Context, projectIDOrKey string, opts ...R
 		return nil, convertError(err)
 	}
 
-	return tagsFromModel(v), nil
+	return wikiTagsFromModel(v), nil
 }
 
 // One returns a wiki page.

@@ -224,23 +224,23 @@ func sharedFilesFromModel(m []*model.SharedFile) []*SharedFile {
 	return result
 }
 
-func tagFromModel(m *model.Tag) *Tag {
+func wikiTagFromModel(m *model.Tag) *WikiTag {
 	if m == nil {
 		return nil
 	}
-	return &Tag{
+	return &WikiTag{
 		ID:   m.ID,
 		Name: m.Name,
 	}
 }
 
-func tagsFromModel(ms []*model.Tag) []*Tag {
+func wikiTagsFromModel(ms []*model.Tag) []*WikiTag {
 	if ms == nil {
 		return nil
 	}
-	result := make([]*Tag, len(ms))
+	result := make([]*WikiTag, len(ms))
 	for i, v := range ms {
-		result[i] = tagFromModel(v)
+		result[i] = wikiTagFromModel(v)
 	}
 	return result
 }
@@ -1269,9 +1269,9 @@ func wikiFromModel(m *model.Wiki) *Wiki {
 	if m == nil {
 		return nil
 	}
-	tags := make([]*Tag, len(m.Tags))
+	tags := make([]*WikiTag, len(m.Tags))
 	for i, v := range m.Tags {
-		tags[i] = tagFromModel(v)
+		tags[i] = wikiTagFromModel(v)
 	}
 	attachments := make([]*Attachment, len(m.Attachments))
 	for i, v := range m.Attachments {
