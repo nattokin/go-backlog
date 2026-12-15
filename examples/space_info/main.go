@@ -63,7 +63,12 @@ func main() {
 		}
 		summary := ""
 		if a.Content != nil {
-			summary = a.Content.Summary
+			switch {
+			case a.Content.Issue != nil:
+				summary = a.Content.Issue.Summary
+			case a.Content.Document != nil:
+				summary = a.Content.Document.Title
+			}
 		}
 		fmt.Printf("  [type:%d] %s — %s (%s)\n", a.Type, user, summary, a.Created.Format("2006-01-02 15:04:05"))
 	}

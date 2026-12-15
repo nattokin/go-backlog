@@ -1,8 +1,12 @@
 package model
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestActivity_decode(t *testing.T) {
@@ -12,7 +16,7 @@ func TestActivity_decode(t *testing.T) {
 {
     "id": 1,
     "project": {"id": 2},
-    "type": 3,
+    "type": 1,
     "content": {"id": 4},
     "notifications": [{"id": 5}],
     "createdUser": {"id": 6},
@@ -20,15 +24,88 @@ func TestActivity_decode(t *testing.T) {
 }`, Activity{
 		ID:            1,
 		Project:       &Project{ID: 2},
-		Type:          3,
-		Content:       &ActivityContent{ID: 4},
+		Type:          1,
+		Content:       &ActivityContent{Issue: &ActivityIssue{ID: 4}},
 		Notifications: []*Notification{{ID: 5}},
 		CreatedUser:   &User{ID: 6},
 		Created:       time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
 	})
 }
 
-func TestActivityContent_decode(t *testing.T) {
+func TestActivity_UnmarshalJSON_content(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input string
+		want  *ActivityContent
+	}{
+		"issue_created": {
+			input: `{"type": 1, "content": {"id": 10}}`,
+			want:  &ActivityContent{Issue: &ActivityIssue{ID: 10}},
+		},
+		"issue_deleted": {
+			input: `{"type": 4, "content": {"id": 10}}`,
+			want:  &ActivityContent{Issue: &ActivityIssue{ID: 10}},
+		},
+		"document_created": {
+			input: `{"type": 36, "content": {"id": "01abc"}}`,
+			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc"}},
+		},
+		"document_attachment_added": {
+			input: `{"type": 46, "content": {"id": "01abc"}}`,
+			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc"}},
+		},
+		"other": {
+			input: `{"type": 5, "content": {"id": 20, "name": "Home"}}`,
+			want:  &ActivityContent{Raw: json.RawMessage(`{"id": 20, "name": "Home"}`)},
+		},
+		"unknown_type": {
+			input: `{"type": 999, "content": {"id": "x"}}`,
+			want:  &ActivityContent{Raw: json.RawMessage(`{"id": "x"}`)},
+		},
+		"null": {
+			input: `{"type": 1, "content": null}`,
+			want:  nil,
+		},
+		"missing": {
+			input: `{"type": 1}`,
+			want:  nil,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var got Activity
+			require.NoError(t, json.Unmarshal([]byte(tc.input), &got))
+			assert.Equal(t, tc.want, got.Content)
+		})
+	}
+}
+
+func TestActivity_UnmarshalJSON_error(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input string
+	}{
+		"invalid_activity": {input: `{"type": "1"}`},
+		"invalid_issue":    {input: `{"type": 1, "content": {"id": "10"}}`},
+		"invalid_document": {input: `{"type": 36, "content": {"id": 10}}`},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var got Activity
+			assert.Error(t, json.Unmarshal([]byte(tc.input), &got))
+		})
+	}
+}
+
+func TestActivityIssue_decode(t *testing.T) {
 	t.Parallel()
 
 	assertDecode(t, `
@@ -38,11 +115,75 @@ func TestActivityContent_decode(t *testing.T) {
     "summary": "summary",
     "description": "description",
     "comment": {"id": 3}
-}`, ActivityContent{
+}`, ActivityIssue{
 		ID:          1,
 		KeyID:       2,
 		Summary:     "summary",
 		Description: "description",
-		Comment:     &Comment{ID: 3},
+		Comment:     &ActivityIssueComment{ID: 3},
+	})
+}
+
+func TestActivityIssueComment_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "content": "content"
+}`, ActivityIssueComment{
+		ID:      1,
+		Content: "content",
+	})
+}
+
+func TestActivityDocument_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": "01abc",
+    "title": "title",
+    "isDeleted": true,
+    "comment": {"id": "01def"},
+    "reply": {"id": "01ghi"}
+}`, ActivityDocument{
+		ID:        "01abc",
+		Title:     "title",
+		IsDeleted: true,
+		Comment:   &ActivityDocumentComment{ID: "01def"},
+		Reply:     &ActivityDocumentCommentReply{ID: "01ghi"},
+	})
+}
+
+func TestActivityDocumentComment_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": "01abc",
+    "content": "content",
+    "isDeleted": true
+}`, ActivityDocumentComment{
+		ID:        "01abc",
+		Content:   "content",
+		IsDeleted: true,
+	})
+}
+
+func TestActivityDocumentCommentReply_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": "01abc",
+    "commentId": "01def",
+    "content": "content",
+    "isDeleted": true
+}`, ActivityDocumentCommentReply{
+		ID:        "01abc",
+		CommentID: "01def",
+		Content:   "content",
+		IsDeleted: true,
 	})
 }
