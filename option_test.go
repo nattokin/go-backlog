@@ -1,6 +1,8 @@
 package backlog_test
 
 import (
+	"encoding/json"
+	"io"
 	"net/http"
 	"net/url"
 	"reflect"
@@ -95,7 +97,154 @@ func TestOptionService_CaptureHeader_nil(t *testing.T) {
 func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 	t.Parallel()
 
-	methods := map[string]func(c *backlog.Client, opts ...backlog.RequestOption){
+	for name, call := range everyMethod(t) {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			c := newHeaderClient(t, http.StatusOK, `{}`)
+
+			var h backlog.ResponseHeader
+			call(c, c.Option.CaptureHeader(&h))
+
+			assert.Equal(t, "ok", h.Get("X-Test"))
+		})
+	}
+}
+
+// newJSONClient returns a Client whose responses have the status code and
+// body given. Unlike newHeaderClient, it reads the request body first, so
+// that uploads finish.
+func newJSONClient(t *testing.T, statusCode int, body string) *backlog.Client {
+	t.Helper()
+
+	c, err := backlog.NewClient(
+		"https://example.backlog.com", "apiKey",
+		backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+			if req.Body != nil {
+				_, _ = io.Copy(io.Discard, req.Body)
+			}
+			resp := mock.NewErrorResponse(statusCode, body)
+			resp.Header = http.Header{}
+			return resp, nil
+		})),
+	)
+	require.NoError(t, err)
+
+	return c
+}
+
+func TestOptionService_CaptureRawJSON(t *testing.T) {
+	t.Parallel()
+
+	body := `[{"id":1,"name":"Home","newKey":"value"}]`
+	c := newJSONClient(t, http.StatusOK, body)
+
+	var raw json.RawMessage
+	wikis, err := c.Wiki.List(t.Context(), "PRJ", c.Wiki.Option.WithKeyword("design"), c.Option.CaptureRawJSON(&raw))
+
+	require.NoError(t, err)
+	require.Len(t, wikis, 1)
+	assert.Equal(t, "Home", wikis[0].Name)
+	assert.JSONEq(t, body, string(raw))
+}
+
+func TestOptionService_CaptureRawJSON_errorResponse(t *testing.T) {
+	t.Parallel()
+
+	body := `{"errors":[{"message":"No project.","code":6,"moreInfo":""}]}`
+	c := newJSONClient(t, http.StatusNotFound, body)
+
+	var raw json.RawMessage
+	_, err := c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureRawJSON(&raw))
+
+	mock.ErrorAs[*backlog.APIResponseError]()(t, err)
+	assert.JSONEq(t, body, string(raw))
+}
+
+func TestOptionService_CaptureRawJSON_twice(t *testing.T) {
+	t.Parallel()
+
+	c := newJSONClient(t, http.StatusOK, `[]`)
+
+	var raw1, raw2 json.RawMessage
+	_, err := c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureRawJSON(&raw1), c.Option.CaptureRawJSON(&raw2))
+
+	require.NoError(t, err)
+	assert.JSONEq(t, `[]`, string(raw1))
+	assert.JSONEq(t, `[]`, string(raw2))
+}
+
+func TestOptionService_CaptureRawJSON_nil(t *testing.T) {
+	t.Parallel()
+
+	c, err := backlog.NewClient(
+		"https://example.backlog.com", "apiKey",
+		backlog.WithDoer(mock.NewDoer(t, mock.NewUnexpectedDoFunc(t))),
+	)
+	require.NoError(t, err)
+
+	_, err = c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureRawJSON(nil))
+
+	var ve *backlog.ValidationError
+	require.ErrorAs(t, err, &ve)
+	assert.Equal(t, "raw", ve.Target())
+	assert.Equal(t, "CaptureRawJSON: invalid raw: must not be nil", ve.Message())
+}
+
+// TestOptionService_CaptureRawJSON_everyMethod checks that every method passes
+// the option down to the HTTP call, and that the methods that decode no JSON
+// set raw to nil.
+func TestOptionService_CaptureRawJSON_everyMethod(t *testing.T) {
+	t.Parallel()
+
+	// noJSON are the methods that decode no JSON: the downloads, and the
+	// methods whose response carries no data.
+	noJSON := map[string]bool{
+		"Document.Attachment.Download":    true,
+		"Document.Tag.Remove":             true,
+		"Issue.Attachment.Download":       true,
+		"Issue.Star.Add":                  true,
+		"Issue.Star.Remove":               true,
+		"Notification.MarkAsRead":         true,
+		"Project.Icon":                    true,
+		"Project.SharedFile.Download":     true,
+		"PullRequest.Attachment.Download": true,
+		"PullRequest.Star.Add":            true,
+		"PullRequest.Star.Remove":         true,
+		"Space.Icon":                      true,
+		"Star.Add":                        true,
+		"Star.Remove":                     true,
+		"Team.Icon":                       true,
+		"User.Icon":                       true,
+		"Watching.MarkAsRead":             true,
+		"Wiki.Attachment.Download":        true,
+		"Wiki.Star.Add":                   true,
+		"Wiki.Star.Remove":                true,
+	}
+
+	for name, call := range everyMethod(t) {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			c := newJSONClient(t, http.StatusOK, `{}`)
+
+			// raw starts with a value, to check that the call replaces it.
+			raw := json.RawMessage(`"stale"`)
+			call(c, c.Option.CaptureRawJSON(&raw))
+
+			if noJSON[name] {
+				assert.Nil(t, raw)
+			} else {
+				assert.JSONEq(t, `{}`, string(raw))
+			}
+		})
+	}
+}
+
+// everyMethod returns a call of every method of the Client, by name, that
+// passes opts to the method and ignores its results.
+func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlog.RequestOption) {
+	return map[string]func(c *backlog.Client, opts ...backlog.RequestOption){
 		"Document.Attachment.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Document.Attachment.Add(t.Context(), "doc", "f.txt", strings.NewReader("x"), opts...)
 		},
@@ -597,19 +746,6 @@ func TestOptionService_CaptureHeader_everyMethod(t *testing.T) {
 		"Wiki.Update": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Wiki.Update(t.Context(), 1, c.Wiki.Option.WithName("name"), opts...)
 		},
-	}
-
-	for name, call := range methods {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			c := newHeaderClient(t, http.StatusOK, `{}`)
-
-			var h backlog.ResponseHeader
-			call(c, c.Option.CaptureHeader(&h))
-
-			assert.Equal(t, "ok", h.Get("X-Test"))
-		})
 	}
 }
 

@@ -65,6 +65,12 @@
 //	wikis, err := c.Wiki.List(ctx, "MYPROJECT", c.Option.CaptureHeader(&h))
 //	rl := h.RateLimitStatus()
 //
+// [OptionService.CaptureRawJSON] stores the JSON body of the response, to read
+// what the types of the library do not have:
+//
+//	var raw json.RawMessage
+//	wikis, err := c.Wiki.List(ctx, "MYPROJECT", c.Option.CaptureRawJSON(&raw))
+//
 // To get the rate limits of every request type at once, use
 // [RateLimitService.Info].
 //

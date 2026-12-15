@@ -3,6 +3,7 @@
 package client
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -410,6 +411,10 @@ func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallCo
 		return nil, err
 	}
 
+	if cfg.JSONFunc != nil {
+		cfg.JSONFunc(nil)
+	}
+
 	resp, err := c.Doer.Do(req)
 	if err != nil {
 		return nil, err
@@ -419,7 +424,39 @@ func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallCo
 		cfg.ResponseFunc(resp)
 	}
 
+	if cfg.JSONFunc != nil && resp.Body != nil {
+		resp.Body = &jsonBody{ReadCloser: resp.Body, store: cfg.JSONFunc}
+	}
+
 	return CheckResponse(resp)
+}
+
+// jsonBody marks the body of a response whose JSON is captured: when it is
+// decoded with decodeJSON, the JSON is passed to store. Reading it in any
+// other way, such as for a download, passes nothing.
+type jsonBody struct {
+	io.ReadCloser
+	store func(json.RawMessage)
+}
+
+// decodeJSON decodes the JSON in body into v. If body is a *jsonBody, it
+// reads the rest of the body and passes the whole body to its store when it
+// is valid JSON, even when it does not decode into v.
+func decodeJSON(body io.Reader, v any) error {
+	b, ok := body.(*jsonBody)
+	if !ok {
+		return json.NewDecoder(body).Decode(v)
+	}
+
+	var buf bytes.Buffer
+	r := io.TeeReader(b.ReadCloser, &buf)
+	err := json.NewDecoder(r).Decode(v)
+	_, _ = io.Copy(io.Discard, io.LimitReader(r, maxDrainBytes))
+
+	if raw := bytes.TrimSpace(buf.Bytes()); json.Valid(raw) {
+		b.store(json.RawMessage(raw))
+	}
+	return err
 }
 
 // Get sends a GET request with query as the query string.
@@ -582,7 +619,7 @@ func CheckResponse(r *http.Response) (*http.Response, error) {
 
 	if r.Body != nil {
 		// A body that is not a JSON error response leaves Errors empty.
-		_ = json.NewDecoder(r.Body).Decode(e)
+		_ = decodeJSON(r.Body, e)
 	}
 
 	if code, description, ok := parseBearerError(r.Header); ok {
@@ -657,7 +694,7 @@ func DecodeResponse(resp *http.Response, v any) error {
 	}
 	defer drainAndClose(resp.Body)
 
-	return json.NewDecoder(resp.Body).Decode(v)
+	return decodeJSON(resp.Body, v)
 }
 
 // DecodeCount decodes a JSON body of the form {"count": N} and returns N.
