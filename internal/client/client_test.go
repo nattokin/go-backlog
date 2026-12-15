@@ -3,6 +3,7 @@ package client_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -538,6 +539,115 @@ func TestClient_Do_responseFunc(t *testing.T) {
 				assert.Equal(t, tc.wantStatus, gotStatus)
 				assert.Equal(t, "42", gotHeader)
 			}
+		})
+	}
+}
+
+func TestClient_Do_jsonFunc(t *testing.T) {
+	t.Parallel()
+
+	type target struct {
+		Name string `json:"name"`
+	}
+
+	respond := func(status int, body string) func(*http.Request) (*http.Response, error) {
+		return func(*http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: status,
+				Header:     http.Header{},
+				Body:       io.NopCloser(strings.NewReader(body)),
+			}, nil
+		}
+	}
+
+	// decode decodes the response as the methods of the root package do.
+	decode := func(resp *http.Response) error {
+		var v target
+		return client.DecodeResponse(resp, &v)
+	}
+
+	cases := map[string]struct {
+		doFunc  func(*http.Request) (*http.Response, error)
+		read    func(resp *http.Response) error // how the method reads the response
+		want    json.RawMessage
+		wantErr bool
+	}{
+		"decoded": {
+			doFunc: respond(http.StatusOK, " {\"name\":\"test\"}\n"),
+			read:   decode,
+			want:   json.RawMessage(`{"name":"test"}`),
+		},
+		// The JSON is stored even when it does not decode into the target,
+		// so that it can still be read.
+		"decoded-into-wrong-type": {
+			doFunc:  respond(http.StatusOK, `[{"name":"test"}]`),
+			read:    decode,
+			want:    json.RawMessage(`[{"name":"test"}]`),
+			wantErr: true,
+		},
+		"invalid-json": {
+			doFunc:  respond(http.StatusOK, `{"name":`),
+			read:    decode,
+			want:    nil,
+			wantErr: true,
+		},
+		// The errors of an error response are in the returned error, so its
+		// body is not stored.
+		"error-status": {
+			doFunc:  respond(http.StatusNotFound, `{"errors":[{"message":"No issue.","code":6}]}`),
+			read:    decode,
+			want:    nil,
+			wantErr: true,
+		},
+		"no-content": {
+			doFunc: respond(http.StatusNoContent, ``),
+			read:   decode,
+			want:   nil,
+		},
+		// A body that is not decoded as JSON, such as a download, is passed
+		// as is and not stored.
+		"not-decoded": {
+			doFunc: respond(http.StatusOK, `{"name":"test"}`),
+			read: func(resp *http.Response) error {
+				defer func() { _ = resp.Body.Close() }()
+				b, err := io.ReadAll(resp.Body)
+				if err == nil && string(b) != `{"name":"test"}` {
+					err = fmt.Errorf("body = %q", b)
+				}
+				return err
+			},
+			want: nil,
+		},
+		"no-response": {
+			doFunc: func(*http.Request) (*http.Response, error) {
+				return nil, errors.New("http client error")
+			},
+			want:    nil,
+			wantErr: true,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			c := mock.NewClient(t, tc.doFunc)
+
+			// got starts with a value, to check that each request replaces it.
+			got := json.RawMessage(`"stale"`)
+			cfg := option.CallConfig{JSONFunc: func(raw json.RawMessage) { got = raw }}
+
+			resp, err := c.Do(t.Context(), http.MethodGet, "test", cfg)
+			if err == nil {
+				err = tc.read(resp)
+			}
+
+			if tc.wantErr {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }

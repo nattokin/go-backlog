@@ -4,6 +4,7 @@
 package option
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -204,6 +205,11 @@ type CallConfig struct {
 	// must not read or close the body. It is not called when no response is
 	// received.
 	ResponseFunc func(*http.Response)
+	// JSONFunc, if set, receives the JSON body of a successful response when
+	// the call decodes one. It is first called with nil for every request, so
+	// that it ends up with nil when the call decodes no JSON, receives an
+	// error response, or receives no response.
+	JSONFunc func(json.RawMessage)
 }
 
 // UnsupportedError reports an option whose type the operation does not

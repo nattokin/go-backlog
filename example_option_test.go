@@ -2,6 +2,7 @@ package backlog_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"strings"
@@ -1553,4 +1554,29 @@ func ExampleOptionService_CaptureHeader() {
 	// remaining: 599
 	// limit: 600
 	// reset: 2025-01-01T00:00:00Z
+}
+
+// ExampleOptionService_CaptureRawJSON demonstrates reading the JSON body of a
+// response as is.
+func ExampleOptionService_CaptureRawJSON() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	var raw json.RawMessage
+	count, err := c.Wiki.Count(context.Background(), "PRJ", c.Option.CaptureRawJSON(&raw))
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("count:", count)
+	fmt.Println("raw:", string(raw))
+	// Output:
+	// count: 5
+	// raw: {"count": 5}
 }

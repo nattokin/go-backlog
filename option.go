@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/url"
 
@@ -91,6 +92,28 @@ func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 		store = func(header http.Header) { h.Header = header }
 	}
 	return &requestOption{opt: option.CaptureHeader("h", store).SetName("CaptureHeader")}
+}
+
+// CaptureRawJSON returns an option that stores the JSON body of the response
+// to the call in raw, replacing what raw held. Every method accepts it.
+//
+// It is for reading what the library does not decode into its types, such as
+// keys that the API returns but the types do not have yet. raw holds the body
+// of a successful response that the method decodes as JSON. raw is set to nil
+// when the method decodes no JSON, such as for a download or a response with
+// no body, and when the API returns an error response, whose errors the
+// returned [*APIResponseError] holds, or no response is received. With an
+// iterator, such as the one returned by [IssueService.All], raw holds the
+// JSON of the last page fetched.
+//
+// raw must not be nil. Like [OptionService.CaptureHeader], CaptureRawJSON does
+// not change the request.
+func (s *OptionService) CaptureRawJSON(raw *json.RawMessage) RequestOption {
+	var store func(json.RawMessage)
+	if raw != nil {
+		store = func(v json.RawMessage) { *raw = v }
+	}
+	return &requestOption{opt: option.CaptureRawJSON("raw", store).SetName("CaptureRawJSON")}
 }
 
 // ──────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 package option_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"testing"
@@ -63,4 +64,52 @@ func TestCaptureHeader_nilStore(t *testing.T) {
 	require.NotNil(t, ve)
 	assert.Equal(t, "h", ve.Target())
 	assert.Equal(t, "invalid h: must not be nil", ve.Message())
+}
+
+func TestCaptureRawJSON(t *testing.T) {
+	t.Parallel()
+
+	var got []json.RawMessage
+	opt := option.CaptureRawJSON("raw", func(raw json.RawMessage) { got = append(got, raw) })
+
+	assert.Empty(t, opt.Type)
+	assert.Empty(t, opt.Key())
+	assert.Nil(t, opt.Check())
+
+	v := url.Values{}
+	require.NoError(t, opt.Set(v))
+	assert.Empty(t, v)
+
+	var cfg option.CallConfig
+	opt.ConfigFunc(&cfg)
+	require.NotNil(t, cfg.JSONFunc)
+
+	cfg.JSONFunc(json.RawMessage(`{"id":1}`))
+
+	assert.Equal(t, []json.RawMessage{json.RawMessage(`{"id":1}`)}, got)
+}
+
+func TestCaptureRawJSON_keepsJSONFunc(t *testing.T) {
+	t.Parallel()
+
+	var calls []string
+	first := option.CaptureRawJSON("raw", func(json.RawMessage) { calls = append(calls, "first") })
+	second := option.CaptureRawJSON("raw", func(json.RawMessage) { calls = append(calls, "second") })
+
+	var cfg option.CallConfig
+	first.ConfigFunc(&cfg)
+	second.ConfigFunc(&cfg)
+	cfg.JSONFunc(nil)
+
+	assert.Equal(t, []string{"first", "second"}, calls)
+}
+
+func TestCaptureRawJSON_nilStore(t *testing.T) {
+	t.Parallel()
+
+	ve := option.CaptureRawJSON("raw", nil).Check()
+
+	require.NotNil(t, ve)
+	assert.Equal(t, "raw", ve.Target())
+	assert.Equal(t, "invalid raw: must not be nil", ve.Message())
 }
