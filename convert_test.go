@@ -840,6 +840,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"document_comment":         {call: func() any { return documentCommentFromModel(nil) }},
 		"document_comment_replies": {call: func() any { return documentCommentRepliesFromModel(nil) }},
 		"document_comment_reply":   {call: func() any { return documentCommentReplyFromModel(nil) }},
+		"document_comment_user":    {call: func() any { return documentCommentUserFromModel(nil) }},
 		"document_comments":        {call: func() any { return documentCommentsFromModel(nil) }},
 		"document_content_update":  {call: func() any { return documentContentUpdateFromModel(nil) }},
 		"document_tree":            {call: func() any { return documentTreeFromModel(nil) }},

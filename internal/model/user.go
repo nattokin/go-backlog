@@ -13,8 +13,6 @@ type User struct {
 
 	NulabAccount *NulabAccount `json:"nulabAccount,omitempty"`
 	Keyword      string        `json:"keyword,omitempty"`
-	UniqueID     string        `json:"uniqueId,omitempty"`
-	Icon         string        `json:"icon,omitempty"`
 
 	LastLoginTime time.Time `json:"lastLoginTime,omitempty"`
 }

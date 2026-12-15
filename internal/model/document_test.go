@@ -124,7 +124,7 @@ func TestDocumentComment_decode(t *testing.T) {
 		Created:       time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
 		UpdatedUserID: 3,
 		Updated:       time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC),
-		CreatedUser:   &User{ID: 2},
+		CreatedUser:   &DocumentCommentUser{ID: 2},
 		Replies:       []*DocumentCommentReply{{ID: "019d4661a4cc781ba6d94ac1d73e3af6"}},
 	})
 }
@@ -154,6 +154,31 @@ func TestDocumentCommentReply_decode(t *testing.T) {
 		Created:       time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
 		UpdatedUserID: 6,
 		Updated:       time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC),
-		CreatedUser:   &User{ID: 5},
+		CreatedUser:   &DocumentCommentUser{ID: 5},
+	})
+}
+
+func TestDocumentCommentUser_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 2,
+    "userId": "admin",
+    "uniqueId": "admin-unique",
+    "name": "Admin",
+    "mailAddress": "admin@example.com",
+    "roleType": 1,
+    "lang": "ja",
+    "icon": "icons/person_168.gif"
+}`, DocumentCommentUser{
+		ID:          2,
+		UserID:      "admin",
+		Name:        "Admin",
+		RoleType:    1,
+		Lang:        "ja",
+		MailAddress: "admin@example.com",
+		UniqueID:    "admin-unique",
+		Icon:        "icons/person_168.gif",
 	})
 }

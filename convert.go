@@ -315,7 +315,7 @@ func documentCommentFromModel(m *model.DocumentComment) *DocumentComment {
 		Content:       documentJSONFromModel(m.Content),
 		Plain:         m.Plain,
 		Type:          DocumentCommentType(m.CommentType),
-		CreatedUser:   userFromModel(m.CreatedUser),
+		CreatedUser:   documentCommentUserFromModel(m.CreatedUser),
 		CreatedUserID: m.CreatedUserID,
 		Created:       Timestamp{m.Created},
 		UpdatedUserID: m.UpdatedUserID,
@@ -345,11 +345,27 @@ func documentCommentReplyFromModel(m *model.DocumentCommentReply) *DocumentComme
 		CommentID:     m.CommentID,
 		Content:       documentJSONFromModel(m.Content),
 		Plain:         m.Plain,
-		CreatedUser:   userFromModel(m.CreatedUser),
+		CreatedUser:   documentCommentUserFromModel(m.CreatedUser),
 		CreatedUserID: m.CreatedUserID,
 		Created:       Timestamp{m.Created},
 		UpdatedUserID: m.UpdatedUserID,
 		Updated:       Timestamp{m.Updated},
+	}
+}
+
+func documentCommentUserFromModel(m *model.DocumentCommentUser) *DocumentCommentUser {
+	if m == nil {
+		return nil
+	}
+	return &DocumentCommentUser{
+		ID:          m.ID,
+		UserID:      m.UserID,
+		Name:        m.Name,
+		RoleType:    Role(m.RoleType),
+		Lang:        m.Lang,
+		MailAddress: m.MailAddress,
+		UniqueID:    m.UniqueID,
+		Icon:        m.Icon,
 	}
 }
 
@@ -1123,8 +1139,6 @@ func userFromModel(m *model.User) *User {
 
 		NulabAccount: nulabAccountFromModel(m.NulabAccount),
 		Keyword:      m.Keyword,
-		UniqueID:     m.UniqueID,
-		Icon:         m.Icon,
 
 		LastLoginTime: Timestamp{m.LastLoginTime},
 	}

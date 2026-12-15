@@ -71,20 +71,33 @@ type DocumentComment struct {
 	Created       time.Time               `json:"created,omitempty"`
 	UpdatedUserID int                     `json:"updatedUserId,omitempty"`
 	Updated       time.Time               `json:"updated,omitempty"`
-	CreatedUser   *User                   `json:"createdUser,omitempty"`
+	CreatedUser   *DocumentCommentUser    `json:"createdUser,omitempty"`
 	Replies       []*DocumentCommentReply `json:"replies,omitempty"`
 }
 
 // DocumentCommentReply represents a reply to a comment on a document.
 type DocumentCommentReply struct {
-	ID            string          `json:"id,omitempty"`
-	DocumentID    string          `json:"documentId,omitempty"`
-	CommentID     string          `json:"commentId,omitempty"`
-	Content       json.RawMessage `json:"content,omitempty"`
-	Plain         string          `json:"plain,omitempty"`
-	CreatedUserID int             `json:"createdUserId,omitempty"`
-	Created       time.Time       `json:"created,omitempty"`
-	UpdatedUserID int             `json:"updatedUserId,omitempty"`
-	Updated       time.Time       `json:"updated,omitempty"`
-	CreatedUser   *User           `json:"createdUser,omitempty"`
+	ID            string               `json:"id,omitempty"`
+	DocumentID    string               `json:"documentId,omitempty"`
+	CommentID     string               `json:"commentId,omitempty"`
+	Content       json.RawMessage      `json:"content,omitempty"`
+	Plain         string               `json:"plain,omitempty"`
+	CreatedUserID int                  `json:"createdUserId,omitempty"`
+	Created       time.Time            `json:"created,omitempty"`
+	UpdatedUserID int                  `json:"updatedUserId,omitempty"`
+	Updated       time.Time            `json:"updated,omitempty"`
+	CreatedUser   *DocumentCommentUser `json:"createdUser,omitempty"`
+}
+
+// DocumentCommentUser represents the user who created a comment or a reply
+// on a document. It has a different shape from User.
+type DocumentCommentUser struct {
+	ID          int    `json:"id,omitempty"`
+	UserID      string `json:"userId,omitempty"`
+	Name        string `json:"name,omitempty"`
+	RoleType    int    `json:"roleType,omitempty"`
+	Lang        string `json:"lang,omitempty"`
+	MailAddress string `json:"mailAddress,omitempty"`
+	UniqueID    string `json:"uniqueId,omitempty"`
+	Icon        string `json:"icon,omitempty"`
 }

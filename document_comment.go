@@ -28,7 +28,7 @@ type DocumentComment struct {
 	// Plain is the text of the comment.
 	Plain         string
 	Type          DocumentCommentType
-	CreatedUser   *User
+	CreatedUser   *DocumentCommentUser
 	CreatedUserID int
 	Created       Timestamp
 	UpdatedUserID int
@@ -48,11 +48,29 @@ type DocumentCommentReply struct {
 	Content json.RawMessage
 	// Plain is the text of the reply.
 	Plain         string
-	CreatedUser   *User
+	CreatedUser   *DocumentCommentUser
 	CreatedUserID int
 	Created       Timestamp
 	UpdatedUserID int
 	Updated       Timestamp
+}
+
+// DocumentCommentUser represents the user who created a comment or a reply
+// on a document.
+//
+// The API returns these users in a different shape from [User]: they have
+// UniqueID and Icon, but no Nulab account, keyword or last login time.
+type DocumentCommentUser struct {
+	ID          int
+	UserID      string
+	Name        string
+	RoleType    Role
+	Lang        string
+	MailAddress string
+	UniqueID    string
+	// Icon is the path of the icon image relative to the space URL,
+	// such as "icons/person_168.gif".
+	Icon string
 }
 
 // ──────────────────────────────────────────────────────────────

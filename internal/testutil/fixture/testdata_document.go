@@ -351,8 +351,8 @@ func documentAttachments() []*backlog.Attachment {
 	}
 }
 
-func documentCommentAdmin() *backlog.User {
-	return &backlog.User{
+func documentCommentAdmin() *backlog.DocumentCommentUser {
+	return &backlog.DocumentCommentUser{
 		ID:          2,
 		UserID:      "admin",
 		Name:        "管理者",
@@ -656,7 +656,7 @@ var Document = documentFixtures{
 					CommentID:  "019d465a795177e3a63069a79bbfe0e8",
 					Content:    json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"This is the one we talked about before."}]}]}`),
 					Plain:      "This is the one we talked about before.",
-					CreatedUser: &backlog.User{
+					CreatedUser: &backlog.DocumentCommentUser{
 						ID:          5,
 						UserID:      "test02",
 						Name:        "Test Two",
