@@ -591,14 +591,10 @@ func TestClient_Do_jsonFunc(t *testing.T) {
 			want:    nil,
 			wantErr: true,
 		},
+		// The errors of an error response are in the returned error, so its
+		// body is not stored.
 		"error-status": {
 			doFunc:  respond(http.StatusNotFound, `{"errors":[{"message":"No issue.","code":6}]}`),
-			read:    decode,
-			want:    json.RawMessage(`{"errors":[{"message":"No issue.","code":6}]}`),
-			wantErr: true,
-		},
-		"error-status-not-json": {
-			doFunc:  respond(http.StatusBadGateway, `<html>Bad Gateway</html>`),
 			read:    decode,
 			want:    nil,
 			wantErr: true,

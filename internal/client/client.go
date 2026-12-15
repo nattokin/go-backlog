@@ -619,7 +619,7 @@ func CheckResponse(r *http.Response) (*http.Response, error) {
 
 	if r.Body != nil {
 		// A body that is not a JSON error response leaves Errors empty.
-		_ = decodeJSON(r.Body, e)
+		_ = json.NewDecoder(r.Body).Decode(e)
 	}
 
 	if code, description, ok := parseBearerError(r.Header); ok {

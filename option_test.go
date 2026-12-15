@@ -151,14 +151,15 @@ func TestOptionService_CaptureRawJSON(t *testing.T) {
 func TestOptionService_CaptureRawJSON_errorResponse(t *testing.T) {
 	t.Parallel()
 
-	body := `{"errors":[{"message":"No project.","code":6,"moreInfo":""}]}`
-	c := newJSONClient(t, http.StatusNotFound, body)
+	c := newJSONClient(t, http.StatusNotFound, `{"errors":[{"message":"No project.","code":6,"moreInfo":""}]}`)
 
-	var raw json.RawMessage
+	// The errors are in the returned error, so the body is not stored, and
+	// raw is set to nil.
+	raw := json.RawMessage(`"stale"`)
 	_, err := c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureRawJSON(&raw))
 
 	mock.ErrorAs[*backlog.APIResponseError]()(t, err)
-	assert.JSONEq(t, body, string(raw))
+	assert.Nil(t, raw)
 }
 
 func TestOptionService_CaptureRawJSON_twice(t *testing.T) {
