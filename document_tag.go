@@ -27,7 +27,7 @@ type DocumentTagService struct {
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-document-tag/
-func (s *DocumentTagService) Add(ctx context.Context, documentID string, tagNames []string, opts ...RequestOption) ([]*Tag, error) {
+func (s *DocumentTagService) Add(ctx context.Context, documentID string, tagNames []string, opts ...RequestOption) ([]*DocumentTag, error) {
 	var ves validation.Errors
 	if ve := validation.DocumentID(documentID); ve != nil {
 		ves = append(ves, ve)
@@ -55,7 +55,7 @@ func (s *DocumentTagService) Add(ctx context.Context, documentID string, tagName
 		return nil, convertError(err)
 	}
 
-	return tagsFromModel(v), nil
+	return documentTagsFromModel(v), nil
 }
 
 // Remove removes tags from a document by name. A tag that is not on the

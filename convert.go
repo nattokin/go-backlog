@@ -201,6 +201,27 @@ func tagsFromModel(ms []*model.Tag) []*Tag {
 	return result
 }
 
+func documentTagFromModel(m *model.Tag) *DocumentTag {
+	if m == nil {
+		return nil
+	}
+	return &DocumentTag{
+		ID:   m.ID,
+		Name: m.Name,
+	}
+}
+
+func documentTagsFromModel(ms []*model.Tag) []*DocumentTag {
+	if ms == nil {
+		return nil
+	}
+	result := make([]*DocumentTag, len(ms))
+	for i, v := range ms {
+		result[i] = documentTagFromModel(v)
+	}
+	return result
+}
+
 func documentFromModel(m *model.Document) *Document {
 	if m == nil {
 		return nil
@@ -222,7 +243,7 @@ func documentFromModel(m *model.Document) *Document {
 		Status:           DocumentStatus(m.StatusID),
 		Emoji:            m.Emoji,
 		Attachments:      attachmentsFromModel(m.Attachments),
-		Tags:             tagsFromModel(m.Tags),
+		Tags:             documentTagsFromModel(m.Tags),
 		ChildDocumentIDs: m.ChildDocumentIDs,
 		CreatedUser:      userFromModel(m.CreatedUser),
 		CreatedUserID:    createdUserID,

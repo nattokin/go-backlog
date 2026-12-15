@@ -27,7 +27,7 @@ func TestDocumentTagService_Add(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  []*backlog.Tag
+		want                  []*backlog.DocumentTag
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
