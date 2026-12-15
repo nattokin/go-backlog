@@ -46,7 +46,7 @@ type Document struct {
 	// Emoji is the emoji shown before the title, or "" if there is none.
 	Emoji       string
 	Attachments []*Attachment
-	Tags        []*Tag
+	Tags        []*DocumentTag
 	// ChildDocumentIDs are the IDs of the child documents in the document
 	// tree. The official documentation does not describe it, but
 	// [DocumentService.One] returns it.
@@ -86,6 +86,15 @@ type DocumentTreeNode struct {
 	Name     string
 	Emoji    string
 	Children []*DocumentTreeNode
+}
+
+// DocumentTag represents a tag attached to a document.
+//
+// The tags of documents are separate from the tags of wiki pages, and their
+// IDs do not refer to the same tags.
+type DocumentTag struct {
+	ID   int
+	Name string
 }
 
 // ──────────────────────────────────────────────────────────────

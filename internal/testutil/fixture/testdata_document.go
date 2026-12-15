@@ -40,7 +40,7 @@ type documentFixtures struct {
 
 	// TagListJSON is the example response of Add document tag.
 	TagListJSON string
-	TagList     []*backlog.Tag
+	TagList     []*backlog.DocumentTag
 
 	// AttachmentJSON is the example response of Add document attachment.
 	AttachmentJSON string
@@ -373,7 +373,7 @@ var Document = documentFixtures{
 		JSON:          json.RawMessage(`{}`),
 		Status:        1,
 		Attachments:   documentAttachments(),
-		Tags:          []*backlog.Tag{{ID: 1, Name: "Backlog"}},
+		Tags:          []*backlog.DocumentTag{{ID: 1, Name: "Backlog"}},
 		CreatedUser:   documentWoody("woody@nulab.com"),
 		CreatedUserID: 2,
 		Created:       mustTimestamp("2024-12-06T01:08:56Z"),
@@ -393,7 +393,7 @@ var Document = documentFixtures{
 			Status:        1,
 			Emoji:         "🎉",
 			Attachments:   documentAttachments(),
-			Tags:          []*backlog.Tag{{ID: 1, Name: "Backlog"}},
+			Tags:          []*backlog.DocumentTag{{ID: 1, Name: "Backlog"}},
 			CreatedUser:   documentWoody("woody@nulab.com"),
 			CreatedUserID: 2,
 			Created:       mustTimestamp("2024-12-06T01:08:56Z"),
@@ -409,7 +409,7 @@ var Document = documentFixtures{
 			JSON:          json.RawMessage(`{}`),
 			Status:        1,
 			Attachments:   []*backlog.Attachment{},
-			Tags:          []*backlog.Tag{},
+			Tags:          []*backlog.DocumentTag{},
 			CreatedUser:   documentWoody("woody@nulab.com"),
 			CreatedUserID: 2,
 			Created:       mustTimestamp("2024-12-06T01:08:56Z"),
@@ -698,7 +698,7 @@ var Document = documentFixtures{
         "name": "tag2"
     }
 ]`,
-	TagList: []*backlog.Tag{
+	TagList: []*backlog.DocumentTag{
 		{ID: 11, Name: "tag1"},
 		{ID: 12, Name: "tag2"},
 	},

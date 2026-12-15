@@ -888,6 +888,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"document_comment_user":    {call: func() any { return documentCommentUserFromModel(nil) }},
 		"document_comments":        {call: func() any { return documentCommentsFromModel(nil) }},
 		"document_content_update":  {call: func() any { return documentContentUpdateFromModel(nil) }},
+		"document_tag":             {call: func() any { return documentTagFromModel(nil) }},
+		"document_tags":            {call: func() any { return documentTagsFromModel(nil) }},
 		"document_tree":            {call: func() any { return documentTreeFromModel(nil) }},
 		"document_tree_node":       {call: func() any { return documentTreeNodeFromModel(nil) }},
 		"document_tree_nodes":      {call: func() any { return documentTreeNodesFromModel(nil) }},
