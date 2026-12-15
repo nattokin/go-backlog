@@ -42,6 +42,9 @@ type ActivityContent struct {
 	// Wiki is set for the activities about a wiki page
 	// ([ActivityTypeWikiCreated] to [ActivityTypeWikiDeleted]).
 	Wiki *ActivityWiki
+	// File is set for the activities about a shared file
+	// ([ActivityTypeFileAdded] to [ActivityTypeFileDeleted]).
+	File *ActivityFile
 	// Raw is the content as JSON, set for the activity types that no other
 	// field covers. Unmarshal it with [encoding/json] to read the content.
 	Raw json.RawMessage
@@ -108,6 +111,15 @@ type ActivityWiki struct {
 	// Version is the version of the page after the update. It is set only
 	// for [ActivityTypeWikiUpdated].
 	Version int
+}
+
+// ActivityFile represents the shared file in the content of an activity.
+type ActivityFile struct {
+	ID int
+	// Dir is the directory of the file, such as "/docs/".
+	Dir  string
+	Name string
+	Size int
 }
 
 // ChangeLog represents a history of changes made to an issue.
