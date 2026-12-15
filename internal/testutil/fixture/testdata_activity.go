@@ -13,10 +13,16 @@ type activityFixtures struct {
 	Single     *backlog.Activity
 }
 
-// activityGitRepositoryContentJSON is the content of the Git repository
-// activity in Activity.ListJSON, kept apart so that Activity.List can hold it
-// as is.
-const activityGitRepositoryContentJSON = `{
+// activityPullRequestContentJSON is the content of the pull request activity
+// in Activity.ListJSON, kept apart so that Activity.List can hold it as is.
+const activityPullRequestContentJSON = `{
+            "id": 301,
+            "number": 7,
+            "summary": "Add the login page",
+            "description": "",
+            "comment": null,
+            "changes": [],
+            "issue": null,
             "repository": {
                 "id": 21,
                 "name": "app",
@@ -234,8 +240,24 @@ var Activity = activityFixtures{
             "displayOrder": 0,
             "useDocument": true
         },
-        "type": 13,
-        "content": ` + activityGitRepositoryContentJSON + `,
+        "type": 12,
+        "content": {
+            "repository": {
+                "id": 21,
+                "name": "app",
+                "description": null
+            },
+            "change_type": "update",
+            "revision_type": "commit",
+            "ref": "refs/heads/main",
+            "revision_count": 1,
+            "revisions": [
+                {
+                    "rev": "3f2a9c1d8e7b6a5f4e3d2c1b0a9f8e7d6c5b4a39",
+                    "comment": "Fix the login page"
+                }
+            ]
+        },
         "notifications": [],
         "createdUser": {
             "id": 1,
@@ -246,6 +268,33 @@ var Activity = activityFixtures{
             "mailAddress": "eguchi@nulab.example"
         },
         "created": "2014-07-22T05:00:00Z"
+    },
+    {
+        "id": 3159,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "subtaskingEnabled": true,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true
+        },
+        "type": 18,
+        "content": ` + activityPullRequestContentJSON + `,
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example"
+        },
+        "created": "2014-07-22T06:00:00Z"
     }
 ]
 `,
@@ -352,13 +401,39 @@ var Activity = activityFixtures{
 		{
 			ID:      3158,
 			Project: activityProject(),
-			Type:    backlog.ActivityTypeGitRepositoryCreated,
+			Type:    backlog.ActivityTypeGitPushed,
 			Content: &backlog.ActivityContent{
-				Raw: json.RawMessage(activityGitRepositoryContentJSON),
+				Git: &backlog.ActivityGit{
+					Repository: &backlog.ActivityGitRepository{
+						ID:   21,
+						Name: "app",
+					},
+					ChangeType:    "update",
+					RevisionType:  "commit",
+					Ref:           "refs/heads/main",
+					RevisionCount: 1,
+					Revisions: []*backlog.ActivityGitRevision{
+						{
+							Rev:     "3f2a9c1d8e7b6a5f4e3d2c1b0a9f8e7d6c5b4a39",
+							Comment: "Fix the login page",
+						},
+					},
+				},
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T05:00:00Z"),
+		},
+		{
+			ID:      3159,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypePullRequestAdded,
+			Content: &backlog.ActivityContent{
+				Raw: json.RawMessage(activityPullRequestContentJSON),
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T06:00:00Z"),
 		},
 	},
 	SingleJSON: `{

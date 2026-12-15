@@ -71,9 +71,17 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 10, "content": {"id": 30}}`,
 			want:  &ActivityContent{File: &ActivityFile{ID: 30}},
 		},
-		"other": {
+		"git_pushed": {
+			input: `{"type": 12, "content": {"ref": "refs/heads/main"}}`,
+			want:  &ActivityContent{Git: &ActivityGit{Ref: "refs/heads/main"}},
+		},
+		"git_repository_created": {
 			input: `{"type": 13, "content": {"repository": {"id": 40}}}`,
-			want:  &ActivityContent{Raw: json.RawMessage(`{"repository": {"id": 40}}`)},
+			want:  &ActivityContent{Git: &ActivityGit{Repository: &ActivityGitRepository{ID: 40}}},
+		},
+		"other": {
+			input: `{"type": 11, "content": {"rev": 50}}`,
+			want:  &ActivityContent{Raw: json.RawMessage(`{"rev": 50}`)},
 		},
 		"unknown_type": {
 			input: `{"type": 999, "content": {"id": "x"}}`,
@@ -111,6 +119,7 @@ func TestActivity_UnmarshalJSON_error(t *testing.T) {
 		"invalid_document": {input: `{"type": 36, "content": {"id": 10}}`},
 		"invalid_wiki":     {input: `{"type": 5, "content": {"id": "20"}}`},
 		"invalid_file":     {input: `{"type": 8, "content": {"id": "30"}}`},
+		"invalid_git":      {input: `{"type": 12, "content": {"revision_count": "1"}}`},
 	}
 
 	for name, tc := range cases {
@@ -239,5 +248,54 @@ func TestActivityFile_decode(t *testing.T) {
 		Dir:  "/docs/",
 		Name: "manual.pdf",
 		Size: 2048,
+	})
+}
+
+func TestActivityGit_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "repository": {"id": 1},
+    "change_type": "update",
+    "revision_type": "commit",
+    "ref": "refs/heads/main",
+    "revision_count": 2,
+    "revisions": [{"rev": "abc"}]
+}`, ActivityGit{
+		Repository:    &ActivityGitRepository{ID: 1},
+		ChangeType:    "update",
+		RevisionType:  "commit",
+		Ref:           "refs/heads/main",
+		RevisionCount: 2,
+		Revisions:     []*ActivityGitRevision{{Rev: "abc"}},
+	})
+}
+
+func TestActivityGitRepository_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "name": "app",
+    "description": "description"
+}`, ActivityGitRepository{
+		ID:          1,
+		Name:        "app",
+		Description: "description",
+	})
+}
+
+func TestActivityGitRevision_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "rev": "abc",
+    "comment": "comment"
+}`, ActivityGitRevision{
+		Rev:     "abc",
+		Comment: "comment",
 	})
 }

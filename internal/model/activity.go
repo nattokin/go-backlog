@@ -45,6 +45,9 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type >= 8 && a.Type <= 10:
 		content.File = &ActivityFile{}
 		target = content.File
+	case a.Type == 12 || a.Type == 13:
+		content.Git = &ActivityGit{}
+		target = content.Git
 	case a.Type >= 36 && a.Type <= 46:
 		content.Document = &ActivityDocument{}
 		target = content.Document
@@ -67,6 +70,7 @@ type ActivityContent struct {
 	Document *ActivityDocument
 	Wiki     *ActivityWiki
 	File     *ActivityFile
+	Git      *ActivityGit
 	// Raw is the content of the activity types that no other field covers.
 	Raw json.RawMessage
 }
@@ -102,6 +106,31 @@ type ActivityFile struct {
 	Dir  string `json:"dir,omitempty"`
 	Name string `json:"name,omitempty"`
 	Size int    `json:"size,omitempty"`
+}
+
+// ActivityGit represents the content of an activity about a Git repository.
+type ActivityGit struct {
+	Repository    *ActivityGitRepository `json:"repository,omitempty"`
+	ChangeType    string                 `json:"change_type,omitempty"`
+	RevisionType  string                 `json:"revision_type,omitempty"`
+	Ref           string                 `json:"ref,omitempty"`
+	RevisionCount int                    `json:"revision_count,omitempty"`
+	Revisions     []*ActivityGitRevision `json:"revisions,omitempty"`
+}
+
+// ActivityGitRepository represents the repository in the content of an
+// activity about a Git repository.
+type ActivityGitRepository struct {
+	ID          int    `json:"id,omitempty"`
+	Name        string `json:"name,omitempty"`
+	Description string `json:"description,omitempty"`
+}
+
+// ActivityGitRevision represents a revision in the content of an activity
+// about a push to a Git repository.
+type ActivityGitRevision struct {
+	Rev     string `json:"rev,omitempty"`
+	Comment string `json:"comment,omitempty"`
 }
 
 // ActivityDocument represents the content of an activity about a document.
