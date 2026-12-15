@@ -16,8 +16,38 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		Document: activityDocumentFromModel(m.Document),
 		Wiki:     activityWikiFromModel(m.Wiki),
 		File:     activityFileFromModel(m.File),
+		Git:      activityGitFromModel(m.Git),
 		Raw:      m.Raw,
 	}
+}
+
+func activityGitFromModel(m *model.ActivityGit) *ActivityGit {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityGit{
+		ChangeType:    m.ChangeType,
+		RevisionType:  m.RevisionType,
+		Ref:           m.Ref,
+		RevisionCount: m.RevisionCount,
+	}
+	if m.Repository != nil {
+		out.Repository = &ActivityGitRepository{
+			ID:          m.Repository.ID,
+			Name:        m.Repository.Name,
+			Description: m.Repository.Description,
+		}
+	}
+	if m.Revisions != nil {
+		out.Revisions = make([]*ActivityGitRevision, len(m.Revisions))
+		for i, v := range m.Revisions {
+			out.Revisions[i] = &ActivityGitRevision{
+				Rev:     v.Rev,
+				Comment: v.Comment,
+			}
+		}
+	}
+	return out
 }
 
 func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {

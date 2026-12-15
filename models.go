@@ -45,6 +45,9 @@ type ActivityContent struct {
 	// File is set for the activities about a shared file
 	// ([ActivityTypeFileAdded] to [ActivityTypeFileDeleted]).
 	File *ActivityFile
+	// Git is set for the activities about a Git repository
+	// ([ActivityTypeGitPushed] and [ActivityTypeGitRepositoryCreated]).
+	Git *ActivityGit
 	// Raw is the content as JSON, set for the activity types that no other
 	// field covers. Unmarshal it with [encoding/json] to read the content.
 	Raw json.RawMessage
@@ -120,6 +123,38 @@ type ActivityFile struct {
 	Dir  string
 	Name string
 	Size int
+}
+
+// ActivityGit represents the Git repository in the content of an activity.
+//
+// Only Repository is set for [ActivityTypeGitRepositoryCreated]. The other
+// fields describe the push of [ActivityTypeGitPushed].
+type ActivityGit struct {
+	Repository *ActivityGitRepository
+	// ChangeType is the kind of change to Ref, such as "create" or "update".
+	ChangeType string
+	// RevisionType is the kind of revisions pushed, such as "commit".
+	RevisionType  string
+	Ref           string
+	RevisionCount int
+	Revisions     []*ActivityGitRevision
+}
+
+// ActivityGitRepository represents the repository in the content of an
+// activity. It holds only what the activity returns; get the repository with
+// this ID for the rest.
+type ActivityGitRepository struct {
+	ID          int
+	Name        string
+	Description string
+}
+
+// ActivityGitRevision represents a revision pushed to a Git repository.
+type ActivityGitRevision struct {
+	// Rev is the commit hash.
+	Rev string
+	// Comment is the commit message.
+	Comment string
 }
 
 // ChangeLog represents a history of changes made to an issue.
