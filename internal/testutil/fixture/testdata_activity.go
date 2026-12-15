@@ -13,16 +13,13 @@ type activityFixtures struct {
 	Single     *backlog.Activity
 }
 
-// activityWikiContentJSON is the content of the wiki activity in
+// activityFileContentJSON is the content of the file activity in
 // Activity.ListJSON, kept apart so that Activity.List can hold it as is.
-const activityWikiContentJSON = `{
-            "id": 112,
-            "name": "Home",
-            "content": "Welcome to the wiki.",
-            "diff": null,
-            "version": null,
-            "attachments": [],
-            "shared_files": []
+const activityFileContentJSON = `{
+            "id": 825,
+            "dir": "/docs/",
+            "name": "manual.pdf",
+            "size": 2048
         }`
 
 // Activity provides test fixtures for Activity-related tests.
@@ -168,8 +165,16 @@ var Activity = activityFixtures{
             "displayOrder": 0,
             "useDocument": true
         },
-        "type": 5,
-        "content": ` + activityWikiContentJSON + `,
+        "type": 6,
+        "content": {
+            "id": 112,
+            "name": "Home",
+            "content": "Welcome to the wiki.",
+            "diff": "1c1\n< Welcome.\n---\n> Welcome to the wiki.",
+            "version": 2,
+            "attachments": [],
+            "shared_files": []
+        },
         "notifications": [],
         "createdUser": {
             "id": 1,
@@ -180,6 +185,33 @@ var Activity = activityFixtures{
             "mailAddress": "eguchi@nulab.example"
         },
         "created": "2014-07-22T03:00:00Z"
+    },
+    {
+        "id": 3157,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "subtaskingEnabled": true,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true
+        },
+        "type": 8,
+        "content": ` + activityFileContentJSON + `,
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example"
+        },
+        "created": "2014-07-22T04:00:00Z"
     }
 ]
 `,
@@ -253,13 +285,30 @@ var Activity = activityFixtures{
 		{
 			ID:      3156,
 			Project: activityProject(),
-			Type:    backlog.ActivityTypeWikiCreated,
+			Type:    backlog.ActivityTypeWikiUpdated,
 			Content: &backlog.ActivityContent{
-				Raw: json.RawMessage(activityWikiContentJSON),
+				Wiki: &backlog.ActivityWiki{
+					ID:      112,
+					Name:    "Home",
+					Content: "Welcome to the wiki.",
+					Diff:    "1c1\n< Welcome.\n---\n> Welcome to the wiki.",
+					Version: 2,
+				},
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T03:00:00Z"),
+		},
+		{
+			ID:      3157,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypeFileAdded,
+			Content: &backlog.ActivityContent{
+				Raw: json.RawMessage(activityFileContentJSON),
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T04:00:00Z"),
 		},
 	},
 	SingleJSON: `{

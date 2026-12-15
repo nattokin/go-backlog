@@ -916,6 +916,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"activity_document":        {call: func() any { return activityDocumentFromModel(nil) }},
 		"activity_issue":           {call: func() any { return activityIssueFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},
+		"activity_wiki":            {call: func() any { return activityWikiFromModel(nil) }},
 		"attachment":               {call: func() any { return attachmentFromModel(nil) }},
 		"categories":               {call: func() any { return categoriesFromModel(nil) }},
 		"category":                 {call: func() any { return categoryFromModel(nil) }},

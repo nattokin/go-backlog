@@ -55,9 +55,17 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 46, "content": {"id": "01abc"}}`,
 			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc"}},
 		},
+		"wiki_created": {
+			input: `{"type": 5, "content": {"id": 20}}`,
+			want:  &ActivityContent{Wiki: &ActivityWiki{ID: 20}},
+		},
+		"wiki_deleted": {
+			input: `{"type": 7, "content": {"id": 20}}`,
+			want:  &ActivityContent{Wiki: &ActivityWiki{ID: 20}},
+		},
 		"other": {
-			input: `{"type": 5, "content": {"id": 20, "name": "Home"}}`,
-			want:  &ActivityContent{Raw: json.RawMessage(`{"id": 20, "name": "Home"}`)},
+			input: `{"type": 8, "content": {"id": 30, "name": "a.txt"}}`,
+			want:  &ActivityContent{Raw: json.RawMessage(`{"id": 30, "name": "a.txt"}`)},
 		},
 		"unknown_type": {
 			input: `{"type": 999, "content": {"id": "x"}}`,
@@ -93,6 +101,7 @@ func TestActivity_UnmarshalJSON_error(t *testing.T) {
 		"invalid_activity": {input: `{"type": "1"}`},
 		"invalid_issue":    {input: `{"type": 1, "content": {"id": "10"}}`},
 		"invalid_document": {input: `{"type": 36, "content": {"id": 10}}`},
+		"invalid_wiki":     {input: `{"type": 5, "content": {"id": "20"}}`},
 	}
 
 	for name, tc := range cases {
@@ -185,5 +194,24 @@ func TestActivityDocumentCommentReply_decode(t *testing.T) {
 		CommentID: "01def",
 		Content:   "content",
 		IsDeleted: true,
+	})
+}
+
+func TestActivityWiki_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "name": "Home",
+    "content": "content",
+    "diff": "diff",
+    "version": 2
+}`, ActivityWiki{
+		ID:      1,
+		Name:    "Home",
+		Content: "content",
+		Diff:    "diff",
+		Version: 2,
 	})
 }

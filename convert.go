@@ -14,6 +14,7 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 	return &ActivityContent{
 		Issue:    activityIssueFromModel(m.Issue),
 		Document: activityDocumentFromModel(m.Document),
+		Wiki:     activityWikiFromModel(m.Wiki),
 		Raw:      m.Raw,
 	}
 }
@@ -35,6 +36,19 @@ func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
 		}
 	}
 	return out
+}
+
+func activityWikiFromModel(m *model.ActivityWiki) *ActivityWiki {
+	if m == nil {
+		return nil
+	}
+	return &ActivityWiki{
+		ID:      m.ID,
+		Name:    m.Name,
+		Content: m.Content,
+		Diff:    m.Diff,
+		Version: m.Version,
+	}
 }
 
 func activityDocumentFromModel(m *model.ActivityDocument) *ActivityDocument {

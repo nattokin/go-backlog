@@ -39,6 +39,9 @@ type ActivityContent struct {
 	// Document is set for the activities about a document
 	// ([ActivityTypeDocumentCreated] to [ActivityTypeDocumentAttachmentAdded]).
 	Document *ActivityDocument
+	// Wiki is set for the activities about a wiki page
+	// ([ActivityTypeWikiCreated] to [ActivityTypeWikiDeleted]).
+	Wiki *ActivityWiki
 	// Raw is the content as JSON, set for the activity types that no other
 	// field covers. Unmarshal it with [encoding/json] to read the content.
 	Raw json.RawMessage
@@ -92,6 +95,19 @@ type ActivityDocumentCommentReply struct {
 	CommentID string
 	Content   string
 	IsDeleted bool
+}
+
+// ActivityWiki represents the wiki page in the content of an activity.
+type ActivityWiki struct {
+	ID      int
+	Name    string
+	Content string
+	// Diff is the difference made by the update. It is set only for
+	// [ActivityTypeWikiUpdated].
+	Diff string
+	// Version is the version of the page after the update. It is set only
+	// for [ActivityTypeWikiUpdated].
+	Version int
 }
 
 // ChangeLog represents a history of changes made to an issue.
