@@ -315,7 +315,7 @@ func documentCommentFromModel(m *model.DocumentComment) *DocumentComment {
 		Content:       documentJSONFromModel(m.Content),
 		Plain:         m.Plain,
 		Type:          DocumentCommentType(m.CommentType),
-		CreatedUser:   userFromModel(m.CreatedUser),
+		CreatedUser:   documentCommentUserFromModel(m.CreatedUser),
 		CreatedUserID: m.CreatedUserID,
 		Created:       Timestamp{m.Created},
 		UpdatedUserID: m.UpdatedUserID,
@@ -345,12 +345,34 @@ func documentCommentReplyFromModel(m *model.DocumentCommentReply) *DocumentComme
 		CommentID:     m.CommentID,
 		Content:       documentJSONFromModel(m.Content),
 		Plain:         m.Plain,
-		CreatedUser:   userFromModel(m.CreatedUser),
+		CreatedUser:   documentCommentUserFromModel(m.CreatedUser),
 		CreatedUserID: m.CreatedUserID,
 		Created:       Timestamp{m.Created},
 		UpdatedUserID: m.UpdatedUserID,
 		Updated:       Timestamp{m.Updated},
 	}
+}
+
+// documentCommentUserFromModel converts the user of a document comment,
+// which the API returns in a different shape, into User. The top-level
+// uniqueId is the unique ID of the user's Nulab account.
+func documentCommentUserFromModel(m *model.DocumentCommentUser) *User {
+	if m == nil {
+		return nil
+	}
+	u := &User{
+		ID:          m.ID,
+		UserID:      m.UserID,
+		Name:        m.Name,
+		RoleType:    Role(m.RoleType),
+		Lang:        m.Lang,
+		MailAddress: m.MailAddress,
+		Icon:        m.Icon,
+	}
+	if m.UniqueID != "" {
+		u.NulabAccount = &NulabAccount{UniqueID: m.UniqueID}
+	}
+	return u
 }
 
 func documentCommentRepliesFromModel(ms []*model.DocumentCommentReply) []*DocumentCommentReply {
@@ -1123,8 +1145,6 @@ func userFromModel(m *model.User) *User {
 
 		NulabAccount: nulabAccountFromModel(m.NulabAccount),
 		Keyword:      m.Keyword,
-		UniqueID:     m.UniqueID,
-		Icon:         m.Icon,
 
 		LastLoginTime: Timestamp{m.LastLoginTime},
 	}

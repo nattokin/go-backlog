@@ -337,6 +337,51 @@ func Test_documentJSONFromModel(t *testing.T) {
 	}
 }
 
+func Test_documentCommentUserFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.DocumentCommentUser
+		want  *User
+	}{
+		"without_unique_id": {
+			input: &model.DocumentCommentUser{
+				ID:          2,
+				UserID:      "admin",
+				Name:        "Admin",
+				RoleType:    1,
+				Lang:        "ja",
+				MailAddress: "admin@example.com",
+				Icon:        "icons/person_168.gif",
+			},
+			want: &User{
+				ID:          2,
+				UserID:      "admin",
+				Name:        "Admin",
+				RoleType:    RoleAdministrator,
+				Lang:        "ja",
+				MailAddress: "admin@example.com",
+				Icon:        "icons/person_168.gif",
+			},
+		},
+		"with_unique_id": {
+			input: &model.DocumentCommentUser{ID: 2, UniqueID: "admin-unique"},
+			want: &User{
+				ID:           2,
+				NulabAccount: &NulabAccount{UniqueID: "admin-unique"},
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, tc.want, documentCommentUserFromModel(tc.input))
+		})
+	}
+}
+
 func Test_issueFromModel(t *testing.T) {
 	t.Parallel()
 
@@ -840,6 +885,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"document_comment":         {call: func() any { return documentCommentFromModel(nil) }},
 		"document_comment_replies": {call: func() any { return documentCommentRepliesFromModel(nil) }},
 		"document_comment_reply":   {call: func() any { return documentCommentReplyFromModel(nil) }},
+		"document_comment_user":    {call: func() any { return documentCommentUserFromModel(nil) }},
 		"document_comments":        {call: func() any { return documentCommentsFromModel(nil) }},
 		"document_content_update":  {call: func() any { return documentContentUpdateFromModel(nil) }},
 		"document_tree":            {call: func() any { return documentTreeFromModel(nil) }},
