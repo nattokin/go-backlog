@@ -13,21 +13,11 @@ type activityFixtures struct {
 	Single     *backlog.Activity
 }
 
-// activityPullRequestContentJSON is the content of the pull request activity
-// in Activity.ListJSON, kept apart so that Activity.List can hold it as is.
-const activityPullRequestContentJSON = `{
-            "id": 301,
-            "number": 7,
-            "summary": "Add the login page",
-            "description": "",
-            "comment": null,
-            "changes": [],
-            "issue": null,
-            "repository": {
-                "id": 21,
-                "name": "app",
-                "description": null
-            }
+// activitySVNContentJSON is the content of the Subversion activity in
+// Activity.ListJSON, kept apart so that Activity.List can hold it as is.
+const activitySVNContentJSON = `{
+            "rev": 42,
+            "comment": "Fix the build"
         }`
 
 // Activity provides test fixtures for Activity-related tests.
@@ -283,8 +273,30 @@ var Activity = activityFixtures{
             "displayOrder": 0,
             "useDocument": true
         },
-        "type": 18,
-        "content": ` + activityPullRequestContentJSON + `,
+        "type": 20,
+        "content": {
+            "id": 301,
+            "number": 7,
+            "summary": "Add the login page",
+            "description": "",
+            "comment": {
+                "id": 501,
+                "content": "Looks good."
+            },
+            "changes": [
+                {
+                    "field": "status",
+                    "new_value": "3",
+                    "old_value": "1"
+                }
+            ],
+            "issue": null,
+            "repository": {
+                "id": 21,
+                "name": "app",
+                "description": null
+            }
+        },
         "notifications": [],
         "createdUser": {
             "id": 1,
@@ -295,6 +307,33 @@ var Activity = activityFixtures{
             "mailAddress": "eguchi@nulab.example"
         },
         "created": "2014-07-22T06:00:00Z"
+    },
+    {
+        "id": 3160,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "subtaskingEnabled": true,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true
+        },
+        "type": 11,
+        "content": ` + activitySVNContentJSON + `,
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example"
+        },
+        "created": "2014-07-22T07:00:00Z"
     }
 ]
 `,
@@ -427,13 +466,43 @@ var Activity = activityFixtures{
 		{
 			ID:      3159,
 			Project: activityProject(),
-			Type:    backlog.ActivityTypePullRequestAdded,
+			Type:    backlog.ActivityTypePullRequestCommented,
 			Content: &backlog.ActivityContent{
-				Raw: json.RawMessage(activityPullRequestContentJSON),
+				PullRequest: &backlog.ActivityPullRequest{
+					ID:      301,
+					Number:  7,
+					Summary: "Add the login page",
+					Comment: &backlog.ActivityPullRequestComment{
+						ID:      501,
+						Content: "Looks good.",
+					},
+					Changes: []*backlog.ActivityChange{
+						{
+							Field:    "status",
+							NewValue: "3",
+							OldValue: "1",
+						},
+					},
+					Repository: &backlog.ActivityGitRepository{
+						ID:   21,
+						Name: "app",
+					},
+				},
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T06:00:00Z"),
+		},
+		{
+			ID:      3160,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypeSVNCommitted,
+			Content: &backlog.ActivityContent{
+				Raw: json.RawMessage(activitySVNContentJSON),
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T07:00:00Z"),
 		},
 	},
 	SingleJSON: `{

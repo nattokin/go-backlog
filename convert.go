@@ -12,12 +12,13 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		return nil
 	}
 	return &ActivityContent{
-		Issue:    activityIssueFromModel(m.Issue),
-		Document: activityDocumentFromModel(m.Document),
-		Wiki:     activityWikiFromModel(m.Wiki),
-		File:     activityFileFromModel(m.File),
-		Git:      activityGitFromModel(m.Git),
-		Raw:      m.Raw,
+		Issue:       activityIssueFromModel(m.Issue),
+		Document:    activityDocumentFromModel(m.Document),
+		Wiki:        activityWikiFromModel(m.Wiki),
+		File:        activityFileFromModel(m.File),
+		Git:         activityGitFromModel(m.Git),
+		PullRequest: activityPullRequestFromModel(m.PullRequest),
+		Raw:         m.Raw,
 	}
 }
 
@@ -31,13 +32,7 @@ func activityGitFromModel(m *model.ActivityGit) *ActivityGit {
 		Ref:           m.Ref,
 		RevisionCount: m.RevisionCount,
 	}
-	if m.Repository != nil {
-		out.Repository = &ActivityGitRepository{
-			ID:          m.Repository.ID,
-			Name:        m.Repository.Name,
-			Description: m.Repository.Description,
-		}
-	}
+	out.Repository = activityGitRepositoryFromModel(m.Repository)
 	if m.Revisions != nil {
 		out.Revisions = make([]*ActivityGitRevision, len(m.Revisions))
 		for i, v := range m.Revisions {
@@ -48,6 +43,17 @@ func activityGitFromModel(m *model.ActivityGit) *ActivityGit {
 		}
 	}
 	return out
+}
+
+func activityGitRepositoryFromModel(m *model.ActivityGitRepository) *ActivityGitRepository {
+	if m == nil {
+		return nil
+	}
+	return &ActivityGitRepository{
+		ID:          m.ID,
+		Name:        m.Name,
+		Description: m.Description,
+	}
 }
 
 func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
@@ -79,6 +85,36 @@ func activityFileFromModel(m *model.ActivityFile) *ActivityFile {
 		Name: m.Name,
 		Size: m.Size,
 	}
+}
+
+func activityPullRequestFromModel(m *model.ActivityPullRequest) *ActivityPullRequest {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityPullRequest{
+		ID:          m.ID,
+		Number:      m.Number,
+		Summary:     m.Summary,
+		Description: m.Description,
+		Repository:  activityGitRepositoryFromModel(m.Repository),
+	}
+	if m.Comment != nil {
+		out.Comment = &ActivityPullRequestComment{
+			ID:      m.Comment.ID,
+			Content: m.Comment.Content,
+		}
+	}
+	if m.Changes != nil {
+		out.Changes = make([]*ActivityChange, len(m.Changes))
+		for i, v := range m.Changes {
+			out.Changes[i] = &ActivityChange{
+				Field:    v.Field,
+				NewValue: v.NewValue,
+				OldValue: v.OldValue,
+			}
+		}
+	}
+	return out
 }
 
 func activityWikiFromModel(m *model.ActivityWiki) *ActivityWiki {

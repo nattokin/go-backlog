@@ -79,6 +79,14 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 13, "content": {"repository": {"id": 40}}}`,
 			want:  &ActivityContent{Git: &ActivityGit{Repository: &ActivityGitRepository{ID: 40}}},
 		},
+		"pull_request_added": {
+			input: `{"type": 18, "content": {"id": 60}}`,
+			want:  &ActivityContent{PullRequest: &ActivityPullRequest{ID: 60}},
+		},
+		"pull_request_deleted": {
+			input: `{"type": 21, "content": {"id": 60}}`,
+			want:  &ActivityContent{PullRequest: &ActivityPullRequest{ID: 60}},
+		},
 		"other": {
 			input: `{"type": 11, "content": {"rev": 50}}`,
 			want:  &ActivityContent{Raw: json.RawMessage(`{"rev": 50}`)},
@@ -120,6 +128,7 @@ func TestActivity_UnmarshalJSON_error(t *testing.T) {
 		"invalid_wiki":     {input: `{"type": 5, "content": {"id": "20"}}`},
 		"invalid_file":     {input: `{"type": 8, "content": {"id": "30"}}`},
 		"invalid_git":      {input: `{"type": 12, "content": {"revision_count": "1"}}`},
+		"invalid_pr":       {input: `{"type": 18, "content": {"id": "60"}}`},
 	}
 
 	for name, tc := range cases {
@@ -297,5 +306,56 @@ func TestActivityGitRevision_decode(t *testing.T) {
 }`, ActivityGitRevision{
 		Rev:     "abc",
 		Comment: "comment",
+	})
+}
+
+func TestActivityPullRequest_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "number": 2,
+    "summary": "summary",
+    "description": "description",
+    "comment": {"id": 3},
+    "changes": [{"field": "status"}],
+    "repository": {"id": 4}
+}`, ActivityPullRequest{
+		ID:          1,
+		Number:      2,
+		Summary:     "summary",
+		Description: "description",
+		Comment:     &ActivityPullRequestComment{ID: 3},
+		Changes:     []*ActivityChange{{Field: "status"}},
+		Repository:  &ActivityGitRepository{ID: 4},
+	})
+}
+
+func TestActivityPullRequestComment_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "content": "content"
+}`, ActivityPullRequestComment{
+		ID:      1,
+		Content: "content",
+	})
+}
+
+func TestActivityChange_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "field": "status",
+    "new_value": "2",
+    "old_value": "1"
+}`, ActivityChange{
+		Field:    "status",
+		NewValue: "2",
+		OldValue: "1",
 	})
 }
