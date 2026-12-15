@@ -18,7 +18,6 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		File:        activityFileFromModel(m.File),
 		Git:         activityGitFromModel(m.Git),
 		PullRequest: activityPullRequestFromModel(m.PullRequest),
-		Raw:         m.Raw,
 	}
 }
 

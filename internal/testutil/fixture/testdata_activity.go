@@ -1,8 +1,6 @@
 package fixture
 
 import (
-	"encoding/json"
-
 	"github.com/nattokin/go-backlog"
 )
 
@@ -12,13 +10,6 @@ type activityFixtures struct {
 	SingleJSON string
 	Single     *backlog.Activity
 }
-
-// activitySVNContentJSON is the content of the Subversion activity in
-// Activity.ListJSON, kept apart so that Activity.List can hold it as is.
-const activitySVNContentJSON = `{
-            "rev": 42,
-            "comment": "Fix the build"
-        }`
 
 // Activity provides test fixtures for Activity-related tests.
 var Activity = activityFixtures{
@@ -323,7 +314,10 @@ var Activity = activityFixtures{
             "useDocument": true
         },
         "type": 11,
-        "content": ` + activitySVNContentJSON + `,
+        "content": {
+            "rev": 42,
+            "comment": "Fix the build"
+        },
         "notifications": [],
         "createdUser": {
             "id": 1,
@@ -497,9 +491,9 @@ var Activity = activityFixtures{
 			ID:      3160,
 			Project: activityProject(),
 			Type:    backlog.ActivityTypeSVNCommitted,
-			Content: &backlog.ActivityContent{
-				Raw: json.RawMessage(activitySVNContentJSON),
-			},
+			// The content of a type that the library does not cover is
+			// left empty.
+			Content:       &backlog.ActivityContent{},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T07:00:00Z"),
