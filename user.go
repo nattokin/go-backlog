@@ -28,10 +28,10 @@ type User struct {
 	// and may be empty.
 	Keyword string
 
-	// UniqueID and Icon are not described in the official documentation,
-	// and may be empty.
-	UniqueID string
-	Icon     string
+	// Icon is the path of the icon image relative to the space URL,
+	// such as "icons/person_168.gif". It is not described in the official
+	// documentation, and may be empty.
+	Icon string
 
 	LastLoginTime Timestamp
 }

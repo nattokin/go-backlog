@@ -23,8 +23,6 @@ func TestUser_decode(t *testing.T) {
         "iconUrl": "https://example.com/icon"
     },
     "keyword": "Admin ADMIN",
-    "uniqueId": "admin",
-    "icon": "icons/person_168.gif",
     "lastLoginTime": "2024-01-01T00:00:00Z"
 }`, User{
 		ID:            1,
@@ -34,8 +32,6 @@ func TestUser_decode(t *testing.T) {
 		Lang:          "ja",
 		MailAddress:   "admin@example.com",
 		Keyword:       "Admin ADMIN",
-		UniqueID:      "admin",
-		Icon:          "icons/person_168.gif",
 		LastLoginTime: time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
 		NulabAccount: &NulabAccount{
 			NulabID:  "nulab-id",
