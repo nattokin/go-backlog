@@ -18,13 +18,14 @@ var commentListValidTypes = []option.ParamType{
 }
 
 // commentService holds the requests shared by [IssueCommentService] and
-// [PullRequestCommentService].
+// [PullRequestCommentService]. It returns the internal model, which each
+// service converts into its own type.
 type commentService struct {
 	method *client.Method
 }
 
 // list returns the comments at spath, requested with query.
-func (s *commentService) list(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) ([]*Comment, error) {
+func (s *commentService) list(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) ([]*model.Comment, error) {
 	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
@@ -35,11 +36,11 @@ func (s *commentService) list(ctx context.Context, spath string, query url.Value
 		return nil, convertError(err)
 	}
 
-	return commentsFromModel(v), nil
+	return v, nil
 }
 
 // add posts form to spath and returns the added comment.
-func (s *commentService) add(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*Comment, error) {
+func (s *commentService) add(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*model.Comment, error) {
 	resp, err := s.method.Post(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
@@ -50,7 +51,7 @@ func (s *commentService) add(ctx context.Context, spath string, form url.Values,
 		return nil, convertError(err)
 	}
 
-	return commentFromModel(&v), nil
+	return &v, nil
 }
 
 // count returns the number of comments at spath.
@@ -65,7 +66,7 @@ func (s *commentService) count(ctx context.Context, spath string, query url.Valu
 }
 
 // one returns the comment at spath.
-func (s *commentService) one(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*Comment, error) {
+func (s *commentService) one(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*model.Comment, error) {
 	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {
 		return nil, convertError(err)
@@ -76,11 +77,11 @@ func (s *commentService) one(ctx context.Context, spath string, query url.Values
 		return nil, convertError(err)
 	}
 
-	return commentFromModel(&v), nil
+	return &v, nil
 }
 
 // update patches the comment at spath with form and returns the updated comment.
-func (s *commentService) update(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*Comment, error) {
+func (s *commentService) update(ctx context.Context, spath string, form url.Values, cfg option.CallConfig) (*model.Comment, error) {
 	resp, err := s.method.Patch(ctx, spath, form, cfg)
 	if err != nil {
 		return nil, convertError(err)
@@ -91,7 +92,7 @@ func (s *commentService) update(ctx context.Context, spath string, form url.Valu
 		return nil, convertError(err)
 	}
 
-	return commentFromModel(&v), nil
+	return &v, nil
 }
 
 // newCommentService returns a *commentService that sends requests through method.

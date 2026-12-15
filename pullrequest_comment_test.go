@@ -33,7 +33,7 @@ func TestPullRequestCommentService_List(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  []*backlog.Comment
+		want                  []*backlog.PullRequestComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -45,9 +45,9 @@ func TestPullRequestCommentService_List(t *testing.T) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/git/repositories/repo/pullRequests/1/comments", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.Comment.ListJSON), nil
+				return mock.NewResponse(fixture.PullRequestComment.ListJSON), nil
 			},
-			want: fixture.Comment.List,
+			want: fixture.PullRequestComment.List,
 		},
 		"success-with-count-and-order": {
 			projectIDOrKey:     "TEST",
@@ -59,9 +59,9 @@ func TestPullRequestCommentService_List(t *testing.T) {
 					"count": {"20"},
 					"order": {"asc"},
 				}, req.URL.Query())
-				return mock.NewResponse(fixture.Comment.ListJSON), nil
+				return mock.NewResponse(fixture.PullRequestComment.ListJSON), nil
 			},
-			want: fixture.Comment.List,
+			want: fixture.PullRequestComment.List,
 		},
 		"success-with-minID-maxID": {
 			projectIDOrKey:     "TEST",
@@ -73,9 +73,9 @@ func TestPullRequestCommentService_List(t *testing.T) {
 					"minId": {"10"},
 					"maxId": {"100"},
 				}, req.URL.Query())
-				return mock.NewResponse(fixture.Comment.ListJSON), nil
+				return mock.NewResponse(fixture.PullRequestComment.ListJSON), nil
 			},
-			want: fixture.Comment.List,
+			want: fixture.PullRequestComment.List,
 		},
 
 		"error-validation-projectIDOrKey-empty": {
@@ -228,7 +228,7 @@ func TestPullRequestCommentService_Add(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.Comment
+		want                  *backlog.PullRequestComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -244,9 +244,9 @@ func TestPullRequestCommentService_Add(t *testing.T) {
 				assert.Equal(t, url.Values{
 					"content": {"This is a comment."},
 				}, req.PostForm)
-				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewCreatedResponse(fixture.PullRequestComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.PullRequestComment.Single,
 		},
 		"success-with-notifiedUserIDs": {
 			projectIDOrKey:     "TEST",
@@ -260,9 +260,9 @@ func TestPullRequestCommentService_Add(t *testing.T) {
 					"content":          {"Notifying users."},
 					"notifiedUserId[]": {"5", "6"},
 				}, req.PostForm)
-				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewCreatedResponse(fixture.PullRequestComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.PullRequestComment.Single,
 		},
 
 		"error-validation-projectIDOrKey-empty": {
@@ -562,7 +562,7 @@ func TestPullRequestCommentService_Update(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.Comment
+		want                  *backlog.PullRequestComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -579,9 +579,9 @@ func TestPullRequestCommentService_Update(t *testing.T) {
 				assert.Equal(t, url.Values{
 					"content": {"Updated content."},
 				}, req.PostForm)
-				return mock.NewResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewResponse(fixture.PullRequestComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.PullRequestComment.Single,
 		},
 
 		"error-validation-projectIDOrKey-empty": {

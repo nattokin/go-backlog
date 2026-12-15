@@ -118,11 +118,28 @@ type ChangeLogNotificationInfo struct {
 	Type string
 }
 
-// Comment represents a comment on an issue or pull request.
+// IssueComment represents a comment on an issue.
 //
-// ProjectID and IssueID are set for comments on an issue. They are 0 for
-// comments on a pull request, which the API returns without them.
-type Comment struct {
+// The IDs of issue comments are separate from the IDs of pull request
+// comments ([PullRequestComment]).
+type IssueComment struct {
+	ID            int
+	ProjectID     int
+	IssueID       int
+	Content       string
+	ChangeLogs    []*ChangeLog
+	CreatedUser   *User
+	Created       Timestamp
+	Updated       Timestamp
+	Stars         []*Star
+	Notifications []*Notification
+}
+
+// PullRequestComment represents a comment on a pull request.
+//
+// The IDs of pull request comments are separate from the IDs of issue comments
+// ([IssueComment]).
+type PullRequestComment struct {
 	ID            int
 	Content       string
 	ChangeLogs    []*ChangeLog
@@ -131,9 +148,6 @@ type Comment struct {
 	Updated       Timestamp
 	Stars         []*Star
 	Notifications []*Notification
-
-	ProjectID int
-	IssueID   int
 }
 
 // FileData represents a downloaded binary file with its metadata.
@@ -159,9 +173,9 @@ type Notification struct {
 	ResourceAlreadyRead bool
 	Project             *Project
 	Issue               *Issue
-	Comment             *Comment
+	IssueComment        *IssueComment
 	PullRequest         *PullRequest
-	PullRequestComment  *Comment
+	PullRequestComment  *PullRequestComment
 	Sender              *User
 	User                *User
 	Created             Timestamp

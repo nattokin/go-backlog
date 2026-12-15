@@ -233,7 +233,7 @@ var Notification = notificationFixtures{
 				SharedFiles:  []*backlog.SharedFile{},
 				Stars:        []*backlog.Star{},
 			},
-			Comment: &backlog.Comment{
+			IssueComment: &backlog.IssueComment{
 				ID:         7007,
 				Content:    "hoge",
 				ChangeLogs: []*backlog.ChangeLog{},
@@ -325,7 +325,7 @@ var Notification = notificationFixtures{
 				Number:       1,
 				Summary:      "test PR",
 			},
-			PullRequestComment: &backlog.Comment{
+			PullRequestComment: &backlog.PullRequestComment{
 				ID:         35,
 				Content:    "Looks good",
 				ChangeLogs: []*backlog.ChangeLog{},

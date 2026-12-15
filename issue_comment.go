@@ -36,7 +36,7 @@ type IssueCommentService struct {
 // It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment-list/
-func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*Comment, error) {
+func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opts ...RequestOption) ([]*IssueComment, error) {
 	query := url.Values{}
 
 	var ves validation.Errors
@@ -49,7 +49,8 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments")
-	return s.base.list(ctx, spath, query, cfg)
+	v, err := s.base.list(ctx, spath, query, cfg)
+	return issueCommentsFromModel(v), err
 }
 
 // Add adds a comment to an issue.
@@ -62,7 +63,7 @@ func (s *IssueCommentService) List(ctx context.Context, issueIDOrKey string, opt
 // It also accepts the options of [OptionService], which every method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment/
-func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, content string, opts ...RequestOption) (*Comment, error) {
+func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, content string, opts ...RequestOption) (*IssueComment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent("content", content)}
 
@@ -76,7 +77,8 @@ func (s *IssueCommentService) Add(ctx context.Context, issueIDOrKey string, cont
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments")
-	return s.base.add(ctx, spath, form, cfg)
+	v, err := s.base.add(ctx, spath, form, cfg)
+	return issueCommentFromModel(v), err
 }
 
 // Count returns the number of comments on an issue.
@@ -106,7 +108,7 @@ func (s *IssueCommentService) Count(ctx context.Context, issueIDOrKey string, op
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-comment/
-func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) (*Comment, error) {
+func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) (*IssueComment, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -121,7 +123,8 @@ func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, comm
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
-	return s.base.one(ctx, spath, query, cfg)
+	v, err := s.base.one(ctx, spath, query, cfg)
+	return issueCommentFromModel(v), err
 }
 
 // Delete deletes a comment from an issue.
@@ -130,7 +133,7 @@ func (s *IssueCommentService) One(ctx context.Context, issueIDOrKey string, comm
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/delete-comment/
-func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) (*Comment, error) {
+func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, commentID int, opts ...RequestOption) (*IssueComment, error) {
 	var ves validation.Errors
 	if ve := validation.IssueIDOrKey(issueIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -155,7 +158,7 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 		return nil, convertError(err)
 	}
 
-	return commentFromModel(&v), nil
+	return issueCommentFromModel(&v), nil
 }
 
 // Update updates a comment on an issue.
@@ -164,7 +167,7 @@ func (s *IssueCommentService) Delete(ctx context.Context, issueIDOrKey string, c
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-comment/
-func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string, opts ...RequestOption) (*Comment, error) {
+func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, commentID int, content string, opts ...RequestOption) (*IssueComment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithContent("content", content)}
 
@@ -181,7 +184,8 @@ func (s *IssueCommentService) Update(ctx context.Context, issueIDOrKey string, c
 	}
 
 	spath := client.PathJoin("issues", issueIDOrKey, "comments", strconv.Itoa(commentID))
-	return s.base.update(ctx, spath, form, cfg)
+	v, err := s.base.update(ctx, spath, form, cfg)
+	return issueCommentFromModel(v), err
 }
 
 // Notifications returns a list of notifications on a comment.
@@ -224,7 +228,7 @@ func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey st
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/add-comment-notification/
-func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, commentID int, userIDs []int, opts ...RequestOption) (*Comment, error) {
+func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, commentID int, userIDs []int, opts ...RequestOption) (*IssueComment, error) {
 	form := url.Values{}
 	fixed := []*option.Option{option.WithNotifiedUserIDs("userIDs", userIDs)}
 
@@ -251,7 +255,7 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 		return nil, convertError(err)
 	}
 
-	return commentFromModel(&v), nil
+	return issueCommentFromModel(&v), nil
 }
 
 // IssueCommentOptionService provides the option builders for the methods of

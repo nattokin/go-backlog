@@ -32,7 +32,7 @@ func TestIssueCommentService_List(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  []*backlog.Comment
+		want                  []*backlog.IssueComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -42,17 +42,17 @@ func TestIssueCommentService_List(t *testing.T) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.Comment.ListJSON), nil
+				return mock.NewResponse(fixture.IssueComment.ListJSON), nil
 			},
-			want: fixture.Comment.List,
+			want: fixture.IssueComment.List,
 		},
 		"success-by-numeric-id": {
 			issueIDOrKey: "1",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/issues/1/comments", req.URL.Path)
-				return mock.NewResponse(fixture.Comment.ListJSON), nil
+				return mock.NewResponse(fixture.IssueComment.ListJSON), nil
 			},
-			want: fixture.Comment.List,
+			want: fixture.IssueComment.List,
 		},
 		"success-with-count-and-order": {
 			issueIDOrKey: "PRJ-1",
@@ -62,9 +62,9 @@ func TestIssueCommentService_List(t *testing.T) {
 					"count": {"20"},
 					"order": {"asc"},
 				}, req.URL.Query())
-				return mock.NewResponse(fixture.Comment.ListJSON), nil
+				return mock.NewResponse(fixture.IssueComment.ListJSON), nil
 			},
-			want: fixture.Comment.List,
+			want: fixture.IssueComment.List,
 		},
 		"success-with-minID-maxID": {
 			issueIDOrKey: "PRJ-1",
@@ -74,9 +74,9 @@ func TestIssueCommentService_List(t *testing.T) {
 					"minId": {"10"},
 					"maxId": {"100"},
 				}, req.URL.Query())
-				return mock.NewResponse(fixture.Comment.ListJSON), nil
+				return mock.NewResponse(fixture.IssueComment.ListJSON), nil
 			},
-			want: fixture.Comment.List,
+			want: fixture.IssueComment.List,
 		},
 
 		"error-validation-issueIDOrKey-empty": {
@@ -189,7 +189,7 @@ func TestIssueCommentService_Add(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.Comment
+		want                  *backlog.IssueComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -203,9 +203,9 @@ func TestIssueCommentService_Add(t *testing.T) {
 				assert.Equal(t, url.Values{
 					"content": {"This is a comment."},
 				}, req.PostForm)
-				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewCreatedResponse(fixture.IssueComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.IssueComment.Single,
 		},
 		"success-with-notifiedUserIDs": {
 			issueIDOrKey: "PRJ-1",
@@ -217,9 +217,9 @@ func TestIssueCommentService_Add(t *testing.T) {
 					"content":          {"Notifying users."},
 					"notifiedUserId[]": {"5", "6"},
 				}, req.PostForm)
-				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewCreatedResponse(fixture.IssueComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.IssueComment.Single,
 		},
 		"success-with-attachmentIDs": {
 			issueIDOrKey: "PRJ-1",
@@ -231,9 +231,9 @@ func TestIssueCommentService_Add(t *testing.T) {
 					"content":        {"With attachments."},
 					"attachmentId[]": {"7", "8"},
 				}, req.PostForm)
-				return mock.NewCreatedResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewCreatedResponse(fixture.IssueComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.IssueComment.Single,
 		},
 
 		"error-validation-issueIDOrKey-empty": {
@@ -449,7 +449,7 @@ func TestIssueCommentService_One(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.Comment
+		want                  *backlog.IssueComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -460,18 +460,18 @@ func TestIssueCommentService_One(t *testing.T) {
 				assert.Equal(t, http.MethodGet, req.Method)
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/42", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
-				return mock.NewResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewResponse(fixture.IssueComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.IssueComment.Single,
 		},
 		"success-issue-fields": {
 			issueIDOrKey: "PRJ-1",
 			commentID:    6586,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, "/api/v2/issues/PRJ-1/comments/6586", req.URL.Path)
-				return mock.NewResponse(fixture.Comment.IssueSingleJSON), nil
+				return mock.NewResponse(fixture.IssueComment.SingleJSON), nil
 			},
-			want: fixture.Comment.IssueSingle,
+			want: fixture.IssueComment.Single,
 		},
 
 		"error-validation-issueIDOrKey-empty": {
@@ -563,7 +563,7 @@ func TestIssueCommentService_Delete(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.Comment
+		want                  *backlog.IssueComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -578,9 +578,9 @@ func TestIssueCommentService_Delete(t *testing.T) {
 				form, err := url.ParseQuery(string(body))
 				require.NoError(t, err)
 				assert.Empty(t, form)
-				return mock.NewResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewResponse(fixture.IssueComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.IssueComment.Single,
 		},
 
 		"error-validation-issueIDOrKey-empty": {
@@ -673,7 +673,7 @@ func TestIssueCommentService_Update(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.Comment
+		want                  *backlog.IssueComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -688,9 +688,9 @@ func TestIssueCommentService_Update(t *testing.T) {
 				assert.Equal(t, url.Values{
 					"content": {"Updated content."},
 				}, req.PostForm)
-				return mock.NewResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewResponse(fixture.IssueComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.IssueComment.Single,
 		},
 
 		"error-validation-issueIDOrKey-empty": {
@@ -906,7 +906,7 @@ func TestIssueCommentService_Notify(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.Comment
+		want                  *backlog.IssueComment
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -921,9 +921,9 @@ func TestIssueCommentService_Notify(t *testing.T) {
 				assert.Equal(t, url.Values{
 					"notifiedUserId[]": {"5", "6"},
 				}, req.PostForm)
-				return mock.NewResponse(fixture.Comment.SingleJSON), nil
+				return mock.NewResponse(fixture.IssueComment.SingleJSON), nil
 			},
-			want: fixture.Comment.Single,
+			want: fixture.IssueComment.Single,
 		},
 
 		"error-validation-issueIDOrKey-empty": {

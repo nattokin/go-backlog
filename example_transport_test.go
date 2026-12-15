@@ -75,14 +75,14 @@ var exampleRoutes = map[string]respondFunc{
 	"PATCH /issues/PRJ-1":  jsonBody(fixture.Issue.SingleJSON),
 	"DELETE /issues/PRJ-1": jsonBody(fixture.Issue.SingleJSON),
 
-	"GET /issues/PRJ-1/comments":                  jsonBody(fixture.Comment.ListJSON),
-	"POST /issues/PRJ-1/comments":                 jsonBody(fixture.Comment.SingleJSON),
+	"GET /issues/PRJ-1/comments":                  jsonBody(fixture.IssueComment.ListJSON),
+	"POST /issues/PRJ-1/comments":                 jsonBody(fixture.IssueComment.SingleJSON),
 	"GET /issues/PRJ-1/comments/count":            jsonBody(`{"count":2}`),
-	"GET /issues/PRJ-1/comments/1":                jsonBody(fixture.Comment.SingleJSON),
-	"PATCH /issues/PRJ-1/comments/1":              jsonBody(fixture.Comment.SingleJSON),
-	"DELETE /issues/PRJ-1/comments/1":             jsonBody(fixture.Comment.SingleJSON),
+	"GET /issues/PRJ-1/comments/1":                jsonBody(fixture.IssueComment.SingleJSON),
+	"PATCH /issues/PRJ-1/comments/1":              jsonBody(fixture.IssueComment.SingleJSON),
+	"DELETE /issues/PRJ-1/comments/1":             jsonBody(fixture.IssueComment.SingleJSON),
 	"GET /issues/PRJ-1/comments/1/notifications":  jsonBody(commentNotificationsJSON),
-	"POST /issues/PRJ-1/comments/1/notifications": jsonBody(fixture.Comment.SingleJSON),
+	"POST /issues/PRJ-1/comments/1/notifications": jsonBody(fixture.IssueComment.SingleJSON),
 
 	"GET /issues/PRJ-1/participants": jsonBody(fixture.User.ListJSON),
 
@@ -181,10 +181,10 @@ var exampleRoutes = map[string]respondFunc{
 	"GET /projects/TEST/git/repositories/myrepo/pullRequests/1/attachments/2":    binary("A.png"),
 	"DELETE /projects/TEST/git/repositories/myrepo/pullRequests/1/attachments/8": jsonBody(fixture.Attachment.SingleJSON),
 
-	"GET /projects/TEST/git/repositories/myrepo/pullRequests/1/comments":       jsonBody(fixture.Comment.ListJSON),
-	"POST /projects/TEST/git/repositories/myrepo/pullRequests/1/comments":      jsonBody(fixture.Comment.SingleJSON),
+	"GET /projects/TEST/git/repositories/myrepo/pullRequests/1/comments":       jsonBody(fixture.PullRequestComment.ListJSON),
+	"POST /projects/TEST/git/repositories/myrepo/pullRequests/1/comments":      jsonBody(fixture.PullRequestComment.SingleJSON),
 	"GET /projects/TEST/git/repositories/myrepo/pullRequests/1/comments/count": jsonBody(`{"count":2}`),
-	"PATCH /projects/TEST/git/repositories/myrepo/pullRequests/1/comments/1":   jsonBody(fixture.Comment.SingleJSON),
+	"PATCH /projects/TEST/git/repositories/myrepo/pullRequests/1/comments/1":   jsonBody(fixture.PullRequestComment.SingleJSON),
 
 	// RateLimit
 	"GET /rateLimit": jsonBody(fixture.RateLimit.RateLimitJSON),
