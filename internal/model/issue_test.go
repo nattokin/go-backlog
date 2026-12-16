@@ -1,8 +1,12 @@
 package model
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestIssue_decode(t *testing.T) {
@@ -62,12 +66,142 @@ func TestIssue_decode(t *testing.T) {
 		Created:           time.Date(2024, 1, 3, 0, 0, 0, 0, time.UTC),
 		UpdatedUser:       &User{ID: 14},
 		Updated:           time.Date(2024, 1, 4, 0, 0, 0, 0, time.UTC),
-		CustomFields:      []*CustomField{{ID: 15}},
+		CustomFields:      []*IssueCustomField{{ID: 15}},
 		Attachments:       []*Attachment{{ID: 16}},
 		SharedFiles:       []*SharedFile{{ID: 17}},
 		Stars:             []*Star{{ID: 18}},
 		ChildIssueSummary: &ChildIssueSummary{Total: 19},
 	})
+}
+
+func TestIssueCustomField_UnmarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	number := 1.5
+	zero := 0.0
+	date := time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC)
+
+	cases := map[string]struct {
+		input string
+		want  IssueCustomField
+	}{
+		"keys": {
+			input: `{"id": 1, "fieldTypeId": 7, "name": "name", "value": [{"id": 2}], "otherValue": "other"}`,
+			want:  IssueCustomField{ID: 1, FieldTypeID: 7, Name: "name", Items: []*CustomFieldItem{{ID: 2}}, OtherValue: "other"},
+		},
+		"text": {
+			input: `{"fieldTypeId": 1, "value": "text"}`,
+			want:  IssueCustomField{FieldTypeID: 1, Text: "text"},
+		},
+		"sentence": {
+			input: `{"fieldTypeId": 2, "value": "sentence"}`,
+			want:  IssueCustomField{FieldTypeID: 2, Text: "sentence"},
+		},
+		"number": {
+			input: `{"fieldTypeId": 3, "value": 1.5}`,
+			want:  IssueCustomField{FieldTypeID: 3, Number: &number},
+		},
+		"number_zero": {
+			input: `{"fieldTypeId": 3, "value": 0}`,
+			want:  IssueCustomField{FieldTypeID: 3, Number: &zero},
+		},
+		"date": {
+			input: `{"fieldTypeId": 4, "value": "2024-01-02T00:00:00Z"}`,
+			want:  IssueCustomField{FieldTypeID: 4, Date: date},
+		},
+		"single_list": {
+			input: `{"fieldTypeId": 5, "value": {"id": 1, "name": "a", "displayOrder": 2}}`,
+			want:  IssueCustomField{FieldTypeID: 5, Items: []*CustomFieldItem{{ID: 1, Name: "a", DisplayOrder: 2}}},
+		},
+		"multiple_list": {
+			input: `{"fieldTypeId": 6, "value": [{"id": 1}, {"id": 2}]}`,
+			want:  IssueCustomField{FieldTypeID: 6, Items: []*CustomFieldItem{{ID: 1}, {ID: 2}}},
+		},
+		"multiple_list_empty": {
+			input: `{"fieldTypeId": 6, "value": []}`,
+			want:  IssueCustomField{FieldTypeID: 6, Items: []*CustomFieldItem{}},
+		},
+		"checkbox": {
+			input: `{"fieldTypeId": 7, "value": [{"id": 1}], "otherValue": "other"}`,
+			want:  IssueCustomField{FieldTypeID: 7, Items: []*CustomFieldItem{{ID: 1}}, OtherValue: "other"},
+		},
+		"radio": {
+			input: `{"fieldTypeId": 8, "value": {"id": 1}, "otherValue": "other"}`,
+			want:  IssueCustomField{FieldTypeID: 8, Items: []*CustomFieldItem{{ID: 1}}, OtherValue: "other"},
+		},
+		"null": {
+			input: `{"fieldTypeId": 8, "value": null, "otherValue": null}`,
+			want:  IssueCustomField{FieldTypeID: 8},
+		},
+		"missing": {
+			input: `{"fieldTypeId": 1}`,
+			want:  IssueCustomField{FieldTypeID: 1},
+		},
+		"unknown_type": {
+			input: `{"fieldTypeId": 99, "value": "text"}`,
+			want:  IssueCustomField{FieldTypeID: 99},
+		},
+		"text_unexpected_shape": {
+			input: `{"fieldTypeId": 1, "value": 1}`,
+			want:  IssueCustomField{FieldTypeID: 1},
+		},
+		"number_unexpected_shape": {
+			input: `{"fieldTypeId": 3, "value": "1"}`,
+			want:  IssueCustomField{FieldTypeID: 3},
+		},
+		"date_unexpected_shape": {
+			input: `{"fieldTypeId": 4, "value": "2024/01/02"}`,
+			want:  IssueCustomField{FieldTypeID: 4},
+		},
+		"single_list_unexpected_shape": {
+			input: `{"fieldTypeId": 5, "value": [{"id": 1}]}`,
+			want:  IssueCustomField{FieldTypeID: 5},
+		},
+		"multiple_list_unexpected_shape": {
+			input: `{"fieldTypeId": 6, "value": [{"id": 1}, "a"]}`,
+			want:  IssueCustomField{FieldTypeID: 6},
+		},
+		"other_value_unexpected_shape": {
+			input: `{"fieldTypeId": 7, "value": [], "otherValue": 1}`,
+			want:  IssueCustomField{FieldTypeID: 7, Items: []*CustomFieldItem{}},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var got IssueCustomField
+			require.NoError(t, json.Unmarshal([]byte(tc.input), &got))
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestIssueCustomField_UnmarshalJSON_reset(t *testing.T) {
+	t.Parallel()
+
+	number := 1.0
+	got := IssueCustomField{
+		Text:       "text",
+		Number:     &number,
+		Date:       time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC),
+		Items:      []*CustomFieldItem{{ID: 1}},
+		OtherValue: "other",
+	}
+	require.NoError(t, json.Unmarshal([]byte(`{"fieldTypeId": 1}`), &got))
+	assert.Equal(t, IssueCustomField{FieldTypeID: 1}, got)
+}
+
+func TestIssueCustomField_UnmarshalJSON_error(t *testing.T) {
+	t.Parallel()
+
+	var got IssueCustomField
+	err := json.Unmarshal([]byte(`{"id": "1"}`), &got)
+
+	var typeErr *json.UnmarshalTypeError
+	require.ErrorAs(t, err, &typeErr)
+	assert.Equal(t, "id", typeErr.Field)
 }
 
 func TestChildIssueSummary_decode(t *testing.T) {

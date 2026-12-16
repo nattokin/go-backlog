@@ -684,13 +684,48 @@ func issueFromModel(m *model.Issue) *Issue {
 		Created:        Timestamp{m.Created},
 		UpdatedUser:    userFromModel(m.UpdatedUser),
 		Updated:        Timestamp{m.Updated},
-		CustomFields:   customFieldsFromModel(m.CustomFields),
+		CustomFields:   issueCustomFieldsFromModel(m.CustomFields),
 		Attachments:    attachmentsFromModel(m.Attachments),
 		SharedFiles:    sharedFilesFromModel(m.SharedFiles),
 		Stars:          starsFromModel(m.Stars),
 
 		ChildIssueSummary: childIssueSummaryFromModel(m.ChildIssueSummary),
 	}
+}
+
+func issueCustomFieldFromModel(m *model.IssueCustomField) *IssueCustomField {
+	if m == nil {
+		return nil
+	}
+	var items []*CustomFieldItem
+	if m.Items != nil {
+		items = make([]*CustomFieldItem, len(m.Items))
+		for i, v := range m.Items {
+			items[i] = customFieldItemFromModel(v)
+		}
+	}
+	return &IssueCustomField{
+		ID:   m.ID,
+		Type: CustomFieldType(m.FieldTypeID),
+		Name: m.Name,
+
+		Text:       m.Text,
+		Number:     m.Number,
+		Date:       Timestamp{m.Date},
+		Items:      items,
+		OtherValue: m.OtherValue,
+	}
+}
+
+func issueCustomFieldsFromModel(m []*model.IssueCustomField) []*IssueCustomField {
+	if m == nil {
+		return nil
+	}
+	result := make([]*IssueCustomField, len(m))
+	for i, v := range m {
+		result[i] = issueCustomFieldFromModel(v)
+	}
+	return result
 }
 
 func childIssueSummaryFromModel(m *model.ChildIssueSummary) *ChildIssueSummary {
