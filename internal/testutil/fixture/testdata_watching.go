@@ -308,7 +308,7 @@ func watchedIssue() *backlog.Issue {
 		Created:      mustTimestamp("2024-01-10T09:00:00Z"),
 		UpdatedUser:  admin(),
 		Updated:      mustTimestamp("2024-01-10T09:00:00Z"),
-		CustomFields: []*backlog.CustomField{},
+		CustomFields: []*backlog.IssueCustomField{},
 		Attachments:  []*backlog.Attachment{},
 		SharedFiles:  []*backlog.SharedFile{},
 		Stars:        []*backlog.Star{},

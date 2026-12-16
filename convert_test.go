@@ -474,10 +474,10 @@ func Test_issueFromModel(t *testing.T) {
 				Created:        created,
 				UpdatedUser:    user,
 				Updated:        updated,
-				CustomFields: []*model.CustomField{
-					{ID: 1, TypeID: 6, Name: "OS", Items: []*model.CustomFieldItem{
+				CustomFields: []*model.IssueCustomField{
+					{ID: 1, FieldTypeID: 7, Name: "OS", Items: []*model.CustomFieldItem{
 						{ID: 1, Name: "Windows", DisplayOrder: 0},
-					}},
+					}, OtherValue: "other"},
 				},
 				Attachments: []*model.Attachment{
 					{ID: 10, Name: "file.txt", Size: 100, CreatedUser: user, Created: created},
@@ -520,10 +520,10 @@ func Test_issueFromModel(t *testing.T) {
 				Created:        Timestamp{created},
 				UpdatedUser:    wantUser,
 				Updated:        Timestamp{updated},
-				CustomFields: []*CustomField{
-					{ID: 1, Type: 6, Name: "OS", Items: []*CustomFieldItem{
+				CustomFields: []*IssueCustomField{
+					{ID: 1, Type: CustomFieldTypeCheckbox, Name: "OS", Items: []*CustomFieldItem{
 						{ID: 1, Name: "Windows", DisplayOrder: 0},
-					}},
+					}, OtherValue: "other"},
 				},
 				Attachments: []*Attachment{
 					{ID: 10, Name: "file.txt", Size: 100, CreatedUser: wantUser, Created: Timestamp{created}},
@@ -542,7 +542,7 @@ func Test_issueFromModel(t *testing.T) {
 				Category:     []*model.Category{nil},
 				Versions:     []*model.Version{nil},
 				Milestone:    []*model.Version{nil},
-				CustomFields: []*model.CustomField{nil},
+				CustomFields: []*model.IssueCustomField{nil},
 				Attachments:  []*model.Attachment{nil},
 				SharedFiles:  []*model.SharedFile{nil},
 				Stars:        []*model.Star{nil},
@@ -551,7 +551,7 @@ func Test_issueFromModel(t *testing.T) {
 				Category:     []*Category{nil},
 				Versions:     []*Version{nil},
 				Milestone:    []*Version{nil},
-				CustomFields: []*CustomField{nil},
+				CustomFields: []*IssueCustomField{nil},
 				Attachments:  []*Attachment{nil},
 				SharedFiles:  []*SharedFile{nil},
 				Stars:        []*Star{nil},
@@ -564,6 +564,59 @@ func Test_issueFromModel(t *testing.T) {
 			t.Parallel()
 
 			assert.Equal(t, tc.want, issueFromModel(tc.input))
+		})
+	}
+}
+
+func Test_issueCustomFieldFromModel(t *testing.T) {
+	t.Parallel()
+
+	number := 1.5
+	date := time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC)
+
+	cases := map[string]struct {
+		input *model.IssueCustomField
+		want  *IssueCustomField
+	}{
+		"text": {
+			input: &model.IssueCustomField{ID: 1, FieldTypeID: 1, Name: "text", Text: "value"},
+			want:  &IssueCustomField{ID: 1, Type: CustomFieldTypeText, Name: "text", Text: "value"},
+		},
+		"number": {
+			input: &model.IssueCustomField{ID: 3, FieldTypeID: 3, Name: "number", Number: &number},
+			want:  &IssueCustomField{ID: 3, Type: CustomFieldTypeNumber, Name: "number", Number: &number},
+		},
+		"date": {
+			input: &model.IssueCustomField{ID: 4, FieldTypeID: 4, Name: "date", Date: date},
+			want:  &IssueCustomField{ID: 4, Type: CustomFieldTypeDate, Name: "date", Date: Timestamp{date}},
+		},
+		"radio": {
+			input: &model.IssueCustomField{
+				ID: 8, FieldTypeID: 8, Name: "radio",
+				Items:      []*model.CustomFieldItem{{ID: 1, Name: "a", DisplayOrder: 2}},
+				OtherValue: "other",
+			},
+			want: &IssueCustomField{
+				ID: 8, Type: CustomFieldTypeRadio, Name: "radio",
+				Items:      []*CustomFieldItem{{ID: 1, Name: "a", DisplayOrder: 2}},
+				OtherValue: "other",
+			},
+		},
+		"empty_items": {
+			input: &model.IssueCustomField{ID: 6, FieldTypeID: 6, Items: []*model.CustomFieldItem{}},
+			want:  &IssueCustomField{ID: 6, Type: CustomFieldTypeMultipleList, Items: []*CustomFieldItem{}},
+		},
+		"no_value": {
+			input: &model.IssueCustomField{ID: 5, FieldTypeID: 5},
+			want:  &IssueCustomField{ID: 5, Type: CustomFieldTypeSingleList},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, tc.want, issueCustomFieldFromModel(tc.input))
 		})
 	}
 }
@@ -954,6 +1007,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"git_repository":           {call: func() any { return gitRepositoryFromModel(nil) }},
 		"git_repositories":         {call: func() any { return gitRepositoriesFromModel(nil) }},
 		"issue":                    {call: func() any { return issueFromModel(nil) }},
+		"issue_custom_field":       {call: func() any { return issueCustomFieldFromModel(nil) }},
+		"issue_custom_fields":      {call: func() any { return issueCustomFieldsFromModel(nil) }},
 		"issue_comment":            {call: func() any { return issueCommentFromModel(nil) }},
 		"issue_comments":           {call: func() any { return issueCommentsFromModel(nil) }},
 		"issues":                   {call: func() any { return issuesFromModel(nil) }},

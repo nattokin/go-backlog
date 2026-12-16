@@ -53,7 +53,7 @@ type Issue struct {
 	Created        Timestamp
 	UpdatedUser    *User
 	Updated        Timestamp
-	CustomFields   []*CustomField
+	CustomFields   []*IssueCustomField
 	Attachments    []*Attachment
 	SharedFiles    []*SharedFile
 	Stars          []*Star
@@ -62,6 +62,33 @@ type Issue struct {
 	// with [IssueOptionService.WithExpand] and [IssueExpandChildIssueSummary].
 	// It is nil otherwise.
 	ChildIssueSummary *ChildIssueSummary
+}
+
+// IssueCustomField represents the value that an issue has for a custom field.
+// The custom field itself is defined in the project as a [CustomField].
+//
+// The value is set in the field that matches Type, and the other fields hold
+// their zero value:
+//   - Text: [CustomFieldTypeText] and [CustomFieldTypeSentence]
+//   - Number: [CustomFieldTypeNumber]. It is a pointer because 0 is a valid value
+//   - Date: [CustomFieldTypeDate]
+//   - Items: the list types. It has at most one item for [CustomFieldTypeSingleList]
+//     and [CustomFieldTypeRadio]
+//   - OtherValue: [CustomFieldTypeCheckbox] and [CustomFieldTypeRadio], the text entered
+//     for the "other" choice
+//
+// A value that is not set, or that does not have the expected shape, is left empty
+// instead of making the call fail. The raw JSON can be read with [OptionService.CaptureRawJSON].
+type IssueCustomField struct {
+	ID   int
+	Type CustomFieldType
+	Name string
+
+	Text       string
+	Number     *float64
+	Date       Timestamp
+	Items      []*CustomFieldItem
+	OtherValue string
 }
 
 // ChildIssueSummary counts the direct child issues of an issue.

@@ -229,7 +229,7 @@ var Notification = notificationFixtures{
 					LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 				},
 				Updated:      mustTimestamp("2013-09-06T09:25:41Z"),
-				CustomFields: []*backlog.CustomField{},
+				CustomFields: []*backlog.IssueCustomField{},
 				Attachments:  []*backlog.Attachment{},
 				SharedFiles:  []*backlog.SharedFile{},
 				Stars:        []*backlog.Star{},
