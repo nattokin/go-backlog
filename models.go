@@ -266,16 +266,19 @@ type Notification struct {
 	ID          int
 	AlreadyRead bool
 	// Reason is the reason the notification was sent, such as [NotificationReasonIssueAssigned].
-	Reason              NotificationReason
-	ResourceAlreadyRead bool
-	Project             *Project
-	Issue               *Issue
-	IssueComment        *IssueComment
-	PullRequest         *PullRequest
-	PullRequestComment  *PullRequestComment
-	Sender              *User
-	User                *User
-	Created             Timestamp
+	Reason               NotificationReason
+	ResourceAlreadyRead  bool
+	Project              *Project
+	Issue                *Issue
+	IssueComment         *IssueComment
+	PullRequest          *PullRequest
+	PullRequestComment   *PullRequestComment
+	Document             *Document
+	DocumentComment      *DocumentComment
+	DocumentCommentReply *DocumentCommentReply
+	Sender               *User
+	User                 *User
+	Created              Timestamp
 }
 
 // SharedFile represents a file shared within the project or space.

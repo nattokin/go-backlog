@@ -576,22 +576,28 @@ func Test_notificationFromModel(t *testing.T) {
 	wantUser := &User{ID: 1, UserID: "admin", Name: "admin", RoleType: RoleAdministrator, Lang: "ja", MailAddress: "admin@example.com"}
 
 	input := &model.Notification{
-		ID:                  10,
-		AlreadyRead:         false,
-		Reason:              2,
-		ResourceAlreadyRead: true,
-		Sender:              user,
-		User:                user,
-		Created:             created,
+		ID:                   10,
+		AlreadyRead:          false,
+		Reason:               2,
+		ResourceAlreadyRead:  true,
+		Document:             &model.Document{ID: "a"},
+		DocumentComment:      &model.DocumentComment{ID: "b"},
+		DocumentCommentReply: &model.DocumentCommentReply{ID: "c"},
+		Sender:               user,
+		User:                 user,
+		Created:              created,
 	}
 	want := &Notification{
-		ID:                  10,
-		AlreadyRead:         false,
-		Reason:              2,
-		ResourceAlreadyRead: true,
-		Sender:              wantUser,
-		User:                wantUser,
-		Created:             Timestamp{created},
+		ID:                   10,
+		AlreadyRead:          false,
+		Reason:               2,
+		ResourceAlreadyRead:  true,
+		Document:             &Document{ID: "a"},
+		DocumentComment:      &DocumentComment{ID: "b"},
+		DocumentCommentReply: &DocumentCommentReply{ID: "c"},
+		Sender:               wantUser,
+		User:                 wantUser,
+		Created:              Timestamp{created},
 	}
 	assert.Equal(t, want, notificationFromModel(input))
 }
