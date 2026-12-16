@@ -166,6 +166,7 @@ var Notification = notificationFixtures{
 				UseResolvedForChart: true,
 				SubtaskingEnabled:   true,
 				UseWiki:             true,
+				UseDocument:         true,
 				UseFileSharing:      true,
 				UseWikiTreeView:     true,
 				UseSubversion:       true,

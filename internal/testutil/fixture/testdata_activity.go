@@ -591,6 +591,7 @@ func activityProject() *backlog.Project {
 		ChartEnabled:       true,
 		SubtaskingEnabled:  true,
 		TextFormattingRule: backlog.FormatMarkdown,
+		UseDocument:        true,
 	}
 }
 

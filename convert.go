@@ -762,6 +762,7 @@ func projectFromModel(m *model.Project) *Project {
 		Archived:                          m.Archived,
 		UseResolvedForChart:               m.UseResolvedForChart,
 		UseWiki:                           m.UseWiki,
+		UseDocument:                       m.UseDocument,
 		UseFileSharing:                    m.UseFileSharing,
 		UseWikiTreeView:                   m.UseWikiTreeView,
 		UseSubversion:                     m.UseSubversion,

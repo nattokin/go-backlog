@@ -26,6 +26,7 @@ type Project struct {
 	Archived                          bool
 	UseResolvedForChart               bool
 	UseWiki                           bool
+	UseDocument                       bool
 	UseFileSharing                    bool
 	UseWikiTreeView                   bool
 	UseSubversion                     bool

@@ -17,6 +17,7 @@ type Project struct {
 	Archived                          bool   `json:"archived,omitempty"`
 	UseResolvedForChart               bool   `json:"useResolvedForChart,omitempty"`
 	UseWiki                           bool   `json:"useWiki,omitempty"`
+	UseDocument                       bool   `json:"useDocument,omitempty"`
 	UseFileSharing                    bool   `json:"useFileSharing,omitempty"`
 	UseWikiTreeView                   bool   `json:"useWikiTreeView,omitempty"`
 	UseSubversion                     bool   `json:"useSubversion,omitempty"`
