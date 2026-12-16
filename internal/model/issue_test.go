@@ -2,6 +2,7 @@ package model
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
 	"time"
 
@@ -201,7 +202,8 @@ func TestIssueCustomField_UnmarshalJSON_error(t *testing.T) {
 
 	var typeErr *json.UnmarshalTypeError
 	require.ErrorAs(t, err, &typeErr)
-	assert.Equal(t, "id", typeErr.Field)
+	assert.Equal(t, "string", typeErr.Value)
+	assert.Equal(t, reflect.TypeFor[int](), typeErr.Type)
 }
 
 func TestChildIssueSummary_decode(t *testing.T) {
