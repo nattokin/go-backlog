@@ -58,7 +58,7 @@ type ActivityContent struct {
 	// ([ActivityTypePullRequestAdded] to [ActivityTypePullRequestDeleted]).
 	PullRequest *ActivityPullRequest
 	// IssueMulti is set for the activities about issues changed in bulk
-	// ([ActivityTypeIssueMultiCreated]).
+	// ([ActivityTypeIssueMultiUpdated] and [ActivityTypeIssueMultiCreated]).
 	IssueMulti *ActivityIssueMulti
 }
 
@@ -82,8 +82,32 @@ type ActivityIssueComment struct {
 
 // ActivityIssueMulti represents the issues in the content of an activity
 // about issues changed in bulk.
+//
+// Only Issues is set for [ActivityTypeIssueMultiCreated]. The other fields
+// describe the update of [ActivityTypeIssueMultiUpdated].
 type ActivityIssueMulti struct {
-	Issues []*ActivityIssueMultiItem
+	TxID int
+	// Comment is the comment added with the update.
+	Comment *ActivityIssueMultiComment
+	Issues  []*ActivityIssueMultiItem
+	// Changes is the changes made by the update.
+	Changes []*ActivityIssueMultiChange
+}
+
+// ActivityIssueMultiComment represents the comment in the content of an
+// activity about issues updated in bulk. It holds only what the activity
+// returns.
+type ActivityIssueMultiComment struct {
+	Content string
+}
+
+// ActivityIssueMultiChange represents a change in the content of an activity
+// about issues updated in bulk.
+type ActivityIssueMultiChange struct {
+	// Field is the name of the changed field, such as "status".
+	Field    string
+	NewValue string
+	Type     string
 }
 
 // ActivityIssueMultiItem represents one of the issues changed in bulk. It

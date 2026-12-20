@@ -79,7 +79,10 @@ func activityIssueMultiFromModel(m *model.ActivityIssueMulti) *ActivityIssueMult
 	if m == nil {
 		return nil
 	}
-	out := &ActivityIssueMulti{}
+	out := &ActivityIssueMulti{TxID: m.TxID}
+	if m.Comment != nil {
+		out.Comment = &ActivityIssueMultiComment{Content: m.Comment.Content}
+	}
 	if m.Link != nil {
 		out.Issues = make([]*ActivityIssueMultiItem, len(m.Link))
 		for i, v := range m.Link {
@@ -87,6 +90,16 @@ func activityIssueMultiFromModel(m *model.ActivityIssueMulti) *ActivityIssueMult
 				ID:    v.ID,
 				KeyID: v.KeyID,
 				Title: v.Title,
+			}
+		}
+	}
+	if m.Changes != nil {
+		out.Changes = make([]*ActivityIssueMultiChange, len(m.Changes))
+		for i, v := range m.Changes {
+			out.Changes[i] = &ActivityIssueMultiChange{
+				Field:    v.Field,
+				NewValue: v.NewValue,
+				Type:     v.Type,
 			}
 		}
 	}

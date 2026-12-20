@@ -1040,6 +1040,20 @@ func Test_activityIssueMultiFromModel(t *testing.T) {
 				Issues: []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Title: "title"}},
 			},
 		},
+		"updated": {
+			input: &model.ActivityIssueMulti{
+				TxID:    3,
+				Comment: &model.ActivityIssueMultiComment{Content: "comment"},
+				Link:    []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title"}},
+				Changes: []*model.ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
+			},
+			want: &ActivityIssueMulti{
+				TxID:    3,
+				Comment: &ActivityIssueMultiComment{Content: "comment"},
+				Issues:  []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Title: "title"}},
+				Changes: []*ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
+			},
+		},
 		"without_link": {
 			input: &model.ActivityIssueMulti{},
 			want:  &ActivityIssueMulti{},

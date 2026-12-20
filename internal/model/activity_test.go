@@ -132,6 +132,15 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 12, "content": {"revision_count": "1"}}`,
 			want:  &ActivityContent{},
 		},
+		"issue_multi_updated": {
+			input: `{"type": 14, "content": {"tx_id": 12, "comment": {"content": ""}, "link": [{"id": 10, "key_id": 11, "title": "Fix it", "comment": null}], "changes": [{"field": "priority", "new_value": "2", "type": "standard"}]}}`,
+			want: &ActivityContent{IssueMulti: &ActivityIssueMulti{
+				TxID:    12,
+				Comment: &ActivityIssueMultiComment{},
+				Link:    []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+				Changes: []*ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
+			}},
+		},
 		"invalid_issue_multi": {
 			input: `{"type": 47, "content": {"link": [{"id": "10"}]}}`,
 			want:  &ActivityContent{},

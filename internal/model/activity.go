@@ -58,7 +58,7 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type >= 36 && a.Type <= 46, a.Type == 49:
 		content.Document = &ActivityDocument{}
 		target = content.Document
-	case a.Type == 47:
+	case a.Type == 14 || a.Type == 47:
 		content.IssueMulti = &ActivityIssueMulti{}
 		target = content.IssueMulti
 	default:
@@ -198,7 +198,24 @@ type ActivityDocumentCommentReply struct {
 // ActivityIssueMulti represents the content of an activity about issues
 // changed in bulk.
 type ActivityIssueMulti struct {
-	Link []*ActivityIssueMultiLink `json:"link,omitempty"`
+	TxID    int                         `json:"tx_id,omitempty"`
+	Comment *ActivityIssueMultiComment  `json:"comment,omitempty"`
+	Link    []*ActivityIssueMultiLink   `json:"link,omitempty"`
+	Changes []*ActivityIssueMultiChange `json:"changes,omitempty"`
+}
+
+// ActivityIssueMultiComment represents the comment in the content of an
+// activity about issues updated in bulk.
+type ActivityIssueMultiComment struct {
+	Content string `json:"content,omitempty"`
+}
+
+// ActivityIssueMultiChange represents a change in the content of an activity
+// about issues updated in bulk.
+type ActivityIssueMultiChange struct {
+	Field    string `json:"field,omitempty"`
+	NewValue string `json:"new_value,omitempty"`
+	Type     string `json:"type,omitempty"`
 }
 
 // ActivityIssueMultiLink represents an issue in the content of an activity
