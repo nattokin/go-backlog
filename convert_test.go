@@ -1097,6 +1097,41 @@ func Test_activityDocumentMultiFromModel(t *testing.T) {
 	}
 }
 
+func Test_activityProjectMemberFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityProjectMember
+		want  *ActivityProjectMember
+	}{
+		"users": {
+			input: &model.ActivityProjectMember{
+				Users:   []*model.User{{ID: 1, Name: "user"}},
+				Comment: "comment",
+			},
+			want: &ActivityProjectMember{
+				Users:   []*User{{ID: 1, Name: "user"}},
+				Comment: "comment",
+			},
+		},
+		"teams": {
+			input: &model.ActivityProjectMember{
+				Parties: []*model.ActivityProjectMemberParty{{ID: 2, Name: "team"}},
+			},
+			want: &ActivityProjectMember{
+				Teams: []*ActivityProjectMemberTeam{{ID: 2, Name: "team"}},
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityProjectMemberFromModel(tc.input))
+		})
+	}
+}
+
 func Test_fromModel_nil(t *testing.T) {
 	t.Parallel()
 
@@ -1113,6 +1148,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"activity_git_repository":  {call: func() any { return activityGitRepositoryFromModel(nil) }},
 		"activity_issue":           {call: func() any { return activityIssueFromModel(nil) }},
 		"activity_issue_multi":     {call: func() any { return activityIssueMultiFromModel(nil) }},
+		"activity_project_member":  {call: func() any { return activityProjectMemberFromModel(nil) }},
 		"activity_pull_request":    {call: func() any { return activityPullRequestFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},
 		"activity_wiki":            {call: func() any { return activityWikiFromModel(nil) }},

@@ -20,6 +20,7 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		PullRequest:   activityPullRequestFromModel(m.PullRequest),
 		IssueMulti:    activityIssueMultiFromModel(m.IssueMulti),
 		DocumentMulti: activityDocumentMultiFromModel(m.DocumentMulti),
+		ProjectMember: activityProjectMemberFromModel(m.ProjectMember),
 	}
 }
 
@@ -198,6 +199,26 @@ func activityDocumentMultiFromModel(m *model.ActivityDocumentMulti) *ActivityDoc
 		out.Documents = make([]*ActivityDocument, len(m.Documents))
 		for i, v := range m.Documents {
 			out.Documents[i] = activityDocumentFromModel(v)
+		}
+	}
+	return out
+}
+
+func activityProjectMemberFromModel(m *model.ActivityProjectMember) *ActivityProjectMember {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityProjectMember{
+		Users:   usersFromModel(m.Users),
+		Comment: m.Comment,
+	}
+	if m.Parties != nil {
+		out.Teams = make([]*ActivityProjectMemberTeam, len(m.Parties))
+		for i, v := range m.Parties {
+			out.Teams[i] = &ActivityProjectMemberTeam{
+				ID:   v.ID,
+				Name: v.Name,
+			}
 		}
 	}
 	return out

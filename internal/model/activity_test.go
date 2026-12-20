@@ -147,12 +147,26 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 				Documents: []*ActivityDocument{{ID: "01abc", Title: "Spec"}},
 			}},
 		},
+		"project_user_added": {
+			input: `{"type": 15, "content": {"users": [{"id": 10}], "group_project_activities": [], "comment": ""}}`,
+			want:  &ActivityContent{ProjectMember: &ActivityProjectMember{Users: []*User{{ID: 10}}}},
+		},
+		"project_group_deleted": {
+			input: `{"type": 26, "content": {"parties": [{"id": 11, "name": "Dev"}]}}`,
+			want: &ActivityContent{ProjectMember: &ActivityProjectMember{
+				Parties: []*ActivityProjectMemberParty{{ID: 11, Name: "Dev"}},
+			}},
+		},
 		"invalid_issue_multi": {
 			input: `{"type": 47, "content": {"link": [{"id": "10"}]}}`,
 			want:  &ActivityContent{},
 		},
 		"invalid_document_multi": {
 			input: `{"type": 48, "content": {"documents": [{"id": 10}]}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_project_member": {
+			input: `{"type": 15, "content": {"users": [{"id": "10"}]}}`,
 			want:  &ActivityContent{},
 		},
 		"invalid_pr": {

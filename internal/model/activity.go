@@ -64,6 +64,9 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type == 48:
 		content.DocumentMulti = &ActivityDocumentMulti{}
 		target = content.DocumentMulti
+	case a.Type == 15 || a.Type == 16 || a.Type == 25 || a.Type == 26:
+		content.ProjectMember = &ActivityProjectMember{}
+		target = content.ProjectMember
 	default:
 		a.Content = content
 		return nil
@@ -87,6 +90,7 @@ type ActivityContent struct {
 	PullRequest   *ActivityPullRequest
 	IssueMulti    *ActivityIssueMulti
 	DocumentMulti *ActivityDocumentMulti
+	ProjectMember *ActivityProjectMember
 }
 
 // ActivityIssue represents the content of an activity about an issue.
@@ -234,4 +238,19 @@ type ActivityIssueMultiLink struct {
 // created in bulk.
 type ActivityDocumentMulti struct {
 	Documents []*ActivityDocument `json:"documents,omitempty"`
+}
+
+// ActivityProjectMember represents the content of an activity about the
+// members of a project.
+type ActivityProjectMember struct {
+	Users   []*User                       `json:"users,omitempty"`
+	Comment string                        `json:"comment,omitempty"`
+	Parties []*ActivityProjectMemberParty `json:"parties,omitempty"`
+}
+
+// ActivityProjectMemberParty represents a team in the content of an activity
+// about the members of a project.
+type ActivityProjectMemberParty struct {
+	ID   int    `json:"id,omitempty"`
+	Name string `json:"name,omitempty"`
 }
