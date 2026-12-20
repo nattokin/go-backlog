@@ -11,12 +11,14 @@ type watchingFixtures struct {
 }
 
 // Watching provides test fixtures for Watching-related tests.
-// The watched issue has the same content as Issue.SingleJSON.
+// The JSON has the keys that the endpoints of Client.Watching returned on a real
+// space, with made-up values. The values of startDate and dueDate of the watched
+// issue were null there and follow the official documentation.
 var Watching = watchingFixtures{
 	SingleJSON: `
 {
     "id": 1,
-    "alreadyRead": true,
+    "resourceAlreadyRead": true,
     "note": "Check before release",
     "type": "issue",
     "issue": {
@@ -63,7 +65,15 @@ var Watching = watchingFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "admin@example.com"
+            "mailAddress": "admin@example.com",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2024-01-10T09:00:00Z",
         "updatedUser": {
@@ -72,12 +82,21 @@ var Watching = watchingFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "admin@example.com"
+            "mailAddress": "admin@example.com",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "updated": "2024-01-10T09:00:00Z",
         "customFields": [],
         "attachments": [],
         "sharedFiles": [],
+        "externalFileLinks": [],
         "stars": []
     },
     "lastContentUpdated": "2024-01-10T09:00:00Z",
@@ -86,20 +105,20 @@ var Watching = watchingFixtures{
 }
 `,
 	Single: backlog.Watching{
-		ID:                 1,
-		AlreadyRead:        true,
-		Note:               "Check before release",
-		Type:               "issue",
-		Issue:              watchedIssue(),
-		LastContentUpdated: mustTimestamp("2024-01-10T09:00:00Z"),
-		Created:            mustTimestamp("2024-01-11T09:00:00Z"),
-		Updated:            mustTimestamp("2024-01-12T09:00:00Z"),
+		ID:                  1,
+		ResourceAlreadyRead: true,
+		Note:                "Check before release",
+		Type:                "issue",
+		Issue:               watchedIssue(),
+		LastContentUpdated:  mustTimestamp("2024-01-10T09:00:00Z"),
+		Created:             mustTimestamp("2024-01-11T09:00:00Z"),
+		Updated:             mustTimestamp("2024-01-12T09:00:00Z"),
 	},
 	ListJSON: `
 [
     {
         "id": 1,
-        "alreadyRead": true,
+        "resourceAlreadyRead": true,
         "note": "Check before release",
         "type": "issue",
         "issue": {
@@ -146,7 +165,15 @@ var Watching = watchingFixtures{
                 "name": "admin",
                 "roleType": 1,
                 "lang": "ja",
-                "mailAddress": "admin@example.com"
+                "mailAddress": "admin@example.com",
+                "nulabAccount": {
+                    "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                    "name": "admin",
+                    "uniqueId": "admin",
+                    "iconUrl": "https://example.com/icons/admin.png"
+                },
+                "keyword": "admin ADMIN",
+                "lastLoginTime": "2022-09-01T06:35:39Z"
             },
             "created": "2024-01-10T09:00:00Z",
             "updatedUser": {
@@ -155,12 +182,21 @@ var Watching = watchingFixtures{
                 "name": "admin",
                 "roleType": 1,
                 "lang": "ja",
-                "mailAddress": "admin@example.com"
+                "mailAddress": "admin@example.com",
+                "nulabAccount": {
+                    "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                    "name": "admin",
+                    "uniqueId": "admin",
+                    "iconUrl": "https://example.com/icons/admin.png"
+                },
+                "keyword": "admin ADMIN",
+                "lastLoginTime": "2022-09-01T06:35:39Z"
             },
             "updated": "2024-01-10T09:00:00Z",
             "customFields": [],
             "attachments": [],
             "sharedFiles": [],
+            "externalFileLinks": [],
             "stars": []
         },
         "lastContentUpdated": "2024-01-10T09:00:00Z",
@@ -169,8 +205,8 @@ var Watching = watchingFixtures{
     },
     {
         "id": 2,
-        "alreadyRead": false,
-        "note": "",
+        "resourceAlreadyRead": false,
+        "note": null,
         "type": "issue",
         "issue": {
             "id": 1,
@@ -216,7 +252,15 @@ var Watching = watchingFixtures{
                 "name": "admin",
                 "roleType": 1,
                 "lang": "ja",
-                "mailAddress": "admin@example.com"
+                "mailAddress": "admin@example.com",
+                "nulabAccount": {
+                    "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                    "name": "admin",
+                    "uniqueId": "admin",
+                    "iconUrl": "https://example.com/icons/admin.png"
+                },
+                "keyword": "admin ADMIN",
+                "lastLoginTime": "2022-09-01T06:35:39Z"
             },
             "created": "2024-01-10T09:00:00Z",
             "updatedUser": {
@@ -225,12 +269,21 @@ var Watching = watchingFixtures{
                 "name": "admin",
                 "roleType": 1,
                 "lang": "ja",
-                "mailAddress": "admin@example.com"
+                "mailAddress": "admin@example.com",
+                "nulabAccount": {
+                    "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                    "name": "admin",
+                    "uniqueId": "admin",
+                    "iconUrl": "https://example.com/icons/admin.png"
+                },
+                "keyword": "admin ADMIN",
+                "lastLoginTime": "2022-09-01T06:35:39Z"
             },
             "updated": "2024-01-10T09:00:00Z",
             "customFields": [],
             "attachments": [],
             "sharedFiles": [],
+            "externalFileLinks": [],
             "stars": []
         },
         "lastContentUpdated": "2024-01-10T09:00:00Z",
@@ -241,30 +294,30 @@ var Watching = watchingFixtures{
 `,
 	List: []*backlog.Watching{
 		{
-			ID:                 1,
-			AlreadyRead:        true,
-			Note:               "Check before release",
-			Type:               "issue",
-			Issue:              watchedIssue(),
-			LastContentUpdated: mustTimestamp("2024-01-10T09:00:00Z"),
-			Created:            mustTimestamp("2024-01-11T09:00:00Z"),
-			Updated:            mustTimestamp("2024-01-12T09:00:00Z"),
+			ID:                  1,
+			ResourceAlreadyRead: true,
+			Note:                "Check before release",
+			Type:                "issue",
+			Issue:               watchedIssue(),
+			LastContentUpdated:  mustTimestamp("2024-01-10T09:00:00Z"),
+			Created:             mustTimestamp("2024-01-11T09:00:00Z"),
+			Updated:             mustTimestamp("2024-01-12T09:00:00Z"),
 		},
 		{
-			ID:                 2,
-			AlreadyRead:        false,
-			Note:               "",
-			Type:               "issue",
-			Issue:              watchedIssue(),
-			LastContentUpdated: mustTimestamp("2024-01-10T09:00:00Z"),
-			Created:            mustTimestamp("2024-01-13T09:00:00Z"),
-			Updated:            mustTimestamp("2024-01-13T09:00:00Z"),
+			ID:                  2,
+			ResourceAlreadyRead: false,
+			Note:                "",
+			Type:                "issue",
+			Issue:               watchedIssue(),
+			LastContentUpdated:  mustTimestamp("2024-01-10T09:00:00Z"),
+			Created:             mustTimestamp("2024-01-13T09:00:00Z"),
+			Updated:             mustTimestamp("2024-01-13T09:00:00Z"),
 		},
 	},
 	CountJSON: `{"count": 138}`,
 }
 
-// watchedIssue returns the issue in Issue.SingleJSON as decoded by the client.
+// watchedIssue returns the issue in the watching JSON as decoded by the client.
 func watchedIssue() *backlog.Issue {
 	admin := func() *backlog.User {
 		return &backlog.User{
@@ -274,6 +327,14 @@ func watchedIssue() *backlog.Issue {
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "admin@example.com",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+				IconURL:  "https://example.com/icons/admin.png",
+			},
+			Keyword:       "admin ADMIN",
+			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		}
 	}
 	return &backlog.Issue{

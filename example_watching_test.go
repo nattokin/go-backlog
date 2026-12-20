@@ -23,11 +23,11 @@ func ExampleWatchingService_List() {
 		return
 	}
 	for _, w := range watchings {
-		fmt.Printf("ID: %d, IssueKey: %s, AlreadyRead: %t\n", w.ID, w.Issue.IssueKey, w.AlreadyRead)
+		fmt.Printf("ID: %d, IssueKey: %s, ResourceAlreadyRead: %t\n", w.ID, w.Issue.IssueKey, w.ResourceAlreadyRead)
 	}
 	// Output:
-	// ID: 1, IssueKey: PRJ-1, AlreadyRead: true
-	// ID: 2, IssueKey: PRJ-1, AlreadyRead: false
+	// ID: 1, IssueKey: PRJ-1, ResourceAlreadyRead: true
+	// ID: 2, IssueKey: PRJ-1, ResourceAlreadyRead: false
 }
 
 func ExampleWatchingService_Count() {

@@ -1003,11 +1003,11 @@ func Test_watchingsFromModel(t *testing.T) {
 	}{
 		"with_elements": {
 			input: []*model.Watching{
-				{ID: 1, AlreadyRead: true, Note: "note", Type: "issue"},
+				{ID: 1, ResourceAlreadyRead: true, Note: "note", Type: "issue"},
 				{ID: 2, Type: "issue"},
 			},
 			want: []*Watching{
-				{ID: 1, AlreadyRead: true, Note: "note", Type: "issue"},
+				{ID: 1, ResourceAlreadyRead: true, Note: "note", Type: "issue"},
 				{ID: 2, Type: "issue"},
 			},
 		},
