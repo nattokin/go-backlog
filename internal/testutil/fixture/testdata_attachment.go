@@ -5,12 +5,12 @@ import (
 )
 
 type attachmentFixtures struct {
-	// SingleJSON has the keys that Delete Issue Attachment returned on a real
-	// space, with made-up values.
+	// SingleJSON has the keys that Delete Issue Attachment and Delete Pull
+	// Request Attachments returned on a real space, with made-up values.
 	SingleJSON string
 	Single     *backlog.Attachment
-	// ListJSON has the keys that Get List of Issue Attachments returned on a
-	// real space, with made-up values.
+	// ListJSON has the keys that Get List of Issue Attachments and Get List of
+	// Pull Request Attachments returned on a real space, with made-up values.
 	ListJSON       string
 	List           []*backlog.Attachment
 	SingleListJSON string
