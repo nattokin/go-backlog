@@ -215,10 +215,14 @@ func TestDiskUsageProject_decode(t *testing.T) {
 	assertDecode(t, `
 {
     "projectId": 1,
-    "issue": 2
+    "issue": 2,
+    "document": 3,
+    "pullRequest": 4
 }`, DiskUsageProject{
 		DiskUsageBase: DiskUsageBase{Issue: 2},
 		ProjectID:     1,
+		Document:      3,
+		PullRequest:   4,
 	})
 }
 

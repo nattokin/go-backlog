@@ -1233,13 +1233,15 @@ func diskUsageProjectFromModel(m *model.DiskUsageProject) *DiskUsageProject {
 		return nil
 	}
 	return &DiskUsageProject{
-		ProjectID:  m.ProjectID,
-		Issue:      m.Issue,
-		Wiki:       m.Wiki,
-		File:       m.File,
-		Subversion: m.Subversion,
-		Git:        m.Git,
-		GitLFS:     m.GitLFS,
+		ProjectID:   m.ProjectID,
+		Issue:       m.Issue,
+		Wiki:        m.Wiki,
+		File:        m.File,
+		Subversion:  m.Subversion,
+		Git:         m.Git,
+		GitLFS:      m.GitLFS,
+		Document:    m.Document,
+		PullRequest: m.PullRequest,
 	}
 }
 
