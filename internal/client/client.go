@@ -410,11 +410,13 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 // When cfg.ResponseFunc is set, Do calls it with the response before checking
 // its status.
 func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallConfig, opts ...*HTTPRequestOption) (*http.Response, error) {
-	return c.do(ctx, Method, spath, cfg, c.Doer.Do, opts...)
+	return c.do(ctx, Method, spath, cfg, false, opts...)
 }
 
-// do is Do with send, which sends the request.
-func (c *Client) do(ctx context.Context, Method, spath string, cfg option.CallConfig, send func(*http.Request) (*http.Response, error), opts ...*HTTPRequestOption) (*http.Response, error) {
+// do is Do, and also follows redirects when followRedirects is true, which is
+// only for GET requests. cfg.ResponseFunc is called with the first response, and
+// cfg.RedirectFunc with each following one.
+func (c *Client) do(ctx context.Context, Method, spath string, cfg option.CallConfig, followRedirects bool, opts ...*HTTPRequestOption) (*http.Response, error) {
 	req, err := c.NewRequest(ctx, Method, spath, opts...)
 	if err != nil {
 		return nil, err
@@ -424,13 +426,20 @@ func (c *Client) do(ctx context.Context, Method, spath string, cfg option.CallCo
 		cfg.JSONFunc(nil)
 	}
 
-	resp, err := send(req)
+	resp, err := c.Doer.Do(req)
 	if err != nil {
 		return nil, err
 	}
 
 	if cfg.ResponseFunc != nil {
 		cfg.ResponseFunc(resp)
+	}
+
+	if followRedirects {
+		resp, err = c.followRedirects(req, resp, cfg.RedirectFunc)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	if cfg.JSONFunc != nil && resp.Body != nil {
@@ -602,30 +611,34 @@ func (c *Client) writeMultipart(mw MultipartWriter, form url.Values, fileName st
 // of a user, to another host. The credential is not sent to another host. A
 // redirect that cannot be followed is returned as an *APIResponseError.
 func (c *Client) Download(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
-	return c.do(ctx, http.MethodGet, spath, cfg, c.sendFollowingRedirects, WithQuery(query))
+	return c.do(ctx, http.MethodGet, spath, cfg, true, WithQuery(query))
 }
 
-// sendFollowingRedirects sends req, a GET request, and follows up to
-// maxRedirects redirects. It returns the last response.
-func (c *Client) sendFollowingRedirects(req *http.Request) (*http.Response, error) {
-	resp, err := c.Doer.Do(req)
+// followRedirects follows up to maxRedirects redirects, starting with resp, the
+// response to req, a GET request. It returns the last response. redirectFunc,
+// if not nil, is called with each response that it receives.
+func (c *Client) followRedirects(req *http.Request, resp *http.Response, redirectFunc func(*http.Response)) (*http.Response, error) {
 	for range maxRedirects {
-		if err != nil {
-			return nil, err
-		}
-
 		req = redirectRequest(req, resp)
 		if req == nil {
-			return resp, nil
+			break
 		}
 
 		if resp.Body != nil {
 			drainAndClose(resp.Body)
 		}
+
+		var err error
 		resp, err = c.Doer.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		if redirectFunc != nil {
+			redirectFunc(resp)
+		}
 	}
 
-	return resp, err
+	return resp, nil
 }
 
 // redirectRequest returns the request that follows the redirect in resp, the

@@ -1556,6 +1556,39 @@ func ExampleOptionService_CaptureHeader() {
 	// reset: 2025-01-01T00:00:00Z
 }
 
+// ExampleOptionService_CaptureHeader_redirect demonstrates reading the headers
+// of a download that Backlog redirects to another host.
+func ExampleOptionService_CaptureHeader_redirect() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	var h backlog.ResponseHeader
+	icon, err := c.User.Icon(context.Background(), 2, c.Option.CaptureHeader(&h))
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	defer icon.Body.Close()
+
+	// The response from Backlog has the rate limit status.
+	if rl := h.RateLimitStatus(); rl != nil {
+		fmt.Println("remaining:", rl.Remaining)
+	}
+	// The last redirect returned the file.
+	if n := len(h.Redirects); n > 0 {
+		fmt.Println("type:", h.Redirects[n-1].Get("Content-Type"))
+	}
+	// Output:
+	// remaining: 59
+	// type: image/png
+}
+
 // ExampleOptionService_CaptureRawJSON demonstrates reading the JSON body of a
 // response as is.
 func ExampleOptionService_CaptureRawJSON() {
