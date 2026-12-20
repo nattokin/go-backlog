@@ -5,10 +5,13 @@ import (
 )
 
 type starFixtures struct {
-	// ListJSON has the keys that Get Wiki Page Star returned on a real space,
-	// with made-up values. A star with a comment was not seen there.
-	ListJSON  string
-	List      []*backlog.Star
+	// ListJSON has the keys that Get Received Star List and Get Wiki Page Star
+	// returned on a real space, with made-up values. A star with a comment was not
+	// seen there.
+	ListJSON string
+	List     []*backlog.Star
+	// CountJSON has the key that Count User Received Stars returned on a real
+	// space, with a made-up value.
 	CountJSON string
 }
 
