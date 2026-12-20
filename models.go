@@ -67,6 +67,9 @@ type ActivityContent struct {
 	// ([ActivityTypeProjectUserAdded], [ActivityTypeProjectUserDeleted],
 	// [ActivityTypeProjectGroupAdded] and [ActivityTypeProjectGroupDeleted]).
 	ProjectMember *ActivityProjectMember
+	// Milestone is set for the activities about a milestone
+	// ([ActivityTypeMilestoneCreated] to [ActivityTypeMilestoneDeleted]).
+	Milestone *ActivityMilestone
 }
 
 // ActivityIssue represents the issue in the content of an activity.
@@ -258,6 +261,25 @@ type ActivityPullRequest struct {
 type ActivityPullRequestComment struct {
 	ID      int
 	Content string
+}
+
+// ActivityMilestone represents the milestone in the content of an activity.
+//
+// StartDate, ReleaseDueDate and Description are set for
+// [ActivityTypeMilestoneCreated] and [ActivityTypeMilestoneDeleted]. Changes
+// is set for [ActivityTypeMilestoneUpdated].
+type ActivityMilestone struct {
+	ID   int
+	Name string
+	// StartDate is the start date in the "yyyy-MM-dd" format, or empty if
+	// not set.
+	StartDate string
+	// ReleaseDueDate is the release due date in the "yyyy-MM-dd" format, or
+	// empty if not set.
+	ReleaseDueDate string
+	Description    string
+	// Changes is the changes made by the update.
+	Changes []*ActivityChange
 }
 
 // ActivityChange represents a change in the content of an activity.

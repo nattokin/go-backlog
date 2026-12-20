@@ -21,6 +21,7 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		IssueMulti:    activityIssueMultiFromModel(m.IssueMulti),
 		DocumentMulti: activityDocumentMultiFromModel(m.DocumentMulti),
 		ProjectMember: activityProjectMemberFromModel(m.ProjectMember),
+		Milestone:     activityMilestoneFromModel(m.Milestone),
 	}
 }
 
@@ -218,6 +219,30 @@ func activityProjectMemberFromModel(m *model.ActivityProjectMember) *ActivityPro
 			out.Teams[i] = &ActivityProjectMemberTeam{
 				ID:   v.ID,
 				Name: v.Name,
+			}
+		}
+	}
+	return out
+}
+
+func activityMilestoneFromModel(m *model.ActivityMilestone) *ActivityMilestone {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityMilestone{
+		ID:             m.ID,
+		Name:           m.Name,
+		StartDate:      m.StartDate,
+		ReleaseDueDate: m.ReferenceDate,
+		Description:    m.Description,
+	}
+	if m.Changes != nil {
+		out.Changes = make([]*ActivityChange, len(m.Changes))
+		for i, v := range m.Changes {
+			out.Changes[i] = &ActivityChange{
+				Field:    v.Field,
+				NewValue: v.NewValue,
+				OldValue: v.OldValue,
 			}
 		}
 	}

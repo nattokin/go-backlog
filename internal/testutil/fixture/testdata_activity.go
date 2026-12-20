@@ -767,6 +767,110 @@ var Activity = activityFixtures{
             "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T12:00:00Z"
+    },
+    {
+        "id": 3166,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "useResolvedForChart": false,
+            "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
+        },
+        "type": 22,
+        "content": {
+            "id": 41,
+            "name": "Sprint 1",
+            "start_date": "2014-08-01",
+            "reference_date": "2014-08-15",
+            "description": "First sprint"
+        },
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
+        },
+        "created": "2014-07-22T13:00:00Z"
+    },
+    {
+        "id": 3167,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "useResolvedForChart": false,
+            "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
+        },
+        "type": 23,
+        "content": {
+            "id": 41,
+            "name": "Sprint 2",
+            "changes": [
+                {
+                    "field": "name",
+                    "new_value": "Sprint 2",
+                    "old_value": "Sprint 1"
+                }
+            ]
+        },
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
+        },
+        "created": "2014-07-22T14:00:00Z"
     }
 ]
 `,
@@ -1034,6 +1138,40 @@ var Activity = activityFixtures{
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T12:00:00Z"),
+		},
+		{
+			ID:      3166,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypeMilestoneCreated,
+			Content: &backlog.ActivityContent{
+				Milestone: &backlog.ActivityMilestone{
+					ID:             41,
+					Name:           "Sprint 1",
+					StartDate:      "2014-08-01",
+					ReleaseDueDate: "2014-08-15",
+					Description:    "First sprint",
+				},
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T13:00:00Z"),
+		},
+		{
+			ID:      3167,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypeMilestoneUpdated,
+			Content: &backlog.ActivityContent{
+				Milestone: &backlog.ActivityMilestone{
+					ID:   41,
+					Name: "Sprint 2",
+					Changes: []*backlog.ActivityChange{
+						{Field: "name", NewValue: "Sprint 2", OldValue: "Sprint 1"},
+					},
+				},
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T14:00:00Z"),
 		},
 	},
 	SingleJSON: `{
