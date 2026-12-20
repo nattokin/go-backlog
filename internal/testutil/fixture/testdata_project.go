@@ -14,10 +14,14 @@ type projectFixtures struct {
 }
 
 type categoryFixtures struct {
+	// SingleJSON has the keys that Add, Update and Delete Category returned on a
+	// real space, with made-up values.
 	SingleJSON string
 	Single     *backlog.Category
-	ListJSON   string
-	List       []*backlog.Category
+	// ListJSON has the keys that Get Category List returned on a real space, with
+	// made-up values.
+	ListJSON string
+	List     []*backlog.Category
 }
 
 type issueTypeFixtures struct {
@@ -166,12 +170,13 @@ var Category = categoryFixtures{
     "id": 12,
     "projectId": 1,
     "name": "Bug",
-    "displayOrder": 0
+    "displayOrder": 2147483646
 }
 `,
 	Single: &backlog.Category{
-		ID:   12,
-		Name: "Bug",
+		ID:           12,
+		Name:         "Bug",
+		DisplayOrder: 2147483646,
 
 		ProjectID: 1,
 	},
@@ -179,11 +184,13 @@ var Category = categoryFixtures{
 [
     {
         "id": 12,
+        "projectId": 1,
         "name": "Bug",
         "displayOrder": 0
     },
     {
         "id": 13,
+        "projectId": 1,
         "name": "Feature",
         "displayOrder": 1
     }
@@ -193,11 +200,15 @@ var Category = categoryFixtures{
 		{
 			ID:   12,
 			Name: "Bug",
+
+			ProjectID: 1,
 		},
 		{
 			ID:           13,
 			Name:         "Feature",
 			DisplayOrder: 1,
+
+			ProjectID: 1,
 		},
 	},
 }
