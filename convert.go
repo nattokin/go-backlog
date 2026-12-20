@@ -306,6 +306,7 @@ func notificationFromModel(m *model.Notification) *Notification {
 		Project:              projectFromModel(m.Project),
 		Issue:                issueFromModel(m.Issue),
 		IssueComment:         issueCommentFromModel(m.Comment),
+		Repository:           gitRepositoryFromModel(m.Repository),
 		PullRequest:          pullRequestFromModel(m.PullRequest),
 		PullRequestComment:   pullRequestCommentFromModel(m.PullRequestComment),
 		Document:             documentFromModel(m.Document),

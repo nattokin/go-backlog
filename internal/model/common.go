@@ -83,6 +83,7 @@ type Notification struct {
 	Project              *Project              `json:"project,omitempty"`
 	Issue                *Issue                `json:"issue,omitempty"`
 	Comment              *Comment              `json:"comment,omitempty"`
+	Repository           *Repository           `json:"repository,omitempty"`
 	PullRequest          *PullRequest          `json:"pullRequest,omitempty"`
 	PullRequestComment   *Comment              `json:"pullRequestComment,omitempty"`
 	Document             *Document             `json:"document,omitempty"`
