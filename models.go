@@ -60,6 +60,9 @@ type ActivityContent struct {
 	// IssueMulti is set for the activities about issues changed in bulk
 	// ([ActivityTypeIssueMultiUpdated] and [ActivityTypeIssueMultiCreated]).
 	IssueMulti *ActivityIssueMulti
+	// DocumentMulti is set for the activities about documents created in bulk
+	// ([ActivityTypeDocumentMultiCreated]).
+	DocumentMulti *ActivityDocumentMulti
 }
 
 // ActivityIssue represents the issue in the content of an activity.
@@ -131,6 +134,12 @@ type ActivityDocument struct {
 	// Reply is set for the activities about a reply to a comment on the
 	// document.
 	Reply *ActivityDocumentCommentReply
+}
+
+// ActivityDocumentMulti represents the documents in the content of an
+// activity about documents created in bulk.
+type ActivityDocumentMulti struct {
+	Documents []*ActivityDocument
 }
 
 // ActivityDocumentComment represents the comment in the content of an activity

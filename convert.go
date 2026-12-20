@@ -12,13 +12,14 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		return nil
 	}
 	return &ActivityContent{
-		Issue:       activityIssueFromModel(m.Issue),
-		Document:    activityDocumentFromModel(m.Document),
-		Wiki:        activityWikiFromModel(m.Wiki),
-		File:        activityFileFromModel(m.File),
-		Git:         activityGitFromModel(m.Git),
-		PullRequest: activityPullRequestFromModel(m.PullRequest),
-		IssueMulti:  activityIssueMultiFromModel(m.IssueMulti),
+		Issue:         activityIssueFromModel(m.Issue),
+		Document:      activityDocumentFromModel(m.Document),
+		Wiki:          activityWikiFromModel(m.Wiki),
+		File:          activityFileFromModel(m.File),
+		Git:           activityGitFromModel(m.Git),
+		PullRequest:   activityPullRequestFromModel(m.PullRequest),
+		IssueMulti:    activityIssueMultiFromModel(m.IssueMulti),
+		DocumentMulti: activityDocumentMultiFromModel(m.DocumentMulti),
 	}
 }
 
@@ -183,6 +184,20 @@ func activityDocumentFromModel(m *model.ActivityDocument) *ActivityDocument {
 			CommentID: m.Reply.CommentID,
 			Content:   m.Reply.Content,
 			IsDeleted: m.Reply.IsDeleted,
+		}
+	}
+	return out
+}
+
+func activityDocumentMultiFromModel(m *model.ActivityDocumentMulti) *ActivityDocumentMulti {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityDocumentMulti{}
+	if m.Documents != nil {
+		out.Documents = make([]*ActivityDocument, len(m.Documents))
+		for i, v := range m.Documents {
+			out.Documents[i] = activityDocumentFromModel(v)
 		}
 	}
 	return out

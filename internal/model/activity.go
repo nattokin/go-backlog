@@ -61,6 +61,9 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type == 14 || a.Type == 47:
 		content.IssueMulti = &ActivityIssueMulti{}
 		target = content.IssueMulti
+	case a.Type == 48:
+		content.DocumentMulti = &ActivityDocumentMulti{}
+		target = content.DocumentMulti
 	default:
 		a.Content = content
 		return nil
@@ -76,13 +79,14 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 // ActivityContent holds the content of an activity. At most one field is set,
 // depending on the type of the activity.
 type ActivityContent struct {
-	Issue       *ActivityIssue
-	Document    *ActivityDocument
-	Wiki        *ActivityWiki
-	File        *ActivityFile
-	Git         *ActivityGit
-	PullRequest *ActivityPullRequest
-	IssueMulti  *ActivityIssueMulti
+	Issue         *ActivityIssue
+	Document      *ActivityDocument
+	Wiki          *ActivityWiki
+	File          *ActivityFile
+	Git           *ActivityGit
+	PullRequest   *ActivityPullRequest
+	IssueMulti    *ActivityIssueMulti
+	DocumentMulti *ActivityDocumentMulti
 }
 
 // ActivityIssue represents the content of an activity about an issue.
@@ -224,4 +228,10 @@ type ActivityIssueMultiLink struct {
 	ID    int    `json:"id,omitempty"`
 	KeyID int    `json:"key_id,omitempty"`
 	Title string `json:"title,omitempty"`
+}
+
+// ActivityDocumentMulti represents the content of an activity about documents
+// created in bulk.
+type ActivityDocumentMulti struct {
+	Documents []*ActivityDocument `json:"documents,omitempty"`
 }
