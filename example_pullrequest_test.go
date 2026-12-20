@@ -114,7 +114,7 @@ func ExamplePullRequestStatus_Is() {
 		pr.Status.Is(backlog.PullRequestStatusTypeMerged),
 	)
 	// Output:
-	// Open: true, Merged: false
+	// Open: false, Merged: true
 }
 
 func ExamplePullRequestService_Create() {
