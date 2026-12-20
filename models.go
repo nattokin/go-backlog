@@ -38,10 +38,12 @@ type Activity struct {
 // read their content.
 type ActivityContent struct {
 	// Issue is set for the activities about an issue
-	// ([ActivityTypeIssueCreated] to [ActivityTypeIssueDeleted]).
+	// ([ActivityTypeIssueCreated] to [ActivityTypeIssueDeleted], and
+	// [ActivityTypeCommentNotificationAdded]).
 	Issue *ActivityIssue
 	// Document is set for the activities about a document
-	// ([ActivityTypeDocumentCreated] to [ActivityTypeDocumentAttachmentAdded]).
+	// ([ActivityTypeDocumentCreated] to [ActivityTypeDocumentAttachmentAdded],
+	// and [ActivityTypeDocumentMentioned]).
 	Document *ActivityDocument
 	// Wiki is set for the activities about a wiki page
 	// ([ActivityTypeWikiCreated] to [ActivityTypeWikiDeleted]).

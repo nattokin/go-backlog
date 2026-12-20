@@ -40,7 +40,7 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	content := &ActivityContent{}
 	var target any
 	switch {
-	case a.Type >= 1 && a.Type <= 4:
+	case a.Type >= 1 && a.Type <= 4, a.Type == 17:
 		content.Issue = &ActivityIssue{}
 		target = content.Issue
 	case a.Type >= 5 && a.Type <= 7:
@@ -55,7 +55,7 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type >= 18 && a.Type <= 21:
 		content.PullRequest = &ActivityPullRequest{}
 		target = content.PullRequest
-	case a.Type >= 36 && a.Type <= 46:
+	case a.Type >= 36 && a.Type <= 46, a.Type == 49:
 		content.Document = &ActivityDocument{}
 		target = content.Document
 	default:
