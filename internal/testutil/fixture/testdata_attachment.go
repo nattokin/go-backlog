@@ -15,8 +15,10 @@ type attachmentFixtures struct {
 	List           []*backlog.Attachment
 	SingleListJSON string
 	SingleList     []*backlog.Attachment
-	UploadJSON     string
-	Upload         *backlog.Attachment
+	// UploadJSON has the keys that Post Attachment File returned on a real space,
+	// with made-up values.
+	UploadJSON string
+	Upload     *backlog.Attachment
 }
 
 // Attachment provides test fixtures for Attachment-related tests.
