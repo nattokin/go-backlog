@@ -90,9 +90,9 @@ func activityIssueMultiFromModel(m *model.ActivityIssueMulti) *ActivityIssueMult
 		out.Issues = make([]*ActivityIssueMultiItem, len(m.Link))
 		for i, v := range m.Link {
 			out.Issues[i] = &ActivityIssueMultiItem{
-				ID:    v.ID,
-				KeyID: v.KeyID,
-				Title: v.Title,
+				ID:      v.ID,
+				KeyID:   v.KeyID,
+				Summary: v.Title,
 			}
 		}
 	}

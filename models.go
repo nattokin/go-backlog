@@ -117,17 +117,18 @@ type ActivityIssueMultiChange struct {
 	// Field is the name of the changed field, such as "status".
 	Field    string
 	NewValue string
-	Type     string
+	// Type is "standard" for the fields that every issue has, such as
+	// "status".
+	Type string
 }
 
 // ActivityIssueMultiItem represents one of the issues changed in bulk. It
 // holds only what the activity returns; get the issue with this ID for the
 // rest.
 type ActivityIssueMultiItem struct {
-	ID    int
-	KeyID int
-	// Title is the summary of the issue.
-	Title string
+	ID      int
+	KeyID   int
+	Summary string
 }
 
 // ActivityDocument represents the document in the content of an activity.

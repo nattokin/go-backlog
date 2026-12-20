@@ -1037,7 +1037,7 @@ func Test_activityIssueMultiFromModel(t *testing.T) {
 				Link: []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title"}},
 			},
 			want: &ActivityIssueMulti{
-				Issues: []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Title: "title"}},
+				Issues: []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Summary: "title"}},
 			},
 		},
 		"updated": {
@@ -1050,7 +1050,7 @@ func Test_activityIssueMultiFromModel(t *testing.T) {
 			want: &ActivityIssueMulti{
 				TxID:    3,
 				Comment: &ActivityIssueMultiComment{Content: "comment"},
-				Issues:  []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Title: "title"}},
+				Issues:  []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Summary: "title"}},
 				Changes: []*ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
 			},
 		},
