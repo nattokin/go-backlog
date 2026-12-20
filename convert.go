@@ -263,6 +263,7 @@ func pullRequestCommentFromModel(m *model.Comment) *PullRequestComment {
 	}
 	return &PullRequestComment{
 		ID:            m.ID,
+		Location:      pullRequestCommentLocationFromModel(m),
 		Content:       m.Content,
 		ChangeLogs:    changeLogsFromModel(m.ChangeLogs),
 		CreatedUser:   userFromModel(m.CreatedUser),
@@ -271,6 +272,21 @@ func pullRequestCommentFromModel(m *model.Comment) *PullRequestComment {
 		Stars:         starsFromModel(m.Stars),
 		Notifications: commentNotificationsFromModel(m.Notifications),
 	}
+}
+
+// pullRequestCommentLocationFromModel returns nil only when the comment has none
+// of the values, so that no value that the API returns is dropped.
+func pullRequestCommentLocationFromModel(m *model.Comment) *PullRequestCommentLocation {
+	location := PullRequestCommentLocation{
+		FilePath:  m.FilePath,
+		Position:  m.Position,
+		OldBlobID: m.OldBlobID,
+		NewBlobID: m.NewBlobID,
+	}
+	if location == (PullRequestCommentLocation{}) {
+		return nil
+	}
+	return &location
 }
 
 // changeLogsFromModel converts the change logs of a comment. Unlike the other

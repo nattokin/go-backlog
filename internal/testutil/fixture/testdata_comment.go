@@ -389,10 +389,10 @@ var PullRequestComment = pullRequestCommentFixtures{
 [
     {
         "id": 1,
-        "oldBlobId": null,
+        "oldBlobId": "89abcdef0123456789abcdef0123456789abcdef",
         "newBlobId": "0123456789abcdef0123456789abcdef01234567",
         "filePath": "docs/guide.md",
-        "position": 1,
+        "position": 33,
         "content": "This is a comment.",
         "changeLog": [],
         "createdUser": {
@@ -460,7 +460,13 @@ var PullRequestComment = pullRequestCommentFixtures{
 `,
 	List: []*backlog.PullRequestComment{
 		{
-			ID:         1,
+			ID: 1,
+			Location: &backlog.PullRequestCommentLocation{
+				FilePath:  "docs/guide.md",
+				Position:  33,
+				OldBlobID: "89abcdef0123456789abcdef0123456789abcdef",
+				NewBlobID: "0123456789abcdef0123456789abcdef01234567",
+			},
 			Content:    "This is a comment.",
 			ChangeLogs: []*backlog.ChangeLog{},
 			CreatedUser: &backlog.User{

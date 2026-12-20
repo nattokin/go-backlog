@@ -96,7 +96,11 @@ func TestComment_decode(t *testing.T) {
     "stars": [{"id": 3}],
     "notifications": [{"id": 4}],
     "projectId": 5,
-    "issueId": 6
+    "issueId": 6,
+    "oldBlobId": "89abcdef0123456789abcdef0123456789abcdef",
+    "newBlobId": "0123456789abcdef0123456789abcdef01234567",
+    "filePath": "docs/guide.md",
+    "position": 33
 }`, Comment{
 		ID:            1,
 		Content:       "comment",
@@ -108,6 +112,10 @@ func TestComment_decode(t *testing.T) {
 		Notifications: []*Notification{{ID: 4}},
 		ProjectID:     5,
 		IssueID:       6,
+		OldBlobID:     "89abcdef0123456789abcdef0123456789abcdef",
+		NewBlobID:     "0123456789abcdef0123456789abcdef01234567",
+		FilePath:      "docs/guide.md",
+		Position:      33,
 	})
 }
 

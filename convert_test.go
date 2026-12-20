@@ -107,6 +107,10 @@ func Test_commentFromModel(t *testing.T) {
 		Created:       created,
 		Updated:       created,
 		Notifications: []*model.Notification{{ID: 2, Reason: 2}},
+		OldBlobID:     "old",
+		NewBlobID:     "new",
+		FilePath:      "docs/guide.md",
+		Position:      33,
 	}
 
 	t.Run("issue", func(t *testing.T) {
@@ -129,7 +133,13 @@ func Test_commentFromModel(t *testing.T) {
 		t.Parallel()
 
 		want := &PullRequestComment{
-			ID:            1,
+			ID: 1,
+			Location: &PullRequestCommentLocation{
+				FilePath:  "docs/guide.md",
+				Position:  33,
+				OldBlobID: "old",
+				NewBlobID: "new",
+			},
 			Content:       "content",
 			ChangeLogs:    []*ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
 			Created:       Timestamp{created},
@@ -138,6 +148,48 @@ func Test_commentFromModel(t *testing.T) {
 		}
 		assert.Equal(t, want, pullRequestCommentFromModel(input))
 	})
+}
+
+func TestPullRequestCommentLocationFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.Comment
+		want  *PullRequestCommentLocation
+	}{
+		"none": {
+			input: &model.Comment{ID: 1, Content: "content"},
+			want:  nil,
+		},
+		"added-file": {
+			input: &model.Comment{NewBlobID: "new", FilePath: "docs/guide.md", Position: 1},
+			want:  &PullRequestCommentLocation{NewBlobID: "new", FilePath: "docs/guide.md", Position: 1},
+		},
+		"file-path-only": {
+			input: &model.Comment{FilePath: "docs/guide.md"},
+			want:  &PullRequestCommentLocation{FilePath: "docs/guide.md"},
+		},
+		"position-only": {
+			input: &model.Comment{Position: 1},
+			want:  &PullRequestCommentLocation{Position: 1},
+		},
+		"old-blob-id-only": {
+			input: &model.Comment{OldBlobID: "old"},
+			want:  &PullRequestCommentLocation{OldBlobID: "old"},
+		},
+		"new-blob-id-only": {
+			input: &model.Comment{NewBlobID: "new"},
+			want:  &PullRequestCommentLocation{NewBlobID: "new"},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, tc.want, pullRequestCommentLocationFromModel(tc.input))
+		})
+	}
 }
 
 func Test_customFieldFromModel(t *testing.T) {
