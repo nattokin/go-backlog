@@ -213,9 +213,9 @@ func activityProjectMemberFromModel(m *model.ActivityProjectMember) *ActivityPro
 		Comment: m.Comment,
 	}
 	if m.Parties != nil {
-		out.Groups = make([]*ActivityProjectMemberGroup, len(m.Parties))
+		out.Teams = make([]*ActivityProjectMemberTeam, len(m.Parties))
 		for i, v := range m.Parties {
-			out.Groups[i] = &ActivityProjectMemberGroup{
+			out.Teams[i] = &ActivityProjectMemberTeam{
 				ID:   v.ID,
 				Name: v.Name,
 			}

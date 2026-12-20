@@ -248,7 +248,7 @@ type ActivityProjectMember struct {
 	Parties []*ActivityProjectMemberParty `json:"parties,omitempty"`
 }
 
-// ActivityProjectMemberParty represents a group in the content of an activity
+// ActivityProjectMemberParty represents a team in the content of an activity
 // about the members of a project.
 type ActivityProjectMemberParty struct {
 	ID   int    `json:"id,omitempty"`

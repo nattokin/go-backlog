@@ -1026,7 +1026,7 @@ var Activity = activityFixtures{
 			Type:    backlog.ActivityTypeProjectGroupAdded,
 			Content: &backlog.ActivityContent{
 				ProjectMember: &backlog.ActivityProjectMember{
-					Groups: []*backlog.ActivityProjectMemberGroup{
+					Teams: []*backlog.ActivityProjectMemberTeam{
 						{ID: 31, Name: "Developers"},
 					},
 				},

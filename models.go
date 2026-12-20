@@ -146,21 +146,21 @@ type ActivityDocumentMulti struct {
 	Documents []*ActivityDocument
 }
 
-// ActivityProjectMember represents the users or groups in the content of an
+// ActivityProjectMember represents the users or teams in the content of an
 // activity about the members of a project.
 //
 // Users and Comment are set for [ActivityTypeProjectUserAdded] and
-// [ActivityTypeProjectUserDeleted]. Groups is set for
+// [ActivityTypeProjectUserDeleted]. Teams is set for
 // [ActivityTypeProjectGroupAdded] and [ActivityTypeProjectGroupDeleted].
 type ActivityProjectMember struct {
 	Users   []*User
 	Comment string
-	Groups  []*ActivityProjectMemberGroup
+	Teams   []*ActivityProjectMemberTeam
 }
 
-// ActivityProjectMemberGroup represents a group added to or removed from a
+// ActivityProjectMemberTeam represents a team added to or removed from a
 // project. It holds only what the activity returns.
-type ActivityProjectMemberGroup struct {
+type ActivityProjectMemberTeam struct {
 	ID   int
 	Name string
 }

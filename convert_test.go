@@ -1114,12 +1114,12 @@ func Test_activityProjectMemberFromModel(t *testing.T) {
 				Comment: "comment",
 			},
 		},
-		"groups": {
+		"teams": {
 			input: &model.ActivityProjectMember{
-				Parties: []*model.ActivityProjectMemberParty{{ID: 2, Name: "group"}},
+				Parties: []*model.ActivityProjectMemberParty{{ID: 2, Name: "team"}},
 			},
 			want: &ActivityProjectMember{
-				Groups: []*ActivityProjectMemberGroup{{ID: 2, Name: "group"}},
+				Teams: []*ActivityProjectMemberTeam{{ID: 2, Name: "team"}},
 			},
 		},
 	}
