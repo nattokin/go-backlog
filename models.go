@@ -63,6 +63,10 @@ type ActivityContent struct {
 	// DocumentMulti is set for the activities about documents created in bulk
 	// ([ActivityTypeDocumentMultiCreated]).
 	DocumentMulti *ActivityDocumentMulti
+	// ProjectMember is set for the activities about the members of a project
+	// ([ActivityTypeProjectUserAdded], [ActivityTypeProjectUserDeleted],
+	// [ActivityTypeProjectGroupAdded] and [ActivityTypeProjectGroupDeleted]).
+	ProjectMember *ActivityProjectMember
 }
 
 // ActivityIssue represents the issue in the content of an activity.
@@ -140,6 +144,25 @@ type ActivityDocument struct {
 // activity about documents created in bulk.
 type ActivityDocumentMulti struct {
 	Documents []*ActivityDocument
+}
+
+// ActivityProjectMember represents the users or groups in the content of an
+// activity about the members of a project.
+//
+// Users and Comment are set for [ActivityTypeProjectUserAdded] and
+// [ActivityTypeProjectUserDeleted]. Groups is set for
+// [ActivityTypeProjectGroupAdded] and [ActivityTypeProjectGroupDeleted].
+type ActivityProjectMember struct {
+	Users   []*User
+	Comment string
+	Groups  []*ActivityProjectMemberGroup
+}
+
+// ActivityProjectMemberGroup represents a group added to or removed from a
+// project. It holds only what the activity returns.
+type ActivityProjectMemberGroup struct {
+	ID   int
+	Name string
 }
 
 // ActivityDocumentComment represents the comment in the content of an activity
