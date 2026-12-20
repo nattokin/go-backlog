@@ -5,13 +5,14 @@ import (
 )
 
 type activityFixtures struct {
-	// ListJSON has the keys that Get User Recent Updates and Get Project Recent
-	// Updates returned on a real space, with made-up values. An activity of type 11
-	// and a user without a Nulab account were not seen there.
+	// ListJSON has the keys that Get Recent Updates, Get User Recent Updates and
+	// Get Project Recent Updates returned on a real space, with made-up values. An
+	// activity of type 11 and a user without a Nulab account were not seen there.
 	ListJSON string
 	List     []*backlog.Activity
-	// SingleJSON is for Get Activity, which has not been checked on a real space.
-	// Its project and createdUser have the same keys as in ListJSON.
+	// SingleJSON has the keys that Get Activity returned on a real space, with
+	// made-up values. Its notifications are filled, while they are always empty in
+	// ListJSON.
 	SingleJSON string
 	Single     *backlog.Activity
 }
@@ -679,7 +680,15 @@ var Activity = activityFixtures{
                 "name": "takada",
                 "roleType": 2,
                 "lang": "ja",
-                "mailAddress": "takada@nulab.example"
+                "mailAddress": "takada@nulab.example",
+                "nulabAccount": {
+                    "nulabId": "Xw3kQ7RtLp9VbN2mZc6HsYd4JfGa8TeUo5iKr1BqWvCxMnEyDz",
+                    "name": "takada",
+                    "uniqueId": "takada",
+                    "iconUrl": "https://example.com/icons/takada.png"
+                },
+                "keyword": "takada TAKADA",
+                "lastLoginTime": null
             },
             "resourceAlreadyRead": false
         }
@@ -725,6 +734,13 @@ var Activity = activityFixtures{
 					RoleType:    backlog.RoleNormalUser,
 					Lang:        "ja",
 					MailAddress: "takada@nulab.example",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Xw3kQ7RtLp9VbN2mZc6HsYd4JfGa8TeUo5iKr1BqWvCxMnEyDz",
+						Name:     "takada",
+						UniqueID: "takada",
+						IconURL:  "https://example.com/icons/takada.png",
+					},
+					Keyword: "takada TAKADA",
 				},
 			},
 		},
