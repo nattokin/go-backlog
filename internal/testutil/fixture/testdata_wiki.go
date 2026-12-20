@@ -3,12 +3,19 @@ package fixture
 import "github.com/nattokin/go-backlog"
 
 type wikiFixtures struct {
+	// MaximumJSON has the keys that Get Wiki Page returned on a real space, with
+	// made-up values. The items of attachments and sharedFiles, and the star
+	// with a comment, were not seen there and follow the official documentation.
 	MaximumJSON string
 	Maximum     backlog.Wiki
+	// MinimumJSON has the keys that Get, Add, Update and Delete Wiki Page
+	// returned on a real space, with made-up values.
 	MinimumJSON string
 	Minimum     backlog.Wiki
-	ListJSON    string
-	List        []*backlog.Wiki
+	// ListJSON has the keys that Get Wiki Page List returned on a real space,
+	// with made-up values. The content is always null there.
+	ListJSON string
+	List     []*backlog.Wiki
 }
 
 // Wiki provides test fixtures for Wiki-related tests.
@@ -80,7 +87,15 @@ var Wiki = wikiFixtures{
                 "name":"admin", 
                 "roleType":1, 
                 "lang":"ja", 
-                "mailAddress":"eguchi@nulab.example" 
+                "mailAddress": "eguchi@nulab.example",
+                "nulabAccount": {
+                    "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                    "name": "admin",
+                    "uniqueId": "admin",
+                    "iconUrl": "https://example.com/icons/admin.png"
+                },
+                "keyword": "admin ADMIN",
+                "lastLoginTime": "2022-09-01T06:35:39Z"
             }, 
             "created":"2014-01-23T10:55:19Z" 
         },
@@ -95,18 +110,35 @@ var Wiki = wikiFixtures{
                 "name":"admin", 
                 "roleType":1, 
                 "lang":"ja", 
-                "mailAddress":"eguchi@nulab.example" 
+                "mailAddress": "eguchi@nulab.example",
+                "nulabAccount": {
+                    "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                    "name": "admin",
+                    "uniqueId": "admin",
+                    "iconUrl": "https://example.com/icons/admin.png"
+                },
+                "keyword": "admin ADMIN",
+                "lastLoginTime": "2022-09-01T06:35:39Z"
             }, 
             "created":"2014-01-23T10:55:19Z" 
         }
     ],
+    "migration": null,
     "createdUser": {
         "id": 1,
         "userId": "admin",
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "eguchi@nulab.example"
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "created": "2012-07-23T06:09:48Z",
     "updatedUser": {
@@ -115,7 +147,15 @@ var Wiki = wikiFixtures{
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "eguchi@nulab.example"
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "updated": "2012-07-23T06:09:48Z"
 }
@@ -183,6 +223,14 @@ var Wiki = wikiFixtures{
 					RoleType:    backlog.RoleAdministrator,
 					Lang:        "ja",
 					MailAddress: "eguchi@nulab.example",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+						Name:     "admin",
+						UniqueID: "admin",
+						IconURL:  "https://example.com/icons/admin.png",
+					},
+					Keyword:       "admin ADMIN",
+					LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 				},
 				Created: mustTimestamp("2014-01-23T10:55:19Z"),
 			},
@@ -198,6 +246,14 @@ var Wiki = wikiFixtures{
 					RoleType:    backlog.RoleAdministrator,
 					Lang:        "ja",
 					MailAddress: "eguchi@nulab.example",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+						Name:     "admin",
+						UniqueID: "admin",
+						IconURL:  "https://example.com/icons/admin.png",
+					},
+					Keyword:       "admin ADMIN",
+					LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 				},
 				Created: mustTimestamp("2014-01-23T10:55:19Z"),
 			},
@@ -209,6 +265,14 @@ var Wiki = wikiFixtures{
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "eguchi@nulab.example",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+				IconURL:  "https://example.com/icons/admin.png",
+			},
+			Keyword:       "admin ADMIN",
+			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		},
 		Created: mustTimestamp("2012-07-23T06:09:48Z"),
 		UpdatedUser: &backlog.User{
@@ -218,6 +282,14 @@ var Wiki = wikiFixtures{
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "eguchi@nulab.example",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+				IconURL:  "https://example.com/icons/admin.png",
+			},
+			Keyword:       "admin ADMIN",
+			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		},
 		Updated: mustTimestamp("2012-07-23T06:09:48Z"),
 	},
@@ -236,13 +308,22 @@ var Wiki = wikiFixtures{
     "attachments": [],
     "sharedFiles": [],
     "stars": [],
+    "migration": null,
     "createdUser": {
         "id": 1,
         "userId": "admin",
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "eguchi@nulab.example"
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "created": "2012-07-23T06:09:48Z",
     "updatedUser": {
@@ -251,7 +332,15 @@ var Wiki = wikiFixtures{
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "eguchi@nulab.example"
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "updated": "2012-07-23T06:09:48Z"
 }
@@ -274,6 +363,14 @@ var Wiki = wikiFixtures{
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "eguchi@nulab.example",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+				IconURL:  "https://example.com/icons/admin.png",
+			},
+			Keyword:       "admin ADMIN",
+			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		},
 		Created: mustTimestamp("2012-07-23T06:09:48Z"),
 		UpdatedUser: &backlog.User{
@@ -283,6 +380,14 @@ var Wiki = wikiFixtures{
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "eguchi@nulab.example",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+				IconURL:  "https://example.com/icons/admin.png",
+			},
+			Keyword:       "admin ADMIN",
+			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		},
 		Updated: mustTimestamp("2012-07-23T06:09:48Z"),
 	},
@@ -292,19 +397,32 @@ var Wiki = wikiFixtures{
         "id": 112,
         "projectId": 56,
         "name": "test1",
+        "content": null,
         "tags": [
             {
                 "id": 12,
                 "name": "proceedings"
             }
         ],
+        "attachments": [],
+        "sharedFiles": [],
+        "stars": [],
+        "migration": null,
         "createdUser": {
             "id": 1,
             "userId": "admin",
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2013-05-30T09:11:36Z",
         "updatedUser": {
@@ -313,7 +431,15 @@ var Wiki = wikiFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "updated": "2013-05-30T09:11:36Z"
     },
@@ -321,19 +447,32 @@ var Wiki = wikiFixtures{
         "id": 115,
         "projectId": 56,
         "name": "test2",
+        "content": null,
         "tags": [
             {
                 "id": 12,
                 "name": "proceedings"
             }
         ],
+        "attachments": [],
+        "sharedFiles": [],
+        "stars": [],
+        "migration": null,
         "createdUser": {
             "id": 1,
             "userId": "admin",
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2013-05-30T09:11:36Z",
         "updatedUser": {
@@ -342,7 +481,15 @@ var Wiki = wikiFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "updated": "2013-05-30T09:11:36Z"
     }
@@ -364,6 +511,14 @@ var Wiki = wikiFixtures{
 				RoleType:    backlog.RoleAdministrator,
 				Lang:        "ja",
 				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2013-05-30T09:11:36Z"),
 			UpdatedUser: &backlog.User{
@@ -373,6 +528,14 @@ var Wiki = wikiFixtures{
 				RoleType:    backlog.RoleAdministrator,
 				Lang:        "ja",
 				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Updated: mustTimestamp("2013-05-30T09:11:36Z"),
 		},
@@ -391,6 +554,14 @@ var Wiki = wikiFixtures{
 				RoleType:    backlog.RoleAdministrator,
 				Lang:        "ja",
 				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2013-05-30T09:11:36Z"),
 			UpdatedUser: &backlog.User{
@@ -400,6 +571,14 @@ var Wiki = wikiFixtures{
 				RoleType:    backlog.RoleAdministrator,
 				Lang:        "ja",
 				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Updated: mustTimestamp("2013-05-30T09:11:36Z"),
 		},
