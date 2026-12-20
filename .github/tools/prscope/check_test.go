@@ -58,13 +58,14 @@ func TestCheck(t *testing.T) {
 			changes:  []change{codeChange},
 		},
 
-		"docs: markdown, comments, examples and doc_test.go": {
+		"docs: markdown, comments, examples, the examples directory and doc_test.go": {
 			typ: "docs",
 			changes: []change{
 				{Path: "README.md"},
 				{Path: ".github/PULL_REQUEST_TEMPLATE.md"},
 				commentOnly,
 				{Path: "example_issue_test.go"},
+				{Path: "examples/issue_export/main.go", New: []byte(goFile)},
 				{Path: "doc_test.go"},
 			},
 		},
