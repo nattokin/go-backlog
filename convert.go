@@ -18,6 +18,7 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		File:        activityFileFromModel(m.File),
 		Git:         activityGitFromModel(m.Git),
 		PullRequest: activityPullRequestFromModel(m.PullRequest),
+		IssueMulti:  activityIssueMultiFromModel(m.IssueMulti),
 	}
 }
 
@@ -69,6 +70,24 @@ func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
 		out.Comment = &ActivityIssueComment{
 			ID:      m.Comment.ID,
 			Content: m.Comment.Content,
+		}
+	}
+	return out
+}
+
+func activityIssueMultiFromModel(m *model.ActivityIssueMulti) *ActivityIssueMulti {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityIssueMulti{}
+	if m.Link != nil {
+		out.Issues = make([]*ActivityIssueMultiItem, len(m.Link))
+		for i, v := range m.Link {
+			out.Issues[i] = &ActivityIssueMultiItem{
+				ID:    v.ID,
+				KeyID: v.KeyID,
+				Title: v.Title,
+			}
 		}
 	}
 	return out
