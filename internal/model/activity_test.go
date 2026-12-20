@@ -47,6 +47,10 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 4, "content": {"id": 10}}`,
 			want:  &ActivityContent{Issue: &ActivityIssue{ID: 10}},
 		},
+		"comment_notification_added": {
+			input: `{"type": 17, "content": {"id": 10, "comment": {"id": 11, "content": "Hi"}}}`,
+			want:  &ActivityContent{Issue: &ActivityIssue{ID: 10, Comment: &ActivityIssueComment{ID: 11, Content: "Hi"}}},
+		},
 		"document_created": {
 			input: `{"type": 36, "content": {"id": "01abc"}}`,
 			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc"}},
@@ -54,6 +58,10 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 		"document_attachment_added": {
 			input: `{"type": 46, "content": {"id": "01abc"}}`,
 			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc"}},
+		},
+		"document_mentioned": {
+			input: `{"type": 49, "content": {"id": "01abc", "title": "Spec", "isDeleted": false, "comment": null, "reply": null}}`,
+			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc", Title: "Spec"}},
 		},
 		"wiki_created": {
 			input: `{"type": 5, "content": {"id": 20}}`,
