@@ -78,7 +78,7 @@ func disallowed(typ string, c change) string {
 	switch typ {
 	case "docs":
 		base := path.Base(p)
-		if (strings.HasPrefix(base, "example_") && strings.HasSuffix(base, "_test.go")) || base == "doc_test.go" {
+		if (strings.HasPrefix(base, "example_") && strings.HasSuffix(base, "_test.go")) || base == "doc_test.go" || strings.HasPrefix(p, "examples/") {
 			return ""
 		}
 		if strings.HasSuffix(p, ".go") {
