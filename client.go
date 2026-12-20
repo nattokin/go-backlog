@@ -196,10 +196,11 @@ type ClientOption struct {
 //
 // If this option is not provided, an *http.Client that uses
 // [net/http.DefaultTransport] and does not follow redirects is used. A 3xx
-// response is returned as an [*APIResponseError]. It has no timeout, so a
-// request can block indefinitely if the server does not respond. Set a
-// deadline on the context passed to each method, or pass an *http.Client with
-// Timeout set:
+// response is returned as an [*APIResponseError], except that the methods that
+// download a file, such as [UserService.Icon], follow redirects without sending
+// the credential to another host. It has no timeout, so a request can block
+// indefinitely if the server does not respond. Set a deadline on the context
+// passed to each method, or pass an *http.Client with Timeout set:
 //
 //	c, err := backlog.NewClient(baseURL, apiKey,
 //		backlog.WithDoer(&http.Client{Timeout: 30 * time.Second}),

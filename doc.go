@@ -17,6 +17,8 @@
 // [net/http.DefaultTransport] unless another HTTP client is given with
 // [WithDoer]. It does not follow redirects, so that the credential is never
 // sent to another host; a 3xx response is returned as an [*APIResponseError].
+// Only the methods that download a file, such as [UserService.Icon], follow
+// redirects, without sending the credential to another host.
 // It has no timeout, so set a deadline on the context passed to each method,
 // or give an *http.Client with a Timeout:
 //
