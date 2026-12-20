@@ -3,13 +3,21 @@ package fixture
 import backlog "github.com/nattokin/go-backlog"
 
 type issueFixtures struct {
+	// SingleJSON has the keys that Get, Add, Update and Delete Issue returned on
+	// a real space, with made-up values. The values of startDate, estimatedHours,
+	// actualHours and parentIssueId were null there and follow the official
+	// documentation.
 	SingleJSON string
 	Single     backlog.Issue
-	ListJSON   string
-	List       []*backlog.Issue
+	// ListJSON has the keys that Get Issue List returned on a real space, with
+	// made-up values. childIssueSummary is returned only with
+	// expand[]=childIssueSummary.
+	ListJSON string
+	List     []*backlog.Issue
 
 	// LastPageJSON is a single-element array used to simulate
-	// the last page of a paginated response in All tests.
+	// the last page of a paginated response in All tests. It has the same keys
+	// as ListJSON.
 	LastPageJSON string
 }
 
@@ -51,11 +59,48 @@ var Issue = issueFixtures{
         "name": "User One",
         "roleType": 2,
         "lang": "en",
-        "mailAddress": "user1@example.com"
+        "mailAddress": "user1@example.com",
+        "nulabAccount": {
+            "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+            "name": "User One",
+            "uniqueId": "user1",
+            "iconUrl": "https://example.com/icons/user1.png"
+        },
+        "keyword": "User One USER ONE",
+        "lastLoginTime": "2022-09-02T08:15:20Z"
     },
-    "category": [],
-    "versions": [],
-    "milestone": [],
+    "category": [
+        {
+            "id": 12,
+            "projectId": 10,
+            "name": "API",
+            "displayOrder": 0
+        }
+    ],
+    "versions": [
+        {
+            "id": 30,
+            "projectId": 10,
+            "name": "v1.0.0",
+            "description": null,
+            "startDate": "2024-01-01T00:00:00Z",
+            "releaseDueDate": "2024-01-31T00:00:00Z",
+            "archived": false,
+            "displayOrder": 0
+        }
+    ],
+    "milestone": [
+        {
+            "id": 31,
+            "projectId": 10,
+            "name": "v1.1.0",
+            "description": null,
+            "startDate": "2024-01-01T00:00:00Z",
+            "releaseDueDate": "2024-01-31T00:00:00Z",
+            "archived": false,
+            "displayOrder": 1
+        }
+    ],
     "startDate": "2024-01-14T15:00:00Z",
     "dueDate": "2024-01-30T15:00:00Z",
     "estimatedHours": 8.5,
@@ -67,7 +112,15 @@ var Issue = issueFixtures{
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "admin@example.com"
+        "mailAddress": "admin@example.com",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "created": "2024-01-10T09:00:00Z",
     "updatedUser": {
@@ -76,13 +129,69 @@ var Issue = issueFixtures{
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "admin@example.com"
+        "mailAddress": "admin@example.com",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "updated": "2024-01-10T09:00:00Z",
     "customFields": [],
-    "attachments": [],
+    "attachments": [
+        {
+            "id": 8,
+            "name": "screenshot.png",
+            "size": 5563,
+            "createdUser": {
+                "id": 2,
+                "userId": "user1",
+                "name": "User One",
+                "roleType": 2,
+                "lang": "en",
+                "mailAddress": "user1@example.com",
+                "nulabAccount": {
+                    "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                    "name": "User One",
+                    "uniqueId": "user1",
+                    "iconUrl": "https://example.com/icons/user1.png"
+                },
+                "keyword": "User One USER ONE",
+                "lastLoginTime": "2022-09-02T08:15:20Z"
+            },
+            "created": "2024-01-10T09:30:00Z"
+        }
+    ],
     "sharedFiles": [],
-    "stars": []
+    "externalFileLinks": [],
+    "stars": [
+        {
+            "id": 75,
+            "comment": null,
+            "url": "https://example.backlog.com/view/PRJ-1",
+            "title": "[PRJ-1] First issue",
+            "presenter": {
+                "id": 2,
+                "userId": "user1",
+                "name": "User One",
+                "roleType": 2,
+                "lang": "en",
+                "mailAddress": "user1@example.com",
+                "nulabAccount": {
+                    "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                    "name": "User One",
+                    "uniqueId": "user1",
+                    "iconUrl": "https://example.com/icons/user1.png"
+                },
+                "keyword": "User One USER ONE",
+                "lastLoginTime": "2022-09-02T08:15:20Z"
+            },
+            "created": "2024-01-10T10:00:00Z"
+        }
+    ]
 }
 `,
 	Single: backlog.Issue{
@@ -115,10 +224,38 @@ var Issue = issueFixtures{
 			RoleType:    backlog.RoleNormalUser,
 			Lang:        "en",
 			MailAddress: "user1@example.com",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+				Name:     "User One",
+				UniqueID: "user1",
+				IconURL:  "https://example.com/icons/user1.png",
+			},
+			Keyword:       "User One USER ONE",
+			LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 		},
-		Category:       []*backlog.Category{},
-		Versions:       []*backlog.Version{},
-		Milestone:      []*backlog.Version{},
+		Category: []*backlog.Category{
+			{ID: 12, ProjectID: 10, Name: "API", DisplayOrder: 0},
+		},
+		Versions: []*backlog.Version{
+			{
+				ID:             30,
+				ProjectID:      10,
+				Name:           "v1.0.0",
+				StartDate:      mustTimestamp("2024-01-01T00:00:00Z"),
+				ReleaseDueDate: mustTimestamp("2024-01-31T00:00:00Z"),
+				DisplayOrder:   0,
+			},
+		},
+		Milestone: []*backlog.Version{
+			{
+				ID:             31,
+				ProjectID:      10,
+				Name:           "v1.1.0",
+				StartDate:      mustTimestamp("2024-01-01T00:00:00Z"),
+				ReleaseDueDate: mustTimestamp("2024-01-31T00:00:00Z"),
+				DisplayOrder:   1,
+			},
+		},
 		StartDate:      mustTimestamp("2024-01-14T15:00:00Z"),
 		DueDate:        mustTimestamp("2024-01-30T15:00:00Z"),
 		EstimatedHours: 8.5,
@@ -131,6 +268,14 @@ var Issue = issueFixtures{
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "admin@example.com",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+				IconURL:  "https://example.com/icons/admin.png",
+			},
+			Keyword:       "admin ADMIN",
+			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		},
 		Created: mustTimestamp("2024-01-10T09:00:00Z"),
 		UpdatedUser: &backlog.User{
@@ -140,12 +285,66 @@ var Issue = issueFixtures{
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "admin@example.com",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+				IconURL:  "https://example.com/icons/admin.png",
+			},
+			Keyword:       "admin ADMIN",
+			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		},
 		Updated:      mustTimestamp("2024-01-10T09:00:00Z"),
 		CustomFields: []*backlog.IssueCustomField{},
-		Attachments:  []*backlog.Attachment{},
-		SharedFiles:  []*backlog.SharedFile{},
-		Stars:        []*backlog.Star{},
+		Attachments: []*backlog.Attachment{
+			{
+				ID:   8,
+				Name: "screenshot.png",
+				Size: 5563,
+				CreatedUser: &backlog.User{
+					ID:          2,
+					UserID:      "user1",
+					Name:        "User One",
+					RoleType:    backlog.RoleNormalUser,
+					Lang:        "en",
+					MailAddress: "user1@example.com",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+						Name:     "User One",
+						UniqueID: "user1",
+						IconURL:  "https://example.com/icons/user1.png",
+					},
+					Keyword:       "User One USER ONE",
+					LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
+				},
+				Created: mustTimestamp("2024-01-10T09:30:00Z"),
+			},
+		},
+		SharedFiles: []*backlog.SharedFile{},
+		Stars: []*backlog.Star{
+			{
+				ID:    75,
+				URL:   "https://example.backlog.com/view/PRJ-1",
+				Title: "[PRJ-1] First issue",
+				Presenter: &backlog.User{
+					ID:          2,
+					UserID:      "user1",
+					Name:        "User One",
+					RoleType:    backlog.RoleNormalUser,
+					Lang:        "en",
+					MailAddress: "user1@example.com",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+						Name:     "User One",
+						UniqueID: "user1",
+						IconURL:  "https://example.com/icons/user1.png",
+					},
+					Keyword:       "User One USER ONE",
+					LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
+				},
+				Created: mustTimestamp("2024-01-10T10:00:00Z"),
+			},
+		},
 	},
 	ListJSON: `
 [
@@ -194,7 +393,15 @@ var Issue = issueFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "admin@example.com"
+            "mailAddress": "admin@example.com",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2024-01-10T09:00:00Z",
         "updatedUser": {
@@ -203,12 +410,21 @@ var Issue = issueFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "admin@example.com"
+            "mailAddress": "admin@example.com",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "updated": "2024-01-10T09:00:00Z",
         "customFields": [],
         "attachments": [],
         "sharedFiles": [],
+        "externalFileLinks": [],
         "stars": []
     },
     {
@@ -243,7 +459,15 @@ var Issue = issueFixtures{
             "name": "User One",
             "roleType": 2,
             "lang": "en",
-            "mailAddress": "user1@example.com"
+            "mailAddress": "user1@example.com",
+            "nulabAccount": {
+                "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                "name": "User One",
+                "uniqueId": "user1",
+                "iconUrl": "https://example.com/icons/user1.png"
+            },
+            "keyword": "User One USER ONE",
+            "lastLoginTime": "2022-09-02T08:15:20Z"
         },
         "category": [],
         "versions": [],
@@ -259,7 +483,15 @@ var Issue = issueFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "admin@example.com"
+            "mailAddress": "admin@example.com",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2024-01-11T10:00:00Z",
         "updatedUser": {
@@ -268,12 +500,21 @@ var Issue = issueFixtures{
             "name": "User One",
             "roleType": 2,
             "lang": "en",
-            "mailAddress": "user1@example.com"
+            "mailAddress": "user1@example.com",
+            "nulabAccount": {
+                "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                "name": "User One",
+                "uniqueId": "user1",
+                "iconUrl": "https://example.com/icons/user1.png"
+            },
+            "keyword": "User One USER ONE",
+            "lastLoginTime": "2022-09-02T08:15:20Z"
         },
         "updated": "2024-01-15T14:30:00Z",
         "customFields": [],
         "attachments": [],
         "sharedFiles": [],
+        "externalFileLinks": [],
         "stars": []
     }
 ]
@@ -311,6 +552,14 @@ var Issue = issueFixtures{
 				RoleType:    backlog.RoleAdministrator,
 				Lang:        "ja",
 				MailAddress: "admin@example.com",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2024-01-10T09:00:00Z"),
 			UpdatedUser: &backlog.User{
@@ -320,6 +569,14 @@ var Issue = issueFixtures{
 				RoleType:    backlog.RoleAdministrator,
 				Lang:        "ja",
 				MailAddress: "admin@example.com",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Updated:      mustTimestamp("2024-01-10T09:00:00Z"),
 			CustomFields: []*backlog.IssueCustomField{},
@@ -357,6 +614,14 @@ var Issue = issueFixtures{
 				RoleType:    backlog.RoleNormalUser,
 				Lang:        "en",
 				MailAddress: "user1@example.com",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+					Name:     "User One",
+					UniqueID: "user1",
+					IconURL:  "https://example.com/icons/user1.png",
+				},
+				Keyword:       "User One USER ONE",
+				LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 			},
 			Category:  []*backlog.Category{},
 			Versions:  []*backlog.Version{},
@@ -368,6 +633,14 @@ var Issue = issueFixtures{
 				RoleType:    backlog.RoleAdministrator,
 				Lang:        "ja",
 				MailAddress: "admin@example.com",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2024-01-11T10:00:00Z"),
 			UpdatedUser: &backlog.User{
@@ -377,6 +650,14 @@ var Issue = issueFixtures{
 				RoleType:    backlog.RoleNormalUser,
 				Lang:        "en",
 				MailAddress: "user1@example.com",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+					Name:     "User One",
+					UniqueID: "user1",
+					IconURL:  "https://example.com/icons/user1.png",
+				},
+				Keyword:       "User One USER ONE",
+				LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 			},
 			Updated:      mustTimestamp("2024-01-15T14:30:00Z"),
 			CustomFields: []*backlog.IssueCustomField{},
@@ -428,7 +709,15 @@ var Issue = issueFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "admin@example.com"
+            "mailAddress": "admin@example.com",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2024-01-12T10:00:00Z",
         "updatedUser": {
@@ -437,12 +726,21 @@ var Issue = issueFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "admin@example.com"
+            "mailAddress": "admin@example.com",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "updated": "2024-01-12T10:00:00Z",
         "customFields": [],
         "attachments": [],
         "sharedFiles": [],
+        "externalFileLinks": [],
         "stars": []
     }
 ]
