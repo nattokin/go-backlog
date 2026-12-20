@@ -9,8 +9,11 @@ type sharedFileFixtures struct {
 	Single         *backlog.SharedFile
 	SingleListJSON string
 	SingleList     []*backlog.SharedFile
-	ListJSON       string
-	List           []*backlog.SharedFile
+	// ListJSON has the keys that Get List of Shared Files returned on a real
+	// space, with made-up values. updatedUser was null there, as in the second
+	// file; its object in the first follows the official documentation.
+	ListJSON string
+	List     []*backlog.SharedFile
 }
 
 // SharedFile provides test fixtures for SharedFile-related tests.
@@ -130,6 +133,7 @@ var SharedFile = sharedFileFixtures{
 [
     {
         "id": 454403,
+        "projectId": 1,
         "type": "file",
         "dir": "/icon/",
         "name": "01_buz.png",
@@ -140,7 +144,15 @@ var SharedFile = sharedFileFixtures{
             "name": "takada",
             "roleType": 2,
             "lang": "ja",
-            "mailAddress": "takada@nulab.example"
+            "mailAddress": "takada@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Tk7RmW3xQz9LcVb2HsYp5NdJf8GaEu4XtKe6MoBi1ZqCvAw0Dr",
+                "name": "takada",
+                "uniqueId": "takada",
+                "iconUrl": "https://example.com/icons/takada.png"
+            },
+            "keyword": "takada TAKADA",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2009-02-27T03:26:15Z",
         "updatedUser": {
@@ -149,12 +161,21 @@ var SharedFile = sharedFileFixtures{
             "name": "takada",
             "roleType": 2,
             "lang": "ja",
-            "mailAddress": "takada@nulab.example"
+            "mailAddress": "takada@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Tk7RmW3xQz9LcVb2HsYp5NdJf8GaEu4XtKe6MoBi1ZqCvAw0Dr",
+                "name": "takada",
+                "uniqueId": "takada",
+                "iconUrl": "https://example.com/icons/takada.png"
+            },
+            "keyword": "takada TAKADA",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "updated": "2009-03-03T16:57:47Z"
     },
     {
         "id": 454404,
+        "projectId": 1,
         "type": "file",
         "dir": "/docs/",
         "name": "readme.md",
@@ -165,17 +186,18 @@ var SharedFile = sharedFileFixtures{
             "name": "takada",
             "roleType": 2,
             "lang": "ja",
-            "mailAddress": "takada@nulab.example"
+            "mailAddress": "takada@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Tk7RmW3xQz9LcVb2HsYp5NdJf8GaEu4XtKe6MoBi1ZqCvAw0Dr",
+                "name": "takada",
+                "uniqueId": "takada",
+                "iconUrl": "https://example.com/icons/takada.png"
+            },
+            "keyword": "takada TAKADA",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2009-02-27T03:26:15Z",
-        "updatedUser": {
-            "id": 5686,
-            "userId": "takada",
-            "name": "takada",
-            "roleType": 2,
-            "lang": "ja",
-            "mailAddress": "takada@nulab.example"
-        },
+        "updatedUser": null,
         "updated": "2009-03-03T16:57:47Z"
     }
 ]
@@ -194,6 +216,14 @@ var SharedFile = sharedFileFixtures{
 				RoleType:    backlog.RoleNormalUser,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Tk7RmW3xQz9LcVb2HsYp5NdJf8GaEu4XtKe6MoBi1ZqCvAw0Dr",
+					Name:     "takada",
+					UniqueID: "takada",
+					IconURL:  "https://example.com/icons/takada.png",
+				},
+				Keyword:       "takada TAKADA",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2009-02-27T03:26:15Z"),
 			UpdatedUser: &backlog.User{
@@ -203,8 +233,18 @@ var SharedFile = sharedFileFixtures{
 				RoleType:    backlog.RoleNormalUser,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Tk7RmW3xQz9LcVb2HsYp5NdJf8GaEu4XtKe6MoBi1ZqCvAw0Dr",
+					Name:     "takada",
+					UniqueID: "takada",
+					IconURL:  "https://example.com/icons/takada.png",
+				},
+				Keyword:       "takada TAKADA",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Updated: mustTimestamp("2009-03-03T16:57:47Z"),
+
+			ProjectID: 1,
 		},
 		{
 			ID:   454404,
@@ -219,17 +259,19 @@ var SharedFile = sharedFileFixtures{
 				RoleType:    backlog.RoleNormalUser,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Tk7RmW3xQz9LcVb2HsYp5NdJf8GaEu4XtKe6MoBi1ZqCvAw0Dr",
+					Name:     "takada",
+					UniqueID: "takada",
+					IconURL:  "https://example.com/icons/takada.png",
+				},
+				Keyword:       "takada TAKADA",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2009-02-27T03:26:15Z"),
-			UpdatedUser: &backlog.User{
-				ID:          5686,
-				UserID:      "takada",
-				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
-				Lang:        "ja",
-				MailAddress: "takada@nulab.example",
-			},
 			Updated: mustTimestamp("2009-03-03T16:57:47Z"),
+
+			ProjectID: 1,
 		},
 	},
 }
