@@ -571,7 +571,7 @@ func TestClient_Download_redirect(t *testing.T) {
 				assert.Equal(t, tc.wantURLs, urls)
 				if tc.wantErr != nil {
 					assert.Nil(t, resp)
-					assert.ErrorIs(t, err, tc.wantErr)
+					require.ErrorIs(t, err, tc.wantErr)
 					assert.Empty(t, captured)
 					return
 				}
