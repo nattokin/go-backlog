@@ -65,7 +65,7 @@ type ActivityContent struct {
 	DocumentMulti *ActivityDocumentMulti
 	// ProjectMember is set for the activities about the members of a project
 	// ([ActivityTypeProjectUserAdded], [ActivityTypeProjectUserDeleted],
-	// [ActivityTypeProjectGroupAdded] and [ActivityTypeProjectGroupDeleted]).
+	// [ActivityTypeProjectTeamAdded] and [ActivityTypeProjectTeamDeleted]).
 	ProjectMember *ActivityProjectMember
 	// Milestone is set for the activities about a milestone
 	// ([ActivityTypeMilestoneCreated] to [ActivityTypeMilestoneDeleted]).
@@ -154,7 +154,7 @@ type ActivityDocumentMulti struct {
 //
 // Users and Comment are set for [ActivityTypeProjectUserAdded] and
 // [ActivityTypeProjectUserDeleted]. Teams is set for
-// [ActivityTypeProjectGroupAdded] and [ActivityTypeProjectGroupDeleted].
+// [ActivityTypeProjectTeamAdded] and [ActivityTypeProjectTeamDeleted].
 type ActivityProjectMember struct {
 	Users   []*User
 	Comment string

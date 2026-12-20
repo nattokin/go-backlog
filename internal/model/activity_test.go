@@ -151,7 +151,7 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 15, "content": {"users": [{"id": 10}], "group_project_activities": [], "comment": ""}}`,
 			want:  &ActivityContent{ProjectMember: &ActivityProjectMember{Users: []*User{{ID: 10}}}},
 		},
-		"project_group_deleted": {
+		"project_team_deleted": {
 			input: `{"type": 26, "content": {"parties": [{"id": 11, "name": "Dev"}]}}`,
 			want: &ActivityContent{ProjectMember: &ActivityProjectMember{
 				Parties: []*ActivityProjectMemberParty{{ID: 11, Name: "Dev"}},
