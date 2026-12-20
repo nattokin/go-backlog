@@ -1061,8 +1061,8 @@ var Activity = activityFixtures{
 			Content: &backlog.ActivityContent{
 				IssueMulti: &backlog.ActivityIssueMulti{
 					Issues: []*backlog.ActivityIssueMultiItem{
-						{ID: 4810, KeyID: 122, Title: "Add the sign-up page"},
-						{ID: 4811, KeyID: 123, Title: "Add the password reset page"},
+						{ID: 4810, KeyID: 122, Summary: "Add the sign-up page"},
+						{ID: 4811, KeyID: 123, Summary: "Add the password reset page"},
 					},
 				},
 			},
@@ -1079,8 +1079,8 @@ var Activity = activityFixtures{
 					TxID:    58,
 					Comment: &backlog.ActivityIssueMultiComment{Content: "Moved to the next sprint."},
 					Issues: []*backlog.ActivityIssueMultiItem{
-						{ID: 4810, KeyID: 122, Title: "Add the sign-up page"},
-						{ID: 4811, KeyID: 123, Title: "Add the password reset page"},
+						{ID: 4810, KeyID: 122, Summary: "Add the sign-up page"},
+						{ID: 4811, KeyID: 123, Summary: "Add the password reset page"},
 					},
 					Changes: []*backlog.ActivityIssueMultiChange{
 						{Field: "priority", NewValue: "2", Type: "standard"},
