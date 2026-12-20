@@ -269,10 +269,15 @@ var IssueComment = issueCommentFixtures{
 }
 
 type pullRequestCommentFixtures struct {
+	// SingleJSON has the keys that Add Pull Request Comment and Update Pull
+	// Request Comment Information returned on a real space, with made-up values.
 	SingleJSON string
 	Single     *backlog.PullRequestComment
-	ListJSON   string
-	List       []*backlog.PullRequestComment
+	// ListJSON has the keys that Get Pull Request Comment returned on a real
+	// space, with made-up values. The first comment is on a line of the diff, and
+	// the second is an update of the pull request without a comment.
+	ListJSON string
+	List     []*backlog.PullRequestComment
 }
 
 // PullRequestComment provides test fixtures for pull request comment tests.
@@ -280,6 +285,10 @@ var PullRequestComment = pullRequestCommentFixtures{
 	SingleJSON: `
 {
     "id": 1,
+    "oldBlobId": null,
+    "newBlobId": null,
+    "filePath": null,
+    "position": null,
     "content": "This is a comment.",
     "changeLog": [],
     "createdUser": {
@@ -288,11 +297,43 @@ var PullRequestComment = pullRequestCommentFixtures{
         "name": "takada",
         "roleType": 2,
         "lang": "ja",
-        "mailAddress": "takada@nulab.example"
+        "mailAddress": "takada@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+            "name": "takada",
+            "uniqueId": "takada",
+            "iconUrl": "https://example.com/icons/takada.png"
+        },
+        "keyword": "takada TAKADA",
+        "lastLoginTime": "2022-09-03T09:20:10Z"
     },
     "created": "2013-08-05T06:15:06Z",
     "updated": "2013-08-05T06:15:06Z",
-    "stars": [],
+    "stars": [
+        {
+            "id": 75,
+            "comment": null,
+            "url": "https://example.backlog.com/git/TEST/repo/pullRequests/1#comment-1",
+            "title": "[TEST/repo#1] test PR",
+            "presenter": {
+                "id": 5686,
+                "userId": "takada",
+                "name": "takada",
+                "roleType": 2,
+                "lang": "ja",
+                "mailAddress": "takada@nulab.example",
+                "nulabAccount": {
+                    "nulabId": "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+                    "name": "takada",
+                    "uniqueId": "takada",
+                    "iconUrl": "https://example.com/icons/takada.png"
+                },
+                "keyword": "takada TAKADA",
+                "lastLoginTime": "2022-09-03T09:20:10Z"
+            },
+            "created": "2013-08-05T07:00:00Z"
+        }
+    ],
     "notifications": []
 }
 `,
@@ -307,16 +348,51 @@ var PullRequestComment = pullRequestCommentFixtures{
 			RoleType:    backlog.RoleNormalUser,
 			Lang:        "ja",
 			MailAddress: "takada@nulab.example",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+				Name:     "takada",
+				UniqueID: "takada",
+				IconURL:  "https://example.com/icons/takada.png",
+			},
+			Keyword:       "takada TAKADA",
+			LastLoginTime: mustTimestamp("2022-09-03T09:20:10Z"),
 		},
-		Created:       mustTimestamp("2013-08-05T06:15:06Z"),
-		Updated:       mustTimestamp("2013-08-05T06:15:06Z"),
-		Stars:         []*backlog.Star{},
+		Created: mustTimestamp("2013-08-05T06:15:06Z"),
+		Updated: mustTimestamp("2013-08-05T06:15:06Z"),
+		Stars: []*backlog.Star{
+			{
+				ID:    75,
+				URL:   "https://example.backlog.com/git/TEST/repo/pullRequests/1#comment-1",
+				Title: "[TEST/repo#1] test PR",
+				Presenter: &backlog.User{
+					ID:          5686,
+					UserID:      "takada",
+					Name:        "takada",
+					RoleType:    backlog.RoleNormalUser,
+					Lang:        "ja",
+					MailAddress: "takada@nulab.example",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+						Name:     "takada",
+						UniqueID: "takada",
+						IconURL:  "https://example.com/icons/takada.png",
+					},
+					Keyword:       "takada TAKADA",
+					LastLoginTime: mustTimestamp("2022-09-03T09:20:10Z"),
+				},
+				Created: mustTimestamp("2013-08-05T07:00:00Z"),
+			},
+		},
 		Notifications: []*backlog.Notification{},
 	},
 	ListJSON: `
 [
     {
         "id": 1,
+        "oldBlobId": null,
+        "newBlobId": "0123456789abcdef0123456789abcdef01234567",
+        "filePath": "docs/guide.md",
+        "position": 1,
         "content": "This is a comment.",
         "changeLog": [],
         "createdUser": {
@@ -325,7 +401,15 @@ var PullRequestComment = pullRequestCommentFixtures{
             "name": "takada",
             "roleType": 2,
             "lang": "ja",
-            "mailAddress": "takada@nulab.example"
+            "mailAddress": "takada@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+                "name": "takada",
+                "uniqueId": "takada",
+                "iconUrl": "https://example.com/icons/takada.png"
+            },
+            "keyword": "takada TAKADA",
+            "lastLoginTime": "2022-09-03T09:20:10Z"
         },
         "created": "2013-08-05T06:15:06Z",
         "updated": "2013-08-05T06:15:06Z",
@@ -334,15 +418,38 @@ var PullRequestComment = pullRequestCommentFixtures{
     },
     {
         "id": 2,
-        "content": "Second comment.",
-        "changeLog": [],
+        "oldBlobId": null,
+        "newBlobId": null,
+        "filePath": null,
+        "position": null,
+        "content": "",
+        "changeLog": [
+            {
+                "field": "summary",
+                "newValue": "new summary",
+                "originalValue": "old summary"
+            },
+            {
+                "field": "issue",
+                "newValue": "TEST-1",
+                "originalValue": null
+            }
+        ],
         "createdUser": {
             "id": 5686,
             "userId": "takada",
             "name": "takada",
             "roleType": 2,
             "lang": "ja",
-            "mailAddress": "takada@nulab.example"
+            "mailAddress": "takada@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+                "name": "takada",
+                "uniqueId": "takada",
+                "iconUrl": "https://example.com/icons/takada.png"
+            },
+            "keyword": "takada TAKADA",
+            "lastLoginTime": "2022-09-03T09:20:10Z"
         },
         "created": "2013-08-06T06:15:06Z",
         "updated": "2013-08-06T06:15:06Z",
@@ -363,6 +470,14 @@ var PullRequestComment = pullRequestCommentFixtures{
 				RoleType:    backlog.RoleNormalUser,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+					Name:     "takada",
+					UniqueID: "takada",
+					IconURL:  "https://example.com/icons/takada.png",
+				},
+				Keyword:       "takada TAKADA",
+				LastLoginTime: mustTimestamp("2022-09-03T09:20:10Z"),
 			},
 			Created:       mustTimestamp("2013-08-05T06:15:06Z"),
 			Updated:       mustTimestamp("2013-08-05T06:15:06Z"),
@@ -370,9 +485,11 @@ var PullRequestComment = pullRequestCommentFixtures{
 			Notifications: []*backlog.Notification{},
 		},
 		{
-			ID:         2,
-			Content:    "Second comment.",
-			ChangeLogs: []*backlog.ChangeLog{},
+			ID: 2,
+			ChangeLogs: []*backlog.ChangeLog{
+				{Field: "summary", NewValue: "new summary", OriginalValue: "old summary"},
+				{Field: "issue", NewValue: "TEST-1"},
+			},
 			CreatedUser: &backlog.User{
 				ID:          5686,
 				UserID:      "takada",
@@ -380,6 +497,14 @@ var PullRequestComment = pullRequestCommentFixtures{
 				RoleType:    backlog.RoleNormalUser,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+					Name:     "takada",
+					UniqueID: "takada",
+					IconURL:  "https://example.com/icons/takada.png",
+				},
+				Keyword:       "takada TAKADA",
+				LastLoginTime: mustTimestamp("2022-09-03T09:20:10Z"),
 			},
 			Created:       mustTimestamp("2013-08-06T06:15:06Z"),
 			Updated:       mustTimestamp("2013-08-06T06:15:06Z"),
