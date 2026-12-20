@@ -12,10 +12,14 @@ func TestDiskUsageSpace_decode(t *testing.T) {
 {
     "capacity": 1,
     "issue": 2,
+    "document": 4,
+    "pullRequest": 5,
     "details": [{"projectId": 3}]
 }`, DiskUsageSpace{
 		DiskUsageBase: DiskUsageBase{Issue: 2},
 		Capacity:      1,
+		Document:      4,
+		PullRequest:   5,
 		Details:       []*DiskUsageProject{{ProjectID: 3}},
 	})
 }
@@ -57,7 +61,16 @@ func TestLicence_decode(t *testing.T) {
     "versionLimit": 15,
     "wikiAttachment": true,
     "wikiAttachmentLimitPerFile": 16,
-    "wikiAttachmentNumLimit": 17
+    "wikiAttachmentNumLimit": 17,
+    "created": "2024-01-03T00:00:00Z",
+    "createdUserId": 18,
+    "initialCosts": 19,
+    "issueTemplate": true,
+    "nulabAppsIntegration": true,
+    "price": 20,
+    "subscribedOn": "2024-01-04T00:00:00Z",
+    "updated": "2024-01-05T00:00:00Z",
+    "updatedUserId": 21
 }`, Licence{
 		Active:                            true,
 		AttachmentLimit:                   1,
@@ -92,6 +105,15 @@ func TestLicence_decode(t *testing.T) {
 		WikiAttachment:                    true,
 		WikiAttachmentLimitPerFile:        16,
 		WikiAttachmentNumLimit:            17,
+		Created:                           time.Date(2024, 1, 3, 0, 0, 0, 0, time.UTC),
+		CreatedUserID:                     18,
+		InitialCosts:                      19,
+		IssueTemplate:                     true,
+		NulabAppsIntegration:              true,
+		Price:                             20,
+		SubscribedOn:                      time.Date(2024, 1, 4, 0, 0, 0, 0, time.UTC),
+		Updated:                           time.Date(2024, 1, 5, 0, 0, 0, 0, time.UTC),
+		UpdatedUserID:                     21,
 	})
 }
 

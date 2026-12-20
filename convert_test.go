@@ -307,7 +307,9 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 					Git:        0,
 					GitLFS:     0,
 				},
-				Capacity: 1073741824,
+				Capacity:    1073741824,
+				Document:    2048,
+				PullRequest: 4096,
 				Details: []*model.DiskUsageProject{
 					{
 						DiskUsageBase: model.DiskUsageBase{Issue: 11931},
@@ -316,13 +318,15 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 				},
 			},
 			want: &DiskUsageSpace{
-				Capacity:   1073741824,
-				Issue:      119511,
-				Wiki:       0,
-				File:       0,
-				Subversion: 0,
-				Git:        0,
-				GitLFS:     0,
+				Capacity:    1073741824,
+				Issue:       119511,
+				Wiki:        0,
+				File:        0,
+				Subversion:  0,
+				Git:         0,
+				GitLFS:      0,
+				Document:    2048,
+				PullRequest: 4096,
 				Details: []*DiskUsageProject{
 					{ProjectID: 1, Issue: 11931},
 				},

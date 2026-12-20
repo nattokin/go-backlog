@@ -29,14 +29,16 @@ type DiskUsageProject struct {
 // DiskUsageSpace represents the disk usage of a space, in bytes.
 // Details holds the breakdown by project.
 type DiskUsageSpace struct {
-	Capacity   int
-	Issue      int
-	Wiki       int
-	File       int
-	Subversion int
-	Git        int
-	GitLFS     int
-	Details    []*DiskUsageProject
+	Capacity    int
+	Issue       int
+	Wiki        int
+	File        int
+	Subversion  int
+	Git         int
+	GitLFS      int
+	Document    int
+	PullRequest int
+	Details     []*DiskUsageProject
 }
 
 // Licence represents the licence information for a Backlog space.
@@ -50,16 +52,22 @@ type Licence struct {
 	Burndown                          bool
 	CommentLimit                      int
 	ComponentLimit                    int
+	Created                           Timestamp
+	CreatedUserID                     int
 	FileSharing                       bool
 	Gantt                             bool
 	Git                               bool
 	GrandchildIssueEnabled            bool
+	InitialCosts                      int
 	IssueLimit                        int
+	IssueTemplate                     bool
 	LicenceTypeID                     int
 	LimitDate                         Timestamp
 	NulabAccount                      bool
+	NulabAppsIntegration              bool
 	ParentChildIssue                  bool
 	PostIssueByMail                   bool
+	Price                             int
 	ProjectLimit                      int
 	PullRequestAttachmentLimitPerFile int
 	PullRequestAttachmentNumLimit     int
@@ -67,8 +75,11 @@ type Licence struct {
 	RemoteAddressLimit                int
 	StartedOn                         Timestamp
 	StorageLimit                      int64
+	SubscribedOn                      Timestamp
 	Subversion                        bool
 	SubversionExternal                bool
+	Updated                           Timestamp
+	UpdatedUserID                     int
 	UserLimit                         int
 	VersionLimit                      int
 	WikiAttachment                    bool
