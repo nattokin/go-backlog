@@ -520,6 +520,76 @@ var Activity = activityFixtures{
             "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T08:00:00Z"
+    },
+    {
+        "id": 3162,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "useResolvedForChart": false,
+            "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
+        },
+        "type": 14,
+        "content": {
+            "tx_id": 58,
+            "comment": {
+                "content": "Moved to the next sprint."
+            },
+            "link": [
+                {
+                    "id": 4810,
+                    "key_id": 122,
+                    "title": "Add the sign-up page",
+                    "comment": null
+                },
+                {
+                    "id": 4811,
+                    "key_id": 123,
+                    "title": "Add the password reset page",
+                    "comment": null
+                }
+            ],
+            "changes": [
+                {
+                    "field": "priority",
+                    "new_value": "2",
+                    "type": "standard"
+                }
+            ]
+        },
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
+        },
+        "created": "2014-07-22T09:00:00Z"
     }
 ]
 `,
@@ -705,6 +775,27 @@ var Activity = activityFixtures{
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T08:00:00Z"),
+		},
+		{
+			ID:      3162,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypeIssueMultiUpdated,
+			Content: &backlog.ActivityContent{
+				IssueMulti: &backlog.ActivityIssueMulti{
+					TxID:    58,
+					Comment: &backlog.ActivityIssueMultiComment{Content: "Moved to the next sprint."},
+					Issues: []*backlog.ActivityIssueMultiItem{
+						{ID: 4810, KeyID: 122, Title: "Add the sign-up page"},
+						{ID: 4811, KeyID: 123, Title: "Add the password reset page"},
+					},
+					Changes: []*backlog.ActivityIssueMultiChange{
+						{Field: "priority", NewValue: "2", Type: "standard"},
+					},
+				},
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T09:00:00Z"),
 		},
 	},
 	SingleJSON: `{
