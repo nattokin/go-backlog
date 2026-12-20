@@ -5,8 +5,12 @@ import (
 )
 
 type attachmentFixtures struct {
-	SingleJSON     string
-	Single         *backlog.Attachment
+	// SingleJSON has the keys that Delete Issue Attachment returned on a real
+	// space, with made-up values.
+	SingleJSON string
+	Single     *backlog.Attachment
+	// ListJSON has the keys that Get List of Issue Attachments returned on a
+	// real space, with made-up values.
 	ListJSON       string
 	List           []*backlog.Attachment
 	SingleListJSON string
@@ -28,7 +32,15 @@ var Attachment = attachmentFixtures{
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "eguchi@nulab.example"
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "created": "2014-10-28T09:24:43Z"
 }
@@ -44,6 +56,14 @@ var Attachment = attachmentFixtures{
 			RoleType:    backlog.RoleAdministrator,
 			Lang:        "ja",
 			MailAddress: "eguchi@nulab.example",
+			NulabAccount: &backlog.NulabAccount{
+				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+				Name:     "admin",
+				UniqueID: "admin",
+				IconURL:  "https://example.com/icons/admin.png",
+			},
+			Keyword:       "admin ADMIN",
+			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		},
 		Created: mustTimestamp("2014-10-28T09:24:43Z"),
 	},
@@ -58,8 +78,16 @@ var Attachment = attachmentFixtures{
             "userId": "admin",
             "name": "admin",
             "roleType": 1,
-            "lang": null,
-            "mailAddress": "eguchi@nulab.example"
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2014-07-11T06:26:05Z"
     },
@@ -72,8 +100,16 @@ var Attachment = attachmentFixtures{
             "userId": "admin",
             "name": "admin",
             "roleType": 1,
-            "lang": null,
-            "mailAddress": "eguchi@nulab.example"
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2014-07-11T06:26:05Z"
     }
@@ -89,7 +125,16 @@ var Attachment = attachmentFixtures{
 				UserID:      "admin",
 				Name:        "admin",
 				RoleType:    backlog.RoleAdministrator,
+				Lang:        "ja",
 				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2014-07-11T06:26:05Z"),
 		},
@@ -102,7 +147,16 @@ var Attachment = attachmentFixtures{
 				UserID:      "admin",
 				Name:        "admin",
 				RoleType:    backlog.RoleAdministrator,
+				Lang:        "ja",
 				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2014-07-11T06:26:05Z"),
 		},
