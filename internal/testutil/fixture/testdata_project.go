@@ -25,10 +25,16 @@ type categoryFixtures struct {
 }
 
 type issueTypeFixtures struct {
+	// SingleJSON has the keys that Add, Update and Delete Issue Type returned on
+	// a real space, with made-up values. The templates were null there, so their
+	// strings follow the official documentation.
 	SingleJSON string
 	Single     *backlog.IssueType
-	ListJSON   string
-	List       []*backlog.IssueType
+	// ListJSON has the keys that Get Issue Type List returned on a real space,
+	// with made-up values. The second issue type has no templates, as on the real
+	// space, and the templates of the first follow the official documentation.
+	ListJSON string
+	List     []*backlog.IssueType
 }
 
 type statusFixtures struct {
