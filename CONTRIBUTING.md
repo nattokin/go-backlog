@@ -62,7 +62,7 @@ A workflow checks that `docs`, `test`, `ci` and `chore` pull requests leave the 
 
 | Type | Allowed changes |
 |---|---|
-| `docs` | Markdown files, comments in Go files, examples (`example_*_test.go`) and `doc_test.go` |
+| `docs` | Markdown files, comments in Go files, examples (`example_*_test.go`), the programs in `examples/` and `doc_test.go` |
 | `test` | Markdown files, test files (`*_test.go`), `internal/testutil` and comments in Go files |
 | `ci` | Markdown files and files under `.github/` |
 | `chore` | Markdown files, other files outside `.github/` that are not Go files, and the `require` directives of `go.mod` |
