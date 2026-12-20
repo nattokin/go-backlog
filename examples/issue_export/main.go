@@ -48,7 +48,6 @@ func main() {
 
 	opts := []backlog.RequestOption{
 		c.Issue.Option.WithProjectIDs([]int{project.ID}),
-		c.Issue.Option.WithCount(100),
 	}
 
 	if *statusFlag != "" {
@@ -58,7 +57,9 @@ func main() {
 		}
 	}
 
-	issues, err := c.Issue.List(ctx, opts...)
+	// Issue.All fetches the issues page by page, 100 at a time, so that the
+	// export is not limited to the first page.
+	issues, err := c.Issue.All(ctx, 100, opts...)
 	if err != nil {
 		log.Fatalf("failed to fetch issues: %v", err)
 	}
@@ -68,10 +69,17 @@ func main() {
 
 	_ = w.Write([]string{"ID", "Key", "Summary", "Status", "Assignee", "Priority", "Comments", "Attachments", "Created", "Updated"})
 
-	for _, issue := range issues {
-		comments, err := c.Issue.Comment.List(ctx, issue.IssueKey)
+	for issue, err := range issues {
 		if err != nil {
-			log.Printf("warning: failed to fetch comments for %s: %v", issue.IssueKey, err)
+			w.Flush()
+			log.Fatalf("failed to fetch issues: %v", err)
+		}
+
+		// Comment.List returns only one page of comments, so count them with
+		// Comment.Count.
+		commentCount, err := c.Issue.Comment.Count(ctx, issue.IssueKey)
+		if err != nil {
+			log.Printf("warning: failed to count comments for %s: %v", issue.IssueKey, err)
 		}
 
 		attachments, err := c.Issue.Attachment.List(ctx, issue.IssueKey)
@@ -99,7 +107,7 @@ func main() {
 			statusName,
 			assigneeName,
 			priorityName,
-			strconv.Itoa(len(comments)),
+			strconv.Itoa(commentCount),
 			strconv.Itoa(len(attachments)),
 			issue.Created.String(),
 			issue.Updated.String(),
