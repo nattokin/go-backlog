@@ -164,7 +164,18 @@ type ActivityPullRequest struct {
 	Description string                      `json:"description,omitempty"`
 	Comment     *ActivityPullRequestComment `json:"comment,omitempty"`
 	Changes     []*ActivityChange           `json:"changes,omitempty"`
+	Issue       *ActivityPullRequestIssue   `json:"issue,omitempty"`
 	Repository  *ActivityGitRepository      `json:"repository,omitempty"`
+}
+
+// ActivityPullRequestIssue represents the linked issue in the content of an
+// activity about a pull request.
+type ActivityPullRequestIssue struct {
+	ID          int    `json:"id,omitempty"`
+	KeyID       int    `json:"key_id,omitempty"`
+	IssueKey    string `json:"issue_key,omitempty"`
+	Summary     string `json:"summary,omitempty"`
+	Description string `json:"description,omitempty"`
 }
 
 // ActivityPullRequestComment represents the comment in the content of an

@@ -391,7 +391,13 @@ var Activity = activityFixtures{
                     "old_value": "1"
                 }
             ],
-            "issue": null,
+            "issue": {
+                "id": 4809,
+                "key_id": 12,
+                "issue_key": "SUB-12",
+                "summary": "Login page",
+                "description": "Add a login page."
+            },
             "repository": {
                 "id": 21,
                 "name": "app",
@@ -1019,6 +1025,13 @@ var Activity = activityFixtures{
 							NewValue: "3",
 							OldValue: "1",
 						},
+					},
+					Issue: &backlog.ActivityPullRequestIssue{
+						ID:          4809,
+						KeyID:       12,
+						IssueKey:    "SUB-12",
+						Summary:     "Login page",
+						Description: "Add a login page.",
 					},
 					Repository: &backlog.ActivityGitRepository{
 						ID:   21,

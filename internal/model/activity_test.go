@@ -94,7 +94,7 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			want:  &ActivityContent{Git: &ActivityGit{Repository: &ActivityGitRepository{ID: 40}}},
 		},
 		"pull_request_added": {
-			input: `{"type": 18, "content": {"id": 60}}`,
+			input: `{"type": 18, "content": {"id": 60, "issue": null}}`,
 			want:  &ActivityContent{PullRequest: &ActivityPullRequest{ID: 60}},
 		},
 		"pull_request_deleted": {
@@ -408,6 +408,7 @@ func TestActivityPullRequest_decode(t *testing.T) {
     "description": "description",
     "comment": {"id": 3},
     "changes": [{"field": "status"}],
+    "issue": {"id": 5},
     "repository": {"id": 4}
 }`, ActivityPullRequest{
 		ID:          1,
@@ -416,7 +417,27 @@ func TestActivityPullRequest_decode(t *testing.T) {
 		Description: "description",
 		Comment:     &ActivityPullRequestComment{ID: 3},
 		Changes:     []*ActivityChange{{Field: "status"}},
+		Issue:       &ActivityPullRequestIssue{ID: 5},
 		Repository:  &ActivityGitRepository{ID: 4},
+	})
+}
+
+func TestActivityPullRequestIssue_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "key_id": 2,
+    "issue_key": "TEST-2",
+    "summary": "summary",
+    "description": "description"
+}`, ActivityPullRequestIssue{
+		ID:          1,
+		KeyID:       2,
+		IssueKey:    "TEST-2",
+		Summary:     "summary",
+		Description: "description",
 	})
 }
 
