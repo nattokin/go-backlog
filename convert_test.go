@@ -1068,6 +1068,35 @@ func Test_activityIssueMultiFromModel(t *testing.T) {
 	}
 }
 
+func Test_activityDocumentMultiFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityDocumentMulti
+		want  *ActivityDocumentMulti
+	}{
+		"with_documents": {
+			input: &model.ActivityDocumentMulti{
+				Documents: []*model.ActivityDocument{{ID: "01abc", Title: "title"}},
+			},
+			want: &ActivityDocumentMulti{
+				Documents: []*ActivityDocument{{ID: "01abc", Title: "title"}},
+			},
+		},
+		"without_documents": {
+			input: &model.ActivityDocumentMulti{},
+			want:  &ActivityDocumentMulti{},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityDocumentMultiFromModel(tc.input))
+		})
+	}
+}
+
 func Test_fromModel_nil(t *testing.T) {
 	t.Parallel()
 
@@ -1078,6 +1107,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"activities":               {call: func() any { return activitiesFromModel(nil) }},
 		"activity_content":         {call: func() any { return activityContentFromModel(nil) }},
 		"activity_document":        {call: func() any { return activityDocumentFromModel(nil) }},
+		"activity_document_multi":  {call: func() any { return activityDocumentMultiFromModel(nil) }},
 		"activity_file":            {call: func() any { return activityFileFromModel(nil) }},
 		"activity_git":             {call: func() any { return activityGitFromModel(nil) }},
 		"activity_git_repository":  {call: func() any { return activityGitRepositoryFromModel(nil) }},
