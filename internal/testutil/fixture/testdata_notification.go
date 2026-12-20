@@ -5,17 +5,25 @@ import (
 )
 
 type notificationFixtures struct {
+	// ListJSON has the keys that Get Notification returned on a real space, with
+	// made-up values. Only a notification without an issue and a comment was seen
+	// there, so the keys of these two come from the example of the official
+	// documentation, except the keys of their users.
 	ListJSON string
 	List     []*backlog.Notification
 
 	// PullRequestListJSON holds a notification about a pull request comment,
 	// which carries pullRequest and pullRequestComment instead of issue and comment.
+	// It has not been checked on a real space.
 	PullRequestListJSON string
 	PullRequestList     []*backlog.Notification
 
+	// CountJSON has the key that Count Notification returned on a real space, with
+	// a made-up value.
 	CountJSON string
 
-	// ResetUnreadCountJSON is the response of Reset Unread Notification Count.
+	// ResetUnreadCountJSON has the key that Reset Unread Notification Count
+	// returned on a real space, with a made-up value.
 	ResetUnreadCountJSON string
 }
 
@@ -46,7 +54,8 @@ var Notification = notificationFixtures{
             "textFormattingRule": "backlog",
             "archived": false,
             "displayOrder": 3,
-            "useDevAttributes": true
+            "useDevAttributes": true,
+            "grandchildIssueEnabled": false
         },
         "issue": {
             "id": 4531,
@@ -81,6 +90,13 @@ var Notification = notificationFixtures{
                 "roleType": 2,
                 "lang": null,
                 "mailAddress": "eguchi@nulab.example",
+                "nulabAccount": {
+                    "nulabId": "Hn5tYb2VqKs8WdRm3ZcLx7PgJf9TaUe4oQiBv6NkMwXyCrEzSh",
+                    "name": "eguchi",
+                    "uniqueId": "eguchi",
+                    "iconUrl": "https://example.com/icons/eguchi.png"
+                },
+                "keyword": "eguchi EGUCHI",
                 "lastLoginTime": "2022-09-01T06:35:39Z"
             },
             "category": [],
@@ -98,6 +114,13 @@ var Notification = notificationFixtures{
                 "roleType": 1,
                 "lang": "ja",
                 "mailAddress": "eguchi@nulab.example",
+                "nulabAccount": {
+                    "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                    "name": "admin",
+                    "uniqueId": "admin",
+                    "iconUrl": "https://example.com/icons/admin.png"
+                },
+                "keyword": "admin ADMIN",
                 "lastLoginTime": "2022-09-01T06:35:39Z"
             },
             "created": "2013-04-23T07:38:59Z",
@@ -108,6 +131,13 @@ var Notification = notificationFixtures{
                 "roleType": 1,
                 "lang": "ja",
                 "mailAddress": "eguchi@nulab.example",
+                "nulabAccount": {
+                    "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                    "name": "admin",
+                    "uniqueId": "admin",
+                    "iconUrl": "https://example.com/icons/admin.png"
+                },
+                "keyword": "admin ADMIN",
                 "lastLoginTime": "2022-09-01T06:35:39Z"
             },
             "updated": "2013-09-06T09:25:41Z",
@@ -129,6 +159,13 @@ var Notification = notificationFixtures{
                 "roleType": 2,
                 "lang": null,
                 "mailAddress": "eguchi@nulab.example",
+                "nulabAccount": {
+                    "nulabId": "Hn5tYb2VqKs8WdRm3ZcLx7PgJf9TaUe4oQiBv6NkMwXyCrEzSh",
+                    "name": "eguchi",
+                    "uniqueId": "eguchi",
+                    "iconUrl": "https://example.com/icons/eguchi.png"
+                },
+                "keyword": "eguchi EGUCHI",
                 "lastLoginTime": "2022-09-01T06:35:39Z"
             },
             "created": "2013-10-31T06:58:58Z",
@@ -139,6 +176,9 @@ var Notification = notificationFixtures{
         "repository": null,
         "pullRequest": null,
         "pullRequestComment": null,
+        "document": null,
+        "documentComment": null,
+        "documentCommentReply": null,
         "sender": {
             "id": 2,
             "userId": "eguchi",
@@ -146,6 +186,13 @@ var Notification = notificationFixtures{
             "roleType": 2,
             "lang": null,
             "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Hn5tYb2VqKs8WdRm3ZcLx7PgJf9TaUe4oQiBv6NkMwXyCrEzSh",
+                "name": "eguchi",
+                "uniqueId": "eguchi",
+                "iconUrl": "https://example.com/icons/eguchi.png"
+            },
+            "keyword": "eguchi EGUCHI",
             "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2013-10-31T06:58:59Z"
@@ -197,11 +244,18 @@ var Notification = notificationFixtures{
 					DisplayOrder: 1000,
 				},
 				Assignee: &backlog.User{
-					ID:            2,
-					UserID:        "eguchi",
-					Name:          "eguchi",
-					RoleType:      backlog.RoleNormalUser,
-					MailAddress:   "eguchi@nulab.example",
+					ID:          2,
+					UserID:      "eguchi",
+					Name:        "eguchi",
+					RoleType:    backlog.RoleNormalUser,
+					MailAddress: "eguchi@nulab.example",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Hn5tYb2VqKs8WdRm3ZcLx7PgJf9TaUe4oQiBv6NkMwXyCrEzSh",
+						Name:     "eguchi",
+						UniqueID: "eguchi",
+						IconURL:  "https://example.com/icons/eguchi.png",
+					},
+					Keyword:       "eguchi EGUCHI",
 					LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 				},
 				Category:  []*backlog.Category{},
@@ -210,22 +264,36 @@ var Notification = notificationFixtures{
 				StartDate: mustTimestamp("2013-08-29T15:00:00Z"),
 				DueDate:   mustTimestamp("2013-09-03T15:00:00Z"),
 				CreatedUser: &backlog.User{
-					ID:            1,
-					UserID:        "admin",
-					Name:          "admin",
-					RoleType:      backlog.RoleAdministrator,
-					Lang:          "ja",
-					MailAddress:   "eguchi@nulab.example",
+					ID:          1,
+					UserID:      "admin",
+					Name:        "admin",
+					RoleType:    backlog.RoleAdministrator,
+					Lang:        "ja",
+					MailAddress: "eguchi@nulab.example",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+						Name:     "admin",
+						UniqueID: "admin",
+						IconURL:  "https://example.com/icons/admin.png",
+					},
+					Keyword:       "admin ADMIN",
 					LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 				},
 				Created: mustTimestamp("2013-04-23T07:38:59Z"),
 				UpdatedUser: &backlog.User{
-					ID:            1,
-					UserID:        "admin",
-					Name:          "admin",
-					RoleType:      backlog.RoleAdministrator,
-					Lang:          "ja",
-					MailAddress:   "eguchi@nulab.example",
+					ID:          1,
+					UserID:      "admin",
+					Name:        "admin",
+					RoleType:    backlog.RoleAdministrator,
+					Lang:        "ja",
+					MailAddress: "eguchi@nulab.example",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+						Name:     "admin",
+						UniqueID: "admin",
+						IconURL:  "https://example.com/icons/admin.png",
+					},
+					Keyword:       "admin ADMIN",
 					LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 				},
 				Updated:      mustTimestamp("2013-09-06T09:25:41Z"),
@@ -239,11 +307,18 @@ var Notification = notificationFixtures{
 				Content:    "hoge",
 				ChangeLogs: []*backlog.ChangeLog{},
 				CreatedUser: &backlog.User{
-					ID:            2,
-					UserID:        "eguchi",
-					Name:          "eguchi",
-					RoleType:      backlog.RoleNormalUser,
-					MailAddress:   "eguchi@nulab.example",
+					ID:          2,
+					UserID:      "eguchi",
+					Name:        "eguchi",
+					RoleType:    backlog.RoleNormalUser,
+					MailAddress: "eguchi@nulab.example",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Hn5tYb2VqKs8WdRm3ZcLx7PgJf9TaUe4oQiBv6NkMwXyCrEzSh",
+						Name:     "eguchi",
+						UniqueID: "eguchi",
+						IconURL:  "https://example.com/icons/eguchi.png",
+					},
+					Keyword:       "eguchi EGUCHI",
 					LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 				},
 				Created:       mustTimestamp("2013-10-31T06:58:58Z"),
@@ -254,11 +329,18 @@ var Notification = notificationFixtures{
 				IssueID:       50,
 			},
 			Sender: &backlog.User{
-				ID:            2,
-				UserID:        "eguchi",
-				Name:          "eguchi",
-				RoleType:      backlog.RoleNormalUser,
-				MailAddress:   "eguchi@nulab.example",
+				ID:          2,
+				UserID:      "eguchi",
+				Name:        "eguchi",
+				RoleType:    backlog.RoleNormalUser,
+				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Hn5tYb2VqKs8WdRm3ZcLx7PgJf9TaUe4oQiBv6NkMwXyCrEzSh",
+					Name:     "eguchi",
+					UniqueID: "eguchi",
+					IconURL:  "https://example.com/icons/eguchi.png",
+				},
+				Keyword:       "eguchi EGUCHI",
 				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2013-10-31T06:58:59Z"),
