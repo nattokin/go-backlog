@@ -138,6 +138,15 @@ func activityPullRequestFromModel(m *model.ActivityPullRequest) *ActivityPullReq
 			Content: m.Comment.Content,
 		}
 	}
+	if m.Issue != nil {
+		out.Issue = &ActivityPullRequestIssue{
+			ID:          m.Issue.ID,
+			KeyID:       m.Issue.KeyID,
+			IssueKey:    m.Issue.IssueKey,
+			Summary:     m.Issue.Summary,
+			Description: m.Issue.Description,
+		}
+	}
 	if m.Changes != nil {
 		out.Changes = make([]*ActivityChange, len(m.Changes))
 		for i, v := range m.Changes {

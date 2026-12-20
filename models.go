@@ -251,8 +251,22 @@ type ActivityPullRequest struct {
 	// Comment is set for the activities that add a comment.
 	Comment *ActivityPullRequestComment
 	// Changes is the changes made by the update.
-	Changes    []*ActivityChange
+	Changes []*ActivityChange
+	// Issue is the issue linked to the pull request, or nil if none is
+	// linked.
+	Issue      *ActivityPullRequestIssue
 	Repository *ActivityGitRepository
+}
+
+// ActivityPullRequestIssue represents the issue linked to a pull request in
+// the content of an activity. It holds only what the activity returns; get the
+// issue with this ID for the rest.
+type ActivityPullRequestIssue struct {
+	ID          int
+	KeyID       int
+	IssueKey    string
+	Summary     string
+	Description string
 }
 
 // ActivityPullRequestComment represents the comment in the content of an
