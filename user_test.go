@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -275,6 +276,28 @@ func TestUserService_Icon(t *testing.T) {
 				return mock.NewBinaryResponse("avatar.png", "image/png", []byte("PNG")), nil
 			},
 			wantFilename:    "avatar.png",
+			wantContentType: "image/png",
+			wantBody:        []byte("PNG"),
+		},
+		"success-redirect": {
+			userID: 1,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				if req.URL.Host == "example.backlog.com" {
+					assert.Equal(t, "/api/v2/users/1/icon", req.URL.Path)
+					return &http.Response{
+						StatusCode: http.StatusSeeOther,
+						Header:     http.Header{"Location": {"https://apps.example.com/icon"}},
+						Body:       http.NoBody,
+					}, nil
+				}
+				assert.Equal(t, "https://apps.example.com/icon", req.URL.String())
+				assert.Empty(t, req.Header.Get("Backlog-API-Key"))
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Header:     http.Header{"Content-Type": {"image/png"}},
+					Body:       io.NopCloser(strings.NewReader("PNG")),
+				}, nil
+			},
 			wantContentType: "image/png",
 			wantBody:        []byte("PNG"),
 		},

@@ -12,6 +12,8 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"runtime/debug"
+	"slices"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -373,6 +375,248 @@ func TestDefaultDoer_redirect(t *testing.T) {
 			assert.False(t, targetCalled.Load(), "redirect must not be followed")
 		})
 	}
+}
+
+func TestClient_Download_redirect(t *testing.T) {
+	t.Parallel()
+
+	const start = "https://example.backlog.com/api/v2/users/1/icon"
+
+	errDoer := errors.New("http client error")
+
+	type hop struct {
+		status   int
+		location string
+		err      error
+	}
+
+	repeat := func(h hop, n int) []hop {
+		hops := make([]hop, n)
+		for i := range hops {
+			hops[i] = h
+		}
+		return hops
+	}
+
+	cases := map[string]struct {
+		hops []hop
+		// wantURLs are the URLs requested, and wantCredential says for each
+		// whether the credential is sent.
+		wantURLs       []string
+		wantCredential []bool
+		wantStatus     int // of the *client.APIResponseError, or 0 for success
+		wantErr        error
+	}{
+		"no-redirect": {
+			hops:           []hop{{status: http.StatusOK}},
+			wantURLs:       []string{start},
+			wantCredential: []bool{true},
+		},
+		"other-host": {
+			hops: []hop{
+				{status: http.StatusSeeOther, location: "https://apps.example.com/icon"},
+				{status: http.StatusFound, location: "https://cdn.example.com/icon.png"},
+				{status: http.StatusOK},
+			},
+			wantURLs:       []string{start, "https://apps.example.com/icon", "https://cdn.example.com/icon.png"},
+			wantCredential: []bool{true, false, false},
+		},
+		"same-host": {
+			hops: []hop{
+				{status: http.StatusMovedPermanently, location: "/icons/1"},
+				{status: http.StatusTemporaryRedirect, location: "https://example.backlog.com/icons/2"},
+				{status: http.StatusOK},
+			},
+			wantURLs:       []string{start, "https://example.backlog.com/icons/1", "https://example.backlog.com/icons/2"},
+			wantCredential: []bool{true, true, true},
+		},
+		"other-host-and-back": {
+			hops: []hop{
+				{status: http.StatusPermanentRedirect, location: "https://apps.example.com/icon"},
+				{status: http.StatusFound, location: "https://example.backlog.com/icons/1"},
+				{status: http.StatusOK},
+			},
+			wantURLs:       []string{start, "https://apps.example.com/icon", "https://example.backlog.com/icons/1"},
+			wantCredential: []bool{true, false, false},
+		},
+		"other-port": {
+			hops: []hop{
+				{status: http.StatusFound, location: "https://example.backlog.com:8443/icon"},
+				{status: http.StatusOK},
+			},
+			wantURLs:       []string{start, "https://example.backlog.com:8443/icon"},
+			wantCredential: []bool{true, false},
+		},
+		"limit": {
+			hops:           append(repeat(hop{status: http.StatusFound, location: start}, 10), hop{status: http.StatusOK}),
+			wantURLs:       slices.Repeat([]string{start}, 11),
+			wantCredential: slices.Repeat([]bool{true}, 11),
+		},
+
+		"error-too-many-redirects": {
+			hops:           repeat(hop{status: http.StatusFound, location: start}, 11),
+			wantURLs:       slices.Repeat([]string{start}, 11),
+			wantCredential: slices.Repeat([]bool{true}, 11),
+			wantStatus:     http.StatusFound,
+		},
+		"error-not-a-redirect-status": {
+			hops:           []hop{{status: http.StatusNotModified, location: start}},
+			wantURLs:       []string{start},
+			wantCredential: []bool{true},
+			wantStatus:     http.StatusNotModified,
+		},
+		"error-no-location": {
+			hops:           []hop{{status: http.StatusSeeOther}},
+			wantURLs:       []string{start},
+			wantCredential: []bool{true},
+			wantStatus:     http.StatusSeeOther,
+		},
+		"error-invalid-location": {
+			hops:           []hop{{status: http.StatusSeeOther, location: "https://example.com/%zz"}},
+			wantURLs:       []string{start},
+			wantCredential: []bool{true},
+			wantStatus:     http.StatusSeeOther,
+		},
+		"error-no-host": {
+			hops:           []hop{{status: http.StatusSeeOther, location: "https:///icon"}},
+			wantURLs:       []string{start},
+			wantCredential: []bool{true},
+			wantStatus:     http.StatusSeeOther,
+		},
+		"error-https-to-http": {
+			hops:           []hop{{status: http.StatusSeeOther, location: "http://example.backlog.com/icon"}},
+			wantURLs:       []string{start},
+			wantCredential: []bool{true},
+			wantStatus:     http.StatusSeeOther,
+		},
+		"error-not-found-after-redirect": {
+			hops: []hop{
+				{status: http.StatusSeeOther, location: "https://apps.example.com/icon"},
+				{status: http.StatusNotFound},
+			},
+			wantURLs:       []string{start, "https://apps.example.com/icon"},
+			wantCredential: []bool{true, false},
+			wantStatus:     http.StatusNotFound,
+		},
+		"error-client": {
+			hops:           []hop{{err: errDoer}},
+			wantURLs:       []string{start},
+			wantCredential: []bool{true},
+			wantErr:        errDoer,
+		},
+		"error-client-after-redirect": {
+			hops: []hop{
+				{status: http.StatusSeeOther, location: "https://apps.example.com/icon"},
+				{err: errDoer},
+			},
+			wantURLs:       []string{start, "https://apps.example.com/icon"},
+			wantCredential: []bool{true, false},
+			wantErr:        errDoer,
+		},
+	}
+
+	credentials := map[string]struct {
+		newClient func(baseURL, credential string, opts ...*client.Option) (*client.Client, error)
+		header    string
+		want      string
+	}{
+		"api-key":      {newClient: client.New, header: "Backlog-API-Key", want: "secret"},
+		"access-token": {newClient: client.NewOAuth, header: "Authorization", want: "Bearer secret"},
+	}
+
+	for name, tc := range cases {
+		for credName, cred := range credentials {
+			t.Run(name+"/"+credName, func(t *testing.T) {
+				t.Parallel()
+
+				var urls []string
+				var bodies []*trackingBody
+				doer := mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+					i := len(urls)
+					require.Less(t, i, len(tc.hops), "unexpected request to %s", req.URL)
+					urls = append(urls, req.URL.String())
+
+					assert.Equal(t, http.MethodGet, req.Method)
+					assert.Equal(t, req.URL.Host, req.Host)
+					assert.NotEmpty(t, req.Header.Get("User-Agent"))
+					want := ""
+					if tc.wantCredential[i] {
+						want = cred.want
+					}
+					assert.Equal(t, want, req.Header.Get(cred.header), "credential sent to %s", req.URL)
+
+					h := tc.hops[i]
+					if h.err != nil {
+						return nil, h.err
+					}
+					header := http.Header{}
+					if h.location != "" {
+						header.Set("Location", h.location)
+					}
+					header.Set("X-Hop", strconv.Itoa(i))
+					body := &trackingBody{r: strings.NewReader("body")}
+					bodies = append(bodies, body)
+					return &http.Response{StatusCode: h.status, Header: header, Body: body}, nil
+				})
+
+				c, err := cred.newClient("https://example.backlog.com", "secret", client.WithDoer(doer))
+				require.NoError(t, err)
+
+				var captured []string
+				cfg := option.CallConfig{ResponseFunc: func(r *http.Response) {
+					captured = append(captured, r.Header.Get("X-Hop"))
+				}}
+				resp, err := c.Download(t.Context(), "users/1/icon", nil, cfg)
+
+				assert.Equal(t, tc.wantURLs, urls)
+				if tc.wantErr != nil {
+					assert.Nil(t, resp)
+					assert.ErrorIs(t, err, tc.wantErr)
+					assert.Empty(t, captured)
+					return
+				}
+				assert.Equal(t, []string{strconv.Itoa(len(tc.hops) - 1)}, captured, "only the last response is passed to ResponseFunc")
+				for _, b := range bodies[:len(bodies)-1] {
+					assert.True(t, b.closed, "the body of a redirect must be closed")
+				}
+				if tc.wantStatus != 0 {
+					assert.Nil(t, resp)
+					var apiErr *client.APIResponseError
+					require.ErrorAs(t, err, &apiErr)
+					assert.Equal(t, tc.wantStatus, apiErr.StatusCode)
+					return
+				}
+				require.NoError(t, err)
+				defer resp.Body.Close()
+				got, err := io.ReadAll(resp.Body)
+				require.NoError(t, err)
+				assert.Equal(t, "body", string(got))
+			})
+		}
+	}
+}
+
+func TestClient_Download_redirectWithoutBody(t *testing.T) {
+	t.Parallel()
+
+	calls := 0
+	doer := mock.NewDoer(t, func(*http.Request) (*http.Response, error) {
+		calls++
+		if calls == 1 {
+			return &http.Response{
+				StatusCode: http.StatusSeeOther,
+				Header:     http.Header{"Location": {"https://apps.example.com/icon"}},
+			}, nil
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
+	})
+	c, err := client.New("https://example.backlog.com", "apiKey", client.WithDoer(doer))
+	require.NoError(t, err)
+
+	resp, err := c.Download(t.Context(), "users/1/icon", nil, option.CallConfig{})
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	assert.Equal(t, 2, calls)
 }
 
 func TestClient_Do(t *testing.T) {
