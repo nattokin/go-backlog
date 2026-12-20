@@ -272,16 +272,20 @@ func Test_diskUsageProjectFromModel(t *testing.T) {
 			Git:        1024,
 			GitLFS:     0,
 		},
-		ProjectID: 1,
+		ProjectID:   1,
+		Document:    2048,
+		PullRequest: 4096,
 	}
 	want := &DiskUsageProject{
-		ProjectID:  1,
-		Issue:      11931,
-		Wiki:       0,
-		File:       512,
-		Subversion: 0,
-		Git:        1024,
-		GitLFS:     0,
+		ProjectID:   1,
+		Issue:       11931,
+		Wiki:        0,
+		File:        512,
+		Subversion:  0,
+		Git:         1024,
+		GitLFS:      0,
+		Document:    2048,
+		PullRequest: 4096,
 	}
 	assert.Equal(t, want, diskUsageProjectFromModel(input))
 }

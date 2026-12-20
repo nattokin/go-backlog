@@ -5,10 +5,12 @@ import (
 )
 
 type projectFixtures struct {
-	SingleJSON    string
-	Single        *backlog.Project
-	ListJSON      string
-	List          []*backlog.Project
+	SingleJSON string
+	Single     *backlog.Project
+	ListJSON   string
+	List       []*backlog.Project
+	// DiskUsageJSON has the keys that Get Project Disk Usage returned on a real
+	// space, with made-up values.
 	DiskUsageJSON string
 	DiskUsage     *backlog.DiskUsageProject
 }
@@ -155,17 +157,21 @@ var Project = projectFixtures{
 	"file": 8192,
 	"subversion": 16384,
 	"git": 32768,
-	"gitLFS": 65536
+	"gitLFS": 65536,
+	"document": 131072,
+	"pullRequest": 262144
 }
 `,
 	DiskUsage: &backlog.DiskUsageProject{
-		ProjectID:  1,
-		Issue:      11931,
-		Wiki:       4096,
-		File:       8192,
-		Subversion: 16384,
-		Git:        32768,
-		GitLFS:     65536,
+		ProjectID:   1,
+		Issue:       11931,
+		Wiki:        4096,
+		File:        8192,
+		Subversion:  16384,
+		Git:         32768,
+		GitLFS:      65536,
+		Document:    131072,
+		PullRequest: 262144,
 	},
 }
 
