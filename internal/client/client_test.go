@@ -563,19 +563,31 @@ func TestClient_Download_redirect(t *testing.T) {
 				require.NoError(t, err)
 
 				var captured []string
-				cfg := option.CallConfig{ResponseFunc: func(r *http.Response) {
-					captured = append(captured, r.Header.Get("X-Hop"))
-				}}
+				cfg := option.CallConfig{
+					ResponseFunc: func(r *http.Response) {
+						captured = append(captured, "response "+r.Header.Get("X-Hop"))
+					},
+					RedirectFunc: func(r *http.Response) {
+						captured = append(captured, "redirect "+r.Header.Get("X-Hop"))
+					},
+				}
 				resp, err := c.Download(t.Context(), "users/1/icon", nil, cfg)
 
 				assert.Equal(t, tc.wantURLs, urls)
+				var wantCaptured []string
+				for i := range bodies {
+					if i == 0 {
+						wantCaptured = append(wantCaptured, "response 0")
+						continue
+					}
+					wantCaptured = append(wantCaptured, "redirect "+strconv.Itoa(i))
+				}
+				assert.Equal(t, wantCaptured, captured)
 				if tc.wantErr != nil {
 					assert.Nil(t, resp)
 					require.ErrorIs(t, err, tc.wantErr)
-					assert.Empty(t, captured)
 					return
 				}
-				assert.Equal(t, []string{strconv.Itoa(len(tc.hops) - 1)}, captured, "only the last response is passed to ResponseFunc")
 				for _, b := range bodies[:len(bodies)-1] {
 					assert.True(t, b.closed, "the body of a redirect must be closed")
 				}

@@ -250,12 +250,19 @@ func WithUserAgent(userAgent string) *ClientOption {
 //
 // The zero value holds no headers.
 type ResponseHeader struct {
+	// Header holds the headers of the response from Backlog. When the response
+	// is a redirect that the call followed, they are those of the redirect.
 	http.Header
+	// Redirects holds the headers of each response received by following a
+	// redirect, in order, or is nil when none was followed. Only the methods
+	// that download a file, such as [UserService.Icon], follow redirects. When
+	// the call succeeds, the last element belongs to the response with the file.
+	Redirects []http.Header
 }
 
 // RateLimitStatus returns the rate limit status reported in the
-// X-RateLimit-* headers, or nil when the headers are missing or cannot be
-// parsed.
+// X-RateLimit-* headers of Header, or nil when the headers are missing or cannot
+// be parsed.
 func (h ResponseHeader) RateLimitStatus() *RateLimitStatus {
 	return rateLimitStatusFromClient(client.ParseRateLimitStatus(h.Header))
 }

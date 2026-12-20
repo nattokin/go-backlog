@@ -233,6 +233,8 @@ var exampleRoutes = map[string]respondFunc{
 	"GET /users/1/activities": jsonBody(fixture.Activity.ListJSON),
 
 	"GET /users/1/icon": binary("icon.png"),
+	"GET /users/2/icon": redirect("https://cdn.example.com/icons/2.png"),
+	"GET /icons/2.png":  binary("2.png"),
 
 	"GET /users/1/stars":       jsonBody(fixture.Star.ListJSON),
 	"GET /users/1/stars/count": jsonBody(fixture.Star.CountJSON),
@@ -333,6 +335,19 @@ type respondFunc = func(*http.Request) (*http.Response, error)
 // jsonBody responds with HTTP 200 and the given JSON body.
 func jsonBody(body string) respondFunc {
 	return mock.NewDoFunc(body)
+}
+
+// redirect returns a respondFunc that redirects to location, with the rate
+// limit status of the request.
+func redirect(location string) respondFunc {
+	return func(*http.Request) (*http.Response, error) {
+		header := http.Header{}
+		header.Set("Location", location)
+		header.Set("X-RateLimit-Limit", "60")
+		header.Set("X-RateLimit-Remaining", "59")
+		header.Set("X-RateLimit-Reset", "1735689600")
+		return &http.Response{StatusCode: http.StatusSeeOther, Header: header, Body: http.NoBody}, nil
+	}
 }
 
 // binary responds with HTTP 200 and a PNG file download with the given filename.
