@@ -237,7 +237,10 @@ type IssueComment struct {
 // The IDs of pull request comments are separate from the IDs of issue comments
 // ([IssueComment]).
 type PullRequestComment struct {
-	ID            int
+	ID int
+	// Location is the line of the diff that the comment is on. It is nil when the
+	// comment is not on a line of the diff.
+	Location      *PullRequestCommentLocation
 	Content       string
 	ChangeLogs    []*ChangeLog
 	CreatedUser   *User
@@ -245,6 +248,22 @@ type PullRequestComment struct {
 	Updated       Timestamp
 	Stars         []*Star
 	Notifications []*Notification
+}
+
+// PullRequestCommentLocation represents the line of the diff that a pull request
+// comment is on.
+type PullRequestCommentLocation struct {
+	// FilePath is the path of the file in the repository.
+	FilePath string
+	// Position is the position of the line in the diff of the whole file,
+	// starting at 1. Unchanged, removed and added lines all count, so it is not a
+	// line number of the file before or after the change.
+	Position int
+	// OldBlobID is the ID of the Git blob of the file before the change. It is
+	// empty when the pull request adds the file.
+	OldBlobID string
+	// NewBlobID is the ID of the Git blob of the file after the change.
+	NewBlobID string
 }
 
 // FileData represents a downloaded binary file with its metadata.

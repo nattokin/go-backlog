@@ -54,6 +54,11 @@ type Comment struct {
 
 	ProjectID int `json:"projectId,omitempty"`
 	IssueID   int `json:"issueId,omitempty"`
+
+	OldBlobID string `json:"oldBlobId,omitempty"`
+	NewBlobID string `json:"newBlobId,omitempty"`
+	FilePath  string `json:"filePath,omitempty"`
+	Position  int    `json:"position,omitempty"`
 }
 
 // DiskUsageBase holds the common disk usage breakdown shared by space and project.
