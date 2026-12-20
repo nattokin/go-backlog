@@ -266,11 +266,14 @@ type Notification struct {
 	ID          int
 	AlreadyRead bool
 	// Reason is the reason the notification was sent, such as [NotificationReasonIssueAssigned].
-	Reason               NotificationReason
-	ResourceAlreadyRead  bool
-	Project              *Project
-	Issue                *Issue
-	IssueComment         *IssueComment
+	Reason              NotificationReason
+	ResourceAlreadyRead bool
+	Project             *Project
+	Issue               *Issue
+	IssueComment        *IssueComment
+	// Repository is the repository of the pull request the notification is about.
+	// Only ID, Name and Description are set.
+	Repository           *GitRepository
 	PullRequest          *PullRequest
 	PullRequestComment   *PullRequestComment
 	Document             *Document
