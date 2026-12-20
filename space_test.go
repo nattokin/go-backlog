@@ -298,9 +298,8 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.SpaceNotification
-		assertError           assert.ErrorAssertionFunc
-		wantValidationTargets []string
+		want        *backlog.SpaceNotification
+		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
 			content: "Backlog is a project management tool.",
@@ -316,10 +315,18 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 			},
 			want: fixture.Space.Notification,
 		},
-
-		"error-validation-content-empty": {
-			content:               "",
-			wantValidationTargets: []string{"content"},
+		"success-empty-content": {
+			content: "",
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodPut, req.Method)
+				assert.Equal(t, "/api/v2/space/notification", req.URL.Path)
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{"content": {""}}, req.PostForm)
+				return mock.NewResponse(`{"content": "", "updated": "2013-06-18T07:55:37Z"}`), nil
+			},
+			want: &backlog.SpaceNotification{
+				Updated: fixture.Space.Notification.Updated,
+			},
 		},
 
 		"error-client-network": {
@@ -359,15 +366,6 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 			require.NoError(t, err)
 
 			got, err := c.Space.UpdateNotification(ctx, tc.content)
-
-			if len(tc.wantValidationTargets) > 0 {
-				assert.Nil(t, got)
-				var target *backlog.ValidationError
-				if assert.ErrorAs(t, err, &target) {
-					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
-				}
-				return
-			}
 
 			if tc.assertError != nil {
 				assert.Nil(t, got)
