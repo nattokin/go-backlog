@@ -1132,6 +1132,51 @@ func Test_activityProjectMemberFromModel(t *testing.T) {
 	}
 }
 
+func Test_activityMilestoneFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityMilestone
+		want  *ActivityMilestone
+	}{
+		"created": {
+			input: &model.ActivityMilestone{
+				ID:            1,
+				Name:          "v1",
+				StartDate:     "2024-01-01",
+				ReferenceDate: "2024-01-31",
+				Description:   "desc",
+			},
+			want: &ActivityMilestone{
+				ID:             1,
+				Name:           "v1",
+				StartDate:      "2024-01-01",
+				ReleaseDueDate: "2024-01-31",
+				Description:    "desc",
+			},
+		},
+		"updated": {
+			input: &model.ActivityMilestone{
+				ID:      1,
+				Name:    "v2",
+				Changes: []*model.ActivityChange{{Field: "name", NewValue: "v2", OldValue: "v1"}},
+			},
+			want: &ActivityMilestone{
+				ID:      1,
+				Name:    "v2",
+				Changes: []*ActivityChange{{Field: "name", NewValue: "v2", OldValue: "v1"}},
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityMilestoneFromModel(tc.input))
+		})
+	}
+}
+
 func Test_fromModel_nil(t *testing.T) {
 	t.Parallel()
 
@@ -1148,6 +1193,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"activity_git_repository":  {call: func() any { return activityGitRepositoryFromModel(nil) }},
 		"activity_issue":           {call: func() any { return activityIssueFromModel(nil) }},
 		"activity_issue_multi":     {call: func() any { return activityIssueMultiFromModel(nil) }},
+		"activity_milestone":       {call: func() any { return activityMilestoneFromModel(nil) }},
 		"activity_project_member":  {call: func() any { return activityProjectMemberFromModel(nil) }},
 		"activity_pull_request":    {call: func() any { return activityPullRequestFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},

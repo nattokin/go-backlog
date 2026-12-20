@@ -157,12 +157,28 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 				Parties: []*ActivityProjectMemberParty{{ID: 11, Name: "Dev"}},
 			}},
 		},
+		"milestone_created": {
+			input: `{"type": 22, "content": {"id": 12, "name": "v1", "start_date": "2024-01-01", "reference_date": null, "description": ""}}`,
+			want:  &ActivityContent{Milestone: &ActivityMilestone{ID: 12, Name: "v1", StartDate: "2024-01-01"}},
+		},
+		"milestone_updated": {
+			input: `{"type": 23, "content": {"id": 12, "name": "v2", "changes": [{"field": "name", "new_value": "v2", "old_value": "v1"}]}}`,
+			want: &ActivityContent{Milestone: &ActivityMilestone{
+				ID:      12,
+				Name:    "v2",
+				Changes: []*ActivityChange{{Field: "name", NewValue: "v2", OldValue: "v1"}},
+			}},
+		},
 		"invalid_issue_multi": {
 			input: `{"type": 47, "content": {"link": [{"id": "10"}]}}`,
 			want:  &ActivityContent{},
 		},
 		"invalid_document_multi": {
 			input: `{"type": 48, "content": {"documents": [{"id": 10}]}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_milestone": {
+			input: `{"type": 24, "content": {"id": "12"}}`,
 			want:  &ActivityContent{},
 		},
 		"invalid_project_member": {

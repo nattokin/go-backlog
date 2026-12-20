@@ -67,6 +67,9 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type == 15 || a.Type == 16 || a.Type == 25 || a.Type == 26:
 		content.ProjectMember = &ActivityProjectMember{}
 		target = content.ProjectMember
+	case a.Type >= 22 && a.Type <= 24:
+		content.Milestone = &ActivityMilestone{}
+		target = content.Milestone
 	default:
 		a.Content = content
 		return nil
@@ -91,6 +94,7 @@ type ActivityContent struct {
 	IssueMulti    *ActivityIssueMulti
 	DocumentMulti *ActivityDocumentMulti
 	ProjectMember *ActivityProjectMember
+	Milestone     *ActivityMilestone
 }
 
 // ActivityIssue represents the content of an activity about an issue.
@@ -253,4 +257,14 @@ type ActivityProjectMember struct {
 type ActivityProjectMemberParty struct {
 	ID   int    `json:"id,omitempty"`
 	Name string `json:"name,omitempty"`
+}
+
+// ActivityMilestone represents the content of an activity about a milestone.
+type ActivityMilestone struct {
+	ID            int               `json:"id,omitempty"`
+	Name          string            `json:"name,omitempty"`
+	StartDate     string            `json:"start_date,omitempty"`
+	ReferenceDate string            `json:"reference_date,omitempty"`
+	Description   string            `json:"description,omitempty"`
+	Changes       []*ActivityChange `json:"changes,omitempty"`
 }
