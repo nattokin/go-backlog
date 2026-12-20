@@ -345,12 +345,13 @@ type Version struct {
 
 // Watching represents an item in a user's watching list.
 type Watching struct {
-	ID                 int
-	AlreadyRead        bool
-	Note               string
-	Type               string
-	Issue              *Issue
-	LastContentUpdated Timestamp
-	Created            Timestamp
-	Updated            Timestamp
+	ID int
+	// ResourceAlreadyRead reports whether the watched issue is read.
+	ResourceAlreadyRead bool
+	Note                string
+	Type                string
+	Issue               *Issue
+	LastContentUpdated  Timestamp
+	Created             Timestamp
+	Updated             Timestamp
 }

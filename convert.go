@@ -1443,14 +1443,14 @@ func watchingFromModel(m *model.Watching) *Watching {
 		return nil
 	}
 	return &Watching{
-		ID:                 m.ID,
-		AlreadyRead:        m.AlreadyRead,
-		Note:               m.Note,
-		Type:               m.Type,
-		Issue:              issueFromModel(m.Issue),
-		LastContentUpdated: Timestamp{m.LastContentUpdated},
-		Created:            Timestamp{m.Created},
-		Updated:            Timestamp{m.Updated},
+		ID:                  m.ID,
+		ResourceAlreadyRead: m.ResourceAlreadyRead,
+		Note:                m.Note,
+		Type:                m.Type,
+		Issue:               issueFromModel(m.Issue),
+		LastContentUpdated:  Timestamp{m.LastContentUpdated},
+		Created:             Timestamp{m.Created},
+		Updated:             Timestamp{m.Updated},
 	}
 }
 
