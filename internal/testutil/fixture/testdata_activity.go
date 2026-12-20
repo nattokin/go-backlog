@@ -5,8 +5,13 @@ import (
 )
 
 type activityFixtures struct {
-	ListJSON   string
-	List       []*backlog.Activity
+	// ListJSON has the keys that Get User Recent Updates and Get Project Recent
+	// Updates returned on a real space, with made-up values. An activity of type 11
+	// and a user without a Nulab account were not seen there.
+	ListJSON string
+	List     []*backlog.Activity
+	// SingleJSON is for Get Activity, which has not been checked on a real space.
+	// Its project and createdUser have the same keys as in ListJSON.
 	SingleJSON string
 	Single     *backlog.Activity
 }
@@ -22,12 +27,21 @@ var Activity = activityFixtures{
             "projectKey": "SUB",
             "name": "Subtasking",
             "chartEnabled": true,
+            "useResolvedForChart": false,
             "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
             "projectLeaderCanEditProjectLeader": false,
             "textFormattingRule": "markdown",
             "archived": false,
             "displayOrder": 0,
-            "useDocument": true
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
         },
         "type": 2,
         "content": {
@@ -42,6 +56,7 @@ var Activity = activityFixtures{
             "changes": [
                 {
                     "field": "status",
+                    "field_text": "Status",
                     "new_value": "4",
                     "old_value": "1",
                     "type": "standard"
@@ -72,12 +87,21 @@ var Activity = activityFixtures{
             "projectKey": "SUB",
             "name": "Subtasking",
             "chartEnabled": true,
+            "useResolvedForChart": false,
             "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
             "projectLeaderCanEditProjectLeader": false,
             "textFormattingRule": "markdown",
             "archived": false,
             "displayOrder": 0,
-            "useDocument": true
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
         },
         "type": 40,
         "content": {
@@ -98,7 +122,15 @@ var Activity = activityFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T01:00:00Z"
     },
@@ -109,12 +141,21 @@ var Activity = activityFixtures{
             "projectKey": "SUB",
             "name": "Subtasking",
             "chartEnabled": true,
+            "useResolvedForChart": false,
             "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
             "projectLeaderCanEditProjectLeader": false,
             "textFormattingRule": "markdown",
             "archived": false,
             "displayOrder": 0,
-            "useDocument": true
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
         },
         "type": 43,
         "content": {
@@ -136,7 +177,15 @@ var Activity = activityFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T02:00:00Z"
     },
@@ -147,12 +196,21 @@ var Activity = activityFixtures{
             "projectKey": "SUB",
             "name": "Subtasking",
             "chartEnabled": true,
+            "useResolvedForChart": false,
             "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
             "projectLeaderCanEditProjectLeader": false,
             "textFormattingRule": "markdown",
             "archived": false,
             "displayOrder": 0,
-            "useDocument": true
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
         },
         "type": 6,
         "content": {
@@ -171,7 +229,15 @@ var Activity = activityFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T03:00:00Z"
     },
@@ -182,12 +248,21 @@ var Activity = activityFixtures{
             "projectKey": "SUB",
             "name": "Subtasking",
             "chartEnabled": true,
+            "useResolvedForChart": false,
             "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
             "projectLeaderCanEditProjectLeader": false,
             "textFormattingRule": "markdown",
             "archived": false,
             "displayOrder": 0,
-            "useDocument": true
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
         },
         "type": 8,
         "content": {
@@ -203,7 +278,15 @@ var Activity = activityFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T04:00:00Z"
     },
@@ -214,12 +297,21 @@ var Activity = activityFixtures{
             "projectKey": "SUB",
             "name": "Subtasking",
             "chartEnabled": true,
+            "useResolvedForChart": false,
             "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
             "projectLeaderCanEditProjectLeader": false,
             "textFormattingRule": "markdown",
             "archived": false,
             "displayOrder": 0,
-            "useDocument": true
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
         },
         "type": 12,
         "content": {
@@ -246,7 +338,15 @@ var Activity = activityFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T05:00:00Z"
     },
@@ -257,12 +357,21 @@ var Activity = activityFixtures{
             "projectKey": "SUB",
             "name": "Subtasking",
             "chartEnabled": true,
+            "useResolvedForChart": false,
             "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
             "projectLeaderCanEditProjectLeader": false,
             "textFormattingRule": "markdown",
             "archived": false,
             "displayOrder": 0,
-            "useDocument": true
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
         },
         "type": 20,
         "content": {
@@ -295,7 +404,15 @@ var Activity = activityFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T06:00:00Z"
     },
@@ -306,12 +423,21 @@ var Activity = activityFixtures{
             "projectKey": "SUB",
             "name": "Subtasking",
             "chartEnabled": true,
+            "useResolvedForChart": false,
             "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
             "projectLeaderCanEditProjectLeader": false,
             "textFormattingRule": "markdown",
             "archived": false,
             "displayOrder": 0,
-            "useDocument": true
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
         },
         "type": 11,
         "content": {
@@ -325,7 +451,15 @@ var Activity = activityFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T07:00:00Z"
     }
@@ -506,12 +640,21 @@ var Activity = activityFixtures{
         "projectKey": "SUB",
         "name": "Subtasking",
         "chartEnabled": true,
+        "useResolvedForChart": false,
         "subtaskingEnabled": true,
+        "grandchildIssueEnabled": false,
         "projectLeaderCanEditProjectLeader": false,
         "textFormattingRule": "markdown",
         "archived": false,
         "displayOrder": 0,
-        "useDocument": true
+        "useDocument": true,
+        "useWiki": true,
+        "useFileSharing": true,
+        "useWikiTreeView": true,
+        "useSubversion": true,
+        "useGit": true,
+        "useOriginalImageSizeAtWiki": false,
+        "useDevAttributes": true
     },
     "type": 2,
     "content": {
@@ -547,7 +690,15 @@ var Activity = activityFixtures{
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "eguchi@nulab.example"
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2014-07-21T06:00:00Z"
     },
     "created": "2014-07-21T06:48:40Z"
 }`,
@@ -591,7 +742,13 @@ func activityProject() *backlog.Project {
 		ChartEnabled:       true,
 		SubtaskingEnabled:  true,
 		TextFormattingRule: backlog.FormatMarkdown,
+		UseWiki:            true,
 		UseDocument:        true,
+		UseFileSharing:     true,
+		UseWikiTreeView:    true,
+		UseSubversion:      true,
+		UseGit:             true,
+		UseDevAttributes:   true,
 	}
 }
 
@@ -604,5 +761,13 @@ func activityUser() *backlog.User {
 		RoleType:    backlog.RoleAdministrator,
 		Lang:        "ja",
 		MailAddress: "eguchi@nulab.example",
+		NulabAccount: &backlog.NulabAccount{
+			NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+			Name:     "admin",
+			UniqueID: "admin",
+			IconURL:  "https://example.com/icons/admin.png",
+		},
+		Keyword:       "admin ADMIN",
+		LastLoginTime: mustTimestamp("2014-07-21T06:00:00Z"),
 	}
 }
