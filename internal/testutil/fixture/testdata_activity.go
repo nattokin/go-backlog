@@ -1140,7 +1140,7 @@ var Activity = activityFixtures{
 		{
 			ID:      3165,
 			Project: activityProject(),
-			Type:    backlog.ActivityTypeProjectGroupAdded,
+			Type:    backlog.ActivityTypeProjectTeamAdded,
 			Content: &backlog.ActivityContent{
 				ProjectMember: &backlog.ActivityProjectMember{
 					Teams: []*backlog.ActivityProjectMemberTeam{

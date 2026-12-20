@@ -58,10 +58,10 @@ const (
 	ActivityTypeMilestoneUpdated ActivityType = 23
 	// ActivityTypeMilestoneDeleted is a milestone being deleted.
 	ActivityTypeMilestoneDeleted ActivityType = 24
-	// ActivityTypeProjectGroupAdded is a group being added to a project.
-	ActivityTypeProjectGroupAdded ActivityType = 25
-	// ActivityTypeProjectGroupDeleted is a group being removed from a project.
-	ActivityTypeProjectGroupDeleted ActivityType = 26
+	// ActivityTypeProjectTeamAdded is a team being added to a project.
+	ActivityTypeProjectTeamAdded ActivityType = 25
+	// ActivityTypeProjectTeamDeleted is a team being removed from a project.
+	ActivityTypeProjectTeamDeleted ActivityType = 26
 	// ActivityTypeStatusDeleted is an issue status being deleted.
 	ActivityTypeStatusDeleted ActivityType = 34
 	// ActivityTypeIssueDatesMultiUpdated is the dates of issues being updated in bulk.
