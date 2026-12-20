@@ -1025,6 +1025,35 @@ func Test_watchingsFromModel(t *testing.T) {
 	}
 }
 
+func Test_activityIssueMultiFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityIssueMulti
+		want  *ActivityIssueMulti
+	}{
+		"with_link": {
+			input: &model.ActivityIssueMulti{
+				Link: []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title"}},
+			},
+			want: &ActivityIssueMulti{
+				Issues: []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Title: "title"}},
+			},
+		},
+		"without_link": {
+			input: &model.ActivityIssueMulti{},
+			want:  &ActivityIssueMulti{},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityIssueMultiFromModel(tc.input))
+		})
+	}
+}
+
 func Test_fromModel_nil(t *testing.T) {
 	t.Parallel()
 
@@ -1039,6 +1068,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"activity_git":             {call: func() any { return activityGitFromModel(nil) }},
 		"activity_git_repository":  {call: func() any { return activityGitRepositoryFromModel(nil) }},
 		"activity_issue":           {call: func() any { return activityIssueFromModel(nil) }},
+		"activity_issue_multi":     {call: func() any { return activityIssueMultiFromModel(nil) }},
 		"activity_pull_request":    {call: func() any { return activityPullRequestFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},
 		"activity_wiki":            {call: func() any { return activityWikiFromModel(nil) }},

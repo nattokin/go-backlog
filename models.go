@@ -57,6 +57,9 @@ type ActivityContent struct {
 	// PullRequest is set for the activities about a pull request
 	// ([ActivityTypePullRequestAdded] to [ActivityTypePullRequestDeleted]).
 	PullRequest *ActivityPullRequest
+	// IssueMulti is set for the activities about issues changed in bulk
+	// ([ActivityTypeIssueMultiCreated]).
+	IssueMulti *ActivityIssueMulti
 }
 
 // ActivityIssue represents the issue in the content of an activity.
@@ -75,6 +78,22 @@ type ActivityIssue struct {
 type ActivityIssueComment struct {
 	ID      int
 	Content string
+}
+
+// ActivityIssueMulti represents the issues in the content of an activity
+// about issues changed in bulk.
+type ActivityIssueMulti struct {
+	Issues []*ActivityIssueMultiItem
+}
+
+// ActivityIssueMultiItem represents one of the issues changed in bulk. It
+// holds only what the activity returns; get the issue with this ID for the
+// rest.
+type ActivityIssueMultiItem struct {
+	ID    int
+	KeyID int
+	// Title is the summary of the issue.
+	Title string
 }
 
 // ActivityDocument represents the document in the content of an activity.

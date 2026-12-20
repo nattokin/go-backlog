@@ -63,6 +63,12 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 49, "content": {"id": "01abc", "title": "Spec", "isDeleted": false, "comment": null, "reply": null}}`,
 			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc", Title: "Spec"}},
 		},
+		"issue_multi_created": {
+			input: `{"type": 47, "content": {"link": [{"id": 10, "key_id": 11, "title": "Fix it"}]}}`,
+			want: &ActivityContent{IssueMulti: &ActivityIssueMulti{
+				Link: []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+			}},
+		},
 		"wiki_created": {
 			input: `{"type": 5, "content": {"id": 20}}`,
 			want:  &ActivityContent{Wiki: &ActivityWiki{ID: 20}},
@@ -124,6 +130,10 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 		},
 		"invalid_git": {
 			input: `{"type": 12, "content": {"revision_count": "1"}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_issue_multi": {
+			input: `{"type": 47, "content": {"link": [{"id": "10"}]}}`,
 			want:  &ActivityContent{},
 		},
 		"invalid_pr": {

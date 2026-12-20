@@ -58,6 +58,9 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type >= 36 && a.Type <= 46, a.Type == 49:
 		content.Document = &ActivityDocument{}
 		target = content.Document
+	case a.Type == 47:
+		content.IssueMulti = &ActivityIssueMulti{}
+		target = content.IssueMulti
 	default:
 		a.Content = content
 		return nil
@@ -79,6 +82,7 @@ type ActivityContent struct {
 	File        *ActivityFile
 	Git         *ActivityGit
 	PullRequest *ActivityPullRequest
+	IssueMulti  *ActivityIssueMulti
 }
 
 // ActivityIssue represents the content of an activity about an issue.
@@ -189,4 +193,18 @@ type ActivityDocumentCommentReply struct {
 	CommentID string `json:"commentId,omitempty"`
 	Content   string `json:"content,omitempty"`
 	IsDeleted bool   `json:"isDeleted,omitempty"`
+}
+
+// ActivityIssueMulti represents the content of an activity about issues
+// changed in bulk.
+type ActivityIssueMulti struct {
+	Link []*ActivityIssueMultiLink `json:"link,omitempty"`
+}
+
+// ActivityIssueMultiLink represents an issue in the content of an activity
+// about issues changed in bulk.
+type ActivityIssueMultiLink struct {
+	ID    int    `json:"id,omitempty"`
+	KeyID int    `json:"key_id,omitempty"`
+	Title string `json:"title,omitempty"`
 }
