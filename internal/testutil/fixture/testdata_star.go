@@ -5,6 +5,8 @@ import (
 )
 
 type starFixtures struct {
+	// ListJSON has the keys that Get Wiki Page Star returned on a real space,
+	// with made-up values. A star with a comment was not seen there.
 	ListJSON  string
 	List      []*backlog.Star
 	CountJSON string
@@ -25,7 +27,15 @@ var Star = starFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2024-01-15T10:00:00Z"
     },
@@ -40,7 +50,15 @@ var Star = starFixtures{
             "name": "normal_user",
             "roleType": 2,
             "lang": "ja",
-            "mailAddress": "sato@nulab.example"
+            "mailAddress": "sato@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                "name": "normal_user",
+                "uniqueId": "normal_user",
+                "iconUrl": "https://example.com/icons/normal_user.png"
+            },
+            "keyword": "normal_user NORMAL_USER",
+            "lastLoginTime": "2022-09-02T08:15:20Z"
         },
         "created": "2024-02-20T12:00:00Z"
     }
@@ -59,6 +77,14 @@ var Star = starFixtures{
 				RoleType:    backlog.RoleAdministrator,
 				Lang:        "ja",
 				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2024-01-15T10:00:00Z"),
 		},
@@ -74,6 +100,14 @@ var Star = starFixtures{
 				RoleType:    backlog.RoleNormalUser,
 				Lang:        "ja",
 				MailAddress: "sato@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+					Name:     "normal_user",
+					UniqueID: "normal_user",
+					IconURL:  "https://example.com/icons/normal_user.png",
+				},
+				Keyword:       "normal_user NORMAL_USER",
+				LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 			},
 			Created: mustTimestamp("2024-02-20T12:00:00Z"),
 		},
