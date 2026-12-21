@@ -476,9 +476,9 @@ type WikiTag struct {
 
 // Version represents a version or milestone in a project.
 //
-// StartDate and ReleaseDueDate hold midnight of the date in the space's time zone, expressed in UTC
-// (e.g. 2014-06-30T15:00:00Z is 2014-07-01 in Asia/Tokyo).
-// Use t.In(loc).Format(time.DateOnly) to get the date, where loc is the space's time zone.
+// StartDate and ReleaseDueDate hold midnight UTC of the date
+// (e.g. 2014-07-01T00:00:00Z is 2014-07-01).
+// Use t.Format(time.DateOnly) to get the date.
 type Version struct {
 	ID             int
 	ProjectID      int
