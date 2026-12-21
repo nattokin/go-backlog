@@ -241,16 +241,31 @@ func TestActivityIssue_decode(t *testing.T) {
     "comment": {"id": 3},
     "changes": [{"field": "status"}],
     "attachments": [{"id": 4}],
-    "shared_files": [{"id": 5}]
+    "shared_files": [{"id": 5}],
+    "external_file_links": [{"name": "name"}]
 }`, ActivityIssue{
-		ID:          1,
-		KeyID:       2,
-		Summary:     "summary",
-		Description: "description",
-		Comment:     &ActivityIssueComment{ID: 3},
-		Changes:     []*ActivityIssueChange{{Field: "status"}},
-		Attachments: []*Attachment{{ID: 4}},
-		SharedFiles: []*ActivityFile{{ID: 5}},
+		ID:                1,
+		KeyID:             2,
+		Summary:           "summary",
+		Description:       "description",
+		Comment:           &ActivityIssueComment{ID: 3},
+		Changes:           []*ActivityIssueChange{{Field: "status"}},
+		Attachments:       []*Attachment{{ID: 4}},
+		SharedFiles:       []*ActivityFile{{ID: 5}},
+		ExternalFileLinks: []*ActivityExternalFileLink{{Name: "name"}},
+	})
+}
+
+func TestActivityExternalFileLink_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "name": "name",
+    "url": "https://example.com/file"
+}`, ActivityExternalFileLink{
+		Name: "name",
+		URL:  "https://example.com/file",
 	})
 }
 

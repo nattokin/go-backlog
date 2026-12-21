@@ -87,6 +87,17 @@ type ActivityIssue struct {
 	Attachments []*Attachment
 	// SharedFiles is the shared files linked by the update.
 	SharedFiles []*ActivityFile
+	// ExternalFileLinks is the links to external files, such as files on Google
+	// Drive, added by the update.
+	ExternalFileLinks []*ActivityExternalFileLink
+}
+
+// ActivityExternalFileLink represents a link to an external file in the
+// content of an activity about an issue. It holds only what the activity
+// returns.
+type ActivityExternalFileLink struct {
+	Name string
+	URL  string
 }
 
 // ActivityIssueChange represents a change in the content of an activity about
