@@ -6,7 +6,8 @@ type issueFixtures struct {
 	// SingleJSON has the keys that Get, Add, Update and Delete Issue returned on
 	// a real space, with made-up values. The values of startDate, estimatedHours,
 	// actualHours and parentIssueId were null there and follow the official
-	// documentation.
+	// documentation. The external file link follows the keys that Get Issue
+	// returned on a real space with a link to a file on Google Drive.
 	SingleJSON string
 	Single     backlog.Issue
 	// ListJSON has the keys that Get Issue List returned on a real space, with
@@ -166,7 +167,48 @@ var Issue = issueFixtures{
         }
     ],
     "sharedFiles": [],
-    "externalFileLinks": [],
+    "externalFileLinks": [
+        {
+            "id": 3,
+            "serviceType": "google-drive",
+            "name": "Design.pdf",
+            "url": "https://drive.example.com/file/d/1a2b3c/view",
+            "createdUser": {
+                "id": 2,
+                "userId": "user1",
+                "name": "User One",
+                "roleType": 2,
+                "lang": "en",
+                "mailAddress": "user1@example.com",
+                "nulabAccount": {
+                    "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                    "name": "User One",
+                    "uniqueId": "user1",
+                    "iconUrl": "https://example.com/icons/user1.png"
+                },
+                "keyword": "User One USER ONE",
+                "lastLoginTime": "2022-09-02T08:15:20Z"
+            },
+            "created": "2024-01-10T09:40:00Z",
+            "updatedUser": {
+                "id": 2,
+                "userId": "user1",
+                "name": "User One",
+                "roleType": 2,
+                "lang": "en",
+                "mailAddress": "user1@example.com",
+                "nulabAccount": {
+                    "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                    "name": "User One",
+                    "uniqueId": "user1",
+                    "iconUrl": "https://example.com/icons/user1.png"
+                },
+                "keyword": "User One USER ONE",
+                "lastLoginTime": "2022-09-02T08:15:20Z"
+            },
+            "updated": "2024-01-10T09:40:00Z"
+        }
+    ],
     "stars": [
         {
             "id": 75,
@@ -321,6 +363,48 @@ var Issue = issueFixtures{
 			},
 		},
 		SharedFiles: []*backlog.SharedFile{},
+		ExternalFileLinks: []*backlog.ExternalFileLink{
+			{
+				ID:          3,
+				ServiceType: "google-drive",
+				Name:        "Design.pdf",
+				URL:         "https://drive.example.com/file/d/1a2b3c/view",
+				CreatedUser: &backlog.User{
+					ID:          2,
+					UserID:      "user1",
+					Name:        "User One",
+					RoleType:    backlog.RoleNormalUser,
+					Lang:        "en",
+					MailAddress: "user1@example.com",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+						Name:     "User One",
+						UniqueID: "user1",
+						IconURL:  "https://example.com/icons/user1.png",
+					},
+					Keyword:       "User One USER ONE",
+					LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
+				},
+				Created: mustTimestamp("2024-01-10T09:40:00Z"),
+				UpdatedUser: &backlog.User{
+					ID:          2,
+					UserID:      "user1",
+					Name:        "User One",
+					RoleType:    backlog.RoleNormalUser,
+					Lang:        "en",
+					MailAddress: "user1@example.com",
+					NulabAccount: &backlog.NulabAccount{
+						NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+						Name:     "User One",
+						UniqueID: "user1",
+						IconURL:  "https://example.com/icons/user1.png",
+					},
+					Keyword:       "User One USER ONE",
+					LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
+				},
+				Updated: mustTimestamp("2024-01-10T09:40:00Z"),
+			},
+		},
 		Stars: []*backlog.Star{
 			{
 				ID:    75,
@@ -578,11 +662,12 @@ var Issue = issueFixtures{
 				Keyword:       "admin ADMIN",
 				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
-			Updated:      mustTimestamp("2024-01-10T09:00:00Z"),
-			CustomFields: []*backlog.IssueCustomField{},
-			Attachments:  []*backlog.Attachment{},
-			SharedFiles:  []*backlog.SharedFile{},
-			Stars:        []*backlog.Star{},
+			Updated:           mustTimestamp("2024-01-10T09:00:00Z"),
+			CustomFields:      []*backlog.IssueCustomField{},
+			Attachments:       []*backlog.Attachment{},
+			SharedFiles:       []*backlog.SharedFile{},
+			ExternalFileLinks: []*backlog.ExternalFileLink{},
+			Stars:             []*backlog.Star{},
 
 			ChildIssueSummary: &backlog.ChildIssueSummary{Total: 3, Closed: 1},
 		},
@@ -659,11 +744,12 @@ var Issue = issueFixtures{
 				Keyword:       "User One USER ONE",
 				LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 			},
-			Updated:      mustTimestamp("2024-01-15T14:30:00Z"),
-			CustomFields: []*backlog.IssueCustomField{},
-			Attachments:  []*backlog.Attachment{},
-			SharedFiles:  []*backlog.SharedFile{},
-			Stars:        []*backlog.Star{},
+			Updated:           mustTimestamp("2024-01-15T14:30:00Z"),
+			CustomFields:      []*backlog.IssueCustomField{},
+			Attachments:       []*backlog.Attachment{},
+			SharedFiles:       []*backlog.SharedFile{},
+			ExternalFileLinks: []*backlog.ExternalFileLink{},
+			Stars:             []*backlog.Star{},
 		},
 	},
 	LastPageJSON: `
