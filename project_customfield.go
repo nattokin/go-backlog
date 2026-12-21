@@ -49,7 +49,7 @@ type CustomField struct {
 	ProjectID    int
 	UseIssueType bool
 	DisplayOrder int
-	Version      int
+	Version      int64
 }
 
 // CustomFieldInitialDate represents how the initial value of a date type [CustomField] is decided.
