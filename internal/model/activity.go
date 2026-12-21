@@ -99,14 +99,22 @@ type ActivityContent struct {
 
 // ActivityIssue represents the content of an activity about an issue.
 type ActivityIssue struct {
-	ID          int                    `json:"id,omitempty"`
-	KeyID       int                    `json:"key_id,omitempty"`
-	Summary     string                 `json:"summary,omitempty"`
-	Description string                 `json:"description,omitempty"`
-	Comment     *ActivityIssueComment  `json:"comment,omitempty"`
-	Changes     []*ActivityIssueChange `json:"changes,omitempty"`
-	Attachments []*Attachment          `json:"attachments,omitempty"`
-	SharedFiles []*ActivityFile        `json:"shared_files,omitempty"`
+	ID                int                         `json:"id,omitempty"`
+	KeyID             int                         `json:"key_id,omitempty"`
+	Summary           string                      `json:"summary,omitempty"`
+	Description       string                      `json:"description,omitempty"`
+	Comment           *ActivityIssueComment       `json:"comment,omitempty"`
+	Changes           []*ActivityIssueChange      `json:"changes,omitempty"`
+	Attachments       []*Attachment               `json:"attachments,omitempty"`
+	SharedFiles       []*ActivityFile             `json:"shared_files,omitempty"`
+	ExternalFileLinks []*ActivityExternalFileLink `json:"external_file_links,omitempty"`
+}
+
+// ActivityExternalFileLink represents a link to an external file in the
+// content of an activity about an issue.
+type ActivityExternalFileLink struct {
+	Name string `json:"name,omitempty"`
+	URL  string `json:"url,omitempty"`
 }
 
 // ActivityIssueChange represents a change in the content of an activity about

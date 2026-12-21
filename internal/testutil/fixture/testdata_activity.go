@@ -85,7 +85,12 @@ var Activity = activityFixtures{
                     "size": 512
                 }
             ],
-            "external_file_links": []
+            "external_file_links": [
+                {
+                    "name": "Design.pdf",
+                    "url": "https://drive.example.com/file/d/1a2b3c/view"
+                }
+            ]
         },
         "notifications": [],
         "createdUser": {
@@ -937,6 +942,9 @@ var Activity = activityFixtures{
 					SharedFiles: []*backlog.ActivityFile{
 						{ID: 454403, Dir: "/docs/", Name: "spec.md", Size: 512},
 					},
+					ExternalFileLinks: []*backlog.ActivityExternalFileLink{
+						{Name: "Design.pdf", URL: "https://drive.example.com/file/d/1a2b3c/view"},
+					},
 				},
 			},
 			Notifications: []*backlog.Notification{},
@@ -1312,12 +1320,13 @@ var Activity = activityFixtures{
 		Type:    backlog.ActivityTypeIssueUpdated,
 		Content: &backlog.ActivityContent{
 			Issue: &backlog.ActivityIssue{
-				ID:          4809,
-				KeyID:       121,
-				Summary:     "Fix the login page",
-				Changes:     []*backlog.ActivityIssueChange{},
-				Attachments: []*backlog.Attachment{},
-				SharedFiles: []*backlog.ActivityFile{},
+				ID:                4809,
+				KeyID:             121,
+				Summary:           "Fix the login page",
+				Changes:           []*backlog.ActivityIssueChange{},
+				Attachments:       []*backlog.Attachment{},
+				SharedFiles:       []*backlog.ActivityFile{},
+				ExternalFileLinks: []*backlog.ActivityExternalFileLink{},
 			},
 		},
 		Notifications: []*backlog.Notification{

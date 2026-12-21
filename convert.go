@@ -103,6 +103,15 @@ func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
 			out.SharedFiles[i] = activityFileFromModel(v)
 		}
 	}
+	if m.ExternalFileLinks != nil {
+		out.ExternalFileLinks = make([]*ActivityExternalFileLink, len(m.ExternalFileLinks))
+		for i, v := range m.ExternalFileLinks {
+			out.ExternalFileLinks[i] = &ActivityExternalFileLink{
+				Name: v.Name,
+				URL:  v.URL,
+			}
+		}
+	}
 	return out
 }
 
