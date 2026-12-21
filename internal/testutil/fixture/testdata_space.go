@@ -179,8 +179,6 @@ var Space = spaceFixtures{
 		StartedOn:                         mustTimestamp("2018-01-03T15:00:00Z"),
 		StorageLimit:                      1073741824000,
 		SubscribedOn:                      mustTimestamp("2018-01-04T15:00:00Z"),
-		Subversion:                        true,
-		SubversionExternal:                true,
 		Updated:                           mustTimestamp("2018-12-03T15:00:00Z"),
 		UpdatedUserID:                     2,
 		WikiAttachment:                    true,

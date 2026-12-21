@@ -98,8 +98,6 @@ func TestLicence_decode(t *testing.T) {
 		RemoteAddressLimit:                12,
 		StartedOn:                         time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC),
 		StorageLimit:                      13,
-		Subversion:                        true,
-		SubversionExternal:                true,
 		UserLimit:                         14,
 		VersionLimit:                      15,
 		WikiAttachment:                    true,

@@ -46,8 +46,6 @@ type Licence struct {
 	StartedOn                         time.Time `json:"startedOn,omitempty"`
 	StorageLimit                      int64     `json:"storageLimit,omitempty"`
 	SubscribedOn                      time.Time `json:"subscribedOn,omitempty"`
-	Subversion                        bool      `json:"subversion,omitempty"`
-	SubversionExternal                bool      `json:"subversionExternal,omitempty"`
 	Updated                           time.Time `json:"updated,omitempty"`
 	UpdatedUserID                     int       `json:"updatedUserId,omitempty"`
 	UserLimit                         int       `json:"userLimit,omitempty"`
