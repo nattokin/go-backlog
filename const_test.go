@@ -114,9 +114,9 @@ func TestActivityType_ID(t *testing.T) {
 			activityType: backlog.ActivityTypeIssueCreated,
 			want:         1,
 		},
-		"RelatedIssueDeleted": {
-			activityType: backlog.ActivityTypeRelatedIssueDeleted,
-			want:         51,
+		"DocumentMentioned": {
+			activityType: backlog.ActivityTypeDocumentMentioned,
+			want:         49,
 		},
 		"PullRequestDeleted": {
 			activityType: backlog.ActivityTypePullRequestDeleted,
