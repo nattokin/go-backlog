@@ -5,14 +5,18 @@ import (
 )
 
 type attachmentFixtures struct {
-	// SingleJSON has the keys that Delete Issue Attachment and Delete Pull
-	// Request Attachments returned on a real space, with made-up values.
+	// SingleJSON has the keys that Delete Issue Attachment, Delete Pull Request
+	// Attachments and Remove Wiki Attachment returned on a real space, with
+	// made-up values.
 	SingleJSON string
 	Single     *backlog.Attachment
-	// ListJSON has the keys that Get List of Issue Attachments and Get List of
-	// Pull Request Attachments returned on a real space, with made-up values.
-	ListJSON       string
-	List           []*backlog.Attachment
+	// ListJSON has the keys that Get List of Issue Attachments, Get List of Pull
+	// Request Attachments and Get List of Wiki Attachments returned on a real
+	// space, with made-up values.
+	ListJSON string
+	List     []*backlog.Attachment
+	// SingleListJSON has the keys that Attach File to Wiki returned on a real
+	// space, with made-up values.
 	SingleListJSON string
 	SingleList     []*backlog.Attachment
 	// UploadJSON has the keys that Post Attachment File returned on a real space,
@@ -174,8 +178,16 @@ var Attachment = attachmentFixtures{
             "userId": "admin",
             "name": "admin",
             "roleType": 1,
-            "lang": null,
-            "mailAddress": "eguchi@nulab.example"
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2014-07-11T06:26:05Z"
     }
@@ -191,7 +203,16 @@ var Attachment = attachmentFixtures{
 				UserID:      "admin",
 				Name:        "admin",
 				RoleType:    backlog.RoleAdministrator,
+				Lang:        "ja",
 				MailAddress: "eguchi@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+					Name:     "admin",
+					UniqueID: "admin",
+					IconURL:  "https://example.com/icons/admin.png",
+				},
+				Keyword:       "admin ADMIN",
+				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 			},
 			Created: mustTimestamp("2014-07-11T06:26:05Z"),
 		},
