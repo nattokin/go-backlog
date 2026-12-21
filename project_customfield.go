@@ -21,11 +21,12 @@ import (
 // and hold their zero value otherwise:
 //   - Min, Max, InitialValue, Unit: number type
 //   - MinDate, MaxDate, InitialDate: date type
-//   - AllowInput: list types
+//   - AllowInput: checkbox and radio types
 //
 // Min, Max and InitialValue are pointers because 0 is a valid setting.
-// MinDate, MaxDate and InitialDate.Date hold midnight of the date in the space's time zone,
-// expressed in UTC, in the same way as the StartDate field of [Version].
+// MinDate, MaxDate and InitialDate.Date hold midnight UTC of the date
+// (e.g. 2024-01-15T00:00:00Z is 2024-01-15), in the same way as the StartDate field of [Version].
+// Use t.Format(time.DateOnly) to get the date.
 type CustomField struct {
 	ID                     int
 	Type                   CustomFieldType
