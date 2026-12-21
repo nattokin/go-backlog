@@ -3,6 +3,8 @@ package fixture
 import backlog "github.com/nattokin/go-backlog"
 
 type priorityFixtures struct {
+	// ListJSON has the keys that Get Priority List returned on a real space,
+	// with made-up values.
 	ListJSON string
 	List     []*backlog.Priority
 }

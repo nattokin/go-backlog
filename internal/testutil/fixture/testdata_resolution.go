@@ -3,6 +3,8 @@ package fixture
 import backlog "github.com/nattokin/go-backlog"
 
 type resolutionFixtures struct {
+	// ListJSON has the keys that Get Resolution List returned on a real space,
+	// with made-up values. A resolution with the ID 0 was there too.
 	ListJSON string
 	List     []*backlog.Resolution
 }
