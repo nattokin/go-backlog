@@ -56,7 +56,10 @@ type Issue struct {
 	CustomFields   []*IssueCustomField
 	Attachments    []*Attachment
 	SharedFiles    []*SharedFile
-	Stars          []*Star
+	// ExternalFileLinks is the links to external files, such as files on Google
+	// Drive, added from the web UI.
+	ExternalFileLinks []*ExternalFileLink
+	Stars             []*Star
 
 	// ChildIssueSummary is set only when the issue or issue list is requested
 	// with [IssueOptionService.WithExpand] and [IssueExpandChildIssueSummary].
@@ -89,6 +92,19 @@ type IssueCustomField struct {
 	Date       Timestamp
 	Items      []*CustomFieldItem
 	OtherValue string
+}
+
+// ExternalFileLink represents a link from an issue to an external file.
+type ExternalFileLink struct {
+	ID int
+	// ServiceType is the service that has the file, such as "google-drive".
+	ServiceType string
+	Name        string
+	URL         string
+	CreatedUser *User
+	Created     Timestamp
+	UpdatedUser *User
+	Updated     Timestamp
 }
 
 // ChildIssueSummary counts the direct child issues of an issue.

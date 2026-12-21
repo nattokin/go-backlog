@@ -845,8 +845,30 @@ func issueFromModel(m *model.Issue) *Issue {
 		SharedFiles:    sharedFilesFromModel(m.SharedFiles),
 		Stars:          starsFromModel(m.Stars),
 
+		ExternalFileLinks: externalFileLinksFromModel(m.ExternalFileLinks),
+
 		ChildIssueSummary: childIssueSummaryFromModel(m.ChildIssueSummary),
 	}
+}
+
+func externalFileLinksFromModel(m []*model.ExternalFileLink) []*ExternalFileLink {
+	if m == nil {
+		return nil
+	}
+	result := make([]*ExternalFileLink, len(m))
+	for i, v := range m {
+		result[i] = &ExternalFileLink{
+			ID:          v.ID,
+			ServiceType: v.ServiceType,
+			Name:        v.Name,
+			URL:         v.URL,
+			CreatedUser: userFromModel(v.CreatedUser),
+			Created:     Timestamp{v.Created},
+			UpdatedUser: userFromModel(v.UpdatedUser),
+			Updated:     Timestamp{v.Updated},
+		}
+	}
+	return result
 }
 
 func issueCustomFieldFromModel(m *model.IssueCustomField) *IssueCustomField {

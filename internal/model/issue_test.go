@@ -41,6 +41,7 @@ func TestIssue_decode(t *testing.T) {
     "customFields": [{"id": 15}],
     "attachments": [{"id": 16}],
     "sharedFiles": [{"id": 17}],
+    "externalFileLinks": [{"id": 20}],
     "stars": [{"id": 18}],
     "childIssueSummary": {"total": 19}
 }`, Issue{
@@ -70,8 +71,34 @@ func TestIssue_decode(t *testing.T) {
 		CustomFields:      []*IssueCustomField{{ID: 15}},
 		Attachments:       []*Attachment{{ID: 16}},
 		SharedFiles:       []*SharedFile{{ID: 17}},
+		ExternalFileLinks: []*ExternalFileLink{{ID: 20}},
 		Stars:             []*Star{{ID: 18}},
 		ChildIssueSummary: &ChildIssueSummary{Total: 19},
+	})
+}
+
+func TestExternalFileLink_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "serviceType": "google-drive",
+    "name": "name",
+    "url": "https://example.com/file",
+    "createdUser": {"id": 2},
+    "created": "2024-01-01T00:00:00Z",
+    "updatedUser": {"id": 3},
+    "updated": "2024-01-02T00:00:00Z"
+}`, ExternalFileLink{
+		ID:          1,
+		ServiceType: "google-drive",
+		Name:        "name",
+		URL:         "https://example.com/file",
+		CreatedUser: &User{ID: 2},
+		Created:     time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
+		UpdatedUser: &User{ID: 3},
+		Updated:     time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC),
 	})
 }
 
