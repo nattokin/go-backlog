@@ -238,13 +238,38 @@ func TestActivityIssue_decode(t *testing.T) {
     "key_id": 2,
     "summary": "summary",
     "description": "description",
-    "comment": {"id": 3}
+    "comment": {"id": 3},
+    "changes": [{"field": "status"}],
+    "attachments": [{"id": 4}],
+    "shared_files": [{"id": 5}]
 }`, ActivityIssue{
 		ID:          1,
 		KeyID:       2,
 		Summary:     "summary",
 		Description: "description",
 		Comment:     &ActivityIssueComment{ID: 3},
+		Changes:     []*ActivityIssueChange{{Field: "status"}},
+		Attachments: []*Attachment{{ID: 4}},
+		SharedFiles: []*ActivityFile{{ID: 5}},
+	})
+}
+
+func TestActivityIssueChange_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "field": "status",
+    "field_text": "Status",
+    "new_value": "4",
+    "old_value": "1",
+    "type": "standard"
+}`, ActivityIssueChange{
+		Field:     "status",
+		FieldText: "Status",
+		NewValue:  "4",
+		OldValue:  "1",
+		Type:      "standard",
 	})
 }
 

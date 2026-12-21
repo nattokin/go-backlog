@@ -75,6 +75,34 @@ func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
 			Content: m.Comment.Content,
 		}
 	}
+	if m.Changes != nil {
+		out.Changes = make([]*ActivityIssueChange, len(m.Changes))
+		for i, v := range m.Changes {
+			out.Changes[i] = &ActivityIssueChange{
+				Field:     v.Field,
+				FieldText: v.FieldText,
+				NewValue:  v.NewValue,
+				OldValue:  v.OldValue,
+				Type:      v.Type,
+			}
+		}
+	}
+	if m.Attachments != nil {
+		out.Attachments = make([]*Attachment, len(m.Attachments))
+		for i, v := range m.Attachments {
+			out.Attachments[i] = &Attachment{
+				ID:   v.ID,
+				Name: v.Name,
+				Size: v.Size,
+			}
+		}
+	}
+	if m.SharedFiles != nil {
+		out.SharedFiles = make([]*ActivityFile, len(m.SharedFiles))
+		for i, v := range m.SharedFiles {
+			out.SharedFiles[i] = activityFileFromModel(v)
+		}
+	}
 	return out
 }
 

@@ -99,11 +99,24 @@ type ActivityContent struct {
 
 // ActivityIssue represents the content of an activity about an issue.
 type ActivityIssue struct {
-	ID          int                   `json:"id,omitempty"`
-	KeyID       int                   `json:"key_id,omitempty"`
-	Summary     string                `json:"summary,omitempty"`
-	Description string                `json:"description,omitempty"`
-	Comment     *ActivityIssueComment `json:"comment,omitempty"`
+	ID          int                    `json:"id,omitempty"`
+	KeyID       int                    `json:"key_id,omitempty"`
+	Summary     string                 `json:"summary,omitempty"`
+	Description string                 `json:"description,omitempty"`
+	Comment     *ActivityIssueComment  `json:"comment,omitempty"`
+	Changes     []*ActivityIssueChange `json:"changes,omitempty"`
+	Attachments []*Attachment          `json:"attachments,omitempty"`
+	SharedFiles []*ActivityFile        `json:"shared_files,omitempty"`
+}
+
+// ActivityIssueChange represents a change in the content of an activity about
+// an issue.
+type ActivityIssueChange struct {
+	Field     string `json:"field,omitempty"`
+	FieldText string `json:"field_text,omitempty"`
+	NewValue  string `json:"new_value,omitempty"`
+	OldValue  string `json:"old_value,omitempty"`
+	Type      string `json:"type,omitempty"`
 }
 
 // ActivityIssueComment represents the comment in the content of an activity

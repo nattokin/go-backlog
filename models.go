@@ -80,6 +80,28 @@ type ActivityIssue struct {
 	Description string
 	// Comment is set for the activities that add a comment.
 	Comment *ActivityIssueComment
+	// Changes is the changes made by the update.
+	Changes []*ActivityIssueChange
+	// Attachments is the files attached by the update. Only ID, Name and Size
+	// are set, since the activity returns only them.
+	Attachments []*Attachment
+	// SharedFiles is the shared files linked by the update.
+	SharedFiles []*ActivityFile
+}
+
+// ActivityIssueChange represents a change in the content of an activity about
+// an issue.
+type ActivityIssueChange struct {
+	// Field is the name of the changed field, such as "status". For a custom
+	// field, it is the name of the custom field.
+	Field string
+	// FieldText is the label of the field that the API returns as is.
+	FieldText string
+	NewValue  string
+	OldValue  string
+	// Type is "standard" for the fields that every issue has, such as
+	// "status", and "custom" for custom fields.
+	Type string
 }
 
 // ActivityIssueComment represents the comment in the content of an activity

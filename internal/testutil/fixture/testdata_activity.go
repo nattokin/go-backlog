@@ -61,10 +61,30 @@ var Activity = activityFixtures{
                     "new_value": "4",
                     "old_value": "1",
                     "type": "standard"
+                },
+                {
+                    "field": "Browser",
+                    "field_text": "lbl.changelog.Browser",
+                    "new_value": "2",
+                    "old_value": "1",
+                    "type": "custom"
                 }
             ],
-            "attachments": [],
-            "shared_files": [],
+            "attachments": [
+                {
+                    "id": 8,
+                    "name": "screenshot.png",
+                    "size": 5563
+                }
+            ],
+            "shared_files": [
+                {
+                    "id": 454403,
+                    "dir": "/docs/",
+                    "name": "spec.md",
+                    "size": 512
+                }
+            ],
             "external_file_links": []
         },
         "notifications": [],
@@ -895,6 +915,28 @@ var Activity = activityFixtures{
 						ID:      7237,
 						Content: "Fixed in the latest build.",
 					},
+					Changes: []*backlog.ActivityIssueChange{
+						{
+							Field:     "status",
+							FieldText: "Status",
+							NewValue:  "4",
+							OldValue:  "1",
+							Type:      "standard",
+						},
+						{
+							Field:     "Browser",
+							FieldText: "lbl.changelog.Browser",
+							NewValue:  "2",
+							OldValue:  "1",
+							Type:      "custom",
+						},
+					},
+					Attachments: []*backlog.Attachment{
+						{ID: 8, Name: "screenshot.png", Size: 5563},
+					},
+					SharedFiles: []*backlog.ActivityFile{
+						{ID: 454403, Dir: "/docs/", Name: "spec.md", Size: 512},
+					},
 				},
 			},
 			Notifications: []*backlog.Notification{},
@@ -1270,9 +1312,12 @@ var Activity = activityFixtures{
 		Type:    backlog.ActivityTypeIssueUpdated,
 		Content: &backlog.ActivityContent{
 			Issue: &backlog.ActivityIssue{
-				ID:      4809,
-				KeyID:   121,
-				Summary: "Fix the login page",
+				ID:          4809,
+				KeyID:       121,
+				Summary:     "Fix the login page",
+				Changes:     []*backlog.ActivityIssueChange{},
+				Attachments: []*backlog.Attachment{},
+				SharedFiles: []*backlog.ActivityFile{},
 			},
 		},
 		Notifications: []*backlog.Notification{
