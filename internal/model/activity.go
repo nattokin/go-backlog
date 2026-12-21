@@ -58,7 +58,7 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type >= 36 && a.Type <= 46, a.Type == 49:
 		content.Document = &ActivityDocument{}
 		target = content.Document
-	case a.Type == 14 || a.Type == 47:
+	case a.Type == 14 || a.Type == 35 || a.Type == 47:
 		content.IssueMulti = &ActivityIssueMulti{}
 		target = content.IssueMulti
 	case a.Type == 48:

@@ -141,6 +141,18 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 				Changes: []*ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
 			}},
 		},
+		"issue_dates_multi_updated": {
+			input: `{"type": 35, "content": {"tx_id": 13, "comment": {"content": ""}, "link": [{"id": 10, "key_id": 11, "title": "Fix it", "comment": null}], "changes": [{"field": "startDate", "new_value": "2024-01-02", "type": "standard"}, {"field": "limitDate", "new_value": "2024-01-05", "type": "standard"}]}}`,
+			want: &ActivityContent{IssueMulti: &ActivityIssueMulti{
+				TxID:    13,
+				Comment: &ActivityIssueMultiComment{},
+				Link:    []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+				Changes: []*ActivityIssueMultiChange{
+					{Field: "startDate", NewValue: "2024-01-02", Type: "standard"},
+					{Field: "limitDate", NewValue: "2024-01-05", Type: "standard"},
+				},
+			}},
+		},
 		"document_multi_created": {
 			input: `{"type": 48, "content": {"documents": [{"id": "01abc", "title": "Spec", "isDeleted": false, "comment": null, "reply": null}]}}`,
 			want: &ActivityContent{DocumentMulti: &ActivityDocumentMulti{

@@ -58,7 +58,8 @@ type ActivityContent struct {
 	// ([ActivityTypePullRequestAdded] to [ActivityTypePullRequestDeleted]).
 	PullRequest *ActivityPullRequest
 	// IssueMulti is set for the activities about issues changed in bulk
-	// ([ActivityTypeIssueMultiUpdated] and [ActivityTypeIssueMultiCreated]).
+	// ([ActivityTypeIssueMultiUpdated], [ActivityTypeIssueDatesMultiUpdated]
+	// and [ActivityTypeIssueMultiCreated]).
 	IssueMulti *ActivityIssueMulti
 	// DocumentMulti is set for the activities about documents created in bulk
 	// ([ActivityTypeDocumentMultiCreated]).
@@ -127,7 +128,8 @@ type ActivityIssueComment struct {
 // about issues changed in bulk.
 //
 // Only Issues is set for [ActivityTypeIssueMultiCreated]. The other fields
-// describe the update of [ActivityTypeIssueMultiUpdated].
+// describe the update of [ActivityTypeIssueMultiUpdated] and
+// [ActivityTypeIssueDatesMultiUpdated].
 type ActivityIssueMulti struct {
 	TxID int
 	// Comment is the comment added with the update.
