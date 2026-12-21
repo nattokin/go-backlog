@@ -94,10 +94,6 @@ const (
 	ActivityTypeDocumentMultiCreated ActivityType = 48
 	// ActivityTypeDocumentMentioned is a user being mentioned in a document.
 	ActivityTypeDocumentMentioned ActivityType = 49
-	// ActivityTypeRelatedIssueAdded is a related issue being added to an issue.
-	ActivityTypeRelatedIssueAdded ActivityType = 50
-	// ActivityTypeRelatedIssueDeleted is a related issue being removed from an issue.
-	ActivityTypeRelatedIssueDeleted ActivityType = 51
 )
 
 // ID returns the activity type ID used by the Backlog API.
