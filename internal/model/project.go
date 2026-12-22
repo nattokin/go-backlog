@@ -20,7 +20,6 @@ type Project struct {
 	UseDocument                       bool   `json:"useDocument,omitempty"`
 	UseFileSharing                    bool   `json:"useFileSharing,omitempty"`
 	UseWikiTreeView                   bool   `json:"useWikiTreeView,omitempty"`
-	UseSubversion                     bool   `json:"useSubversion,omitempty"`
 	UseGit                            bool   `json:"useGit,omitempty"`
 	UseOriginalImageSizeAtWiki        bool   `json:"useOriginalImageSizeAtWiki,omitempty"`
 	DisplayOrder                      int    `json:"displayOrder,omitempty"`

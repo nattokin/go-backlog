@@ -29,7 +29,6 @@ type Project struct {
 	UseDocument                       bool
 	UseFileSharing                    bool
 	UseWikiTreeView                   bool
-	UseSubversion                     bool
 	UseGit                            bool
 	UseOriginalImageSizeAtWiki        bool
 	DisplayOrder                      int

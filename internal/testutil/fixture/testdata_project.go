@@ -85,7 +85,6 @@ var Project = projectFixtures{
 		UseDocument:                       true,
 		UseFileSharing:                    true,
 		UseWikiTreeView:                   true,
-		UseSubversion:                     true,
 		UseGit:                            true,
 		UseOriginalImageSizeAtWiki:        true,
 		DisplayOrder:                      2147483646,

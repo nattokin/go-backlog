@@ -1369,7 +1369,6 @@ func activityProject() *backlog.Project {
 		UseDocument:        true,
 		UseFileSharing:     true,
 		UseWikiTreeView:    true,
-		UseSubversion:      true,
 		UseGit:             true,
 		UseDevAttributes:   true,
 	}

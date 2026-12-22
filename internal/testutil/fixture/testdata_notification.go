@@ -223,7 +223,6 @@ var Notification = notificationFixtures{
 				UseDocument:         true,
 				UseFileSharing:      true,
 				UseWikiTreeView:     true,
-				UseSubversion:       true,
 				UseGit:              true,
 				TextFormattingRule:  backlog.FormatBacklog,
 				DisplayOrder:        3,

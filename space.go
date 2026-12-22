@@ -76,8 +76,6 @@ type Licence struct {
 	StartedOn                         Timestamp
 	StorageLimit                      int64
 	SubscribedOn                      Timestamp
-	Subversion                        bool
-	SubversionExternal                bool
 	Updated                           Timestamp
 	UpdatedUserID                     int
 	UserLimit                         int
