@@ -22,6 +22,7 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		DocumentMulti: activityDocumentMultiFromModel(m.DocumentMulti),
 		ProjectMember: activityProjectMemberFromModel(m.ProjectMember),
 		Milestone:     activityMilestoneFromModel(m.Milestone),
+		Status:        activityStatusFromModel(m.Status),
 	}
 }
 
@@ -123,25 +124,52 @@ func activityIssueMultiFromModel(m *model.ActivityIssueMulti) *ActivityIssueMult
 	if m.Comment != nil {
 		out.Comment = &ActivityIssueMultiComment{Content: m.Comment.Content}
 	}
-	if m.Link != nil {
-		out.Issues = make([]*ActivityIssueMultiItem, len(m.Link))
-		for i, v := range m.Link {
-			out.Issues[i] = &ActivityIssueMultiItem{
-				ID:      v.ID,
-				KeyID:   v.KeyID,
-				Summary: v.Title,
-			}
-		}
-	}
+	out.Issues = activityIssueMultiItemsFromModel(m.Link)
 	if m.Changes != nil {
 		out.Changes = make([]*ActivityIssueMultiChange, len(m.Changes))
 		for i, v := range m.Changes {
-			out.Changes[i] = &ActivityIssueMultiChange{
-				Field:    v.Field,
-				NewValue: v.NewValue,
-				Type:     v.Type,
-			}
+			out.Changes[i] = activityIssueMultiChangeFromModel(v)
 		}
+	}
+	return out
+}
+
+func activityIssueMultiItemsFromModel(ms []*model.ActivityIssueMultiLink) []*ActivityIssueMultiItem {
+	if ms == nil {
+		return nil
+	}
+	out := make([]*ActivityIssueMultiItem, len(ms))
+	for i, v := range ms {
+		out[i] = &ActivityIssueMultiItem{
+			ID:      v.ID,
+			KeyID:   v.KeyID,
+			Summary: v.Title,
+		}
+	}
+	return out
+}
+
+func activityIssueMultiChangeFromModel(m *model.ActivityIssueMultiChange) *ActivityIssueMultiChange {
+	if m == nil {
+		return nil
+	}
+	return &ActivityIssueMultiChange{
+		Field:    m.Field,
+		NewValue: m.NewValue,
+		Type:     m.Type,
+	}
+}
+
+func activityStatusFromModel(m *model.ActivityStatus) *ActivityStatus {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityStatus{
+		Issues: activityIssueMultiItemsFromModel(m.Link),
+		Change: activityIssueMultiChangeFromModel(m.Change),
+	}
+	if m.DeletedStatus != nil {
+		out.Name = m.DeletedStatus.Name
 	}
 	return out
 }

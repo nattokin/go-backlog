@@ -960,6 +960,67 @@ var Activity = activityFixtures{
             "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T15:00:00Z"
+    },
+    {
+        "id": 3169,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "useResolvedForChart": false,
+            "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
+        },
+        "type": 34,
+        "content": {
+            "deletedStatus": {
+                "name": "In Review"
+            },
+            "link": [
+                {
+                    "id": 4810,
+                    "key_id": 122,
+                    "title": "Add the sign-up page",
+                    "comment": null
+                }
+            ],
+            "change": {
+                "field": "status",
+                "new_value": "1",
+                "type": "standard"
+            }
+        },
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
+        },
+        "created": "2014-07-22T16:00:00Z"
     }
 ]
 `,
@@ -1312,6 +1373,23 @@ var Activity = activityFixtures{
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T15:00:00Z"),
+		},
+		{
+			ID:      3169,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypeStatusDeleted,
+			Content: &backlog.ActivityContent{
+				Status: &backlog.ActivityStatus{
+					Name: "In Review",
+					Issues: []*backlog.ActivityIssueMultiItem{
+						{ID: 4810, KeyID: 122, Summary: "Add the sign-up page"},
+					},
+					Change: &backlog.ActivityIssueMultiChange{Field: "status", NewValue: "1", Type: "standard"},
+				},
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T16:00:00Z"),
 		},
 	},
 	SingleJSON: `{

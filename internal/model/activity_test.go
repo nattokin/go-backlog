@@ -181,6 +181,25 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 				Changes: []*ActivityChange{{Field: "name", NewValue: "v2", OldValue: "v1"}},
 			}},
 		},
+		"status_deleted": {
+			input: `{"type": 34, "content": {"deletedStatus": {"name": "In Review"}, "link": [{"id": 10, "key_id": 11, "title": "Fix it", "comment": null}], "change": {"field": "status", "new_value": "1", "type": "standard"}}}`,
+			want: &ActivityContent{Status: &ActivityStatus{
+				DeletedStatus: &ActivityDeletedStatus{Name: "In Review"},
+				Link:          []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+				Change:        &ActivityIssueMultiChange{Field: "status", NewValue: "1", Type: "standard"},
+			}},
+		},
+		"status_deleted_without_issues": {
+			input: `{"type": 34, "content": {"deletedStatus": {"name": "In Review"}, "link": [], "change": null}}`,
+			want: &ActivityContent{Status: &ActivityStatus{
+				DeletedStatus: &ActivityDeletedStatus{Name: "In Review"},
+				Link:          []*ActivityIssueMultiLink{},
+			}},
+		},
+		"invalid_status": {
+			input: `{"type": 34, "content": {"deletedStatus": {"name": 1}}}`,
+			want:  &ActivityContent{},
+		},
 		"invalid_issue_multi": {
 			input: `{"type": 47, "content": {"link": [{"id": "10"}]}}`,
 			want:  &ActivityContent{},

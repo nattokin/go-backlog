@@ -71,6 +71,9 @@ type ActivityContent struct {
 	// Milestone is set for the activities about a milestone
 	// ([ActivityTypeMilestoneCreated] to [ActivityTypeMilestoneDeleted]).
 	Milestone *ActivityMilestone
+	// Status is set for the activities about an issue status
+	// ([ActivityTypeStatusDeleted]).
+	Status *ActivityStatus
 }
 
 // ActivityIssue represents the issue in the content of an activity.
@@ -147,7 +150,7 @@ type ActivityIssueMultiComment struct {
 }
 
 // ActivityIssueMultiChange represents a change in the content of an activity
-// about issues updated in bulk.
+// about issues updated in bulk, or about a deleted issue status.
 type ActivityIssueMultiChange struct {
 	// Field is the name of the changed field, such as "status".
 	Field    string
@@ -157,9 +160,9 @@ type ActivityIssueMultiChange struct {
 	Type string
 }
 
-// ActivityIssueMultiItem represents one of the issues changed in bulk. It
-// holds only what the activity returns; get the issue with this ID for the
-// rest.
+// ActivityIssueMultiItem represents one of the issues changed in bulk, or by
+// the deletion of their status. It holds only what the activity returns; get
+// the issue with this ID for the rest.
 type ActivityIssueMultiItem struct {
 	ID      int
 	KeyID   int
@@ -335,6 +338,17 @@ type ActivityMilestone struct {
 	Description    string
 	// Changes is the changes made by the update.
 	Changes []*ActivityChange
+}
+
+// ActivityStatus represents the deleted issue status in the content of an
+// activity. The activity does not return the ID of the status.
+type ActivityStatus struct {
+	Name string
+	// Issues is the issues changed by the deletion.
+	Issues []*ActivityIssueMultiItem
+	// Change is the change made to Issues. It can be nil, such as when Issues
+	// is empty.
+	Change *ActivityIssueMultiChange
 }
 
 // ActivityChange represents a change in the content of an activity.

@@ -1177,6 +1177,49 @@ func Test_activityMilestoneFromModel(t *testing.T) {
 	}
 }
 
+func Test_activityStatusFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityStatus
+		want  *ActivityStatus
+	}{
+		"with_issues": {
+			input: &model.ActivityStatus{
+				DeletedStatus: &model.ActivityDeletedStatus{Name: "In Review"},
+				Link:          []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title"}},
+				Change:        &model.ActivityIssueMultiChange{Field: "status", NewValue: "1", Type: "standard"},
+			},
+			want: &ActivityStatus{
+				Name:   "In Review",
+				Issues: []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Summary: "title"}},
+				Change: &ActivityIssueMultiChange{Field: "status", NewValue: "1", Type: "standard"},
+			},
+		},
+		"without_issues": {
+			input: &model.ActivityStatus{
+				DeletedStatus: &model.ActivityDeletedStatus{Name: "In Review"},
+				Link:          []*model.ActivityIssueMultiLink{},
+			},
+			want: &ActivityStatus{
+				Name:   "In Review",
+				Issues: []*ActivityIssueMultiItem{},
+			},
+		},
+		"empty": {
+			input: &model.ActivityStatus{},
+			want:  &ActivityStatus{},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityStatusFromModel(tc.input))
+		})
+	}
+}
+
 func Test_fromModel_nil(t *testing.T) {
 	t.Parallel()
 
@@ -1196,6 +1239,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"activity_milestone":       {call: func() any { return activityMilestoneFromModel(nil) }},
 		"activity_project_member":  {call: func() any { return activityProjectMemberFromModel(nil) }},
 		"activity_pull_request":    {call: func() any { return activityPullRequestFromModel(nil) }},
+		"activity_status":          {call: func() any { return activityStatusFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},
 		"activity_wiki":            {call: func() any { return activityWikiFromModel(nil) }},
 		"attachment":               {call: func() any { return attachmentFromModel(nil) }},
