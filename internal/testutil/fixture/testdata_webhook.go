@@ -5,12 +5,19 @@ import (
 )
 
 type webhookFixtures struct {
-	AllEventJSON      string
-	AllEvent          *backlog.Webhook
+	// AllEventJSON has the keys that Get, Add, Update and Delete Webhook returned
+	// on a real space for a webhook of all events without a description, with
+	// made-up values.
+	AllEventJSON string
+	AllEvent     *backlog.Webhook
+	// ActivityTypesJSON has the same keys as AllEventJSON, for a webhook of some
+	// events with a description.
 	ActivityTypesJSON string
 	ActivityTypes     *backlog.Webhook
-	ListJSON          string
-	List              []*backlog.Webhook
+	// ListJSON has the keys that Get List of Webhooks returned on a real space,
+	// with made-up values.
+	ListJSON string
+	List     []*backlog.Webhook
 }
 
 var webhookAllEvent = &backlog.Webhook{
@@ -26,6 +33,14 @@ var webhookAllEvent = &backlog.Webhook{
 		RoleType:    backlog.RoleAdministrator,
 		Lang:        "ja",
 		MailAddress: "eguchi@nulab.example",
+		NulabAccount: &backlog.NulabAccount{
+			NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+			Name:     "admin",
+			UniqueID: "admin",
+			IconURL:  "https://example.com/icons/admin.png",
+		},
+		Keyword:       "admin ADMIN",
+		LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 	},
 	Created: mustTimestamp("2024-01-01T00:00:00Z"),
 	UpdatedUser: &backlog.User{
@@ -35,6 +50,14 @@ var webhookAllEvent = &backlog.Webhook{
 		RoleType:    backlog.RoleNormalUser,
 		Lang:        "ja",
 		MailAddress: "sato@nulab.example",
+		NulabAccount: &backlog.NulabAccount{
+			NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+			Name:     "normal_user",
+			UniqueID: "normal_user",
+			IconURL:  "https://example.com/icons/normal_user.png",
+		},
+		Keyword:       "normal_user NORMAL_USER",
+		LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 	},
 	Updated: mustTimestamp("2024-01-02T00:00:00Z"),
 }
@@ -53,6 +76,14 @@ var webhookActivityTypes = &backlog.Webhook{
 		RoleType:    backlog.RoleAdministrator,
 		Lang:        "ja",
 		MailAddress: "eguchi@nulab.example",
+		NulabAccount: &backlog.NulabAccount{
+			NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+			Name:     "admin",
+			UniqueID: "admin",
+			IconURL:  "https://example.com/icons/admin.png",
+		},
+		Keyword:       "admin ADMIN",
+		LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 	},
 	Created: mustTimestamp("2024-01-01T00:00:00Z"),
 	UpdatedUser: &backlog.User{
@@ -62,6 +93,14 @@ var webhookActivityTypes = &backlog.Webhook{
 		RoleType:    backlog.RoleNormalUser,
 		Lang:        "ja",
 		MailAddress: "sato@nulab.example",
+		NulabAccount: &backlog.NulabAccount{
+			NulabID:  "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+			Name:     "normal_user",
+			UniqueID: "normal_user",
+			IconURL:  "https://example.com/icons/normal_user.png",
+		},
+		Keyword:       "normal_user NORMAL_USER",
+		LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 	},
 	Updated: mustTimestamp("2024-01-02T00:00:00Z"),
 }
@@ -72,6 +111,7 @@ var Webhook = webhookFixtures{
 {
     "id": 1,
     "name": "Example Webhook",
+    "description": "",
     "hookUrl": "https://example.com/webhook",
     "allEvent": true,
     "activityTypeIds": [],
@@ -81,7 +121,15 @@ var Webhook = webhookFixtures{
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "eguchi@nulab.example"
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "created": "2024-01-01T00:00:00Z",
     "updatedUser": {
@@ -90,7 +138,15 @@ var Webhook = webhookFixtures{
         "name": "normal_user",
         "roleType": 2,
         "lang": "ja",
-        "mailAddress": "sato@nulab.example"
+        "mailAddress": "sato@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+            "name": "normal_user",
+            "uniqueId": "normal_user",
+            "iconUrl": "https://example.com/icons/normal_user.png"
+        },
+        "keyword": "normal_user NORMAL_USER",
+        "lastLoginTime": "2022-09-02T08:15:20Z"
     },
     "updated": "2024-01-02T00:00:00Z"
 }
@@ -110,7 +166,15 @@ var Webhook = webhookFixtures{
         "name": "admin",
         "roleType": 1,
         "lang": "ja",
-        "mailAddress": "eguchi@nulab.example"
+        "mailAddress": "eguchi@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+            "name": "admin",
+            "uniqueId": "admin",
+            "iconUrl": "https://example.com/icons/admin.png"
+        },
+        "keyword": "admin ADMIN",
+        "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "created": "2024-01-01T00:00:00Z",
     "updatedUser": {
@@ -119,7 +183,15 @@ var Webhook = webhookFixtures{
         "name": "normal_user",
         "roleType": 2,
         "lang": "ja",
-        "mailAddress": "sato@nulab.example"
+        "mailAddress": "sato@nulab.example",
+        "nulabAccount": {
+            "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+            "name": "normal_user",
+            "uniqueId": "normal_user",
+            "iconUrl": "https://example.com/icons/normal_user.png"
+        },
+        "keyword": "normal_user NORMAL_USER",
+        "lastLoginTime": "2022-09-02T08:15:20Z"
     },
     "updated": "2024-01-02T00:00:00Z"
 }
@@ -130,6 +202,7 @@ var Webhook = webhookFixtures{
     {
         "id": 1,
         "name": "Example Webhook",
+        "description": "",
         "hookUrl": "https://example.com/webhook",
         "allEvent": true,
         "activityTypeIds": [],
@@ -139,7 +212,15 @@ var Webhook = webhookFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2024-01-01T00:00:00Z",
         "updatedUser": {
@@ -148,7 +229,15 @@ var Webhook = webhookFixtures{
             "name": "normal_user",
             "roleType": 2,
             "lang": "ja",
-            "mailAddress": "sato@nulab.example"
+            "mailAddress": "sato@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                "name": "normal_user",
+                "uniqueId": "normal_user",
+                "iconUrl": "https://example.com/icons/normal_user.png"
+            },
+            "keyword": "normal_user NORMAL_USER",
+            "lastLoginTime": "2022-09-02T08:15:20Z"
         },
         "updated": "2024-01-02T00:00:00Z"
     },
@@ -165,7 +254,15 @@ var Webhook = webhookFixtures{
             "name": "admin",
             "roleType": 1,
             "lang": "ja",
-            "mailAddress": "eguchi@nulab.example"
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2022-09-01T06:35:39Z"
         },
         "created": "2024-01-01T00:00:00Z",
         "updatedUser": {
@@ -174,7 +271,15 @@ var Webhook = webhookFixtures{
             "name": "normal_user",
             "roleType": 2,
             "lang": "ja",
-            "mailAddress": "sato@nulab.example"
+            "mailAddress": "sato@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Xk4TnB7cVq2LwYz8RfHs5JmDpGa9EuCt3NbKe6WxQy1AoZiUv0",
+                "name": "normal_user",
+                "uniqueId": "normal_user",
+                "iconUrl": "https://example.com/icons/normal_user.png"
+            },
+            "keyword": "normal_user NORMAL_USER",
+            "lastLoginTime": "2022-09-02T08:15:20Z"
         },
         "updated": "2024-01-02T00:00:00Z"
     }
