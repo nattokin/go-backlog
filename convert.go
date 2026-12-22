@@ -202,11 +202,12 @@ func activityWikiFromModel(m *model.ActivityWiki) *ActivityWiki {
 		return nil
 	}
 	return &ActivityWiki{
-		ID:      m.ID,
-		Name:    m.Name,
-		Content: m.Content,
-		Diff:    m.Diff,
-		Version: m.Version,
+		ID:          m.ID,
+		Name:        m.Name,
+		Content:     m.Content,
+		Diff:        m.Diff,
+		Version:     m.Version,
+		Attachments: attachmentsFromModel(m.Attachments),
 	}
 }
 

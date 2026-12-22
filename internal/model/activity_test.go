@@ -373,13 +373,15 @@ func TestActivityWiki_decode(t *testing.T) {
     "name": "Home",
     "content": "content",
     "diff": "diff",
-    "version": 2
+    "version": 2,
+    "attachments": [{"id": 3}]
 }`, ActivityWiki{
-		ID:      1,
-		Name:    "Home",
-		Content: "content",
-		Diff:    "diff",
-		Version: 2,
+		ID:          1,
+		Name:        "Home",
+		Content:     "content",
+		Diff:        "diff",
+		Version:     2,
+		Attachments: []*Attachment{{ID: 3}},
 	})
 }
 
