@@ -136,11 +136,12 @@ type ActivityIssueComment struct {
 
 // ActivityWiki represents the content of an activity about a wiki page.
 type ActivityWiki struct {
-	ID      int    `json:"id,omitempty"`
-	Name    string `json:"name,omitempty"`
-	Content string `json:"content,omitempty"`
-	Diff    string `json:"diff,omitempty"`
-	Version int    `json:"version,omitempty"`
+	ID          int           `json:"id,omitempty"`
+	Name        string        `json:"name,omitempty"`
+	Content     string        `json:"content,omitempty"`
+	Diff        string        `json:"diff,omitempty"`
+	Version     int           `json:"version,omitempty"`
+	Attachments []*Attachment `json:"attachments,omitempty"`
 }
 
 // ActivityFile represents the content of an activity about a shared file.

@@ -902,6 +902,64 @@ var Activity = activityFixtures{
             "lastLoginTime": "2014-07-21T06:00:00Z"
         },
         "created": "2014-07-22T14:00:00Z"
+    },
+    {
+        "id": 3168,
+        "project": {
+            "id": 92,
+            "projectKey": "SUB",
+            "name": "Subtasking",
+            "chartEnabled": true,
+            "useResolvedForChart": false,
+            "subtaskingEnabled": true,
+            "grandchildIssueEnabled": false,
+            "projectLeaderCanEditProjectLeader": false,
+            "textFormattingRule": "markdown",
+            "archived": false,
+            "displayOrder": 0,
+            "useDocument": true,
+            "useWiki": true,
+            "useFileSharing": true,
+            "useWikiTreeView": true,
+            "useSubversion": true,
+            "useGit": true,
+            "useOriginalImageSizeAtWiki": false,
+            "useDevAttributes": true
+        },
+        "type": 6,
+        "content": {
+            "id": 112,
+            "name": "Home",
+            "content": "Welcome to the wiki.",
+            "diff": null,
+            "version": null,
+            "attachments": [
+                {
+                    "id": 9,
+                    "name": "diagram.png",
+                    "size": 7421
+                }
+            ],
+            "shared_files": []
+        },
+        "notifications": [],
+        "createdUser": {
+            "id": 1,
+            "userId": "admin",
+            "name": "admin",
+            "roleType": 1,
+            "lang": "ja",
+            "mailAddress": "eguchi@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
+                "name": "admin",
+                "uniqueId": "admin",
+                "iconUrl": "https://example.com/icons/admin.png"
+            },
+            "keyword": "admin ADMIN",
+            "lastLoginTime": "2014-07-21T06:00:00Z"
+        },
+        "created": "2014-07-22T15:00:00Z"
     }
 ]
 `,
@@ -1003,11 +1061,12 @@ var Activity = activityFixtures{
 			Type:    backlog.ActivityTypeWikiUpdated,
 			Content: &backlog.ActivityContent{
 				Wiki: &backlog.ActivityWiki{
-					ID:      112,
-					Name:    "Home",
-					Content: "Welcome to the wiki.",
-					Diff:    "1c1\n< Welcome.\n---\n> Welcome to the wiki.",
-					Version: 2,
+					ID:          112,
+					Name:        "Home",
+					Content:     "Welcome to the wiki.",
+					Diff:        "1c1\n< Welcome.\n---\n> Welcome to the wiki.",
+					Version:     2,
+					Attachments: []*backlog.Attachment{},
 				},
 			},
 			Notifications: []*backlog.Notification{},
@@ -1235,6 +1294,24 @@ var Activity = activityFixtures{
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
 			Created:       mustTimestamp("2014-07-22T14:00:00Z"),
+		},
+		{
+			ID:      3168,
+			Project: activityProject(),
+			Type:    backlog.ActivityTypeWikiUpdated,
+			Content: &backlog.ActivityContent{
+				Wiki: &backlog.ActivityWiki{
+					ID:      112,
+					Name:    "Home",
+					Content: "Welcome to the wiki.",
+					Attachments: []*backlog.Attachment{
+						{ID: 9, Name: "diagram.png", Size: 7421},
+					},
+				},
+			},
+			Notifications: []*backlog.Notification{},
+			CreatedUser:   activityUser(),
+			Created:       mustTimestamp("2014-07-22T15:00:00Z"),
 		},
 	},
 	SingleJSON: `{

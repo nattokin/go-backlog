@@ -229,11 +229,16 @@ type ActivityWiki struct {
 	Name    string
 	Content string
 	// Diff is the difference made by the update. It is set only for
-	// [ActivityTypeWikiUpdated].
+	// [ActivityTypeWikiUpdated], and can be empty even for it, such as when a
+	// file was attached.
 	Diff string
 	// Version is the version of the page after the update. It is set only
-	// for [ActivityTypeWikiUpdated].
+	// for [ActivityTypeWikiUpdated], and can be 0 even for it, such as when a
+	// file was attached.
 	Version int
+	// Attachments is the files attached by the update. Only ID, Name and Size
+	// are set, since the activity returns only them.
+	Attachments []*Attachment
 }
 
 // ActivityFile represents the shared file in the content of an activity.
