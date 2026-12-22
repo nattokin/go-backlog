@@ -136,7 +136,8 @@
 //
 // Date and time fields are [Timestamp] values. Fields that hold a date without
 // a time, such as the StartDate and DueDate fields of [Issue], hold midnight
-// of the date in the space's time zone, expressed in UTC.
+// UTC of the date. Format them without converting the time zone to get the
+// date.
 //
 // A field that has no value, such as the DueDate of an issue without a due
 // date, holds the zero Timestamp. Use [time.Time.IsZero] to check for it.
