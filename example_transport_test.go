@@ -147,8 +147,8 @@ var exampleRoutes = map[string]respondFunc{
 
 	"GET /projects/TEST/statuses":                      jsonBody(fixture.Status.ListJSON),
 	"POST /projects/TEST/statuses":                     jsonBody(fixture.Status.SingleJSON),
-	"PATCH /projects/TEST/statuses/1":                  jsonBody(fixture.Status.SingleJSON),
-	"DELETE /projects/TEST/statuses/1":                 jsonBody(fixture.Status.SingleJSON),
+	"PATCH /projects/TEST/statuses/101":                jsonBody(fixture.Status.SingleJSON),
+	"DELETE /projects/TEST/statuses/101":               jsonBody(fixture.Status.SingleJSON),
 	"PATCH /projects/TEST/statuses/updateDisplayOrder": jsonBody(fixture.Status.ListJSON),
 
 	"GET /projects/TEST/teams":    jsonBody(fixture.Team.ListJSON),

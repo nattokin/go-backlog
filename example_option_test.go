@@ -884,9 +884,9 @@ func ExampleProjectStatusOptionService() {
 	status, err := c.Project.Status.Update(
 		context.Background(),
 		"TEST",
-		1,
-		c.Project.Status.Option.WithName("Open"),
-		c.Project.Status.Option.WithColor("#ed8077"),
+		101,
+		c.Project.Status.Option.WithName("In Review"),
+		c.Project.Status.Option.WithColor("#3b9dbd"),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -894,7 +894,7 @@ func ExampleProjectStatusOptionService() {
 	}
 	fmt.Printf("ID: %d, Name: %s\n", status.ID, status.Name)
 	// Output:
-	// ID: 1, Name: Open
+	// ID: 101, Name: In Review
 }
 
 // ExampleProjectVersionOptionService demonstrates updating a version using multiple options.
