@@ -7,7 +7,9 @@ type issueFixtures struct {
 	// a real space, with made-up values. The values of startDate, estimatedHours,
 	// actualHours and parentIssueId were null there and follow the official
 	// documentation. The external file link follows the keys that Get Issue
-	// returned on a real space with a link to a file on Google Drive.
+	// returned on a real space with a link to a file on Google Drive. The custom
+	// fields follow the shape that Get Issue returned on a real space for each
+	// type.
 	SingleJSON string
 	Single     backlog.Issue
 	// ListJSON has the keys that Get Issue List returned on a real space, with
@@ -141,7 +143,83 @@ var Issue = issueFixtures{
         "lastLoginTime": "2022-09-01T06:35:39Z"
     },
     "updated": "2024-01-10T09:00:00Z",
-    "customFields": [],
+    "customFields": [
+        {
+            "id": 101,
+            "fieldTypeId": 1,
+            "name": "Text",
+            "value": "sample text"
+        },
+        {
+            "id": 102,
+            "fieldTypeId": 2,
+            "name": "Sentence",
+            "value": "line 1\nline 2"
+        },
+        {
+            "id": 103,
+            "fieldTypeId": 3,
+            "name": "Number",
+            "value": 12.5
+        },
+        {
+            "id": 104,
+            "fieldTypeId": 4,
+            "name": "Date",
+            "value": "2024-02-01T00:00:00Z"
+        },
+        {
+            "id": 105,
+            "fieldTypeId": 5,
+            "name": "Single list",
+            "value": {
+                "id": 1,
+                "name": "Item A",
+                "displayOrder": 0
+            }
+        },
+        {
+            "id": 106,
+            "fieldTypeId": 6,
+            "name": "Multiple list",
+            "value": [
+                {
+                    "id": 1,
+                    "name": "Item A",
+                    "displayOrder": 0
+                },
+                {
+                    "id": 2,
+                    "name": "Item B",
+                    "displayOrder": 1
+                }
+            ]
+        },
+        {
+            "id": 107,
+            "fieldTypeId": 7,
+            "name": "Checkbox",
+            "value": [
+                {
+                    "id": 1,
+                    "name": "Item A",
+                    "displayOrder": 0
+                }
+            ],
+            "otherValue": "other text"
+        },
+        {
+            "id": 108,
+            "fieldTypeId": 8,
+            "name": "Radio",
+            "value": {
+                "id": 2,
+                "name": "Item B",
+                "displayOrder": 1
+            },
+            "otherValue": null
+        }
+    ],
     "attachments": [
         {
             "id": 8,
@@ -336,8 +414,67 @@ var Issue = issueFixtures{
 			Keyword:       "admin ADMIN",
 			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
 		},
-		Updated:      mustTimestamp("2024-01-10T09:00:00Z"),
-		CustomFields: []*backlog.IssueCustomField{},
+		Updated: mustTimestamp("2024-01-10T09:00:00Z"),
+		CustomFields: []*backlog.IssueCustomField{
+			{
+				ID:   101,
+				Type: backlog.CustomFieldTypeText,
+				Name: "Text",
+				Text: "sample text",
+			},
+			{
+				ID:   102,
+				Type: backlog.CustomFieldTypeSentence,
+				Name: "Sentence",
+				Text: "line 1\nline 2",
+			},
+			{
+				ID:     103,
+				Type:   backlog.CustomFieldTypeNumber,
+				Name:   "Number",
+				Number: ptrFloat64(12.5),
+			},
+			{
+				ID:   104,
+				Type: backlog.CustomFieldTypeDate,
+				Name: "Date",
+				Date: mustTimestamp("2024-02-01T00:00:00Z"),
+			},
+			{
+				ID:   105,
+				Type: backlog.CustomFieldTypeSingleList,
+				Name: "Single list",
+				Items: []*backlog.CustomFieldItem{
+					{ID: 1, Name: "Item A", DisplayOrder: 0},
+				},
+			},
+			{
+				ID:   106,
+				Type: backlog.CustomFieldTypeMultipleList,
+				Name: "Multiple list",
+				Items: []*backlog.CustomFieldItem{
+					{ID: 1, Name: "Item A", DisplayOrder: 0},
+					{ID: 2, Name: "Item B", DisplayOrder: 1},
+				},
+			},
+			{
+				ID:   107,
+				Type: backlog.CustomFieldTypeCheckbox,
+				Name: "Checkbox",
+				Items: []*backlog.CustomFieldItem{
+					{ID: 1, Name: "Item A", DisplayOrder: 0},
+				},
+				OtherValue: "other text",
+			},
+			{
+				ID:   108,
+				Type: backlog.CustomFieldTypeRadio,
+				Name: "Radio",
+				Items: []*backlog.CustomFieldItem{
+					{ID: 2, Name: "Item B", DisplayOrder: 1},
+				},
+			},
+		},
 		Attachments: []*backlog.Attachment{
 			{
 				ID:   8,
