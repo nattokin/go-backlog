@@ -40,10 +40,14 @@ type issueTypeFixtures struct {
 }
 
 type statusFixtures struct {
+	// SingleJSON has the keys that Add, Update and Delete Status returned on a
+	// real space, with made-up values.
 	SingleJSON string
 	Single     *backlog.Status
-	ListJSON   string
-	List       []*backlog.Status
+	// ListJSON has the keys that Get Status List of Project and Update Order of
+	// Status returned on a real space, with made-up values.
+	ListJSON string
+	List     []*backlog.Status
 }
 
 // Project provides test fixtures for Project-related tests.
@@ -292,19 +296,19 @@ var IssueType = issueTypeFixtures{
 var Status = statusFixtures{
 	SingleJSON: `
 {
-    "id": 1,
+    "id": 101,
     "projectId": 6,
-    "name": "Open",
-    "color": "#ed8077",
-    "displayOrder": 1000
+    "name": "In Review",
+    "color": "#3b9dbd",
+    "displayOrder": 3999
 }
 `,
 	Single: &backlog.Status{
-		ID:           1,
+		ID:           101,
 		ProjectID:    6,
-		Name:         "Open",
-		Color:        "#ed8077",
-		DisplayOrder: 1000,
+		Name:         "In Review",
+		Color:        "#3b9dbd",
+		DisplayOrder: 3999,
 	},
 	ListJSON: `
 [
