@@ -21,9 +21,9 @@ import (
 
 // Issue represents an issue in Backlog.
 //
-// StartDate and DueDate hold midnight of the date in the space's time zone, expressed in UTC
-// (e.g. 2024-01-14T15:00:00Z is 2024-01-15 in Asia/Tokyo).
-// Use t.In(loc).Format(time.DateOnly) to get the date, where loc is the space's time zone.
+// StartDate and DueDate hold midnight UTC of the date
+// (e.g. 2024-01-15T00:00:00Z is 2024-01-15).
+// Use t.Format(time.DateOnly) to get the date.
 //
 // Fields the issue has no value for hold their zero value: StartDate and DueDate
 // are the zero [Timestamp], and ParentIssueID is 0 for an issue without a parent.
@@ -74,7 +74,8 @@ type Issue struct {
 // their zero value:
 //   - Text: [CustomFieldTypeText] and [CustomFieldTypeSentence]
 //   - Number: [CustomFieldTypeNumber]. It is a pointer because 0 is a valid value
-//   - Date: [CustomFieldTypeDate]
+//   - Date: [CustomFieldTypeDate]. It holds midnight UTC of the date, in the same way as
+//     the StartDate field of [Issue]
 //   - Items: the list types. It has at most one item for [CustomFieldTypeSingleList]
 //     and [CustomFieldTypeRadio]
 //   - OtherValue: [CustomFieldTypeCheckbox] and [CustomFieldTypeRadio], the text entered
