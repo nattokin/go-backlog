@@ -15,8 +15,11 @@ import (
 func TestCaptureHeader(t *testing.T) {
 	t.Parallel()
 
-	var got []http.Header
-	opt := option.CaptureHeader("h", func(h http.Header) { got = append(got, h) })
+	var got, gotRedirects []http.Header
+	opt := option.CaptureHeader("h",
+		func(h http.Header) { got = append(got, h) },
+		func(h http.Header) { gotRedirects = append(gotRedirects, h) },
+	)
 
 	assert.Empty(t, opt.Type)
 	assert.Empty(t, opt.Key())
@@ -39,27 +42,43 @@ func TestCaptureHeader(t *testing.T) {
 	// store gets a copy, so changing it does not change the response.
 	got[0].Set("X-RateLimit-Remaining", "0")
 	assert.Equal(t, "42", resp.Header.Get("X-RateLimit-Remaining"))
+	assert.Empty(t, gotRedirects)
+
+	require.NotNil(t, cfg.RedirectFunc)
+	redirected := &http.Response{Header: http.Header{"Etag": {"a"}}}
+	cfg.RedirectFunc(redirected)
+
+	require.Len(t, gotRedirects, 1)
+	assert.Equal(t, "a", gotRedirects[0].Get("ETag"))
+	assert.Len(t, got, 1)
+
+	gotRedirects[0].Set("ETag", "b")
+	assert.Equal(t, "a", redirected.Header.Get("ETag"))
 }
 
-func TestCaptureHeader_keepsResponseFunc(t *testing.T) {
+func TestCaptureHeader_keepsFuncs(t *testing.T) {
 	t.Parallel()
 
 	var calls []string
-	first := option.CaptureHeader("h", func(http.Header) { calls = append(calls, "first") })
-	second := option.CaptureHeader("h", func(http.Header) { calls = append(calls, "second") })
+	record := func(name string) func(http.Header) {
+		return func(http.Header) { calls = append(calls, name) }
+	}
+	first := option.CaptureHeader("h", record("first"), record("first redirect"))
+	second := option.CaptureHeader("h", record("second"), record("second redirect"))
 
 	var cfg option.CallConfig
 	first.ConfigFunc(&cfg)
 	second.ConfigFunc(&cfg)
 	cfg.ResponseFunc(&http.Response{Header: http.Header{}})
+	cfg.RedirectFunc(&http.Response{Header: http.Header{}})
 
-	assert.Equal(t, []string{"first", "second"}, calls)
+	assert.Equal(t, []string{"first", "second", "first redirect", "second redirect"}, calls)
 }
 
 func TestCaptureHeader_nilStore(t *testing.T) {
 	t.Parallel()
 
-	ve := option.CaptureHeader("h", nil).Check()
+	ve := option.CaptureHeader("h", nil, nil).Check()
 
 	require.NotNil(t, ve)
 	assert.Equal(t, "h", ve.Target())

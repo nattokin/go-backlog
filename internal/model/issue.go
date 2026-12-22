@@ -7,33 +7,34 @@ import (
 
 // Issue represents a Backlog issue.
 type Issue struct {
-	ID             int                 `json:"id,omitempty"`
-	ProjectID      int                 `json:"projectId,omitempty"`
-	IssueKey       string              `json:"issueKey,omitempty"`
-	KeyID          int                 `json:"keyId,omitempty"`
-	IssueType      *IssueType          `json:"issueType,omitempty"`
-	Summary        string              `json:"summary,omitempty"`
-	Description    string              `json:"description,omitempty"`
-	Resolution     *Resolution         `json:"resolution,omitempty"`
-	Priority       *Priority           `json:"priority,omitempty"`
-	Status         *Status             `json:"status,omitempty"`
-	Assignee       *User               `json:"assignee,omitempty"`
-	Category       []*Category         `json:"category,omitempty"`
-	Versions       []*Version          `json:"versions,omitempty"`
-	Milestone      []*Version          `json:"milestone,omitempty"`
-	StartDate      time.Time           `json:"startDate,omitempty"`
-	DueDate        time.Time           `json:"dueDate,omitempty"`
-	EstimatedHours float64             `json:"estimatedHours,omitempty"`
-	ActualHours    float64             `json:"actualHours,omitempty"`
-	ParentIssueID  int                 `json:"parentIssueId,omitempty"`
-	CreatedUser    *User               `json:"createdUser,omitempty"`
-	Created        time.Time           `json:"created,omitempty"`
-	UpdatedUser    *User               `json:"updatedUser,omitempty"`
-	Updated        time.Time           `json:"updated,omitempty"`
-	CustomFields   []*IssueCustomField `json:"customFields,omitempty"`
-	Attachments    []*Attachment       `json:"attachments,omitempty"`
-	SharedFiles    []*SharedFile       `json:"sharedFiles,omitempty"`
-	Stars          []*Star             `json:"stars,omitempty"`
+	ID                int                 `json:"id,omitempty"`
+	ProjectID         int                 `json:"projectId,omitempty"`
+	IssueKey          string              `json:"issueKey,omitempty"`
+	KeyID             int                 `json:"keyId,omitempty"`
+	IssueType         *IssueType          `json:"issueType,omitempty"`
+	Summary           string              `json:"summary,omitempty"`
+	Description       string              `json:"description,omitempty"`
+	Resolution        *Resolution         `json:"resolution,omitempty"`
+	Priority          *Priority           `json:"priority,omitempty"`
+	Status            *Status             `json:"status,omitempty"`
+	Assignee          *User               `json:"assignee,omitempty"`
+	Category          []*Category         `json:"category,omitempty"`
+	Versions          []*Version          `json:"versions,omitempty"`
+	Milestone         []*Version          `json:"milestone,omitempty"`
+	StartDate         time.Time           `json:"startDate,omitempty"`
+	DueDate           time.Time           `json:"dueDate,omitempty"`
+	EstimatedHours    float64             `json:"estimatedHours,omitempty"`
+	ActualHours       float64             `json:"actualHours,omitempty"`
+	ParentIssueID     int                 `json:"parentIssueId,omitempty"`
+	CreatedUser       *User               `json:"createdUser,omitempty"`
+	Created           time.Time           `json:"created,omitempty"`
+	UpdatedUser       *User               `json:"updatedUser,omitempty"`
+	Updated           time.Time           `json:"updated,omitempty"`
+	CustomFields      []*IssueCustomField `json:"customFields,omitempty"`
+	Attachments       []*Attachment       `json:"attachments,omitempty"`
+	SharedFiles       []*SharedFile       `json:"sharedFiles,omitempty"`
+	ExternalFileLinks []*ExternalFileLink `json:"externalFileLinks,omitempty"`
+	Stars             []*Star             `json:"stars,omitempty"`
 
 	ChildIssueSummary *ChildIssueSummary `json:"childIssueSummary,omitempty"`
 }
@@ -108,6 +109,19 @@ func decodeValue[T any](data json.RawMessage, v *T) bool {
 	}
 	*v = tmp
 	return true
+}
+
+// ExternalFileLink represents a link from an issue to an external file, such as
+// a file on Google Drive.
+type ExternalFileLink struct {
+	ID          int       `json:"id,omitempty"`
+	ServiceType string    `json:"serviceType,omitempty"`
+	Name        string    `json:"name,omitempty"`
+	URL         string    `json:"url,omitempty"`
+	CreatedUser *User     `json:"createdUser,omitempty"`
+	Created     time.Time `json:"created,omitempty"`
+	UpdatedUser *User     `json:"updatedUser,omitempty"`
+	Updated     time.Time `json:"updated,omitempty"`
 }
 
 // ChildIssueSummary counts the direct child issues of an issue.

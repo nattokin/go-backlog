@@ -84,14 +84,21 @@ type OptionService struct{}
 // no response is received. With an iterator, such as the one returned by
 // [IssueService.All], h holds the headers of the last page fetched.
 //
+// When a download is redirected, h holds the headers of the response from
+// Backlog, so the rate limit status can be read as usual, and h.Redirects holds
+// the headers of the responses that follow. They are stored even when a later
+// request fails. If a [Doer] set with [WithDoer] follows redirects itself, h
+// holds the headers of the last response, and h.Redirects is nil.
+//
 // h must not be nil. Unlike the With options, which build the request,
 // CaptureHeader does not change the request.
 func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
-	var store func(http.Header)
+	var store, storeRedirect func(http.Header)
 	if h != nil {
-		store = func(header http.Header) { h.Header = header }
+		store = func(header http.Header) { *h = ResponseHeader{Header: header} }
+		storeRedirect = func(header http.Header) { h.Redirects = append(h.Redirects, header) }
 	}
-	return &requestOption{opt: option.CaptureHeader("h", store).SetName("CaptureHeader")}
+	return &requestOption{opt: option.CaptureHeader("h", store, storeRedirect).SetName("CaptureHeader")}
 }
 
 // CaptureRawJSON returns an option that stores the JSON body of the response

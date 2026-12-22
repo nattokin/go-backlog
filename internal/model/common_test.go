@@ -96,7 +96,11 @@ func TestComment_decode(t *testing.T) {
     "stars": [{"id": 3}],
     "notifications": [{"id": 4}],
     "projectId": 5,
-    "issueId": 6
+    "issueId": 6,
+    "oldBlobId": "89abcdef0123456789abcdef0123456789abcdef",
+    "newBlobId": "0123456789abcdef0123456789abcdef01234567",
+    "filePath": "docs/guide.md",
+    "position": 33
 }`, Comment{
 		ID:            1,
 		Content:       "comment",
@@ -108,6 +112,10 @@ func TestComment_decode(t *testing.T) {
 		Notifications: []*Notification{{ID: 4}},
 		ProjectID:     5,
 		IssueID:       6,
+		OldBlobID:     "89abcdef0123456789abcdef0123456789abcdef",
+		NewBlobID:     "0123456789abcdef0123456789abcdef01234567",
+		FilePath:      "docs/guide.md",
+		Position:      33,
 	})
 }
 
@@ -144,6 +152,7 @@ func TestNotification_decode(t *testing.T) {
     "project": {"id": 3},
     "issue": {"id": 4},
     "comment": {"id": 5},
+    "repository": {"id": 10},
     "pullRequest": {"id": 6},
     "pullRequestComment": {"id": 7},
     "document": {"id": "a"},
@@ -160,6 +169,7 @@ func TestNotification_decode(t *testing.T) {
 		Project:              &Project{ID: 3},
 		Issue:                &Issue{ID: 4},
 		Comment:              &Comment{ID: 5},
+		Repository:           &Repository{ID: 10},
 		PullRequest:          &PullRequest{ID: 6},
 		PullRequestComment:   &Comment{ID: 7},
 		Document:             &Document{ID: "a"},
@@ -219,7 +229,7 @@ func TestWatching_decode(t *testing.T) {
 	assertDecode(t, `
 {
     "id": 1,
-    "alreadyRead": true,
+    "resourceAlreadyRead": true,
     "note": "note",
     "type": "issue",
     "issue": {"id": 2},
@@ -227,13 +237,13 @@ func TestWatching_decode(t *testing.T) {
     "created": "2024-01-02T00:00:00Z",
     "updated": "2024-01-03T00:00:00Z"
 }`, Watching{
-		ID:                 1,
-		AlreadyRead:        true,
-		Note:               "note",
-		Type:               "issue",
-		Issue:              &Issue{ID: 2},
-		LastContentUpdated: time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
-		Created:            time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC),
-		Updated:            time.Date(2024, 1, 3, 0, 0, 0, 0, time.UTC),
+		ID:                  1,
+		ResourceAlreadyRead: true,
+		Note:                "note",
+		Type:                "issue",
+		Issue:               &Issue{ID: 2},
+		LastContentUpdated:  time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
+		Created:             time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC),
+		Updated:             time.Date(2024, 1, 3, 0, 0, 0, 0, time.UTC),
 	})
 }

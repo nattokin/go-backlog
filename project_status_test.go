@@ -143,16 +143,16 @@ func TestProjectStatusService_Create(t *testing.T) {
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
-			name:           "Open",
-			color:          "#ed8077",
+			name:           "In Review",
+			color:          "#3b9dbd",
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/api/v2/projects/TEST/statuses", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
-					"name":  {"Open"},
-					"color": {"#ed8077"},
+					"name":  {"In Review"},
+					"color": {"#3b9dbd"},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
@@ -284,17 +284,17 @@ func TestProjectStatusService_Update(t *testing.T) {
 	}{
 		"success": {
 			projectIDOrKey: "TEST",
-			statusID:       1,
-			opt:            o.WithName("Open Updated"),
-			opts:           []backlog.RequestOption{o.WithColor("#f5ab35")},
+			statusID:       101,
+			opt:            o.WithName("In Review"),
+			opts:           []backlog.RequestOption{o.WithColor("#3b9dbd")},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodPatch, req.Method)
-				assert.Equal(t, "/api/v2/projects/TEST/statuses/1", req.URL.Path)
+				assert.Equal(t, "/api/v2/projects/TEST/statuses/101", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
-					"name":  {"Open Updated"},
-					"color": {"#f5ab35"},
+					"name":  {"In Review"},
+					"color": {"#3b9dbd"},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},
@@ -456,18 +456,18 @@ func TestProjectStatusService_Delete(t *testing.T) {
 	}{
 		"success": {
 			projectIDOrKey:     "TEST",
-			statusID:           1,
-			substituteStatusID: 2,
+			statusID:           101,
+			substituteStatusID: 1,
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, http.MethodDelete, req.Method)
-				assert.Equal(t, "/api/v2/projects/TEST/statuses/1", req.URL.Path)
+				assert.Equal(t, "/api/v2/projects/TEST/statuses/101", req.URL.Path)
 				assert.Empty(t, req.URL.RawQuery)
 				body, err := io.ReadAll(req.Body)
 				require.NoError(t, err)
 				form, err := url.ParseQuery(string(body))
 				require.NoError(t, err)
 				assert.Equal(t, url.Values{
-					"substituteStatusId": {"2"},
+					"substituteStatusId": {"1"},
 				}, form)
 				return mock.NewResponse(fixture.Status.SingleJSON), nil
 			},

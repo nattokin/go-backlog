@@ -102,7 +102,6 @@ func TestProject_decode(t *testing.T) {
 		UseDocument:                       true,
 		UseFileSharing:                    true,
 		UseWikiTreeView:                   true,
-		UseSubversion:                     true,
 		UseGit:                            true,
 		UseOriginalImageSizeAtWiki:        true,
 		DisplayOrder:                      2,
@@ -215,10 +214,14 @@ func TestDiskUsageProject_decode(t *testing.T) {
 	assertDecode(t, `
 {
     "projectId": 1,
-    "issue": 2
+    "issue": 2,
+    "document": 3,
+    "pullRequest": 4
 }`, DiskUsageProject{
 		DiskUsageBase: DiskUsageBase{Issue: 2},
 		ProjectID:     1,
+		Document:      3,
+		PullRequest:   4,
 	})
 }
 

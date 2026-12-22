@@ -2,6 +2,7 @@ package backlog_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -72,6 +73,98 @@ func TestOptionService_CaptureHeader_twice(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "ok", h1.Get("X-Test"))
 	assert.Equal(t, "ok", h2.Get("X-Test"))
+}
+
+func TestOptionService_CaptureHeader_redirect(t *testing.T) {
+	t.Parallel()
+
+	errDoer := errors.New("http client error")
+
+	respond := func(status int, header http.Header) *http.Response {
+		return &http.Response{StatusCode: status, Header: header, Body: http.NoBody}
+	}
+	// The icon of user 1 is redirected twice. last returns the last response.
+	newClient := func(t *testing.T, last func() (*http.Response, error)) *backlog.Client {
+		t.Helper()
+
+		c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+			switch req.URL.String() {
+			case "https://example.backlog.com/api/v2/users/1/icon":
+				return respond(http.StatusSeeOther, http.Header{
+					"Location":              {"https://apps.example.com/icon"},
+					"X-Ratelimit-Limit":     {"60"},
+					"X-Ratelimit-Remaining": {"59"},
+					"X-Ratelimit-Reset":     {"1735689600"},
+				}), nil
+			case "https://apps.example.com/icon":
+				return respond(http.StatusFound, http.Header{"Location": {"https://cdn.example.com/icon.png"}}), nil
+			case "https://cdn.example.com/icon.png":
+				return last()
+			default:
+				return respond(http.StatusOK, http.Header{"X-Test": {"ok"}}), nil
+			}
+		})))
+		require.NoError(t, err)
+		return c
+	}
+
+	cases := map[string]struct {
+		last        func() (*http.Response, error)
+		wantETags   []string
+		assertError assert.ErrorAssertionFunc
+	}{
+		"success": {
+			last: func() (*http.Response, error) {
+				return respond(http.StatusOK, http.Header{"Etag": {"a"}}), nil
+			},
+			wantETags:   []string{"", "a"},
+			assertError: assert.NoError,
+		},
+		"error-response": {
+			last: func() (*http.Response, error) {
+				return respond(http.StatusNotFound, http.Header{"Etag": {"b"}}), nil
+			},
+			wantETags:   []string{"", "b"},
+			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-client": {
+			last:        func() (*http.Response, error) { return nil, errDoer },
+			wantETags:   []string{""},
+			assertError: mock.ErrorIs(errDoer),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			c := newClient(t, tc.last)
+
+			var h backlog.ResponseHeader
+			f, err := c.User.Icon(t.Context(), 1, c.Option.CaptureHeader(&h))
+			tc.assertError(t, err)
+			if f != nil {
+				defer f.Body.Close()
+			}
+
+			assert.Equal(t, "https://apps.example.com/icon", h.Get("Location"))
+			if rl := h.RateLimitStatus(); assert.NotNil(t, rl) {
+				assert.Equal(t, 59, rl.Remaining)
+			}
+			var etags []string
+			for _, r := range h.Redirects {
+				etags = append(etags, r.Get("ETag"))
+			}
+			assert.Equal(t, tc.wantETags, etags)
+
+			// A call that is not redirected replaces all that h held.
+			f, err = c.User.Icon(t.Context(), 2, c.Option.CaptureHeader(&h))
+			require.NoError(t, err)
+			defer f.Body.Close()
+			assert.Equal(t, http.Header{"X-Test": {"ok"}}, h.Header)
+			assert.Nil(t, h.Redirects)
+		})
+	}
 }
 
 func TestOptionService_CaptureHeader_nil(t *testing.T) {

@@ -107,6 +107,10 @@ func Test_commentFromModel(t *testing.T) {
 		Created:       created,
 		Updated:       created,
 		Notifications: []*model.Notification{{ID: 2, Reason: 2}},
+		OldBlobID:     "old",
+		NewBlobID:     "new",
+		FilePath:      "docs/guide.md",
+		Position:      33,
 	}
 
 	t.Run("issue", func(t *testing.T) {
@@ -129,7 +133,13 @@ func Test_commentFromModel(t *testing.T) {
 		t.Parallel()
 
 		want := &PullRequestComment{
-			ID:            1,
+			ID: 1,
+			Location: &PullRequestCommentLocation{
+				FilePath:  "docs/guide.md",
+				Position:  33,
+				OldBlobID: "old",
+				NewBlobID: "new",
+			},
 			Content:       "content",
 			ChangeLogs:    []*ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
 			Created:       Timestamp{created},
@@ -138,6 +148,48 @@ func Test_commentFromModel(t *testing.T) {
 		}
 		assert.Equal(t, want, pullRequestCommentFromModel(input))
 	})
+}
+
+func TestPullRequestCommentLocationFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.Comment
+		want  *PullRequestCommentLocation
+	}{
+		"none": {
+			input: &model.Comment{ID: 1, Content: "content"},
+			want:  nil,
+		},
+		"added-file": {
+			input: &model.Comment{NewBlobID: "new", FilePath: "docs/guide.md", Position: 1},
+			want:  &PullRequestCommentLocation{NewBlobID: "new", FilePath: "docs/guide.md", Position: 1},
+		},
+		"file-path-only": {
+			input: &model.Comment{FilePath: "docs/guide.md"},
+			want:  &PullRequestCommentLocation{FilePath: "docs/guide.md"},
+		},
+		"position-only": {
+			input: &model.Comment{Position: 1},
+			want:  &PullRequestCommentLocation{Position: 1},
+		},
+		"old-blob-id-only": {
+			input: &model.Comment{OldBlobID: "old"},
+			want:  &PullRequestCommentLocation{OldBlobID: "old"},
+		},
+		"new-blob-id-only": {
+			input: &model.Comment{NewBlobID: "new"},
+			want:  &PullRequestCommentLocation{NewBlobID: "new"},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, tc.want, pullRequestCommentLocationFromModel(tc.input))
+		})
+	}
 }
 
 func Test_customFieldFromModel(t *testing.T) {
@@ -272,16 +324,20 @@ func Test_diskUsageProjectFromModel(t *testing.T) {
 			Git:        1024,
 			GitLFS:     0,
 		},
-		ProjectID: 1,
+		ProjectID:   1,
+		Document:    2048,
+		PullRequest: 4096,
 	}
 	want := &DiskUsageProject{
-		ProjectID:  1,
-		Issue:      11931,
-		Wiki:       0,
-		File:       512,
-		Subversion: 0,
-		Git:        1024,
-		GitLFS:     0,
+		ProjectID:   1,
+		Issue:       11931,
+		Wiki:        0,
+		File:        512,
+		Subversion:  0,
+		Git:         1024,
+		GitLFS:      0,
+		Document:    2048,
+		PullRequest: 4096,
 	}
 	assert.Equal(t, want, diskUsageProjectFromModel(input))
 }
@@ -303,7 +359,9 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 					Git:        0,
 					GitLFS:     0,
 				},
-				Capacity: 1073741824,
+				Capacity:    1073741824,
+				Document:    2048,
+				PullRequest: 4096,
 				Details: []*model.DiskUsageProject{
 					{
 						DiskUsageBase: model.DiskUsageBase{Issue: 11931},
@@ -312,13 +370,15 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 				},
 			},
 			want: &DiskUsageSpace{
-				Capacity:   1073741824,
-				Issue:      119511,
-				Wiki:       0,
-				File:       0,
-				Subversion: 0,
-				Git:        0,
-				GitLFS:     0,
+				Capacity:    1073741824,
+				Issue:       119511,
+				Wiki:        0,
+				File:        0,
+				Subversion:  0,
+				Git:         0,
+				GitLFS:      0,
+				Document:    2048,
+				PullRequest: 4096,
 				Details: []*DiskUsageProject{
 					{ProjectID: 1, Issue: 11931},
 				},
@@ -633,6 +693,7 @@ func Test_notificationFromModel(t *testing.T) {
 		AlreadyRead:          false,
 		Reason:               2,
 		ResourceAlreadyRead:  true,
+		Repository:           &model.Repository{ID: 2, Name: "app"},
 		Document:             &model.Document{ID: "a"},
 		DocumentComment:      &model.DocumentComment{ID: "b"},
 		DocumentCommentReply: &model.DocumentCommentReply{ID: "c"},
@@ -645,6 +706,7 @@ func Test_notificationFromModel(t *testing.T) {
 		AlreadyRead:          false,
 		Reason:               2,
 		ResourceAlreadyRead:  true,
+		Repository:           &GitRepository{ID: 2, Name: "app"},
 		Document:             &Document{ID: "a"},
 		DocumentComment:      &DocumentComment{ID: "b"},
 		DocumentCommentReply: &DocumentCommentReply{ID: "c"},
@@ -941,11 +1003,11 @@ func Test_watchingsFromModel(t *testing.T) {
 	}{
 		"with_elements": {
 			input: []*model.Watching{
-				{ID: 1, AlreadyRead: true, Note: "note", Type: "issue"},
+				{ID: 1, ResourceAlreadyRead: true, Note: "note", Type: "issue"},
 				{ID: 2, Type: "issue"},
 			},
 			want: []*Watching{
-				{ID: 1, AlreadyRead: true, Note: "note", Type: "issue"},
+				{ID: 1, ResourceAlreadyRead: true, Note: "note", Type: "issue"},
 				{ID: 2, Type: "issue"},
 			},
 		},
@@ -963,6 +1025,201 @@ func Test_watchingsFromModel(t *testing.T) {
 	}
 }
 
+func Test_activityIssueMultiFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityIssueMulti
+		want  *ActivityIssueMulti
+	}{
+		"with_link": {
+			input: &model.ActivityIssueMulti{
+				Link: []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title"}},
+			},
+			want: &ActivityIssueMulti{
+				Issues: []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Summary: "title"}},
+			},
+		},
+		"updated": {
+			input: &model.ActivityIssueMulti{
+				TxID:    3,
+				Comment: &model.ActivityIssueMultiComment{Content: "comment"},
+				Link:    []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title"}},
+				Changes: []*model.ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
+			},
+			want: &ActivityIssueMulti{
+				TxID:    3,
+				Comment: &ActivityIssueMultiComment{Content: "comment"},
+				Issues:  []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Summary: "title"}},
+				Changes: []*ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
+			},
+		},
+		"without_link": {
+			input: &model.ActivityIssueMulti{},
+			want:  &ActivityIssueMulti{},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityIssueMultiFromModel(tc.input))
+		})
+	}
+}
+
+func Test_activityDocumentMultiFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityDocumentMulti
+		want  *ActivityDocumentMulti
+	}{
+		"with_documents": {
+			input: &model.ActivityDocumentMulti{
+				Documents: []*model.ActivityDocument{{ID: "01abc", Title: "title"}},
+			},
+			want: &ActivityDocumentMulti{
+				Documents: []*ActivityDocument{{ID: "01abc", Title: "title"}},
+			},
+		},
+		"without_documents": {
+			input: &model.ActivityDocumentMulti{},
+			want:  &ActivityDocumentMulti{},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityDocumentMultiFromModel(tc.input))
+		})
+	}
+}
+
+func Test_activityProjectMemberFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityProjectMember
+		want  *ActivityProjectMember
+	}{
+		"users": {
+			input: &model.ActivityProjectMember{
+				Users:   []*model.User{{ID: 1, Name: "user"}},
+				Comment: "comment",
+			},
+			want: &ActivityProjectMember{
+				Users:   []*User{{ID: 1, Name: "user"}},
+				Comment: "comment",
+			},
+		},
+		"teams": {
+			input: &model.ActivityProjectMember{
+				Parties: []*model.ActivityProjectMemberParty{{ID: 2, Name: "team"}},
+			},
+			want: &ActivityProjectMember{
+				Teams: []*ActivityProjectMemberTeam{{ID: 2, Name: "team"}},
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityProjectMemberFromModel(tc.input))
+		})
+	}
+}
+
+func Test_activityMilestoneFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityMilestone
+		want  *ActivityMilestone
+	}{
+		"created": {
+			input: &model.ActivityMilestone{
+				ID:            1,
+				Name:          "v1",
+				StartDate:     "2024-01-01",
+				ReferenceDate: "2024-01-31",
+				Description:   "desc",
+			},
+			want: &ActivityMilestone{
+				ID:             1,
+				Name:           "v1",
+				StartDate:      "2024-01-01",
+				ReleaseDueDate: "2024-01-31",
+				Description:    "desc",
+			},
+		},
+		"updated": {
+			input: &model.ActivityMilestone{
+				ID:      1,
+				Name:    "v2",
+				Changes: []*model.ActivityChange{{Field: "name", NewValue: "v2", OldValue: "v1"}},
+			},
+			want: &ActivityMilestone{
+				ID:      1,
+				Name:    "v2",
+				Changes: []*ActivityChange{{Field: "name", NewValue: "v2", OldValue: "v1"}},
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityMilestoneFromModel(tc.input))
+		})
+	}
+}
+
+func Test_activityStatusFromModel(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		input *model.ActivityStatus
+		want  *ActivityStatus
+	}{
+		"with_issues": {
+			input: &model.ActivityStatus{
+				DeletedStatus: &model.ActivityDeletedStatus{Name: "In Review"},
+				Link:          []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title"}},
+				Change:        &model.ActivityIssueMultiChange{Field: "status", NewValue: "1", Type: "standard"},
+			},
+			want: &ActivityStatus{
+				Name:   "In Review",
+				Issues: []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Summary: "title"}},
+				Change: &ActivityIssueMultiChange{Field: "status", NewValue: "1", Type: "standard"},
+			},
+		},
+		"without_issues": {
+			input: &model.ActivityStatus{
+				DeletedStatus: &model.ActivityDeletedStatus{Name: "In Review"},
+				Link:          []*model.ActivityIssueMultiLink{},
+			},
+			want: &ActivityStatus{
+				Name:   "In Review",
+				Issues: []*ActivityIssueMultiItem{},
+			},
+		},
+		"empty": {
+			input: &model.ActivityStatus{},
+			want:  &ActivityStatus{},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, activityStatusFromModel(tc.input))
+		})
+	}
+}
+
 func Test_fromModel_nil(t *testing.T) {
 	t.Parallel()
 
@@ -973,11 +1230,16 @@ func Test_fromModel_nil(t *testing.T) {
 		"activities":               {call: func() any { return activitiesFromModel(nil) }},
 		"activity_content":         {call: func() any { return activityContentFromModel(nil) }},
 		"activity_document":        {call: func() any { return activityDocumentFromModel(nil) }},
+		"activity_document_multi":  {call: func() any { return activityDocumentMultiFromModel(nil) }},
 		"activity_file":            {call: func() any { return activityFileFromModel(nil) }},
 		"activity_git":             {call: func() any { return activityGitFromModel(nil) }},
 		"activity_git_repository":  {call: func() any { return activityGitRepositoryFromModel(nil) }},
 		"activity_issue":           {call: func() any { return activityIssueFromModel(nil) }},
+		"activity_issue_multi":     {call: func() any { return activityIssueMultiFromModel(nil) }},
+		"activity_milestone":       {call: func() any { return activityMilestoneFromModel(nil) }},
+		"activity_project_member":  {call: func() any { return activityProjectMemberFromModel(nil) }},
 		"activity_pull_request":    {call: func() any { return activityPullRequestFromModel(nil) }},
+		"activity_status":          {call: func() any { return activityStatusFromModel(nil) }},
 		"activity_types":           {call: func() any { return activityTypesFromModel(nil) }},
 		"activity_wiki":            {call: func() any { return activityWikiFromModel(nil) }},
 		"attachment":               {call: func() any { return attachmentFromModel(nil) }},

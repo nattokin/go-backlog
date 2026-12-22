@@ -203,8 +203,13 @@ type CallConfig struct {
 	// ResponseFunc, if set, is called with the response of the call before
 	// its status is checked, so it is called for an error status too. It
 	// must not read or close the body. It is not called when no response is
-	// received.
+	// received. When the call follows redirects, it is called only with the
+	// first response.
 	ResponseFunc func(*http.Response)
+	// RedirectFunc, if set, is called with each response received by following
+	// a redirect, in order, after ResponseFunc. Like ResponseFunc, it must not
+	// read or close the body.
+	RedirectFunc func(*http.Response)
 	// JSONFunc, if set, receives the JSON body of a successful response when
 	// the call decodes one. It is first called with nil for every request, so
 	// that it ends up with nil when the call decodes no JSON, receives an

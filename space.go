@@ -15,26 +15,30 @@ import (
 
 // DiskUsageProject represents the disk usage of a single project, in bytes.
 type DiskUsageProject struct {
-	ProjectID  int
-	Issue      int
-	Wiki       int
-	File       int
-	Subversion int
-	Git        int
-	GitLFS     int
+	ProjectID   int
+	Issue       int
+	Wiki        int
+	File        int
+	Subversion  int
+	Git         int
+	GitLFS      int
+	Document    int
+	PullRequest int
 }
 
 // DiskUsageSpace represents the disk usage of a space, in bytes.
 // Details holds the breakdown by project.
 type DiskUsageSpace struct {
-	Capacity   int
-	Issue      int
-	Wiki       int
-	File       int
-	Subversion int
-	Git        int
-	GitLFS     int
-	Details    []*DiskUsageProject
+	Capacity    int
+	Issue       int
+	Wiki        int
+	File        int
+	Subversion  int
+	Git         int
+	GitLFS      int
+	Document    int
+	PullRequest int
+	Details     []*DiskUsageProject
 }
 
 // Licence represents the licence information for a Backlog space.
@@ -48,16 +52,22 @@ type Licence struct {
 	Burndown                          bool
 	CommentLimit                      int
 	ComponentLimit                    int
+	Created                           Timestamp
+	CreatedUserID                     int
 	FileSharing                       bool
 	Gantt                             bool
 	Git                               bool
 	GrandchildIssueEnabled            bool
+	InitialCosts                      int
 	IssueLimit                        int
+	IssueTemplate                     bool
 	LicenceTypeID                     int
 	LimitDate                         Timestamp
 	NulabAccount                      bool
+	NulabAppsIntegration              bool
 	ParentChildIssue                  bool
 	PostIssueByMail                   bool
+	Price                             int
 	ProjectLimit                      int
 	PullRequestAttachmentLimitPerFile int
 	PullRequestAttachmentNumLimit     int
@@ -65,8 +75,9 @@ type Licence struct {
 	RemoteAddressLimit                int
 	StartedOn                         Timestamp
 	StorageLimit                      int64
-	Subversion                        bool
-	SubversionExternal                bool
+	SubscribedOn                      Timestamp
+	Updated                           Timestamp
+	UpdatedUserID                     int
 	UserLimit                         int
 	VersionLimit                      int
 	WikiAttachment                    bool
@@ -215,7 +226,7 @@ func (s *SpaceService) Notification(ctx context.Context, opts ...RequestOption) 
 
 // UpdateNotification updates the space notification.
 //
-// content must not be empty.
+// An empty content clears the notification.
 //
 // Only administrators can use this method.
 //
@@ -225,7 +236,7 @@ func (s *SpaceService) Notification(ctx context.Context, opts ...RequestOption) 
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/update-space-notification/
 func (s *SpaceService) UpdateNotification(ctx context.Context, content string, opts ...RequestOption) (*SpaceNotification, error) {
 	form := url.Values{}
-	fixed := []*option.Option{option.WithContent("content", content)}
+	fixed := []*option.Option{option.WithSpaceNotificationContent(content)}
 	var cfg option.CallConfig
 	if err := option.Apply(form, &cfg, nil, fixed, toInnerOptions(opts)...); err != nil {
 		return nil, convertError(err)

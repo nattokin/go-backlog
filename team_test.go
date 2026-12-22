@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -266,6 +267,28 @@ func TestTeamService_Icon(t *testing.T) {
 			wantFilename:    "team_168.gif",
 			wantContentType: "image/gif",
 			wantBody:        []byte("GIF"),
+		},
+		"success-redirect": {
+			teamID: 1,
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				if req.URL.Host == "example.backlog.com" {
+					assert.Equal(t, "/api/v2/teams/1/icon", req.URL.Path)
+					return &http.Response{
+						StatusCode: http.StatusSeeOther,
+						Header:     http.Header{"Location": {"https://apps.example.com/icon"}},
+						Body:       http.NoBody,
+					}, nil
+				}
+				assert.Equal(t, "https://apps.example.com/icon", req.URL.String())
+				assert.Empty(t, req.Header.Get("Backlog-API-Key"))
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Header:     http.Header{"Content-Type": {"image/png"}},
+					Body:       io.NopCloser(strings.NewReader("PNG")),
+				}, nil
+			},
+			wantContentType: "image/png",
+			wantBody:        []byte("PNG"),
 		},
 
 		"error-validation-teamID-zero": {

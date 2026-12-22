@@ -47,6 +47,10 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			input: `{"type": 4, "content": {"id": 10}}`,
 			want:  &ActivityContent{Issue: &ActivityIssue{ID: 10}},
 		},
+		"comment_notification_added": {
+			input: `{"type": 17, "content": {"id": 10, "comment": {"id": 11, "content": "Hi"}}}`,
+			want:  &ActivityContent{Issue: &ActivityIssue{ID: 10, Comment: &ActivityIssueComment{ID: 11, Content: "Hi"}}},
+		},
 		"document_created": {
 			input: `{"type": 36, "content": {"id": "01abc"}}`,
 			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc"}},
@@ -54,6 +58,16 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 		"document_attachment_added": {
 			input: `{"type": 46, "content": {"id": "01abc"}}`,
 			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc"}},
+		},
+		"document_mentioned": {
+			input: `{"type": 49, "content": {"id": "01abc", "title": "Spec", "isDeleted": false, "comment": null, "reply": null}}`,
+			want:  &ActivityContent{Document: &ActivityDocument{ID: "01abc", Title: "Spec"}},
+		},
+		"issue_multi_created": {
+			input: `{"type": 47, "content": {"link": [{"id": 10, "key_id": 11, "title": "Fix it"}]}}`,
+			want: &ActivityContent{IssueMulti: &ActivityIssueMulti{
+				Link: []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+			}},
 		},
 		"wiki_created": {
 			input: `{"type": 5, "content": {"id": 20}}`,
@@ -80,7 +94,7 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			want:  &ActivityContent{Git: &ActivityGit{Repository: &ActivityGitRepository{ID: 40}}},
 		},
 		"pull_request_added": {
-			input: `{"type": 18, "content": {"id": 60}}`,
+			input: `{"type": 18, "content": {"id": 60, "issue": null}}`,
 			want:  &ActivityContent{PullRequest: &ActivityPullRequest{ID: 60}},
 		},
 		"pull_request_deleted": {
@@ -116,6 +130,90 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 		},
 		"invalid_git": {
 			input: `{"type": 12, "content": {"revision_count": "1"}}`,
+			want:  &ActivityContent{},
+		},
+		"issue_multi_updated": {
+			input: `{"type": 14, "content": {"tx_id": 12, "comment": {"content": ""}, "link": [{"id": 10, "key_id": 11, "title": "Fix it", "comment": null}], "changes": [{"field": "priority", "new_value": "2", "type": "standard"}]}}`,
+			want: &ActivityContent{IssueMulti: &ActivityIssueMulti{
+				TxID:    12,
+				Comment: &ActivityIssueMultiComment{},
+				Link:    []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+				Changes: []*ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
+			}},
+		},
+		"issue_dates_multi_updated": {
+			input: `{"type": 35, "content": {"tx_id": 13, "comment": {"content": ""}, "link": [{"id": 10, "key_id": 11, "title": "Fix it", "comment": null}], "changes": [{"field": "startDate", "new_value": "2024-01-02", "type": "standard"}, {"field": "limitDate", "new_value": "2024-01-05", "type": "standard"}]}}`,
+			want: &ActivityContent{IssueMulti: &ActivityIssueMulti{
+				TxID:    13,
+				Comment: &ActivityIssueMultiComment{},
+				Link:    []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+				Changes: []*ActivityIssueMultiChange{
+					{Field: "startDate", NewValue: "2024-01-02", Type: "standard"},
+					{Field: "limitDate", NewValue: "2024-01-05", Type: "standard"},
+				},
+			}},
+		},
+		"document_multi_created": {
+			input: `{"type": 48, "content": {"documents": [{"id": "01abc", "title": "Spec", "isDeleted": false, "comment": null, "reply": null}]}}`,
+			want: &ActivityContent{DocumentMulti: &ActivityDocumentMulti{
+				Documents: []*ActivityDocument{{ID: "01abc", Title: "Spec"}},
+			}},
+		},
+		"project_user_added": {
+			input: `{"type": 15, "content": {"users": [{"id": 10}], "group_project_activities": [], "comment": ""}}`,
+			want:  &ActivityContent{ProjectMember: &ActivityProjectMember{Users: []*User{{ID: 10}}}},
+		},
+		"project_team_deleted": {
+			input: `{"type": 26, "content": {"parties": [{"id": 11, "name": "Dev"}]}}`,
+			want: &ActivityContent{ProjectMember: &ActivityProjectMember{
+				Parties: []*ActivityProjectMemberParty{{ID: 11, Name: "Dev"}},
+			}},
+		},
+		"milestone_created": {
+			input: `{"type": 22, "content": {"id": 12, "name": "v1", "start_date": "2024-01-01", "reference_date": null, "description": ""}}`,
+			want:  &ActivityContent{Milestone: &ActivityMilestone{ID: 12, Name: "v1", StartDate: "2024-01-01"}},
+		},
+		"milestone_updated": {
+			input: `{"type": 23, "content": {"id": 12, "name": "v2", "changes": [{"field": "name", "new_value": "v2", "old_value": "v1"}]}}`,
+			want: &ActivityContent{Milestone: &ActivityMilestone{
+				ID:      12,
+				Name:    "v2",
+				Changes: []*ActivityChange{{Field: "name", NewValue: "v2", OldValue: "v1"}},
+			}},
+		},
+		"status_deleted": {
+			input: `{"type": 34, "content": {"deletedStatus": {"name": "In Review"}, "link": [{"id": 10, "key_id": 11, "title": "Fix it", "comment": null}], "change": {"field": "status", "new_value": "1", "type": "standard"}}}`,
+			want: &ActivityContent{Status: &ActivityStatus{
+				DeletedStatus: &ActivityDeletedStatus{Name: "In Review"},
+				Link:          []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+				Change:        &ActivityIssueMultiChange{Field: "status", NewValue: "1", Type: "standard"},
+			}},
+		},
+		"status_deleted_without_issues": {
+			input: `{"type": 34, "content": {"deletedStatus": {"name": "In Review"}, "link": [], "change": null}}`,
+			want: &ActivityContent{Status: &ActivityStatus{
+				DeletedStatus: &ActivityDeletedStatus{Name: "In Review"},
+				Link:          []*ActivityIssueMultiLink{},
+			}},
+		},
+		"invalid_status": {
+			input: `{"type": 34, "content": {"deletedStatus": {"name": 1}}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_issue_multi": {
+			input: `{"type": 47, "content": {"link": [{"id": "10"}]}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_document_multi": {
+			input: `{"type": 48, "content": {"documents": [{"id": 10}]}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_milestone": {
+			input: `{"type": 24, "content": {"id": "12"}}`,
+			want:  &ActivityContent{},
+		},
+		"invalid_project_member": {
+			input: `{"type": 15, "content": {"users": [{"id": "10"}]}}`,
 			want:  &ActivityContent{},
 		},
 		"invalid_pr": {
@@ -171,13 +269,53 @@ func TestActivityIssue_decode(t *testing.T) {
     "key_id": 2,
     "summary": "summary",
     "description": "description",
-    "comment": {"id": 3}
+    "comment": {"id": 3},
+    "changes": [{"field": "status"}],
+    "attachments": [{"id": 4}],
+    "shared_files": [{"id": 5}],
+    "external_file_links": [{"name": "name"}]
 }`, ActivityIssue{
-		ID:          1,
-		KeyID:       2,
-		Summary:     "summary",
-		Description: "description",
-		Comment:     &ActivityIssueComment{ID: 3},
+		ID:                1,
+		KeyID:             2,
+		Summary:           "summary",
+		Description:       "description",
+		Comment:           &ActivityIssueComment{ID: 3},
+		Changes:           []*ActivityIssueChange{{Field: "status"}},
+		Attachments:       []*Attachment{{ID: 4}},
+		SharedFiles:       []*ActivityFile{{ID: 5}},
+		ExternalFileLinks: []*ActivityExternalFileLink{{Name: "name"}},
+	})
+}
+
+func TestActivityExternalFileLink_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "name": "name",
+    "url": "https://example.com/file"
+}`, ActivityExternalFileLink{
+		Name: "name",
+		URL:  "https://example.com/file",
+	})
+}
+
+func TestActivityIssueChange_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "field": "status",
+    "field_text": "Status",
+    "new_value": "4",
+    "old_value": "1",
+    "type": "standard"
+}`, ActivityIssueChange{
+		Field:     "status",
+		FieldText: "Status",
+		NewValue:  "4",
+		OldValue:  "1",
+		Type:      "standard",
 	})
 }
 
@@ -254,13 +392,15 @@ func TestActivityWiki_decode(t *testing.T) {
     "name": "Home",
     "content": "content",
     "diff": "diff",
-    "version": 2
+    "version": 2,
+    "attachments": [{"id": 3}]
 }`, ActivityWiki{
-		ID:      1,
-		Name:    "Home",
-		Content: "content",
-		Diff:    "diff",
-		Version: 2,
+		ID:          1,
+		Name:        "Home",
+		Content:     "content",
+		Diff:        "diff",
+		Version:     2,
+		Attachments: []*Attachment{{ID: 3}},
 	})
 }
 
@@ -341,6 +481,7 @@ func TestActivityPullRequest_decode(t *testing.T) {
     "description": "description",
     "comment": {"id": 3},
     "changes": [{"field": "status"}],
+    "issue": {"id": 5},
     "repository": {"id": 4}
 }`, ActivityPullRequest{
 		ID:          1,
@@ -349,7 +490,27 @@ func TestActivityPullRequest_decode(t *testing.T) {
 		Description: "description",
 		Comment:     &ActivityPullRequestComment{ID: 3},
 		Changes:     []*ActivityChange{{Field: "status"}},
+		Issue:       &ActivityPullRequestIssue{ID: 5},
 		Repository:  &ActivityGitRepository{ID: 4},
+	})
+}
+
+func TestActivityPullRequestIssue_decode(t *testing.T) {
+	t.Parallel()
+
+	assertDecode(t, `
+{
+    "id": 1,
+    "key_id": 2,
+    "issue_key": "TEST-2",
+    "summary": "summary",
+    "description": "description"
+}`, ActivityPullRequestIssue{
+		ID:          1,
+		KeyID:       2,
+		IssueKey:    "TEST-2",
+		Summary:     "summary",
+		Description: "description",
 	})
 }
 

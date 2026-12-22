@@ -12,12 +12,17 @@ func activityContentFromModel(m *model.ActivityContent) *ActivityContent {
 		return nil
 	}
 	return &ActivityContent{
-		Issue:       activityIssueFromModel(m.Issue),
-		Document:    activityDocumentFromModel(m.Document),
-		Wiki:        activityWikiFromModel(m.Wiki),
-		File:        activityFileFromModel(m.File),
-		Git:         activityGitFromModel(m.Git),
-		PullRequest: activityPullRequestFromModel(m.PullRequest),
+		Issue:         activityIssueFromModel(m.Issue),
+		Document:      activityDocumentFromModel(m.Document),
+		Wiki:          activityWikiFromModel(m.Wiki),
+		File:          activityFileFromModel(m.File),
+		Git:           activityGitFromModel(m.Git),
+		PullRequest:   activityPullRequestFromModel(m.PullRequest),
+		IssueMulti:    activityIssueMultiFromModel(m.IssueMulti),
+		DocumentMulti: activityDocumentMultiFromModel(m.DocumentMulti),
+		ProjectMember: activityProjectMemberFromModel(m.ProjectMember),
+		Milestone:     activityMilestoneFromModel(m.Milestone),
+		Status:        activityStatusFromModel(m.Status),
 	}
 }
 
@@ -71,6 +76,101 @@ func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
 			Content: m.Comment.Content,
 		}
 	}
+	if m.Changes != nil {
+		out.Changes = make([]*ActivityIssueChange, len(m.Changes))
+		for i, v := range m.Changes {
+			out.Changes[i] = &ActivityIssueChange{
+				Field:     v.Field,
+				FieldText: v.FieldText,
+				NewValue:  v.NewValue,
+				OldValue:  v.OldValue,
+				Type:      v.Type,
+			}
+		}
+	}
+	if m.Attachments != nil {
+		out.Attachments = make([]*Attachment, len(m.Attachments))
+		for i, v := range m.Attachments {
+			out.Attachments[i] = &Attachment{
+				ID:   v.ID,
+				Name: v.Name,
+				Size: v.Size,
+			}
+		}
+	}
+	if m.SharedFiles != nil {
+		out.SharedFiles = make([]*ActivityFile, len(m.SharedFiles))
+		for i, v := range m.SharedFiles {
+			out.SharedFiles[i] = activityFileFromModel(v)
+		}
+	}
+	if m.ExternalFileLinks != nil {
+		out.ExternalFileLinks = make([]*ActivityExternalFileLink, len(m.ExternalFileLinks))
+		for i, v := range m.ExternalFileLinks {
+			out.ExternalFileLinks[i] = &ActivityExternalFileLink{
+				Name: v.Name,
+				URL:  v.URL,
+			}
+		}
+	}
+	return out
+}
+
+func activityIssueMultiFromModel(m *model.ActivityIssueMulti) *ActivityIssueMulti {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityIssueMulti{TxID: m.TxID}
+	if m.Comment != nil {
+		out.Comment = &ActivityIssueMultiComment{Content: m.Comment.Content}
+	}
+	out.Issues = activityIssueMultiItemsFromModel(m.Link)
+	if m.Changes != nil {
+		out.Changes = make([]*ActivityIssueMultiChange, len(m.Changes))
+		for i, v := range m.Changes {
+			out.Changes[i] = activityIssueMultiChangeFromModel(v)
+		}
+	}
+	return out
+}
+
+func activityIssueMultiItemsFromModel(ms []*model.ActivityIssueMultiLink) []*ActivityIssueMultiItem {
+	if ms == nil {
+		return nil
+	}
+	out := make([]*ActivityIssueMultiItem, len(ms))
+	for i, v := range ms {
+		out[i] = &ActivityIssueMultiItem{
+			ID:      v.ID,
+			KeyID:   v.KeyID,
+			Summary: v.Title,
+		}
+	}
+	return out
+}
+
+func activityIssueMultiChangeFromModel(m *model.ActivityIssueMultiChange) *ActivityIssueMultiChange {
+	if m == nil {
+		return nil
+	}
+	return &ActivityIssueMultiChange{
+		Field:    m.Field,
+		NewValue: m.NewValue,
+		Type:     m.Type,
+	}
+}
+
+func activityStatusFromModel(m *model.ActivityStatus) *ActivityStatus {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityStatus{
+		Issues: activityIssueMultiItemsFromModel(m.Link),
+		Change: activityIssueMultiChangeFromModel(m.Change),
+	}
+	if m.DeletedStatus != nil {
+		out.Name = m.DeletedStatus.Name
+	}
 	return out
 }
 
@@ -103,6 +203,15 @@ func activityPullRequestFromModel(m *model.ActivityPullRequest) *ActivityPullReq
 			Content: m.Comment.Content,
 		}
 	}
+	if m.Issue != nil {
+		out.Issue = &ActivityPullRequestIssue{
+			ID:          m.Issue.ID,
+			KeyID:       m.Issue.KeyID,
+			IssueKey:    m.Issue.IssueKey,
+			Summary:     m.Issue.Summary,
+			Description: m.Issue.Description,
+		}
+	}
 	if m.Changes != nil {
 		out.Changes = make([]*ActivityChange, len(m.Changes))
 		for i, v := range m.Changes {
@@ -121,11 +230,12 @@ func activityWikiFromModel(m *model.ActivityWiki) *ActivityWiki {
 		return nil
 	}
 	return &ActivityWiki{
-		ID:      m.ID,
-		Name:    m.Name,
-		Content: m.Content,
-		Diff:    m.Diff,
-		Version: m.Version,
+		ID:          m.ID,
+		Name:        m.Name,
+		Content:     m.Content,
+		Diff:        m.Diff,
+		Version:     m.Version,
+		Attachments: attachmentsFromModel(m.Attachments),
 	}
 }
 
@@ -151,6 +261,64 @@ func activityDocumentFromModel(m *model.ActivityDocument) *ActivityDocument {
 			CommentID: m.Reply.CommentID,
 			Content:   m.Reply.Content,
 			IsDeleted: m.Reply.IsDeleted,
+		}
+	}
+	return out
+}
+
+func activityDocumentMultiFromModel(m *model.ActivityDocumentMulti) *ActivityDocumentMulti {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityDocumentMulti{}
+	if m.Documents != nil {
+		out.Documents = make([]*ActivityDocument, len(m.Documents))
+		for i, v := range m.Documents {
+			out.Documents[i] = activityDocumentFromModel(v)
+		}
+	}
+	return out
+}
+
+func activityProjectMemberFromModel(m *model.ActivityProjectMember) *ActivityProjectMember {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityProjectMember{
+		Users:   usersFromModel(m.Users),
+		Comment: m.Comment,
+	}
+	if m.Parties != nil {
+		out.Teams = make([]*ActivityProjectMemberTeam, len(m.Parties))
+		for i, v := range m.Parties {
+			out.Teams[i] = &ActivityProjectMemberTeam{
+				ID:   v.ID,
+				Name: v.Name,
+			}
+		}
+	}
+	return out
+}
+
+func activityMilestoneFromModel(m *model.ActivityMilestone) *ActivityMilestone {
+	if m == nil {
+		return nil
+	}
+	out := &ActivityMilestone{
+		ID:             m.ID,
+		Name:           m.Name,
+		StartDate:      m.StartDate,
+		ReleaseDueDate: m.ReferenceDate,
+		Description:    m.Description,
+	}
+	if m.Changes != nil {
+		out.Changes = make([]*ActivityChange, len(m.Changes))
+		for i, v := range m.Changes {
+			out.Changes[i] = &ActivityChange{
+				Field:    v.Field,
+				NewValue: v.NewValue,
+				OldValue: v.OldValue,
+			}
 		}
 	}
 	return out
@@ -263,6 +431,7 @@ func pullRequestCommentFromModel(m *model.Comment) *PullRequestComment {
 	}
 	return &PullRequestComment{
 		ID:            m.ID,
+		Location:      pullRequestCommentLocationFromModel(m),
 		Content:       m.Content,
 		ChangeLogs:    changeLogsFromModel(m.ChangeLogs),
 		CreatedUser:   userFromModel(m.CreatedUser),
@@ -271,6 +440,21 @@ func pullRequestCommentFromModel(m *model.Comment) *PullRequestComment {
 		Stars:         starsFromModel(m.Stars),
 		Notifications: commentNotificationsFromModel(m.Notifications),
 	}
+}
+
+// pullRequestCommentLocationFromModel returns nil only when the comment has none
+// of the values, so that no value that the API returns is dropped.
+func pullRequestCommentLocationFromModel(m *model.Comment) *PullRequestCommentLocation {
+	location := PullRequestCommentLocation{
+		FilePath:  m.FilePath,
+		Position:  m.Position,
+		OldBlobID: m.OldBlobID,
+		NewBlobID: m.NewBlobID,
+	}
+	if location == (PullRequestCommentLocation{}) {
+		return nil
+	}
+	return &location
 }
 
 // changeLogsFromModel converts the change logs of a comment. Unlike the other
@@ -306,6 +490,7 @@ func notificationFromModel(m *model.Notification) *Notification {
 		Project:              projectFromModel(m.Project),
 		Issue:                issueFromModel(m.Issue),
 		IssueComment:         issueCommentFromModel(m.Comment),
+		Repository:           gitRepositoryFromModel(m.Repository),
 		PullRequest:          pullRequestFromModel(m.PullRequest),
 		PullRequestComment:   pullRequestCommentFromModel(m.PullRequestComment),
 		Document:             documentFromModel(m.Document),
@@ -689,8 +874,30 @@ func issueFromModel(m *model.Issue) *Issue {
 		SharedFiles:    sharedFilesFromModel(m.SharedFiles),
 		Stars:          starsFromModel(m.Stars),
 
+		ExternalFileLinks: externalFileLinksFromModel(m.ExternalFileLinks),
+
 		ChildIssueSummary: childIssueSummaryFromModel(m.ChildIssueSummary),
 	}
+}
+
+func externalFileLinksFromModel(m []*model.ExternalFileLink) []*ExternalFileLink {
+	if m == nil {
+		return nil
+	}
+	result := make([]*ExternalFileLink, len(m))
+	for i, v := range m {
+		result[i] = &ExternalFileLink{
+			ID:          v.ID,
+			ServiceType: v.ServiceType,
+			Name:        v.Name,
+			URL:         v.URL,
+			CreatedUser: userFromModel(v.CreatedUser),
+			Created:     Timestamp{v.Created},
+			UpdatedUser: userFromModel(v.UpdatedUser),
+			Updated:     Timestamp{v.Updated},
+		}
+	}
+	return result
 }
 
 func issueCustomFieldFromModel(m *model.IssueCustomField) *IssueCustomField {
@@ -803,7 +1010,6 @@ func projectFromModel(m *model.Project) *Project {
 		UseDocument:                       m.UseDocument,
 		UseFileSharing:                    m.UseFileSharing,
 		UseWikiTreeView:                   m.UseWikiTreeView,
-		UseSubversion:                     m.UseSubversion,
 		UseGit:                            m.UseGit,
 		UseOriginalImageSizeAtWiki:        m.UseOriginalImageSizeAtWiki,
 		DisplayOrder:                      m.DisplayOrder,
@@ -1233,13 +1439,15 @@ func diskUsageProjectFromModel(m *model.DiskUsageProject) *DiskUsageProject {
 		return nil
 	}
 	return &DiskUsageProject{
-		ProjectID:  m.ProjectID,
-		Issue:      m.Issue,
-		Wiki:       m.Wiki,
-		File:       m.File,
-		Subversion: m.Subversion,
-		Git:        m.Git,
-		GitLFS:     m.GitLFS,
+		ProjectID:   m.ProjectID,
+		Issue:       m.Issue,
+		Wiki:        m.Wiki,
+		File:        m.File,
+		Subversion:  m.Subversion,
+		Git:         m.Git,
+		GitLFS:      m.GitLFS,
+		Document:    m.Document,
+		PullRequest: m.PullRequest,
 	}
 }
 
@@ -1252,14 +1460,16 @@ func diskUsageSpaceFromModel(m *model.DiskUsageSpace) *DiskUsageSpace {
 		details[i] = diskUsageProjectFromModel(v)
 	}
 	return &DiskUsageSpace{
-		Capacity:   m.Capacity,
-		Issue:      m.Issue,
-		Wiki:       m.Wiki,
-		File:       m.File,
-		Subversion: m.Subversion,
-		Git:        m.Git,
-		GitLFS:     m.GitLFS,
-		Details:    details,
+		Capacity:    m.Capacity,
+		Issue:       m.Issue,
+		Wiki:        m.Wiki,
+		File:        m.File,
+		Subversion:  m.Subversion,
+		Git:         m.Git,
+		GitLFS:      m.GitLFS,
+		Document:    m.Document,
+		PullRequest: m.PullRequest,
+		Details:     details,
 	}
 }
 
@@ -1277,16 +1487,22 @@ func licenceFromModel(m *model.Licence) *Licence {
 		Burndown:                          m.Burndown,
 		CommentLimit:                      m.CommentLimit,
 		ComponentLimit:                    m.ComponentLimit,
+		Created:                           Timestamp{m.Created},
+		CreatedUserID:                     m.CreatedUserID,
 		FileSharing:                       m.FileSharing,
 		Gantt:                             m.Gantt,
 		Git:                               m.Git,
 		GrandchildIssueEnabled:            m.GrandchildIssueEnabled,
+		InitialCosts:                      m.InitialCosts,
 		IssueLimit:                        m.IssueLimit,
+		IssueTemplate:                     m.IssueTemplate,
 		LicenceTypeID:                     m.LicenceTypeID,
 		LimitDate:                         Timestamp{m.LimitDate},
 		NulabAccount:                      m.NulabAccount,
+		NulabAppsIntegration:              m.NulabAppsIntegration,
 		ParentChildIssue:                  m.ParentChildIssue,
 		PostIssueByMail:                   m.PostIssueByMail,
+		Price:                             m.Price,
 		ProjectLimit:                      m.ProjectLimit,
 		PullRequestAttachmentLimitPerFile: m.PullRequestAttachmentLimitPerFile,
 		PullRequestAttachmentNumLimit:     m.PullRequestAttachmentNumLimit,
@@ -1294,8 +1510,9 @@ func licenceFromModel(m *model.Licence) *Licence {
 		RemoteAddressLimit:                m.RemoteAddressLimit,
 		StartedOn:                         Timestamp{m.StartedOn},
 		StorageLimit:                      m.StorageLimit,
-		Subversion:                        m.Subversion,
-		SubversionExternal:                m.SubversionExternal,
+		SubscribedOn:                      Timestamp{m.SubscribedOn},
+		Updated:                           Timestamp{m.Updated},
+		UpdatedUserID:                     m.UpdatedUserID,
 		UserLimit:                         m.UserLimit,
 		VersionLimit:                      m.VersionLimit,
 		WikiAttachment:                    m.WikiAttachment,
@@ -1413,14 +1630,14 @@ func watchingFromModel(m *model.Watching) *Watching {
 		return nil
 	}
 	return &Watching{
-		ID:                 m.ID,
-		AlreadyRead:        m.AlreadyRead,
-		Note:               m.Note,
-		Type:               m.Type,
-		Issue:              issueFromModel(m.Issue),
-		LastContentUpdated: Timestamp{m.LastContentUpdated},
-		Created:            Timestamp{m.Created},
-		Updated:            Timestamp{m.Updated},
+		ID:                  m.ID,
+		ResourceAlreadyRead: m.ResourceAlreadyRead,
+		Note:                m.Note,
+		Type:                m.Type,
+		Issue:               issueFromModel(m.Issue),
+		LastContentUpdated:  Timestamp{m.LastContentUpdated},
+		Created:             Timestamp{m.Created},
+		Updated:             Timestamp{m.Updated},
 	}
 }
 

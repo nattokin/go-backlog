@@ -861,14 +861,14 @@ func ExampleProjectStatusService_Create() {
 		return
 	}
 
-	status, err := c.Project.Status.Create(context.Background(), "TEST", "Open", "#ed8077")
+	status, err := c.Project.Status.Create(context.Background(), "TEST", "In Review", "#3b9dbd")
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
 	fmt.Printf("ID: %d, Name: %s\n", status.ID, status.Name)
 	// Output:
-	// ID: 1, Name: Open
+	// ID: 101, Name: In Review
 }
 
 func ExampleProjectStatusService_Update() {
@@ -884,8 +884,8 @@ func ExampleProjectStatusService_Update() {
 	status, err := c.Project.Status.Update(
 		context.Background(),
 		"TEST",
-		1,
-		c.Project.Status.Option.WithName("Updated"),
+		101,
+		c.Project.Status.Option.WithName("In Review"),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -893,7 +893,7 @@ func ExampleProjectStatusService_Update() {
 	}
 	fmt.Printf("ID: %d, Name: %s\n", status.ID, status.Name)
 	// Output:
-	// ID: 1, Name: Open
+	// ID: 101, Name: In Review
 }
 
 func ExampleProjectStatusService_Delete() {
@@ -906,14 +906,14 @@ func ExampleProjectStatusService_Delete() {
 		return
 	}
 
-	status, err := c.Project.Status.Delete(context.Background(), "TEST", 1, 2)
+	status, err := c.Project.Status.Delete(context.Background(), "TEST", 101, 1)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
 	fmt.Printf("ID: %d, Name: %s\n", status.ID, status.Name)
 	// Output:
-	// ID: 1, Name: Open
+	// ID: 101, Name: In Review
 }
 
 func ExampleProjectStatusService_UpdateOrder() {

@@ -70,6 +70,12 @@ func TestNotificationService_List(t *testing.T) {
 			},
 			want: fixture.Notification.PullRequestList,
 		},
+		"success-document": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.Notification.DocumentListJSON), nil
+			},
+			want: fixture.Notification.DocumentList,
+		},
 		"success-empty": {
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Empty(t, req.URL.RawQuery)

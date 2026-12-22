@@ -34,6 +34,9 @@ const (
 	// cheaper than reading the rest of the body.
 	maxDrainBytes = 64 << 10
 
+	// maxRedirects bounds how many redirects Download follows.
+	maxRedirects = 10
+
 	modulePath = "github.com/nattokin/go-backlog"
 )
 
@@ -198,7 +201,8 @@ type Doer interface {
 // requests with http.DefaultTransport and does not follow redirects, so a 3xx
 // response is returned as an *APIResponseError. Following a redirect would
 // forward the Backlog-API-Key header to the redirect target, and would resend
-// a POST, PATCH or DELETE request as a GET without its body.
+// a POST, PATCH or DELETE request as a GET without its body. Download follows
+// redirects itself, without sending the credential to another host.
 var DefaultDoer Doer = &http.Client{
 	CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
@@ -406,6 +410,13 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 // When cfg.ResponseFunc is set, Do calls it with the response before checking
 // its status.
 func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallConfig, opts ...*HTTPRequestOption) (*http.Response, error) {
+	return c.do(ctx, Method, spath, cfg, false, opts...)
+}
+
+// do is Do, and also follows redirects when followRedirects is true, which is
+// only for GET requests. cfg.ResponseFunc is called with the first response, and
+// cfg.RedirectFunc with each following one.
+func (c *Client) do(ctx context.Context, Method, spath string, cfg option.CallConfig, followRedirects bool, opts ...*HTTPRequestOption) (*http.Response, error) {
 	req, err := c.NewRequest(ctx, Method, spath, opts...)
 	if err != nil {
 		return nil, err
@@ -422,6 +433,13 @@ func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallCo
 
 	if cfg.ResponseFunc != nil {
 		cfg.ResponseFunc(resp)
+	}
+
+	if followRedirects {
+		resp, err = c.followRedirects(req, resp, cfg.RedirectFunc)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	if cfg.JSONFunc != nil && resp.Body != nil {
@@ -588,8 +606,77 @@ func (c *Client) writeMultipart(mw MultipartWriter, form url.Values, fileName st
 
 // Download sends a GET request for a binary resource with query as the
 // query string. Pass the response to DownloadResponse to read the file.
+//
+// It follows redirects, since the API redirects some files, such as the icon
+// of a user, to another host. The credential is not sent to another host. A
+// redirect that cannot be followed is returned as an *APIResponseError.
 func (c *Client) Download(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
-	return c.Do(ctx, http.MethodGet, spath, cfg, WithQuery(query))
+	return c.do(ctx, http.MethodGet, spath, cfg, true, WithQuery(query))
+}
+
+// followRedirects follows up to maxRedirects redirects, starting with resp, the
+// response to req, a GET request. It returns the last response. redirectFunc,
+// if not nil, is called with each response that it receives.
+func (c *Client) followRedirects(req *http.Request, resp *http.Response, redirectFunc func(*http.Response)) (*http.Response, error) {
+	for range maxRedirects {
+		req = redirectRequest(req, resp)
+		if req == nil {
+			break
+		}
+
+		if resp.Body != nil {
+			drainAndClose(resp.Body)
+		}
+
+		var err error
+		resp, err = c.Doer.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		if redirectFunc != nil {
+			redirectFunc(resp)
+		}
+	}
+
+	return resp, nil
+}
+
+// redirectRequest returns the request that follows the redirect in resp, the
+// response to req. It returns nil when resp is not a redirect, or is one that
+// must not be followed: without a valid Location, or to a URL that is not
+// https, unless the scheme is the same as in req.
+//
+// The credential is removed when the scheme or the host changes. Since each
+// request is made from the previous one, it is not added back later.
+func redirectRequest(req *http.Request, resp *http.Response) *http.Request {
+	switch resp.StatusCode {
+	case http.StatusMovedPermanently, http.StatusFound, http.StatusSeeOther,
+		http.StatusTemporaryRedirect, http.StatusPermanentRedirect:
+	default:
+		return nil
+	}
+
+	location := resp.Header.Get("Location")
+	if location == "" {
+		return nil
+	}
+	u, err := req.URL.Parse(location)
+	if err != nil || u.Host == "" {
+		return nil
+	}
+	if u.Scheme != "https" && u.Scheme != req.URL.Scheme {
+		return nil
+	}
+
+	next := req.Clone(req.Context())
+	next.URL = u
+	next.Host = u.Host
+	if u.Scheme != req.URL.Scheme || u.Host != req.URL.Host {
+		next.Header.Del("Backlog-API-Key")
+		next.Header.Del("Authorization")
+	}
+
+	return next
 }
 
 // CheckResponse validates an HTTP response and decodes API errors if present.

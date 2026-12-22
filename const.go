@@ -58,10 +58,10 @@ const (
 	ActivityTypeMilestoneUpdated ActivityType = 23
 	// ActivityTypeMilestoneDeleted is a milestone being deleted.
 	ActivityTypeMilestoneDeleted ActivityType = 24
-	// ActivityTypeProjectGroupAdded is a group being added to a project.
-	ActivityTypeProjectGroupAdded ActivityType = 25
-	// ActivityTypeProjectGroupDeleted is a group being removed from a project.
-	ActivityTypeProjectGroupDeleted ActivityType = 26
+	// ActivityTypeProjectTeamAdded is a team being added to a project.
+	ActivityTypeProjectTeamAdded ActivityType = 25
+	// ActivityTypeProjectTeamDeleted is a team being removed from a project.
+	ActivityTypeProjectTeamDeleted ActivityType = 26
 	// ActivityTypeStatusDeleted is an issue status being deleted.
 	ActivityTypeStatusDeleted ActivityType = 34
 	// ActivityTypeIssueDatesMultiUpdated is the dates of issues being updated in bulk.
@@ -94,10 +94,6 @@ const (
 	ActivityTypeDocumentMultiCreated ActivityType = 48
 	// ActivityTypeDocumentMentioned is a user being mentioned in a document.
 	ActivityTypeDocumentMentioned ActivityType = 49
-	// ActivityTypeRelatedIssueAdded is a related issue being added to an issue.
-	ActivityTypeRelatedIssueAdded ActivityType = 50
-	// ActivityTypeRelatedIssueDeleted is a related issue being removed from an issue.
-	ActivityTypeRelatedIssueDeleted ActivityType = 51
 )
 
 // ID returns the activity type ID used by the Backlog API.

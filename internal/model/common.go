@@ -54,6 +54,11 @@ type Comment struct {
 
 	ProjectID int `json:"projectId,omitempty"`
 	IssueID   int `json:"issueId,omitempty"`
+
+	OldBlobID string `json:"oldBlobId,omitempty"`
+	NewBlobID string `json:"newBlobId,omitempty"`
+	FilePath  string `json:"filePath,omitempty"`
+	Position  int    `json:"position,omitempty"`
 }
 
 // DiskUsageBase holds the common disk usage breakdown shared by space and project.
@@ -83,6 +88,7 @@ type Notification struct {
 	Project              *Project              `json:"project,omitempty"`
 	Issue                *Issue                `json:"issue,omitempty"`
 	Comment              *Comment              `json:"comment,omitempty"`
+	Repository           *Repository           `json:"repository,omitempty"`
 	PullRequest          *PullRequest          `json:"pullRequest,omitempty"`
 	PullRequestComment   *Comment              `json:"pullRequestComment,omitempty"`
 	Document             *Document             `json:"document,omitempty"`
@@ -116,12 +122,12 @@ type Tag struct {
 
 // Watching represents an entry in a user's watching list.
 type Watching struct {
-	ID                 int       `json:"id,omitempty"`
-	AlreadyRead        bool      `json:"alreadyRead,omitempty"`
-	Note               string    `json:"note,omitempty"`
-	Type               string    `json:"type,omitempty"`
-	Issue              *Issue    `json:"issue,omitempty"`
-	LastContentUpdated time.Time `json:"lastContentUpdated,omitempty"`
-	Created            time.Time `json:"created,omitempty"`
-	Updated            time.Time `json:"updated,omitempty"`
+	ID                  int       `json:"id,omitempty"`
+	ResourceAlreadyRead bool      `json:"resourceAlreadyRead,omitempty"`
+	Note                string    `json:"note,omitempty"`
+	Type                string    `json:"type,omitempty"`
+	Issue               *Issue    `json:"issue,omitempty"`
+	LastContentUpdated  time.Time `json:"lastContentUpdated,omitempty"`
+	Created             time.Time `json:"created,omitempty"`
+	Updated             time.Time `json:"updated,omitempty"`
 }

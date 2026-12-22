@@ -3,6 +3,8 @@ package fixture
 import backlog "github.com/nattokin/go-backlog"
 
 type rateLimitFixtures struct {
+	// RateLimitJSON has the keys that Get Rate Limit returned on a real space,
+	// with made-up values.
 	RateLimitJSON string
 	RateLimit     *backlog.RateLimit
 }

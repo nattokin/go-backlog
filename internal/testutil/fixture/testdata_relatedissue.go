@@ -7,10 +7,15 @@ import (
 )
 
 type relatedIssueFixtures struct {
+	// SingleJSON has the keys that Add and Remove Related Issue returned on a
+	// real space: the keys of an issue and type. The issue part is
+	// Issue.SingleJSON, with made-up values.
 	SingleJSON string
 	Single     *backlog.RelatedIssue
-	ListJSON   string
-	List       []*backlog.RelatedIssue
+	// ListJSON has the keys that Get List of Related Issues returned on a real
+	// space: the elements have the same keys as SingleJSON.
+	ListJSON string
+	List     []*backlog.RelatedIssue
 }
 
 // RelatedIssue provides test fixtures for RelatedIssue-related tests.

@@ -196,6 +196,16 @@ func TestOptionService_string(t *testing.T) {
 			key:       option.ParamParentID.Value(),
 			wantValue: "0193b335c62173de9547bab5dd0b5324",
 		},
+		"WithSpaceNotificationContent-empty": {
+			option:    option.WithSpaceNotificationContent(""),
+			key:       option.ParamContent.Value(),
+			wantValue: "",
+		},
+		"WithSpaceNotificationContent-valid": {
+			option:    option.WithSpaceNotificationContent("Hello"),
+			key:       option.ParamContent.Value(),
+			wantValue: "Hello",
+		},
 		"WithSummary-empty": {
 			option:        option.WithSummary("summary", ""),
 			key:           option.ParamSummary.Value(),

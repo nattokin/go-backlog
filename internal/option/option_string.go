@@ -116,6 +116,15 @@ func WithParentID(target string, parentID string) *Option {
 	return nonEmptyStringOption(ParamParentID, target, parentID)
 }
 
+// WithSpaceNotificationContent sets `content` for updating the space notification.
+// Unlike [WithContent], the value may be empty, which clears the notification.
+func WithSpaceNotificationContent(content string) *Option {
+	return &Option{
+		Type:    ParamContent,
+		SetFunc: setStringFunc(ParamContent, content),
+	}
+}
+
 // WithSummary sets `summary`.
 // The value must not be empty or whitespace-only.
 func WithSummary(target string, summary string) *Option {

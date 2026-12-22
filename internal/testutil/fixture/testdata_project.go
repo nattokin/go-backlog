@@ -5,33 +5,49 @@ import (
 )
 
 type projectFixtures struct {
-	SingleJSON    string
-	Single        *backlog.Project
-	ListJSON      string
-	List          []*backlog.Project
+	SingleJSON string
+	Single     *backlog.Project
+	ListJSON   string
+	List       []*backlog.Project
+	// DiskUsageJSON has the keys that Get Project Disk Usage returned on a real
+	// space, with made-up values.
 	DiskUsageJSON string
 	DiskUsage     *backlog.DiskUsageProject
 }
 
 type categoryFixtures struct {
+	// SingleJSON has the keys that Add, Update and Delete Category returned on a
+	// real space, with made-up values.
 	SingleJSON string
 	Single     *backlog.Category
-	ListJSON   string
-	List       []*backlog.Category
+	// ListJSON has the keys that Get Category List returned on a real space, with
+	// made-up values.
+	ListJSON string
+	List     []*backlog.Category
 }
 
 type issueTypeFixtures struct {
+	// SingleJSON has the keys that Add, Update and Delete Issue Type returned on
+	// a real space, with made-up values. The templates were null there, so their
+	// strings follow the official documentation.
 	SingleJSON string
 	Single     *backlog.IssueType
-	ListJSON   string
-	List       []*backlog.IssueType
+	// ListJSON has the keys that Get Issue Type List returned on a real space,
+	// with made-up values. The second issue type has no templates, as on the real
+	// space, and the templates of the first follow the official documentation.
+	ListJSON string
+	List     []*backlog.IssueType
 }
 
 type statusFixtures struct {
+	// SingleJSON has the keys that Add, Update and Delete Status returned on a
+	// real space, with made-up values.
 	SingleJSON string
 	Single     *backlog.Status
-	ListJSON   string
-	List       []*backlog.Status
+	// ListJSON has the keys that Get Status List of Project and Update Order of
+	// Status returned on a real space, with made-up values.
+	ListJSON string
+	List     []*backlog.Status
 }
 
 // Project provides test fixtures for Project-related tests.
@@ -73,7 +89,6 @@ var Project = projectFixtures{
 		UseDocument:                       true,
 		UseFileSharing:                    true,
 		UseWikiTreeView:                   true,
-		UseSubversion:                     true,
 		UseGit:                            true,
 		UseOriginalImageSizeAtWiki:        true,
 		DisplayOrder:                      2147483646,
@@ -145,17 +160,21 @@ var Project = projectFixtures{
 	"file": 8192,
 	"subversion": 16384,
 	"git": 32768,
-	"gitLFS": 65536
+	"gitLFS": 65536,
+	"document": 131072,
+	"pullRequest": 262144
 }
 `,
 	DiskUsage: &backlog.DiskUsageProject{
-		ProjectID:  1,
-		Issue:      11931,
-		Wiki:       4096,
-		File:       8192,
-		Subversion: 16384,
-		Git:        32768,
-		GitLFS:     65536,
+		ProjectID:   1,
+		Issue:       11931,
+		Wiki:        4096,
+		File:        8192,
+		Subversion:  16384,
+		Git:         32768,
+		GitLFS:      65536,
+		Document:    131072,
+		PullRequest: 262144,
 	},
 }
 
@@ -166,12 +185,13 @@ var Category = categoryFixtures{
     "id": 12,
     "projectId": 1,
     "name": "Bug",
-    "displayOrder": 0
+    "displayOrder": 2147483646
 }
 `,
 	Single: &backlog.Category{
-		ID:   12,
-		Name: "Bug",
+		ID:           12,
+		Name:         "Bug",
+		DisplayOrder: 2147483646,
 
 		ProjectID: 1,
 	},
@@ -179,11 +199,13 @@ var Category = categoryFixtures{
 [
     {
         "id": 12,
+        "projectId": 1,
         "name": "Bug",
         "displayOrder": 0
     },
     {
         "id": 13,
+        "projectId": 1,
         "name": "Feature",
         "displayOrder": 1
     }
@@ -193,11 +215,15 @@ var Category = categoryFixtures{
 		{
 			ID:   12,
 			Name: "Bug",
+
+			ProjectID: 1,
 		},
 		{
 			ID:           13,
 			Name:         "Feature",
 			DisplayOrder: 1,
+
+			ProjectID: 1,
 		},
 	},
 }
@@ -270,19 +296,19 @@ var IssueType = issueTypeFixtures{
 var Status = statusFixtures{
 	SingleJSON: `
 {
-    "id": 1,
+    "id": 101,
     "projectId": 6,
-    "name": "Open",
-    "color": "#ed8077",
-    "displayOrder": 1000
+    "name": "In Review",
+    "color": "#3b9dbd",
+    "displayOrder": 3999
 }
 `,
 	Single: &backlog.Status{
-		ID:           1,
+		ID:           101,
 		ProjectID:    6,
-		Name:         "Open",
-		Color:        "#ed8077",
-		DisplayOrder: 1000,
+		Name:         "In Review",
+		Color:        "#3b9dbd",
+		DisplayOrder: 3999,
 	},
 	ListJSON: `
 [

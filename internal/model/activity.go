@@ -40,7 +40,7 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	content := &ActivityContent{}
 	var target any
 	switch {
-	case a.Type >= 1 && a.Type <= 4:
+	case a.Type >= 1 && a.Type <= 4, a.Type == 17:
 		content.Issue = &ActivityIssue{}
 		target = content.Issue
 	case a.Type >= 5 && a.Type <= 7:
@@ -55,9 +55,24 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type >= 18 && a.Type <= 21:
 		content.PullRequest = &ActivityPullRequest{}
 		target = content.PullRequest
-	case a.Type >= 36 && a.Type <= 46:
+	case a.Type >= 36 && a.Type <= 46, a.Type == 49:
 		content.Document = &ActivityDocument{}
 		target = content.Document
+	case a.Type == 14 || a.Type == 35 || a.Type == 47:
+		content.IssueMulti = &ActivityIssueMulti{}
+		target = content.IssueMulti
+	case a.Type == 48:
+		content.DocumentMulti = &ActivityDocumentMulti{}
+		target = content.DocumentMulti
+	case a.Type == 15 || a.Type == 16 || a.Type == 25 || a.Type == 26:
+		content.ProjectMember = &ActivityProjectMember{}
+		target = content.ProjectMember
+	case a.Type >= 22 && a.Type <= 24:
+		content.Milestone = &ActivityMilestone{}
+		target = content.Milestone
+	case a.Type == 34:
+		content.Status = &ActivityStatus{}
+		target = content.Status
 	default:
 		a.Content = content
 		return nil
@@ -73,21 +88,47 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 // ActivityContent holds the content of an activity. At most one field is set,
 // depending on the type of the activity.
 type ActivityContent struct {
-	Issue       *ActivityIssue
-	Document    *ActivityDocument
-	Wiki        *ActivityWiki
-	File        *ActivityFile
-	Git         *ActivityGit
-	PullRequest *ActivityPullRequest
+	Issue         *ActivityIssue
+	Document      *ActivityDocument
+	Wiki          *ActivityWiki
+	File          *ActivityFile
+	Git           *ActivityGit
+	PullRequest   *ActivityPullRequest
+	IssueMulti    *ActivityIssueMulti
+	DocumentMulti *ActivityDocumentMulti
+	ProjectMember *ActivityProjectMember
+	Milestone     *ActivityMilestone
+	Status        *ActivityStatus
 }
 
 // ActivityIssue represents the content of an activity about an issue.
 type ActivityIssue struct {
-	ID          int                   `json:"id,omitempty"`
-	KeyID       int                   `json:"key_id,omitempty"`
-	Summary     string                `json:"summary,omitempty"`
-	Description string                `json:"description,omitempty"`
-	Comment     *ActivityIssueComment `json:"comment,omitempty"`
+	ID                int                         `json:"id,omitempty"`
+	KeyID             int                         `json:"key_id,omitempty"`
+	Summary           string                      `json:"summary,omitempty"`
+	Description       string                      `json:"description,omitempty"`
+	Comment           *ActivityIssueComment       `json:"comment,omitempty"`
+	Changes           []*ActivityIssueChange      `json:"changes,omitempty"`
+	Attachments       []*Attachment               `json:"attachments,omitempty"`
+	SharedFiles       []*ActivityFile             `json:"shared_files,omitempty"`
+	ExternalFileLinks []*ActivityExternalFileLink `json:"external_file_links,omitempty"`
+}
+
+// ActivityExternalFileLink represents a link to an external file in the
+// content of an activity about an issue.
+type ActivityExternalFileLink struct {
+	Name string `json:"name,omitempty"`
+	URL  string `json:"url,omitempty"`
+}
+
+// ActivityIssueChange represents a change in the content of an activity about
+// an issue.
+type ActivityIssueChange struct {
+	Field     string `json:"field,omitempty"`
+	FieldText string `json:"field_text,omitempty"`
+	NewValue  string `json:"new_value,omitempty"`
+	OldValue  string `json:"old_value,omitempty"`
+	Type      string `json:"type,omitempty"`
 }
 
 // ActivityIssueComment represents the comment in the content of an activity
@@ -99,11 +140,12 @@ type ActivityIssueComment struct {
 
 // ActivityWiki represents the content of an activity about a wiki page.
 type ActivityWiki struct {
-	ID      int    `json:"id,omitempty"`
-	Name    string `json:"name,omitempty"`
-	Content string `json:"content,omitempty"`
-	Diff    string `json:"diff,omitempty"`
-	Version int    `json:"version,omitempty"`
+	ID          int           `json:"id,omitempty"`
+	Name        string        `json:"name,omitempty"`
+	Content     string        `json:"content,omitempty"`
+	Diff        string        `json:"diff,omitempty"`
+	Version     int           `json:"version,omitempty"`
+	Attachments []*Attachment `json:"attachments,omitempty"`
 }
 
 // ActivityFile represents the content of an activity about a shared file.
@@ -148,7 +190,18 @@ type ActivityPullRequest struct {
 	Description string                      `json:"description,omitempty"`
 	Comment     *ActivityPullRequestComment `json:"comment,omitempty"`
 	Changes     []*ActivityChange           `json:"changes,omitempty"`
+	Issue       *ActivityPullRequestIssue   `json:"issue,omitempty"`
 	Repository  *ActivityGitRepository      `json:"repository,omitempty"`
+}
+
+// ActivityPullRequestIssue represents the linked issue in the content of an
+// activity about a pull request.
+type ActivityPullRequestIssue struct {
+	ID          int    `json:"id,omitempty"`
+	KeyID       int    `json:"key_id,omitempty"`
+	IssueKey    string `json:"issue_key,omitempty"`
+	Summary     string `json:"summary,omitempty"`
+	Description string `json:"description,omitempty"`
 }
 
 // ActivityPullRequestComment represents the comment in the content of an
@@ -189,4 +242,80 @@ type ActivityDocumentCommentReply struct {
 	CommentID string `json:"commentId,omitempty"`
 	Content   string `json:"content,omitempty"`
 	IsDeleted bool   `json:"isDeleted,omitempty"`
+}
+
+// ActivityIssueMulti represents the content of an activity about issues
+// changed in bulk.
+type ActivityIssueMulti struct {
+	TxID    int                         `json:"tx_id,omitempty"`
+	Comment *ActivityIssueMultiComment  `json:"comment,omitempty"`
+	Link    []*ActivityIssueMultiLink   `json:"link,omitempty"`
+	Changes []*ActivityIssueMultiChange `json:"changes,omitempty"`
+}
+
+// ActivityIssueMultiComment represents the comment in the content of an
+// activity about issues updated in bulk.
+type ActivityIssueMultiComment struct {
+	Content string `json:"content,omitempty"`
+}
+
+// ActivityIssueMultiChange represents a change in the content of an activity
+// about issues updated in bulk, or about a deleted issue status.
+type ActivityIssueMultiChange struct {
+	Field    string `json:"field,omitempty"`
+	NewValue string `json:"new_value,omitempty"`
+	Type     string `json:"type,omitempty"`
+}
+
+// ActivityIssueMultiLink represents an issue in the content of an activity
+// about issues changed in bulk, or about a deleted issue status.
+type ActivityIssueMultiLink struct {
+	ID    int    `json:"id,omitempty"`
+	KeyID int    `json:"key_id,omitempty"`
+	Title string `json:"title,omitempty"`
+}
+
+// ActivityDocumentMulti represents the content of an activity about documents
+// created in bulk.
+type ActivityDocumentMulti struct {
+	Documents []*ActivityDocument `json:"documents,omitempty"`
+}
+
+// ActivityProjectMember represents the content of an activity about the
+// members of a project.
+type ActivityProjectMember struct {
+	Users   []*User                       `json:"users,omitempty"`
+	Comment string                        `json:"comment,omitempty"`
+	Parties []*ActivityProjectMemberParty `json:"parties,omitempty"`
+}
+
+// ActivityProjectMemberParty represents a team in the content of an activity
+// about the members of a project.
+type ActivityProjectMemberParty struct {
+	ID   int    `json:"id,omitempty"`
+	Name string `json:"name,omitempty"`
+}
+
+// ActivityMilestone represents the content of an activity about a milestone.
+type ActivityMilestone struct {
+	ID            int               `json:"id,omitempty"`
+	Name          string            `json:"name,omitempty"`
+	StartDate     string            `json:"start_date,omitempty"`
+	ReferenceDate string            `json:"reference_date,omitempty"`
+	Description   string            `json:"description,omitempty"`
+	Changes       []*ActivityChange `json:"changes,omitempty"`
+}
+
+// ActivityStatus represents the content of an activity about a deleted issue
+// status.
+type ActivityStatus struct {
+	DeletedStatus *ActivityDeletedStatus    `json:"deletedStatus,omitempty"`
+	Link          []*ActivityIssueMultiLink `json:"link,omitempty"`
+	Change        *ActivityIssueMultiChange `json:"change,omitempty"`
+}
+
+// ActivityDeletedStatus represents the status in the content of an activity
+// about a deleted issue status.
+type ActivityDeletedStatus struct {
+	Name string `json:"name,omitempty"`
 }

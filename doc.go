@@ -17,6 +17,8 @@
 // [net/http.DefaultTransport] unless another HTTP client is given with
 // [WithDoer]. It does not follow redirects, so that the credential is never
 // sent to another host; a 3xx response is returned as an [*APIResponseError].
+// Only the methods that download a file, such as [UserService.Icon], follow
+// redirects, without sending the credential to another host.
 // It has no timeout, so set a deadline on the context passed to each method,
 // or give an *http.Client with a Timeout:
 //
@@ -134,7 +136,8 @@
 //
 // Date and time fields are [Timestamp] values. Fields that hold a date without
 // a time, such as the StartDate and DueDate fields of [Issue], hold midnight
-// of the date in the space's time zone, expressed in UTC.
+// UTC of the date. Format them without converting the time zone to get the
+// date.
 //
 // A field that has no value, such as the DueDate of an issue without a due
 // date, holds the zero Timestamp. Use [time.Time.IsZero] to check for it.

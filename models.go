@@ -38,10 +38,12 @@ type Activity struct {
 // read their content.
 type ActivityContent struct {
 	// Issue is set for the activities about an issue
-	// ([ActivityTypeIssueCreated] to [ActivityTypeIssueDeleted]).
+	// ([ActivityTypeIssueCreated] to [ActivityTypeIssueDeleted], and
+	// [ActivityTypeCommentNotificationAdded]).
 	Issue *ActivityIssue
 	// Document is set for the activities about a document
-	// ([ActivityTypeDocumentCreated] to [ActivityTypeDocumentAttachmentAdded]).
+	// ([ActivityTypeDocumentCreated] to [ActivityTypeDocumentAttachmentAdded],
+	// and [ActivityTypeDocumentMentioned]).
 	Document *ActivityDocument
 	// Wiki is set for the activities about a wiki page
 	// ([ActivityTypeWikiCreated] to [ActivityTypeWikiDeleted]).
@@ -55,6 +57,23 @@ type ActivityContent struct {
 	// PullRequest is set for the activities about a pull request
 	// ([ActivityTypePullRequestAdded] to [ActivityTypePullRequestDeleted]).
 	PullRequest *ActivityPullRequest
+	// IssueMulti is set for the activities about issues changed in bulk
+	// ([ActivityTypeIssueMultiUpdated], [ActivityTypeIssueDatesMultiUpdated]
+	// and [ActivityTypeIssueMultiCreated]).
+	IssueMulti *ActivityIssueMulti
+	// DocumentMulti is set for the activities about documents created in bulk
+	// ([ActivityTypeDocumentMultiCreated]).
+	DocumentMulti *ActivityDocumentMulti
+	// ProjectMember is set for the activities about the members of a project
+	// ([ActivityTypeProjectUserAdded], [ActivityTypeProjectUserDeleted],
+	// [ActivityTypeProjectTeamAdded] and [ActivityTypeProjectTeamDeleted]).
+	ProjectMember *ActivityProjectMember
+	// Milestone is set for the activities about a milestone
+	// ([ActivityTypeMilestoneCreated] to [ActivityTypeMilestoneDeleted]).
+	Milestone *ActivityMilestone
+	// Status is set for the activities about an issue status
+	// ([ActivityTypeStatusDeleted]).
+	Status *ActivityStatus
 }
 
 // ActivityIssue represents the issue in the content of an activity.
@@ -65,6 +84,39 @@ type ActivityIssue struct {
 	Description string
 	// Comment is set for the activities that add a comment.
 	Comment *ActivityIssueComment
+	// Changes is the changes made by the update.
+	Changes []*ActivityIssueChange
+	// Attachments is the files attached by the update. Only ID, Name and Size
+	// are set, since the activity returns only them.
+	Attachments []*Attachment
+	// SharedFiles is the shared files linked by the update.
+	SharedFiles []*ActivityFile
+	// ExternalFileLinks is the links to external files, such as files on Google
+	// Drive, added by the update.
+	ExternalFileLinks []*ActivityExternalFileLink
+}
+
+// ActivityExternalFileLink represents a link to an external file in the
+// content of an activity about an issue. It holds only what the activity
+// returns.
+type ActivityExternalFileLink struct {
+	Name string
+	URL  string
+}
+
+// ActivityIssueChange represents a change in the content of an activity about
+// an issue.
+type ActivityIssueChange struct {
+	// Field is the name of the changed field, such as "status". For a custom
+	// field, it is the name of the custom field.
+	Field string
+	// FieldText is the label of the field that the API returns as is.
+	FieldText string
+	NewValue  string
+	OldValue  string
+	// Type is "standard" for the fields that every issue has, such as
+	// "status", and "custom" for custom fields.
+	Type string
 }
 
 // ActivityIssueComment represents the comment in the content of an activity
@@ -73,6 +125,48 @@ type ActivityIssue struct {
 type ActivityIssueComment struct {
 	ID      int
 	Content string
+}
+
+// ActivityIssueMulti represents the issues in the content of an activity
+// about issues changed in bulk.
+//
+// Only Issues is set for [ActivityTypeIssueMultiCreated]. The other fields
+// describe the update of [ActivityTypeIssueMultiUpdated] and
+// [ActivityTypeIssueDatesMultiUpdated].
+type ActivityIssueMulti struct {
+	TxID int
+	// Comment is the comment added with the update.
+	Comment *ActivityIssueMultiComment
+	Issues  []*ActivityIssueMultiItem
+	// Changes is the changes made by the update.
+	Changes []*ActivityIssueMultiChange
+}
+
+// ActivityIssueMultiComment represents the comment in the content of an
+// activity about issues updated in bulk. It holds only what the activity
+// returns.
+type ActivityIssueMultiComment struct {
+	Content string
+}
+
+// ActivityIssueMultiChange represents a change in the content of an activity
+// about issues updated in bulk, or about a deleted issue status.
+type ActivityIssueMultiChange struct {
+	// Field is the name of the changed field, such as "status".
+	Field    string
+	NewValue string
+	// Type is "standard" for the fields that every issue has, such as
+	// "status".
+	Type string
+}
+
+// ActivityIssueMultiItem represents one of the issues changed in bulk, or by
+// the deletion of their status. It holds only what the activity returns; get
+// the issue with this ID for the rest.
+type ActivityIssueMultiItem struct {
+	ID      int
+	KeyID   int
+	Summary string
 }
 
 // ActivityDocument represents the document in the content of an activity.
@@ -86,6 +180,31 @@ type ActivityDocument struct {
 	// Reply is set for the activities about a reply to a comment on the
 	// document.
 	Reply *ActivityDocumentCommentReply
+}
+
+// ActivityDocumentMulti represents the documents in the content of an
+// activity about documents created in bulk.
+type ActivityDocumentMulti struct {
+	Documents []*ActivityDocument
+}
+
+// ActivityProjectMember represents the users or teams in the content of an
+// activity about the members of a project.
+//
+// Users and Comment are set for [ActivityTypeProjectUserAdded] and
+// [ActivityTypeProjectUserDeleted]. Teams is set for
+// [ActivityTypeProjectTeamAdded] and [ActivityTypeProjectTeamDeleted].
+type ActivityProjectMember struct {
+	Users   []*User
+	Comment string
+	Teams   []*ActivityProjectMemberTeam
+}
+
+// ActivityProjectMemberTeam represents a team added to or removed from a
+// project. It holds only what the activity returns.
+type ActivityProjectMemberTeam struct {
+	ID   int
+	Name string
 }
 
 // ActivityDocumentComment represents the comment in the content of an activity
@@ -113,11 +232,16 @@ type ActivityWiki struct {
 	Name    string
 	Content string
 	// Diff is the difference made by the update. It is set only for
-	// [ActivityTypeWikiUpdated].
+	// [ActivityTypeWikiUpdated], and can be empty even for it, such as when a
+	// file was attached.
 	Diff string
 	// Version is the version of the page after the update. It is set only
-	// for [ActivityTypeWikiUpdated].
+	// for [ActivityTypeWikiUpdated], and can be 0 even for it, such as when a
+	// file was attached.
 	Version int
+	// Attachments is the files attached by the update. Only ID, Name and Size
+	// are set, since the activity returns only them.
+	Attachments []*Attachment
 }
 
 // ActivityFile represents the shared file in the content of an activity.
@@ -171,8 +295,22 @@ type ActivityPullRequest struct {
 	// Comment is set for the activities that add a comment.
 	Comment *ActivityPullRequestComment
 	// Changes is the changes made by the update.
-	Changes    []*ActivityChange
+	Changes []*ActivityChange
+	// Issue is the issue linked to the pull request, or nil if none is
+	// linked.
+	Issue      *ActivityPullRequestIssue
 	Repository *ActivityGitRepository
+}
+
+// ActivityPullRequestIssue represents the issue linked to a pull request in
+// the content of an activity. It holds only what the activity returns; get the
+// issue with this ID for the rest.
+type ActivityPullRequestIssue struct {
+	ID          int
+	KeyID       int
+	IssueKey    string
+	Summary     string
+	Description string
 }
 
 // ActivityPullRequestComment represents the comment in the content of an
@@ -181,6 +319,36 @@ type ActivityPullRequest struct {
 type ActivityPullRequestComment struct {
 	ID      int
 	Content string
+}
+
+// ActivityMilestone represents the milestone in the content of an activity.
+//
+// StartDate, ReleaseDueDate and Description are set for
+// [ActivityTypeMilestoneCreated] and [ActivityTypeMilestoneDeleted]. Changes
+// is set for [ActivityTypeMilestoneUpdated].
+type ActivityMilestone struct {
+	ID   int
+	Name string
+	// StartDate is the start date in the "yyyy-MM-dd" format, or empty if
+	// not set.
+	StartDate string
+	// ReleaseDueDate is the release due date in the "yyyy-MM-dd" format, or
+	// empty if not set.
+	ReleaseDueDate string
+	Description    string
+	// Changes is the changes made by the update.
+	Changes []*ActivityChange
+}
+
+// ActivityStatus represents the deleted issue status in the content of an
+// activity. The activity does not return the ID of the status.
+type ActivityStatus struct {
+	Name string
+	// Issues is the issues changed by the deletion.
+	Issues []*ActivityIssueMultiItem
+	// Change is the change made to Issues. It can be nil, such as when Issues
+	// is empty.
+	Change *ActivityIssueMultiChange
 }
 
 // ActivityChange represents a change in the content of an activity.
@@ -237,7 +405,10 @@ type IssueComment struct {
 // The IDs of pull request comments are separate from the IDs of issue comments
 // ([IssueComment]).
 type PullRequestComment struct {
-	ID            int
+	ID int
+	// Location is the line of the diff that the comment is on. It is nil when the
+	// comment is not on a line of the diff.
+	Location      *PullRequestCommentLocation
 	Content       string
 	ChangeLogs    []*ChangeLog
 	CreatedUser   *User
@@ -245,6 +416,22 @@ type PullRequestComment struct {
 	Updated       Timestamp
 	Stars         []*Star
 	Notifications []*Notification
+}
+
+// PullRequestCommentLocation represents the line of the diff that a pull request
+// comment is on.
+type PullRequestCommentLocation struct {
+	// FilePath is the path of the file in the repository.
+	FilePath string
+	// Position is the position of the line in the diff of the whole file,
+	// starting at 1. Unchanged, removed and added lines all count, so it is not a
+	// line number of the file before or after the change.
+	Position int
+	// OldBlobID is the ID of the Git blob of the file before the change. It is
+	// empty when the pull request adds the file.
+	OldBlobID string
+	// NewBlobID is the ID of the Git blob of the file after the change.
+	NewBlobID string
 }
 
 // FileData represents a downloaded binary file with its metadata.
@@ -266,11 +453,14 @@ type Notification struct {
 	ID          int
 	AlreadyRead bool
 	// Reason is the reason the notification was sent, such as [NotificationReasonIssueAssigned].
-	Reason               NotificationReason
-	ResourceAlreadyRead  bool
-	Project              *Project
-	Issue                *Issue
-	IssueComment         *IssueComment
+	Reason              NotificationReason
+	ResourceAlreadyRead bool
+	Project             *Project
+	Issue               *Issue
+	IssueComment        *IssueComment
+	// Repository is the repository of the pull request the notification is about.
+	// Only ID, Name and Description are set.
+	Repository           *GitRepository
 	PullRequest          *PullRequest
 	PullRequestComment   *PullRequestComment
 	Document             *Document
@@ -307,9 +497,9 @@ type WikiTag struct {
 
 // Version represents a version or milestone in a project.
 //
-// StartDate and ReleaseDueDate hold midnight of the date in the space's time zone, expressed in UTC
-// (e.g. 2014-06-30T15:00:00Z is 2014-07-01 in Asia/Tokyo).
-// Use t.In(loc).Format(time.DateOnly) to get the date, where loc is the space's time zone.
+// StartDate and ReleaseDueDate hold midnight UTC of the date
+// (e.g. 2014-07-01T00:00:00Z is 2014-07-01).
+// Use t.Format(time.DateOnly) to get the date.
 type Version struct {
 	ID             int
 	ProjectID      int
@@ -323,12 +513,13 @@ type Version struct {
 
 // Watching represents an item in a user's watching list.
 type Watching struct {
-	ID                 int
-	AlreadyRead        bool
-	Note               string
-	Type               string
-	Issue              *Issue
-	LastContentUpdated Timestamp
-	Created            Timestamp
-	Updated            Timestamp
+	ID int
+	// ResourceAlreadyRead reports whether the watched issue is read.
+	ResourceAlreadyRead bool
+	Note                string
+	Type                string
+	Issue               *Issue
+	LastContentUpdated  Timestamp
+	Created             Timestamp
+	Updated             Timestamp
 }

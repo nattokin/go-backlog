@@ -20,7 +20,6 @@ type Project struct {
 	UseDocument                       bool   `json:"useDocument,omitempty"`
 	UseFileSharing                    bool   `json:"useFileSharing,omitempty"`
 	UseWikiTreeView                   bool   `json:"useWikiTreeView,omitempty"`
-	UseSubversion                     bool   `json:"useSubversion,omitempty"`
 	UseGit                            bool   `json:"useGit,omitempty"`
 	UseOriginalImageSizeAtWiki        bool   `json:"useOriginalImageSizeAtWiki,omitempty"`
 	DisplayOrder                      int    `json:"displayOrder,omitempty"`
@@ -56,10 +55,10 @@ type CustomField struct {
 	InitialDate  *CustomFieldInitialDate `json:"initialDate,omitempty"`
 	AllowInput   bool                    `json:"allowInput,omitempty"`
 
-	ProjectID    int  `json:"projectId,omitempty"`
-	UseIssueType bool `json:"useIssueType,omitempty"`
-	DisplayOrder int  `json:"displayOrder,omitempty"`
-	Version      int  `json:"version,omitempty"`
+	ProjectID    int   `json:"projectId,omitempty"`
+	UseIssueType bool  `json:"useIssueType,omitempty"`
+	DisplayOrder int   `json:"displayOrder,omitempty"`
+	Version      int64 `json:"version,omitempty"`
 }
 
 // CustomFieldBound is the min or max of a CustomField.
@@ -96,7 +95,9 @@ type CustomFieldItem struct {
 // DiskUsageProject represents disk usage for a specific project.
 type DiskUsageProject struct {
 	DiskUsageBase
-	ProjectID int `json:"projectId,omitempty"`
+	ProjectID   int `json:"projectId,omitempty"`
+	Document    int `json:"document,omitempty"`
+	PullRequest int `json:"pullRequest,omitempty"`
 }
 
 // Status represents a project status that can be assigned to issues.
