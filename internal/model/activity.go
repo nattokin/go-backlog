@@ -70,6 +70,9 @@ func (a *Activity) UnmarshalJSON(data []byte) error {
 	case a.Type >= 22 && a.Type <= 24:
 		content.Milestone = &ActivityMilestone{}
 		target = content.Milestone
+	case a.Type == 34:
+		content.Status = &ActivityStatus{}
+		target = content.Status
 	default:
 		a.Content = content
 		return nil
@@ -95,6 +98,7 @@ type ActivityContent struct {
 	DocumentMulti *ActivityDocumentMulti
 	ProjectMember *ActivityProjectMember
 	Milestone     *ActivityMilestone
+	Status        *ActivityStatus
 }
 
 // ActivityIssue represents the content of an activity about an issue.
@@ -256,7 +260,7 @@ type ActivityIssueMultiComment struct {
 }
 
 // ActivityIssueMultiChange represents a change in the content of an activity
-// about issues updated in bulk.
+// about issues updated in bulk, or about a deleted issue status.
 type ActivityIssueMultiChange struct {
 	Field    string `json:"field,omitempty"`
 	NewValue string `json:"new_value,omitempty"`
@@ -264,7 +268,7 @@ type ActivityIssueMultiChange struct {
 }
 
 // ActivityIssueMultiLink represents an issue in the content of an activity
-// about issues changed in bulk.
+// about issues changed in bulk, or about a deleted issue status.
 type ActivityIssueMultiLink struct {
 	ID    int    `json:"id,omitempty"`
 	KeyID int    `json:"key_id,omitempty"`
@@ -300,4 +304,18 @@ type ActivityMilestone struct {
 	ReferenceDate string            `json:"reference_date,omitempty"`
 	Description   string            `json:"description,omitempty"`
 	Changes       []*ActivityChange `json:"changes,omitempty"`
+}
+
+// ActivityStatus represents the content of an activity about a deleted issue
+// status.
+type ActivityStatus struct {
+	DeletedStatus *ActivityDeletedStatus    `json:"deletedStatus,omitempty"`
+	Link          []*ActivityIssueMultiLink `json:"link,omitempty"`
+	Change        *ActivityIssueMultiChange `json:"change,omitempty"`
+}
+
+// ActivityDeletedStatus represents the status in the content of an activity
+// about a deleted issue status.
+type ActivityDeletedStatus struct {
+	Name string `json:"name,omitempty"`
 }
