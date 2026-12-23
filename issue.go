@@ -27,8 +27,8 @@ import (
 //
 // Fields the issue has no value for hold their zero value: StartDate and DueDate
 // are the zero [Timestamp], and ParentIssueID is 0 for an issue without a parent.
-// EstimatedHours and ActualHours are 0 both when they are not set and when they
-// are set to 0, so the two cases cannot be told apart.
+// EstimatedHours and ActualHours are nil when they are not set, since 0 is a
+// valid value.
 type Issue struct {
 	ID             int
 	ProjectID      int
@@ -46,8 +46,8 @@ type Issue struct {
 	Milestone      []*Version
 	StartDate      Timestamp
 	DueDate        Timestamp
-	EstimatedHours float64
-	ActualHours    float64
+	EstimatedHours *float64
+	ActualHours    *float64
 	ParentIssueID  int
 	CreatedUser    *User
 	Created        Timestamp

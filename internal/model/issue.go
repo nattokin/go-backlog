@@ -23,8 +23,8 @@ type Issue struct {
 	Milestone         []*Version          `json:"milestone,omitempty"`
 	StartDate         time.Time           `json:"startDate,omitempty"`
 	DueDate           time.Time           `json:"dueDate,omitempty"`
-	EstimatedHours    float64             `json:"estimatedHours,omitempty"`
-	ActualHours       float64             `json:"actualHours,omitempty"`
+	EstimatedHours    *float64            `json:"estimatedHours,omitempty"`
+	ActualHours       *float64            `json:"actualHours,omitempty"`
 	ParentIssueID     int                 `json:"parentIssueId,omitempty"`
 	CreatedUser       *User               `json:"createdUser,omitempty"`
 	Created           time.Time           `json:"created,omitempty"`

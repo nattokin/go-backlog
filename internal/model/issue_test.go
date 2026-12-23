@@ -13,6 +13,8 @@ import (
 func TestIssue_decode(t *testing.T) {
 	t.Parallel()
 
+	estimatedHours, actualHours := 1.5, 2.5
+
 	assertDecode(t, `
 {
     "id": 1,
@@ -61,8 +63,8 @@ func TestIssue_decode(t *testing.T) {
 		Milestone:         []*Version{{ID: 11}},
 		StartDate:         time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
 		DueDate:           time.Date(2024, 1, 2, 0, 0, 0, 0, time.UTC),
-		EstimatedHours:    1.5,
-		ActualHours:       2.5,
+		EstimatedHours:    &estimatedHours,
+		ActualHours:       &actualHours,
 		ParentIssueID:     12,
 		CreatedUser:       &User{ID: 13},
 		Created:           time.Date(2024, 1, 3, 0, 0, 0, 0, time.UTC),

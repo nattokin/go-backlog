@@ -495,6 +495,7 @@ func Test_issueFromModel(t *testing.T) {
 	updated := time.Date(2024, 6, 1, 0, 0, 0, 0, time.UTC)
 	startDate := time.Date(2023, 12, 31, 15, 0, 0, 0, time.UTC)
 	dueDate := time.Date(2024, 5, 31, 15, 0, 0, 0, time.UTC)
+	estimatedHours, actualHours := 8.0, 4.0
 
 	user := &model.User{ID: 1, UserID: "admin", Name: "admin", RoleType: 1, Lang: "ja", MailAddress: "admin@example.com"}
 	wantUser := &User{ID: 1, UserID: "admin", Name: "admin", RoleType: RoleAdministrator, Lang: "ja", MailAddress: "admin@example.com"}
@@ -527,8 +528,8 @@ func Test_issueFromModel(t *testing.T) {
 				},
 				StartDate:      startDate,
 				DueDate:        dueDate,
-				EstimatedHours: 8,
-				ActualHours:    4,
+				EstimatedHours: &estimatedHours,
+				ActualHours:    &actualHours,
 				ParentIssueID:  0,
 				CreatedUser:    user,
 				Created:        created,
@@ -573,8 +574,8 @@ func Test_issueFromModel(t *testing.T) {
 				},
 				StartDate:      Timestamp{startDate},
 				DueDate:        Timestamp{dueDate},
-				EstimatedHours: 8,
-				ActualHours:    4,
+				EstimatedHours: &estimatedHours,
+				ActualHours:    &actualHours,
 				ParentIssueID:  0,
 				CreatedUser:    wantUser,
 				Created:        Timestamp{created},
