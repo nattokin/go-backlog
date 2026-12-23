@@ -1,0 +1,47 @@
+name: Comment on Unreleased Breaking Changes
+
+# Comments on a pull request that is marked as a breaking change but only
+# changes APIs that are not released yet (see
+# .github/scripts/comment-unreleased-breaking.js).
+#
+# This runs on workflow_run, because the token of a pull_request run is
+# read-only for pull requests from forks. It has write access, so it must not
+# check out or run code from the pull request: the checkout below is the
+# default branch.
+
+on:
+  workflow_run:
+    workflows: ["Check API Compatibility"]
+    types: [completed]
+
+permissions: {}
+
+# Runs for the same branch would otherwise create the comment twice.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  comment:
+    name: Comment
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create, update or delete the comment
+        run: node .github/scripts/comment-unreleased-breaking.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
