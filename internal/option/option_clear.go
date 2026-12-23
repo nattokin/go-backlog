@@ -45,14 +45,15 @@ func WithoutStartDate() *Option {
 	return clearOption(ParamStartDate, ClearStartDate)
 }
 
-// clearOption returns an option that sends key with an empty value, which the
-// update endpoints interpret as clearing the field. Its type is clearType, so
-// that only the operations that can clear the field support it. It has the same
-// key as the option that sets the field, so that the two cannot be combined.
-func clearOption(key ParamType, clearType ParamType) *Option {
+// clearOption returns an option that sends paramType with an empty value, which
+// the update endpoints interpret as clearing the field. Its type is clearType,
+// so that only the operations that can clear the field support it. It has the
+// same key as the option that sets the field, so that the two cannot be
+// combined.
+func clearOption(paramType ParamType, clearType ParamType) *Option {
 	return &Option{
 		Type:    clearType,
-		KeyFunc: key.Value,
-		SetFunc: setStringFunc(key, ""),
+		KeyFunc: paramType.Value,
+		SetFunc: setStringFunc(paramType, ""),
 	}
 }
