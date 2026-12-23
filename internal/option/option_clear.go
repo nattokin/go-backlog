@@ -15,8 +15,8 @@ func WithoutDueDate() *Option {
 	return clearOption(ParamDueDate, ClearDueDate)
 }
 
-// WithoutEmojiRenamed returns an option to clear `emoji`.
-func WithoutEmojiRenamed() *Option {
+// WithoutEmojiRenamedAgain returns an option to clear `emoji`.
+func WithoutEmojiRenamedAgain() *Option {
 	return clearOption(ParamEmoji, ClearEmoji)
 }
 

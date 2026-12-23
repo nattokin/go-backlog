@@ -306,13 +306,13 @@ func (s *DocumentService) Create(ctx context.Context, projectID int, opts ...Req
 // The returned [Document] is in the shorter form.
 //
 // The options must include [DocumentOptionService.WithTitle],
-// [DocumentOptionService.WithEmoji] or [DocumentOptionService.WithoutEmojiRenamed].
+// [DocumentOptionService.WithEmoji] or [DocumentOptionService.WithoutEmojiRenamedAgain].
 //
 // This method supports the following options returned by methods in
 // [DocumentOptionService]:
 //   - [DocumentOptionService.WithTitle]
 //   - [DocumentOptionService.WithEmoji]
-//   - [DocumentOptionService.WithoutEmojiRenamed]
+//   - [DocumentOptionService.WithoutEmojiRenamedAgain]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -329,7 +329,7 @@ func (s *DocumentService) Update(ctx context.Context, documentID string, opt Req
 	optErr := option.Apply(form, &cfg, documentUpdateValidTypes, nil, options...)
 	// Check that title or emoji is set only when the options are valid.
 	if optErr == nil && !form.Has(option.ParamTitle.Value()) && !form.Has(option.ParamEmoji.Value()) {
-		optErr = validation.Errors{validation.Invalid("opt", "must include WithTitle, WithEmoji or WithoutEmojiRenamed")}
+		optErr = validation.Errors{validation.Invalid("opt", "must include WithTitle, WithEmoji or WithoutEmojiRenamedAgain")}
 	}
 	if err := option.MergeValidationErrors(ves, optErr); err != nil {
 		return nil, convertError(err)
@@ -453,7 +453,7 @@ func (s *DocumentOptionService) WithCount(count int) RequestOption {
 }
 
 // WithEmoji sets the emoji shown before the title of the document.
-// To remove the emoji on update, use [DocumentOptionService.WithoutEmojiRenamed].
+// To remove the emoji on update, use [DocumentOptionService.WithoutEmojiRenamedAgain].
 func (s *DocumentOptionService) WithEmoji(emoji string) RequestOption {
 	return &requestOption{opt: option.WithEmoji("emoji", emoji).SetName("WithEmoji")}
 }
@@ -497,9 +497,9 @@ func (s *DocumentOptionService) WithTitle(title string) RequestOption {
 	return &requestOption{opt: option.WithTitle(title).SetName("WithTitle")}
 }
 
-// WithoutEmojiRenamed removes the emoji of the document.
-func (s *DocumentOptionService) WithoutEmojiRenamed() RequestOption {
-	return &requestOption{opt: option.WithoutEmojiRenamed().SetName("WithoutEmojiRenamed")}
+// WithoutEmojiRenamedAgain removes the emoji of the document.
+func (s *DocumentOptionService) WithoutEmojiRenamedAgain() RequestOption {
+	return &requestOption{opt: option.WithoutEmojiRenamedAgain().SetName("WithoutEmojiRenamedAgain")}
 }
 
 // ──────────────────────────────────────────────────────────────

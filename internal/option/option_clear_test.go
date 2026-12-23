@@ -33,8 +33,8 @@ func TestOptionService_clear(t *testing.T) {
 			wantType: option.ClearDueDate,
 			wantKey:  "dueDate",
 		},
-		"WithoutEmojiRenamed": {
-			option:   option.WithoutEmojiRenamed(),
+		"WithoutEmojiRenamedAgain": {
+			option:   option.WithoutEmojiRenamedAgain(),
 			wantType: option.ClearEmoji,
 			wantKey:  "emoji",
 		},
