@@ -1,7 +1,7 @@
 // @ts-check
 'use strict';
 
-const https = require('https');
+const { createGitHubClient } = require('./github-client');
 const { findReferenceFooter } = require('./pr-description');
 
 // ──────────────────────────────────────────────────────────────
@@ -21,6 +21,8 @@ const {
   CHANGES_TITLE,
   CHANGES_BODY,
 } = process.env;
+
+const githubRequest = createGitHubClient(GITHUB_TOKEN, 'update-parent-pr-script');
 
 // ──────────────────────────────────────────────────────────────
 //  Entry point
@@ -90,47 +92,7 @@ function listOpenPRsByHead(headBranch) {
  * @param {string} body
  */
 function updatePR(prNumber, body) {
-  return githubRequest('PATCH', `/repos/${REPO_OWNER}/${REPO_NAME}/pulls/${prNumber}`, { body });
-}
-
-/**
- * Minimal GitHub API request using Node.js built-in https.
- * @param {string} method
- * @param {string} path
- * @param {object} [data]
- */
-function githubRequest(method, path, data) {
-  return new Promise((resolve, reject) => {
-    const body = data ? JSON.stringify(data) : undefined;
-    const options = {
-      hostname: 'api.github.com',
-      path,
-      method,
-      headers: {
-        'Authorization': `Bearer ${GITHUB_TOKEN}`,
-        'Accept': 'application/vnd.github+json',
-        'User-Agent': 'update-parent-pr-script',
-        'X-GitHub-Api-Version': '2022-11-28',
-        ...(body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {}),
-      },
-    };
-
-    const req = https.request(options, res => {
-      let raw = '';
-      res.on('data', chunk => { raw += chunk; });
-      res.on('end', () => {
-        if (res.statusCode >= 400) {
-          reject(new Error(`GitHub API ${method} ${path} failed: ${res.statusCode} ${raw}`));
-          return;
-        }
-        resolve(raw ? JSON.parse(raw) : null);
-      });
-    });
-
-    req.on('error', reject);
-    if (body) req.write(body);
-    req.end();
-  });
+  return githubRequest('PATCH', `/repos/${REPO_OWNER}/${REPO_NAME}/pulls/${prNumber}`, { data: { body } });
 }
 
 // ──────────────────────────────────────────────────────────────

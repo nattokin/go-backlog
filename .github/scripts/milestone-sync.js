@@ -9,17 +9,17 @@
 // - The PR and the issues have different milestones, or the issues have
 //   different milestones from each other: the job fails and nothing is changed.
 //
-// Uses Node.js built-in https module (no external dependencies).
+// Uses Node.js built-in modules only (no external dependencies).
 
 'use strict';
 
-const https = require('https');
+const { createGitHubClient } = require('./github-client');
 const { splitFooter, stripHtmlComments } = require('./pr-description');
 
 const owner = process.env.REPO_OWNER;
 const repo  = process.env.REPO_NAME;
 const prNum = parseInt(process.env.PR_NUMBER ?? '', 10);
-const token = process.env.GITHUB_TOKEN;
+const githubRequest = createGitHubClient(process.env.GITHUB_TOKEN, 'milestone-sync-script');
 
 const CLOSES_FOOTER = /^Closes #(\d+)$/;
 
@@ -82,49 +82,13 @@ function planSync(prMilestone, issues) {
   return plan;
 }
 
-function githubRequest(method, path, data) {
-  return new Promise((resolve, reject) => {
-    const reqBody = data ? JSON.stringify(data) : undefined;
-    const options = {
-      hostname: 'api.github.com',
-      path,
-      method,
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Accept': 'application/vnd.github+json',
-        'User-Agent': 'milestone-sync-script',
-        'X-GitHub-Api-Version': '2022-11-28',
-        ...(reqBody
-          ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(reqBody) }
-          : {}),
-      },
-    };
-
-    const req = https.request(options, res => {
-      let raw = '';
-      res.on('data', chunk => { raw += chunk; });
-      res.on('end', () => {
-        if (res.statusCode >= 400) {
-          reject(new Error(`GitHub API ${method} ${path} failed: ${res.statusCode} ${raw}`));
-          return;
-        }
-        resolve(raw ? JSON.parse(raw) : null);
-      });
-    });
-
-    req.on('error', reject);
-    if (reqBody) req.write(reqBody);
-    req.end();
-  });
-}
-
 /**
  * @param {number} number
  * @param {Milestone} milestone
  */
 function setMilestone(number, milestone) {
   return githubRequest('PATCH', `/repos/${owner}/${repo}/issues/${number}`, {
-    milestone: milestone.number,
+    data: { milestone: milestone.number },
   });
 }
 

@@ -1,7 +1,7 @@
 // @ts-check
 'use strict';
 
-const https = require('https');
+const { createGitHubClient } = require('./github-client');
 
 // ──────────────────────────────────────────────────────────────
 //  Environment variables (injected by the workflow)
@@ -14,6 +14,8 @@ const {
   PR_NUMBER,
   PR_TITLE,
 } = process.env;
+
+const githubRequest = createGitHubClient(GITHUB_TOKEN, 'label-pr-script');
 
 // ──────────────────────────────────────────────────────────────
 //  Label mapping
@@ -129,7 +131,7 @@ function addLabels(prNumber, labels) {
   return githubRequest(
     'POST',
     `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${prNumber}/labels`,
-    { labels },
+    { data: { labels } },
   );
 }
 
@@ -138,58 +140,10 @@ function addLabels(prNumber, labels) {
  * @param {number} prNumber
  * @param {string} label
  */
-async function removeLabel(prNumber, label) {
-  try {
-    await githubRequest(
-      'DELETE',
-      `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${prNumber}/labels/${encodeURIComponent(label)}`,
-    );
-  } catch (err) {
-    if (/** @type {{ statusCode?: number }} */ (err).statusCode !== 404) throw err;
-  }
-}
-
-/**
- * Minimal GitHub API request using Node.js built-in https.
- * @param {string} method
- * @param {string} path
- * @param {object} [data]
- * @returns {Promise<any>}
- */
-function githubRequest(method, path, data) {
-  return new Promise((resolve, reject) => {
-    const body = data ? JSON.stringify(data) : undefined;
-    const options = {
-      hostname: 'api.github.com',
-      path,
-      method,
-      headers: {
-        'Authorization': `Bearer ${GITHUB_TOKEN}`,
-        'Accept': 'application/vnd.github+json',
-        'User-Agent': 'label-pr-script',
-        'X-GitHub-Api-Version': '2022-11-28',
-        ...(body
-          ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) }
-          : {}),
-      },
-    };
-
-    const req = https.request(options, res => {
-      let raw = '';
-      res.on('data', chunk => { raw += chunk; });
-      res.on('end', () => {
-        if (res.statusCode >= 400) {
-          const err = new Error(`GitHub API ${method} ${path} failed: ${res.statusCode} ${raw}`);
-          Object.assign(err, { statusCode: res.statusCode });
-          reject(err);
-          return;
-        }
-        resolve(raw ? JSON.parse(raw) : null);
-      });
-    });
-
-    req.on('error', reject);
-    if (body) req.write(body);
-    req.end();
-  });
+function removeLabel(prNumber, label) {
+  return githubRequest(
+    'DELETE',
+    `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${prNumber}/labels/${encodeURIComponent(label)}`,
+    { allow404: true },
+  );
 }
