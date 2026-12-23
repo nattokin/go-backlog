@@ -78,11 +78,12 @@ function inReleaseNotes(title) {
  * Create a function that calls the GitHub REST API.
  * @param {string | undefined} token
  * @param {string} userAgent
- * @returns {(method: string, path: string, opts?: { allow404?: boolean }) => Promise<any>}
+ * @returns {(method: string, path: string, opts?: { allow404?: boolean, data?: object }) => Promise<any>}
  */
 function createGitHubClient(token, userAgent) {
   return (method, path, opts = {}) =>
     new Promise((resolve, reject) => {
+      const body = opts.data ? JSON.stringify(opts.data) : undefined;
       const options = {
         hostname: 'api.github.com',
         path,
@@ -92,6 +93,9 @@ function createGitHubClient(token, userAgent) {
           'Accept': 'application/vnd.github+json',
           'User-Agent': userAgent,
           'X-GitHub-Api-Version': '2022-11-28',
+          ...(body
+            ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) }
+            : {}),
         },
       };
 
@@ -112,6 +116,7 @@ function createGitHubClient(token, userAgent) {
       });
 
       req.on('error', reject);
+      if (body) req.write(body);
       req.end();
     });
 }

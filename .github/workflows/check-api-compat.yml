@@ -72,6 +72,8 @@ jobs:
       # the base were added by earlier pull requests, so only the ones that are
       # not on the base are reported. If there is no release, the release is
       # the base and this is the same as comparing the base with head.
+      # The base is compared with head as well, to tell a change to an API that
+      # is not released yet from a change that apidiff does not detect.
       - name: Compare public API
         id: apidiff
         run: |
@@ -81,6 +83,7 @@ jobs:
           done
           apidiff -m -incompatible "$RUNNER_TEMP/release.export" "$RUNNER_TEMP/head.export" > "$RUNNER_TEMP/head.txt"
           apidiff -m -incompatible "$RUNNER_TEMP/release.export" "$RUNNER_TEMP/base.export" > "$RUNNER_TEMP/base.txt"
+          apidiff -m -incompatible "$RUNNER_TEMP/base.export" "$RUNNER_TEMP/head.export" > "$RUNNER_TEMP/unreleased.txt"
           grep -Fxv -f "$RUNNER_TEMP/base.txt" "$RUNNER_TEMP/head.txt" > "$RUNNER_TEMP/apidiff.txt" || [ $? -eq 1 ]
 
           if [ -s "$RUNNER_TEMP/apidiff.txt" ]; then
@@ -96,9 +99,28 @@ jobs:
           else
             echo "incompatible=false" >> "$GITHUB_OUTPUT"
             echo "No incompatible API changes against $RELEASE." | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ -s "$RUNNER_TEMP/unreleased.txt" ]; then
+              echo "unreleased=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
         env:
           RELEASE: ${{ steps.release.outputs.name }}
+
+      # comment-unreleased-breaking.yml reads from the results of this step and
+      # the one above whether only unreleased APIs are changed, because this
+      # workflow cannot comment on pull requests from forks. Keep the names of
+      # the steps in line with comment-unreleased-breaking.js.
+      - name: Report incompatible changes to unreleased APIs only
+        if: steps.apidiff.outputs.unreleased == 'true'
+        run: |
+          {
+            echo "## Incompatible changes to APIs that are not released yet"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/unreleased.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/unreleased.txt"
 
       # The "breaking change" label is applied by label-pr.yml using GITHUB_TOKEN,
       # which does not trigger a new run. The title "!" is checked as well so the
