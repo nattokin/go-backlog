@@ -686,6 +686,8 @@ func TestIssueService_One(t *testing.T) {
 	require.NoError(t, err)
 	o := oc.Issue.Option
 
+	zero := 0.0
+
 	cases := map[string]struct {
 		issueIDOrKey string
 		opts         []backlog.RequestOption
@@ -729,6 +731,20 @@ func TestIssueService_One(t *testing.T) {
 				ID:                1,
 				ChildIssueSummary: &backlog.ChildIssueSummary{Total: 2, Closed: 2},
 			},
+		},
+		"success-hours-null": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`{"id": 1, "estimatedHours": null, "actualHours": null}`), nil
+			},
+			want: &backlog.Issue{ID: 1},
+		},
+		"success-hours-zero": {
+			issueIDOrKey: "PRJ-1",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`{"id": 1, "estimatedHours": 0, "actualHours": 0}`), nil
+			},
+			want: &backlog.Issue{ID: 1, EstimatedHours: &zero, ActualHours: &zero},
 		},
 
 		"error-validation-issueIDOrKey-empty": {

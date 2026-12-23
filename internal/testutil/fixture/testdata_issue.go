@@ -378,8 +378,8 @@ var Issue = issueFixtures{
 		},
 		StartDate:      mustTimestamp("2024-01-14T15:00:00Z"),
 		DueDate:        mustTimestamp("2024-01-30T15:00:00Z"),
-		EstimatedHours: 8.5,
-		ActualHours:    6.25,
+		EstimatedHours: ptrFloat64(8.5),
+		ActualHours:    ptrFloat64(6.25),
 		ParentIssueID:  100,
 		CreatedUser: &backlog.User{
 			ID:          1,
