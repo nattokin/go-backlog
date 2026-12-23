@@ -625,7 +625,7 @@ func TestDocumentService_Update(t *testing.T) {
 		},
 		"success-clear-emoji": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
-			opt:        o.WithoutEmoji(),
+			opt:        o.WithoutEmojiRenamed(),
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{"emoji": {""}}, req.PostForm)
@@ -975,7 +975,7 @@ func TestDocumentOptionService(t *testing.T) {
 			wantValue: []string{"👍"},
 		},
 		"without-emoji": {
-			option:    o.WithoutEmoji(),
+			option:    o.WithoutEmojiRenamed(),
 			key:       option.ParamEmoji.Value(),
 			wantValue: []string{""},
 		},
