@@ -119,19 +119,20 @@ const (
 	ParamWikiID                            ParamType = "wikiId"
 )
 
-// Types of the options that clear a field. Each one is the parameter with an
-// empty value, as it is sent, and differs from the type of the options that
-// set the field, since not every operation that sets a field can clear it.
+// Types of the options that clear a field. They differ from the types of the
+// options that set the field, since not every operation that sets a field can
+// clear it. They are never sent: the leading underscore marks that they are
+// not parameter keys.
 const (
-	ClearActualHours    ParamType = "actualHours="
-	ClearAssigneeID     ParamType = "assigneeId="
-	ClearDueDate        ParamType = "dueDate="
-	ClearEmoji          ParamType = "emoji="
-	ClearEstimatedHours ParamType = "estimatedHours="
-	ClearIssueID        ParamType = "issueId="
-	ClearParentIssueID  ParamType = "parentIssueId="
-	ClearReleaseDueDate ParamType = "releaseDueDate="
-	ClearStartDate      ParamType = "startDate="
+	ClearActualHours    ParamType = "_clearActualHours"
+	ClearAssigneeID     ParamType = "_clearAssigneeId"
+	ClearDueDate        ParamType = "_clearDueDate"
+	ClearEmoji          ParamType = "_clearEmoji"
+	ClearEstimatedHours ParamType = "_clearEstimatedHours"
+	ClearIssueID        ParamType = "_clearIssueId"
+	ClearParentIssueID  ParamType = "_clearParentIssueId"
+	ClearReleaseDueDate ParamType = "_clearReleaseDueDate"
+	ClearStartDate      ParamType = "_clearStartDate"
 )
 
 // ParamType represents a distinct parameter key for Backlog API requests.
