@@ -15,7 +15,7 @@
 
 'use strict';
 
-const { createGitHubClient } = require('./release-lib');
+const { createGitHubClient } = require('./github-client');
 
 // The names of the steps in check-api-compat.yml.
 const COMPARE_STEP = 'Compare public API';

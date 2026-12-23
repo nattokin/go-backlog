@@ -23,11 +23,11 @@
 'use strict';
 
 const fs = require('fs');
+const { createGitHubClient } = require('./github-client');
 const {
   parseVersion,
   compareVersions,
   inReleaseNotes,
-  createGitHubClient,
   loadCommits,
 } = require('./release-lib');
 
