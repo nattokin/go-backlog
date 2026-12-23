@@ -18,7 +18,8 @@
 
 'use strict';
 
-const { parseVersion, compareVersions, inReleaseNotes, createGitHubClient, loadCommits } = require('./release-lib');
+const { createGitHubClient } = require('./github-client');
+const { parseVersion, compareVersions, inReleaseNotes, loadCommits } = require('./release-lib');
 const { extractClosedIssues, planSync } = require('./milestone-sync');
 
 /**
