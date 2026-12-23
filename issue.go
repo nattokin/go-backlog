@@ -216,6 +216,12 @@ var issueUpdateValidTypes = slices.Concat(
 		option.ParamStatusID,
 		option.ParamResolutionID,
 		option.ParamComment,
+		option.ClearActualHours,
+		option.ClearAssigneeID,
+		option.ClearDueDate,
+		option.ClearEstimatedHours,
+		option.ClearParentIssueID,
+		option.ClearStartDate,
 	})
 
 // IssueService handles communication with the issue-related methods of the Backlog API.
@@ -493,6 +499,12 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 //   - [IssueOptionService.WithCustomFieldDate]
 //   - [IssueOptionService.WithCustomFieldItems]
 //   - [IssueOptionService.WithCustomFieldOther]
+//   - [IssueOptionService.WithoutActualHours]
+//   - [IssueOptionService.WithoutAssignee]
+//   - [IssueOptionService.WithoutDueDate]
+//   - [IssueOptionService.WithoutEstimatedHours]
+//   - [IssueOptionService.WithoutParentIssue]
+//   - [IssueOptionService.WithoutStartDate]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -639,7 +651,8 @@ func (s *IssueStarService) Remove(ctx context.Context, starID int, opts ...Reque
 // IssueService.
 type IssueOptionService struct{}
 
-// WithActualHours sets the actual hours of the issue.
+// WithActualHours sets the actual hours of the issue. 0 is a valid value.
+// To clear the actual hours on update, use [IssueOptionService.WithoutActualHours].
 func (s *IssueOptionService) WithActualHours(hours float64) RequestOption {
 	return &requestOption{opt: option.WithActualHours("hours", hours).SetName("WithActualHours")}
 }
@@ -754,9 +767,7 @@ func (s *IssueOptionService) WithDescription(description string) RequestOption {
 
 // WithDueDate sets the due date of the issue.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
-//
-// On update, passing an empty string clears the due date. On create, an empty
-// string is equivalent to leaving the due date unset.
+// To clear the due date on update, use [IssueOptionService.WithoutDueDate].
 func (s *IssueOptionService) WithDueDate(date string) RequestOption {
 	return &requestOption{opt: option.WithDueDate("date", date).SetName("WithDueDate")}
 }
@@ -773,7 +784,8 @@ func (s *IssueOptionService) WithDueDateUntil(date string) RequestOption {
 	return &requestOption{opt: option.WithDueDateUntil("date", date).SetName("WithDueDateUntil")}
 }
 
-// WithEstimatedHours sets the estimated hours of the issue.
+// WithEstimatedHours sets the estimated hours of the issue. 0 is a valid value.
+// To clear the estimated hours on update, use [IssueOptionService.WithoutEstimatedHours].
 func (s *IssueOptionService) WithEstimatedHours(hours float64) RequestOption {
 	return &requestOption{opt: option.WithEstimatedHours("hours", hours).SetName("WithEstimatedHours")}
 }
@@ -893,9 +905,7 @@ func (s *IssueOptionService) WithSort(sort IssueSort) RequestOption {
 
 // WithStartDate sets the start date of the issue.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
-//
-// On update, passing an empty string clears the start date. On create, an empty
-// string is equivalent to leaving the start date unset.
+// To clear the start date on update, use [IssueOptionService.WithoutStartDate].
 func (s *IssueOptionService) WithStartDate(date string) RequestOption {
 	return &requestOption{opt: option.WithStartDate("date", date).SetName("WithStartDate")}
 }
@@ -942,6 +952,36 @@ func (s *IssueOptionService) WithUpdatedUntil(date string) RequestOption {
 // WithVersionIDs filters issues by version IDs.
 func (s *IssueOptionService) WithVersionIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithVersionIDs("ids", ids).SetName("WithVersionIDs")}
+}
+
+// WithoutActualHours clears the actual hours of the issue.
+func (s *IssueOptionService) WithoutActualHours() RequestOption {
+	return &requestOption{opt: option.WithoutActualHours().SetName("WithoutActualHours")}
+}
+
+// WithoutAssignee removes the assignee of the issue.
+func (s *IssueOptionService) WithoutAssignee() RequestOption {
+	return &requestOption{opt: option.WithoutAssignee().SetName("WithoutAssignee")}
+}
+
+// WithoutDueDate clears the due date of the issue.
+func (s *IssueOptionService) WithoutDueDate() RequestOption {
+	return &requestOption{opt: option.WithoutDueDate().SetName("WithoutDueDate")}
+}
+
+// WithoutEstimatedHours clears the estimated hours of the issue.
+func (s *IssueOptionService) WithoutEstimatedHours() RequestOption {
+	return &requestOption{opt: option.WithoutEstimatedHours().SetName("WithoutEstimatedHours")}
+}
+
+// WithoutParentIssue removes the parent issue, so that the issue is no longer a child issue.
+func (s *IssueOptionService) WithoutParentIssue() RequestOption {
+	return &requestOption{opt: option.WithoutParentIssue().SetName("WithoutParentIssue")}
+}
+
+// WithoutStartDate clears the start date of the issue.
+func (s *IssueOptionService) WithoutStartDate() RequestOption {
+	return &requestOption{opt: option.WithoutStartDate().SetName("WithoutStartDate")}
 }
 
 // ──────────────────────────────────────────────────────────────

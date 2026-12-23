@@ -109,12 +109,13 @@ func TestOptionService_string(t *testing.T) {
 			wantValue: "desc",
 		},
 		"WithEmoji-empty": {
-			option:    option.WithEmoji(""),
-			key:       option.ParamEmoji.Value(),
-			wantValue: "",
+			option:        option.WithEmoji("emoji", ""),
+			key:           option.ParamEmoji.Value(),
+			wantErrTarget: "emoji",
+			wantErrMsg:    "invalid emoji: must not be empty",
 		},
 		"WithEmoji-non-empty": {
-			option:    option.WithEmoji("📝"),
+			option:    option.WithEmoji("emoji", "📝"),
 			key:       option.ParamEmoji.Value(),
 			wantValue: "📝",
 		},

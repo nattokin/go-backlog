@@ -430,6 +430,7 @@ func (s *ProjectCustomFieldOptionService) WithRequired(required bool) RequestOpt
 }
 
 // WithApplicableIssueTypeIDs sets the issue type IDs to which the custom field applies.
+// If ids is empty, the custom field applies to all issue types.
 func (s *ProjectCustomFieldOptionService) WithApplicableIssueTypeIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithApplicableIssueTypeIDs("ids", ids).SetName("WithApplicableIssueTypeIDs")}
 }

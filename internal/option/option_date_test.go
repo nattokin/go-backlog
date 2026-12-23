@@ -55,10 +55,10 @@ func TestOptionService_date(t *testing.T) {
 			key:       option.ParamDueDate.Value(),
 			wantValue: "2024-03-15",
 		},
-		"WithDueDate-valid-empty": {
-			option:    option.WithDueDate("dueDate", ""),
-			key:       option.ParamDueDate.Value(),
-			wantValue: "",
+		"WithDueDate-invalid-empty": {
+			option:        option.WithDueDate("dueDate", ""),
+			wantErrTarget: "dueDate",
+			wantErrMsg:    `invalid dueDate: must be formatted as yyyy-MM-dd, got ""`,
 		},
 		"WithDueDate-invalid-format": {
 			option:        option.WithDueDate("dueDate", "20240315"),
@@ -100,10 +100,10 @@ func TestOptionService_date(t *testing.T) {
 			key:       option.ParamReleaseDueDate.Value(),
 			wantValue: "2024-03-15",
 		},
-		"WithReleaseDueDate-valid-empty": {
-			option:    option.WithReleaseDueDate("releaseDueDate", ""),
-			key:       option.ParamReleaseDueDate.Value(),
-			wantValue: "",
+		"WithReleaseDueDate-invalid-empty": {
+			option:        option.WithReleaseDueDate("releaseDueDate", ""),
+			wantErrTarget: "releaseDueDate",
+			wantErrMsg:    `invalid releaseDueDate: must be formatted as yyyy-MM-dd, got ""`,
 		},
 		"WithReleaseDueDate-invalid-format": {
 			option:        option.WithReleaseDueDate("releaseDueDate", "2024/03/15"),
@@ -115,10 +115,10 @@ func TestOptionService_date(t *testing.T) {
 			key:       option.ParamStartDate.Value(),
 			wantValue: "2024-03-15",
 		},
-		"WithStartDate-valid-empty": {
-			option:    option.WithStartDate("startDate", ""),
-			key:       option.ParamStartDate.Value(),
-			wantValue: "",
+		"WithStartDate-invalid-empty": {
+			option:        option.WithStartDate("startDate", ""),
+			wantErrTarget: "startDate",
+			wantErrMsg:    `invalid startDate: must be formatted as yyyy-MM-dd, got ""`,
 		},
 		"WithStartDate-invalid-format": {
 			option:        option.WithStartDate("startDate", "20240315"),

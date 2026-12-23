@@ -26,10 +26,15 @@ func TestOptionService_int(t *testing.T) {
 			key:       option.ParamActualHours.Value(),
 			wantValue: 1,
 		},
-		"WithActualHours-invalid-0": {
-			option:        option.WithActualHours("actualHours", 0),
+		"WithActualHours-valid-0": {
+			option:    option.WithActualHours("actualHours", 0),
+			key:       option.ParamActualHours.Value(),
+			wantValue: 0,
+		},
+		"WithActualHours-invalid-negative": {
+			option:        option.WithActualHours("actualHours", -0.5),
 			wantErrTarget: "actualHours",
-			wantErrMsg:    "invalid actualHours: must be greater than 0",
+			wantErrMsg:    "invalid actualHours: must not be less than 0",
 		},
 		"WithAssigneeID-valid-1": {
 			option:    option.WithAssigneeID("assigneeId", 1),
@@ -96,10 +101,15 @@ func TestOptionService_int(t *testing.T) {
 			key:       option.ParamEstimatedHours.Value(),
 			wantValue: 1,
 		},
-		"WithEstimatedHours-invalid-0": {
-			option:        option.WithEstimatedHours("estimatedHours", 0),
+		"WithEstimatedHours-valid-0": {
+			option:    option.WithEstimatedHours("estimatedHours", 0),
+			key:       option.ParamEstimatedHours.Value(),
+			wantValue: 0,
+		},
+		"WithEstimatedHours-invalid-negative": {
+			option:        option.WithEstimatedHours("estimatedHours", -0.5),
 			wantErrTarget: "estimatedHours",
-			wantErrMsg:    "invalid estimatedHours: must be greater than 0",
+			wantErrMsg:    "invalid estimatedHours: must not be less than 0",
 		},
 		"WithFieldType-valid-1": {
 			option:    option.WithFieldType("typeId", 1),

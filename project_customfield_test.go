@@ -487,6 +487,19 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			},
 			want: fixture.CustomField.Single,
 		},
+		"success-all-issue-types": {
+			projectIDOrKey: "TEST",
+			customFieldID:  1,
+			opt:            o.WithApplicableIssueTypeIDs([]int{}),
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"applicableIssueTypes[]": {""},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
+			},
+			want: fixture.CustomField.Single,
+		},
 		"success-numeric-opts": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,

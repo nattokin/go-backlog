@@ -353,7 +353,7 @@ func TestProjectVersionService_Update(t *testing.T) {
 			opts: []backlog.RequestOption{
 				o.WithDescription("desc"),
 				o.WithStartDate("2025-01-01"),
-				o.WithReleaseDueDate(""),
+				o.WithReleaseDueDate("2025-01-31"),
 				o.WithArchived(true),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -362,8 +362,24 @@ func TestProjectVersionService_Update(t *testing.T) {
 					"name":           {"v1.0.0"},
 					"description":    {"desc"},
 					"startDate":      {"2025-01-01"},
-					"releaseDueDate": {""},
+					"releaseDueDate": {"2025-01-31"},
 					"archived":       {"true"},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.Version.SingleJSON), nil
+			},
+			want: fixture.Version.Single,
+		},
+		"success-clear-dates": {
+			projectIDOrKey: "TEST",
+			versionID:      1,
+			opt:            o.WithName("name"),
+			opts:           []backlog.RequestOption{o.WithoutStartDate(), o.WithoutReleaseDueDate()},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"name":           {"name"},
+					"startDate":      {""},
+					"releaseDueDate": {""},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Version.SingleJSON), nil
 			},
@@ -648,6 +664,14 @@ func TestProjectVersionOptionService(t *testing.T) {
 		},
 		"WithStartDate": {
 			option:  s.WithStartDate("2024-03-15"),
+			wantKey: option.ParamStartDate.Value(),
+		},
+		"WithoutReleaseDueDate": {
+			option:  s.WithoutReleaseDueDate(),
+			wantKey: option.ParamReleaseDueDate.Value(),
+		},
+		"WithoutStartDate": {
+			option:  s.WithoutStartDate(),
 			wantKey: option.ParamStartDate.Value(),
 		},
 	}

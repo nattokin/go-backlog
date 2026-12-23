@@ -17,9 +17,9 @@ func WithCreatedUntil(target string, date string) *Option {
 }
 
 // WithDueDate sets `dueDate`.
-// The date must be formatted as yyyy-MM-dd; an empty string clears the date.
+// The date must be formatted as yyyy-MM-dd.
 func WithDueDate(target string, date string) *Option {
-	return clearableDateFormatStringOption(ParamDueDate, target, date)
+	return dateFormatStringOption(ParamDueDate, target, date)
 }
 
 // WithDueDateSince sets `dueDateSince`.
@@ -53,9 +53,9 @@ func WithMinDate(target string, date string) *Option {
 }
 
 // WithReleaseDueDate sets `releaseDueDate`.
-// The date must be formatted as yyyy-MM-dd; an empty string clears the date.
+// The date must be formatted as yyyy-MM-dd.
 func WithReleaseDueDate(target string, date string) *Option {
-	return clearableDateFormatStringOption(ParamReleaseDueDate, target, date)
+	return dateFormatStringOption(ParamReleaseDueDate, target, date)
 }
 
 // WithSince sets `since`.
@@ -65,9 +65,9 @@ func WithSince(target string, date string) *Option {
 }
 
 // WithStartDate sets `startDate`.
-// The date must be formatted as yyyy-MM-dd; an empty string clears the date.
+// The date must be formatted as yyyy-MM-dd.
 func WithStartDate(target string, date string) *Option {
-	return clearableDateFormatStringOption(ParamStartDate, target, date)
+	return dateFormatStringOption(ParamStartDate, target, date)
 }
 
 // WithStartDateSince sets `startDateSince`.
@@ -104,21 +104,6 @@ func dateFormatStringOption(paramType ParamType, target string, date string) *Op
 	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
-			return validation.DateFormat(target, date)
-		},
-		SetFunc: setStringFunc(paramType, date),
-	}
-}
-
-// clearableDateFormatStringOption is like dateFormatStringOption but also
-// accepts an empty string, which the Backlog API interprets as clearing the date.
-func clearableDateFormatStringOption(paramType ParamType, target string, date string) *Option {
-	return &Option{
-		Type: paramType,
-		CheckFunc: func() *validation.Error {
-			if date == "" {
-				return nil
-			}
 			return validation.DateFormat(target, date)
 		},
 		SetFunc: setStringFunc(paramType, date),

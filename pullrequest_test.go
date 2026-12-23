@@ -1175,6 +1175,22 @@ func TestPullRequestService_Update(t *testing.T) {
 			},
 			want: &fixture.PullRequest.Single,
 		},
+		"success-clear-fields": {
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			prNumber:           1,
+			opt:                o.WithoutAssignee(),
+			opts:               []backlog.RequestOption{o.WithoutIssue()},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"assigneeId": {""},
+					"issueId":    {""},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.PullRequest.SingleJSON), nil
+			},
+			want: &fixture.PullRequest.Single,
+		},
 		"success-all-options": {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
@@ -1445,6 +1461,8 @@ func TestPullRequestOptionService(t *testing.T) {
 		"WithOffset":          {option: s.WithOffset(0), wantType: option.ParamOffset.Value()},
 		"WithStatusIDs":       {option: s.WithStatusIDs([]backlog.PullRequestStatusType{backlog.PullRequestStatusTypeOpen}), wantType: option.ParamStatusIDs.Value()},
 		"WithSummary":         {option: s.WithSummary("summary"), wantType: option.ParamSummary.Value()},
+		"WithoutAssignee":     {option: s.WithoutAssignee(), wantType: option.ClearAssigneeID.Value(), wantKey: "assigneeId"},
+		"WithoutIssue":        {option: s.WithoutIssue(), wantType: option.ClearIssueID.Value(), wantKey: "issueId"},
 	}
 
 	for name, tc := range cases {

@@ -76,6 +76,14 @@ func NonNilReader(field string, r io.Reader) *Error {
 	return nil
 }
 
+// NonNegativeFloat64 validates that value is not less than 0.
+func NonNegativeFloat64(field string, value float64) *Error {
+	if value < 0 {
+		return Invalid(field, "must not be less than 0")
+	}
+	return nil
+}
+
 // NonNegativeInt validates that value is not less than 0.
 func NonNegativeInt(field string, value int) *Error {
 	if value < 0 {
@@ -105,14 +113,6 @@ func PathSegment(field, value string) *Error {
 		return Invalid(field, "must not contain '/' or '\\'")
 	case strings.IndexFunc(value, unicode.IsControl) >= 0:
 		return Invalid(field, "must not contain control characters")
-	}
-	return nil
-}
-
-// PositiveFloat64 validates that value is greater than 0.
-func PositiveFloat64(field string, value float64) *Error {
-	if value <= 0 {
-		return Invalid(field, "must be greater than 0")
 	}
 	return nil
 }

@@ -267,6 +267,39 @@ func TestNonNilReader(t *testing.T) {
 	}
 }
 
+func TestNonNegativeFloat64(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		value      float64
+		wantErrMsg string
+	}{
+		"valid-zero":  {value: 0},
+		"valid-small": {value: 0.1},
+		"valid-large": {value: 100.5},
+		"invalid-neg": {
+			value:      -0.5,
+			wantErrMsg: "invalid estimatedHours: must not be less than 0",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ve := validation.NonNegativeFloat64("estimatedHours", tc.value)
+			if tc.wantErrMsg != "" {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "estimatedHours", ve.Target())
+					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
+				return
+			}
+			assert.Nil(t, ve)
+		})
+	}
+}
+
 func TestNonNegativeInt(t *testing.T) {
 	t.Parallel()
 
@@ -365,42 +398,6 @@ func TestPathSegment(t *testing.T) {
 			if tc.wantErrMsg != "" {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "projectIDOrKey", ve.Target())
-					assert.Equal(t, tc.wantErrMsg, ve.Message())
-				}
-				return
-			}
-			assert.Nil(t, ve)
-		})
-	}
-}
-
-func TestPositiveFloat64(t *testing.T) {
-	t.Parallel()
-
-	cases := map[string]struct {
-		value      float64
-		wantErrMsg string
-	}{
-		"valid-small": {value: 0.1},
-		"valid-large": {value: 100.5},
-		"invalid-zero": {
-			value:      0,
-			wantErrMsg: "invalid estimatedHours: must be greater than 0",
-		},
-		"invalid-neg": {
-			value:      -1,
-			wantErrMsg: "invalid estimatedHours: must be greater than 0",
-		},
-	}
-
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			ve := validation.PositiveFloat64("estimatedHours", tc.value)
-			if tc.wantErrMsg != "" {
-				if assert.NotNil(t, ve) {
-					assert.Equal(t, "estimatedHours", ve.Target())
 					assert.Equal(t, tc.wantErrMsg, ve.Message())
 				}
 				return

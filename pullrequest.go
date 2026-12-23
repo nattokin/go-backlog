@@ -87,6 +87,8 @@ var pullRequestUpdateValidTypes = []option.ParamType{
 	option.ParamAssigneeID,
 	option.ParamNotifiedUserIDs,
 	option.ParamComment,
+	option.ClearAssigneeID,
+	option.ClearIssueID,
 }
 
 // PullRequestService handles communication with the pull request-related methods of the Backlog API.
@@ -315,6 +317,8 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 //   - [PullRequestOptionService.WithAssigneeID]
 //   - [PullRequestOptionService.WithNotifiedUserIDs]
 //   - [PullRequestOptionService.WithComment]
+//   - [PullRequestOptionService.WithoutAssignee]
+//   - [PullRequestOptionService.WithoutIssue]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -469,6 +473,16 @@ func (s *PullRequestOptionService) WithStatusIDs(statuses []PullRequestStatusTyp
 // WithSummary sets the summary of the pull request.
 func (s *PullRequestOptionService) WithSummary(summary string) RequestOption {
 	return &requestOption{opt: option.WithSummary("summary", summary).SetName("WithSummary")}
+}
+
+// WithoutAssignee removes the assignee of the pull request.
+func (s *PullRequestOptionService) WithoutAssignee() RequestOption {
+	return &requestOption{opt: option.WithoutAssignee().SetName("WithoutAssignee")}
+}
+
+// WithoutIssue removes the link from the pull request to its related issue.
+func (s *PullRequestOptionService) WithoutIssue() RequestOption {
+	return &requestOption{opt: option.WithoutIssue().SetName("WithoutIssue")}
 }
 
 // ──────────────────────────────────────────────────────────────
