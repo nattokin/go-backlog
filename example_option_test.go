@@ -326,8 +326,7 @@ func ExampleIssueOptionService_update() {
 		"PRJ-1",
 		c.Issue.Option.WithIssueTypeID(3),
 		c.Issue.Option.WithPriorityID(backlog.PriorityLow),
-		// An empty string clears the due date.
-		c.Issue.Option.WithDueDate(""),
+		c.Issue.Option.WithoutDueDate(),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -1221,6 +1220,35 @@ func ExamplePullRequestOptionService_update() {
 	// Number: 1, Summary: test PR
 }
 
+// ExamplePullRequestOptionService_clear demonstrates removing the assignee and
+// the related issue of a pull request.
+func ExamplePullRequestOptionService_clear() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	pr, err := c.PullRequest.Update(
+		context.Background(),
+		"TEST",
+		"myrepo",
+		1,
+		c.PullRequest.Option.WithoutAssignee(),
+		c.PullRequest.Option.WithoutIssue(),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Number: %d, Summary: %s\n", pr.Number, pr.Summary)
+	// Output:
+	// Number: 1, Summary: test PR
+}
+
 // ExamplePullRequestCommentOptionService_add demonstrates adding a comment to a
 // pull request and notifying users.
 func ExamplePullRequestCommentOptionService_add() {
@@ -1404,6 +1432,33 @@ func ExampleProjectVersionOptionService_archive() {
 		"TEST",
 		1,
 		c.Project.Version.Option.WithArchived(true),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", version.ID, version.Name)
+	// Output:
+	// ID: 1, Name: Version 1.0
+}
+
+// ExampleProjectVersionOptionService_clear demonstrates clearing the dates of a version.
+func ExampleProjectVersionOptionService_clear() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	version, err := c.Project.Version.Update(
+		context.Background(),
+		"TEST",
+		1,
+		c.Project.Version.Option.WithoutStartDate(),
+		c.Project.Version.Option.WithoutReleaseDueDate(),
 	)
 	if err != nil {
 		fmt.Println("error:", err)

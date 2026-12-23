@@ -1024,6 +1024,14 @@ func TestIssueService_Create(t *testing.T) {
 			opts:        []backlog.RequestOption{o.WithStatusID(1)},
 			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
+		"error-option-not-allowed-clear": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			opts:        []backlog.RequestOption{o.WithoutAssignee()},
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectID:   0,
 			summary:     "",
@@ -1166,7 +1174,7 @@ func TestIssueService_Update(t *testing.T) {
 				o.WithCategoryIDs([]int{4}),
 				o.WithVersionIDs([]int{5}),
 				o.WithMilestoneIDs([]int{6}),
-				o.WithStartDate(""),
+				o.WithStartDate("2025-01-01"),
 				o.WithDueDate("2025-01-31"),
 				o.WithEstimatedHours(1.5),
 				o.WithActualHours(2),
@@ -1193,7 +1201,7 @@ func TestIssueService_Update(t *testing.T) {
 					"categoryId[]":             {"4"},
 					"versionId[]":              {"5"},
 					"milestoneId[]":            {"6"},
-					"startDate":                {""},
+					"startDate":                {"2025-01-01"},
 					"dueDate":                  {"2025-01-31"},
 					"estimatedHours":           {"1.5"},
 					"actualHours":              {"2"},
@@ -1210,6 +1218,44 @@ func TestIssueService_Update(t *testing.T) {
 					"customField_3":            {"2025-02-01"},
 					"customField_4":            {"101"},
 					"customField_4_otherValue": {"other"},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-clear-fields": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithoutAssignee(),
+			opts: []backlog.RequestOption{
+				o.WithoutParentIssue(),
+				o.WithoutEstimatedHours(),
+				o.WithoutActualHours(),
+				o.WithoutStartDate(),
+				o.WithoutDueDate(),
+			},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"assigneeId":     {""},
+					"parentIssueId":  {""},
+					"estimatedHours": {""},
+					"actualHours":    {""},
+					"startDate":      {""},
+					"dueDate":        {""},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.Issue.SingleJSON), nil
+			},
+			want: &fixture.Issue.Single,
+		},
+		"success-hours-zero": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithEstimatedHours(0),
+			opts:         []backlog.RequestOption{o.WithActualHours(0)},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"estimatedHours": {"0"},
+					"actualHours":    {"0"},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
@@ -1270,6 +1316,16 @@ func TestIssueService_Update(t *testing.T) {
 			issueIDOrKey: "",
 			opt:          o.WithKeyword("foo"),
 			assertError:  mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-duplicate-set-and-clear": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithAssigneeID(5),
+			opts:         []backlog.RequestOption{o.WithoutAssignee()},
+			assertError: func(t assert.TestingT, err error, _ ...any) bool {
+				var target *backlog.DuplicateOptionError
+				return assert.ErrorAs(t, err, &target) &&
+					assert.EqualError(t, err, "backlog: WithAssigneeID, WithoutAssignee: option is specified more than once")
+			},
 		},
 		"error-option-duplicate-custom-field": {
 			issueIDOrKey: "PRJ-1",
@@ -1733,6 +1789,12 @@ func TestIssueOptionService(t *testing.T) {
 		"WithUpdatedSince":      {option: s.WithUpdatedSince(date), wantType: option.ParamUpdatedSince.Value()},
 		"WithUpdatedUntil":      {option: s.WithUpdatedUntil(date), wantType: option.ParamUpdatedUntil.Value()},
 		"WithVersionIDs":        {option: s.WithVersionIDs([]int{1}), wantType: option.ParamVersionIDs.Value()},
+		"WithoutActualHours":    {option: s.WithoutActualHours(), wantType: option.ClearActualHours.Value(), wantKey: "actualHours"},
+		"WithoutAssignee":       {option: s.WithoutAssignee(), wantType: option.ClearAssigneeID.Value(), wantKey: "assigneeId"},
+		"WithoutDueDate":        {option: s.WithoutDueDate(), wantType: option.ClearDueDate.Value(), wantKey: "dueDate"},
+		"WithoutEstimatedHours": {option: s.WithoutEstimatedHours(), wantType: option.ClearEstimatedHours.Value(), wantKey: "estimatedHours"},
+		"WithoutParentIssue":    {option: s.WithoutParentIssue(), wantType: option.ClearParentIssueID.Value(), wantKey: "parentIssueId"},
+		"WithoutStartDate":      {option: s.WithoutStartDate(), wantType: option.ClearStartDate.Value(), wantKey: "startDate"},
 	}
 
 	for name, tc := range cases {

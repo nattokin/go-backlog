@@ -55,6 +55,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamApplicableIssueTypeIDs.Value(),
 			wantVals: []string{"1", "2", "3"},
 		},
+		"WithApplicableIssueTypeIDs-valid-empty": {
+			option:   option.WithApplicableIssueTypeIDs("applicableIssueTypes", []int{}),
+			key:      option.ParamApplicableIssueTypeIDs.Value(),
+			wantVals: []string{""},
+		},
+		"WithApplicableIssueTypeIDs-valid-nil": {
+			option:   option.WithApplicableIssueTypeIDs("applicableIssueTypes", nil),
+			key:      option.ParamApplicableIssueTypeIDs.Value(),
+			wantVals: []string{""},
+		},
 		"WithApplicableIssueTypeIDs-invalid-0": {
 			option:        option.WithApplicableIssueTypeIDs("applicableIssueTypes", []int{0}),
 			wantErrTarget: "applicableIssueTypes",

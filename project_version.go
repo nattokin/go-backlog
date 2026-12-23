@@ -27,6 +27,8 @@ var projectVersionUpdateValidTypes = []option.ParamType{
 	option.ParamStartDate,
 	option.ParamReleaseDueDate,
 	option.ParamArchived,
+	option.ClearReleaseDueDate,
+	option.ClearStartDate,
 }
 
 // ProjectVersionService handles communication with the project version/milestone-related methods of the Backlog API.
@@ -115,6 +117,8 @@ func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name
 //   - [ProjectVersionOptionService.WithName]
 //   - [ProjectVersionOptionService.WithReleaseDueDate]
 //   - [ProjectVersionOptionService.WithStartDate]
+//   - [ProjectVersionOptionService.WithoutReleaseDueDate]
+//   - [ProjectVersionOptionService.WithoutStartDate]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -208,20 +212,28 @@ func (s *ProjectVersionOptionService) WithName(name string) RequestOption {
 
 // WithReleaseDueDate sets the release due date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
-//
-// On update, passing an empty string clears the release due date. On create, an
-// empty string is equivalent to leaving the release due date unset.
+// To clear the release due date on update, use
+// [ProjectVersionOptionService.WithoutReleaseDueDate].
 func (s *ProjectVersionOptionService) WithReleaseDueDate(date string) RequestOption {
 	return &requestOption{opt: option.WithReleaseDueDate("date", date).SetName("WithReleaseDueDate")}
 }
 
 // WithStartDate sets the version start date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
-//
-// On update, passing an empty string clears the start date. On create, an empty
-// string is equivalent to leaving the start date unset.
+// To clear the start date on update, use
+// [ProjectVersionOptionService.WithoutStartDate].
 func (s *ProjectVersionOptionService) WithStartDate(date string) RequestOption {
 	return &requestOption{opt: option.WithStartDate("date", date).SetName("WithStartDate")}
+}
+
+// WithoutReleaseDueDate clears the release due date.
+func (s *ProjectVersionOptionService) WithoutReleaseDueDate() RequestOption {
+	return &requestOption{opt: option.WithoutReleaseDueDate().SetName("WithoutReleaseDueDate")}
+}
+
+// WithoutStartDate clears the version start date.
+func (s *ProjectVersionOptionService) WithoutStartDate() RequestOption {
+	return &requestOption{opt: option.WithoutStartDate().SetName("WithoutStartDate")}
 }
 
 // ──────────────────────────────────────────────────────────────

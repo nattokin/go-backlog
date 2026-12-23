@@ -19,7 +19,8 @@ import (
 )
 
 // TestParamType_Value pins every Param* constant to the literal
-// parameter name documented in the Backlog API. Other tests usually compare
+// parameter name documented in the Backlog API, and every Clear* constant to
+// the parameter with an empty value. Other tests usually compare
 // against option.ParamXxx.Value(), which cannot catch a constant whose value
 // is wrong; this table is the single place where the literal values are checked.
 func TestParamType_Value(t *testing.T) {
@@ -125,6 +126,15 @@ func TestParamType_Value(t *testing.T) {
 		option.ParamVersionIDs:                        "versionId[]",
 		option.ParamWebhookActivityTypeIDs:            "activityTypeIds[]",
 		option.ParamWikiID:                            "wikiId",
+		option.ClearActualHours:                       "_clearActualHours",
+		option.ClearAssigneeID:                        "_clearAssigneeId",
+		option.ClearDueDate:                           "_clearDueDate",
+		option.ClearEmoji:                             "_clearEmoji",
+		option.ClearEstimatedHours:                    "_clearEstimatedHours",
+		option.ClearIssueID:                           "_clearIssueId",
+		option.ClearParentIssueID:                     "_clearParentIssueId",
+		option.ClearReleaseDueDate:                    "_clearReleaseDueDate",
+		option.ClearStartDate:                         "_clearStartDate",
 	}
 
 	for typ, value := range want {
@@ -139,7 +149,7 @@ func TestParamType_Value(t *testing.T) {
 		t.Parallel()
 
 		got := declaredParamConstants(t)
-		assert.Len(t, want, len(got), "every Param* constant in option.go must be listed in this table")
+		assert.Len(t, want, len(got), "every ParamType constant in option.go must be listed in this table")
 	})
 }
 

@@ -120,6 +120,7 @@ var (
 	documentUpdateValidTypes = []option.ParamType{
 		option.ParamTitle,
 		option.ParamEmoji,
+		option.ClearEmoji,
 	}
 )
 
@@ -304,13 +305,14 @@ func (s *DocumentService) Create(ctx context.Context, projectID int, opts ...Req
 // To update the content, use [DocumentService.UpdateContent].
 // The returned [Document] is in the shorter form.
 //
-// The options must include [DocumentOptionService.WithTitle] or
-// [DocumentOptionService.WithEmoji].
+// The options must include [DocumentOptionService.WithTitle],
+// [DocumentOptionService.WithEmoji] or [DocumentOptionService.WithoutEmoji].
 //
 // This method supports the following options returned by methods in
 // [DocumentOptionService]:
 //   - [DocumentOptionService.WithTitle]
 //   - [DocumentOptionService.WithEmoji]
+//   - [DocumentOptionService.WithoutEmoji]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -327,7 +329,7 @@ func (s *DocumentService) Update(ctx context.Context, documentID string, opt Req
 	optErr := option.Apply(form, &cfg, documentUpdateValidTypes, nil, options...)
 	// Check that title or emoji is set only when the options are valid.
 	if optErr == nil && !form.Has(option.ParamTitle.Value()) && !form.Has(option.ParamEmoji.Value()) {
-		optErr = validation.Errors{validation.Invalid("opt", "must include WithTitle or WithEmoji")}
+		optErr = validation.Errors{validation.Invalid("opt", "must include WithTitle, WithEmoji or WithoutEmoji")}
 	}
 	if err := option.MergeValidationErrors(ves, optErr); err != nil {
 		return nil, convertError(err)
@@ -451,9 +453,9 @@ func (s *DocumentOptionService) WithCount(count int) RequestOption {
 }
 
 // WithEmoji sets the emoji shown before the title of the document.
-// In [DocumentService.Update], an empty value removes the emoji.
+// To remove the emoji on update, use [DocumentOptionService.WithoutEmoji].
 func (s *DocumentOptionService) WithEmoji(emoji string) RequestOption {
-	return &requestOption{opt: option.WithEmoji(emoji).SetName("WithEmoji")}
+	return &requestOption{opt: option.WithEmoji("emoji", emoji).SetName("WithEmoji")}
 }
 
 // WithKeyword filters documents by keyword.
@@ -493,6 +495,11 @@ func (s *DocumentOptionService) WithSort(sort DocumentSort) RequestOption {
 // In [DocumentService.Update], an empty value clears the title.
 func (s *DocumentOptionService) WithTitle(title string) RequestOption {
 	return &requestOption{opt: option.WithTitle(title).SetName("WithTitle")}
+}
+
+// WithoutEmoji removes the emoji of the document.
+func (s *DocumentOptionService) WithoutEmoji() RequestOption {
+	return &requestOption{opt: option.WithoutEmoji().SetName("WithoutEmoji")}
 }
 
 // ──────────────────────────────────────────────────────────────

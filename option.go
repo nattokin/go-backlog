@@ -31,6 +31,10 @@ type RequestOption interface {
 	// "keyword", "categoryId[]" or "customField". If the method does not
 	// support it, the method returns an *UnsupportedOptionError.
 	//
+	// An option that clears a field, such as
+	// [IssueOptionService.WithoutAssignee], has a type of its own, such as
+	// "_clearAssigneeId", because a method that sets a field may not clear it.
+	//
 	// An option that returns an empty string is accepted by every method.
 	// A custom option can use it to send a parameter that a method does not
 	// list yet; it is then up to the option not to break the request, such
@@ -38,8 +42,9 @@ type RequestOption interface {
 	Type() string
 	// Key returns the request key the option writes. It is the same as Type
 	// for most options, but can differ, such as "customField_5" for an option
-	// of type "customField". If two options have the same key, the method
-	// returns a *DuplicateOptionError.
+	// of type "customField", or "assigneeId" for one of type
+	// "_clearAssigneeId". If two options have the same key, the method returns
+	// a *DuplicateOptionError.
 	//
 	// An option that returns an empty string is not checked for duplicates.
 	Key() string

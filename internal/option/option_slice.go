@@ -23,9 +23,14 @@ func WithWebhookActivityTypeIDs(target string, typeIDs []int) *Option {
 }
 
 // WithApplicableIssueTypeIDs sets `applicableIssueTypes[]`.
-// Each ID must be at least 1.
+// Each ID must be at least 1. If ids is empty, an empty value is sent, which
+// the Backlog API interprets as all issue types.
 func WithApplicableIssueTypeIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamApplicableIssueTypeIDs, target, ids)
+	opt := positiveIntSliceOption(ParamApplicableIssueTypeIDs, target, ids)
+	if len(ids) == 0 {
+		opt.SetFunc = setStringFunc(ParamApplicableIssueTypeIDs, "")
+	}
+	return opt
 }
 
 // WithAttachmentIDs sets `attachmentId[]`.

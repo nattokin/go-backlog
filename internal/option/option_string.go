@@ -54,12 +54,9 @@ func WithDocumentSort(target string, sort string) *Option {
 }
 
 // WithEmoji sets `emoji`.
-// An empty value is allowed: the document update endpoint removes the emoji with it.
-func WithEmoji(emoji string) *Option {
-	return &Option{
-		Type:    ParamEmoji,
-		SetFunc: setStringFunc(ParamEmoji, emoji),
-	}
+// The value must not be empty or whitespace-only.
+func WithEmoji(target string, emoji string) *Option {
+	return nonEmptyStringOption(ParamEmoji, target, emoji)
 }
 
 // WithHookURL sets `hookUrl`.
