@@ -222,7 +222,8 @@ func (s *IssueCommentService) Notifications(ctx context.Context, issueIDOrKey st
 	return notificationsFromModel(v), nil
 }
 
-// Notify sends notifications for a comment.
+// Notify sends notifications for a comment to the users with the given IDs.
+// userIDs must not be empty.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.
@@ -237,6 +238,9 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 		ves = append(ves, ve)
 	}
 	if ve := validation.CommentID(commentID); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validation.NonEmptyInts("userIDs", userIDs); ve != nil {
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
