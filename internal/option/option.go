@@ -45,6 +45,7 @@ const (
 	ParamCreatedUntil                      ParamType = "createdUntil"
 	ParamCreatedUserIDs                    ParamType = "createdUserId[]"
 	ParamCustomField                       ParamType = "customField"
+	ParamCustomFieldFilter                 ParamType = "customFieldFilter" // never sent; the options that filter issues by a custom field
 	ParamDescription                       ParamType = "description"
 	ParamDueDate                           ParamType = "dueDate"
 	ParamDueDateSince                      ParamType = "dueDateSince"
@@ -295,7 +296,7 @@ func (e *DuplicateError) Error() string {
 	switch {
 	case slices.ContainsFunc(e.Options, func(o *Option) bool { return o.name == "" }):
 		msg = fmt.Sprintf("option key %q is specified more than once", e.Key())
-	case e.Options[0].Type == ParamCustomField, e.Options[0].Type == ClearCustomField:
+	case slices.Contains([]ParamType{ParamCustomField, ParamCustomFieldFilter, ClearCustomField}, e.Options[0].Type):
 		msg = "option is specified more than once (" + e.Key() + ")"
 	default:
 		msg = "option is specified more than once"

@@ -54,6 +54,7 @@ func TestParamType_Value(t *testing.T) {
 		option.ParamCreatedUntil:                      "createdUntil",
 		option.ParamCreatedUserIDs:                    "createdUserId[]",
 		option.ParamCustomField:                       "customField",
+		option.ParamCustomFieldFilter:                 "customFieldFilter",
 		option.ParamDescription:                       "description",
 		option.ParamDueDate:                           "dueDate",
 		option.ParamDueDateSince:                      "dueDateSince",

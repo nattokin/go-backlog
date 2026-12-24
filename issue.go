@@ -170,6 +170,7 @@ var issueCountValidTypes = []option.ParamType{
 	option.ParamIDs,
 	option.ParamParentIssueIDs,
 	option.ParamKeyword,
+	option.ParamCustomFieldFilter,
 }
 
 var issueFilterValidTypes = slices.Concat(issueCountValidTypes,
@@ -267,6 +268,7 @@ type IssueService struct {
 //   - [IssueOptionService.WithSharedFile]
 //   - [IssueOptionService.WithExpand]
 //   - [IssueOptionService.WithSort]
+//   - [IssueOptionService.WithCustomFieldSort]
 //   - [IssueOptionService.WithOrder]
 //   - [IssueOptionService.WithOffset]
 //   - [IssueOptionService.WithCount]
@@ -282,6 +284,12 @@ type IssueService struct {
 //   - [IssueOptionService.WithIDs]
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
+//   - [IssueOptionService.WithCustomFieldKeyword]
+//   - [IssueOptionService.WithCustomFieldNumMin]
+//   - [IssueOptionService.WithCustomFieldNumMax]
+//   - [IssueOptionService.WithCustomFieldDateSince]
+//   - [IssueOptionService.WithCustomFieldDateUntil]
+//   - [IssueOptionService.WithCustomFieldItemsFilter]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -328,6 +336,7 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //   - [IssueOptionService.WithSharedFile]
 //   - [IssueOptionService.WithExpand]
 //   - [IssueOptionService.WithSort]
+//   - [IssueOptionService.WithCustomFieldSort]
 //   - [IssueOptionService.WithOrder]
 //   - [IssueOptionService.WithCreatedSince]
 //   - [IssueOptionService.WithCreatedUntil]
@@ -341,6 +350,12 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //   - [IssueOptionService.WithIDs]
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
+//   - [IssueOptionService.WithCustomFieldKeyword]
+//   - [IssueOptionService.WithCustomFieldNumMin]
+//   - [IssueOptionService.WithCustomFieldNumMax]
+//   - [IssueOptionService.WithCustomFieldDateSince]
+//   - [IssueOptionService.WithCustomFieldDateUntil]
+//   - [IssueOptionService.WithCustomFieldItemsFilter]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -363,8 +378,8 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 // Count returns the total count of issues matching the given filters.
 //
 // This method supports the same filter options as [IssueService.All], except
-// [IssueOptionService.WithSort], [IssueOptionService.WithOrder] and
-// [IssueOptionService.WithExpand].
+// [IssueOptionService.WithSort], [IssueOptionService.WithCustomFieldSort],
+// [IssueOptionService.WithOrder] and [IssueOptionService.WithExpand].
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -739,6 +754,28 @@ func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOpt
 	return &requestOption{opt: option.WithCustomFieldDate(id, date).SetName("WithCustomFieldDate")}
 }
 
+// WithCustomFieldDateSince filters issues by a Date type custom field, with a
+// value on or after the given date.
+// The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
+//
+// The parameter name is dynamically generated as "customField_{id}_min".
+//
+// Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
+func (s *IssueOptionService) WithCustomFieldDateSince(id int, date string) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldDateSince(id, date).SetName("WithCustomFieldDateSince")}
+}
+
+// WithCustomFieldDateUntil filters issues by a Date type custom field, with a
+// value on or before the given date.
+// The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
+//
+// The parameter name is dynamically generated as "customField_{id}_max".
+//
+// Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
+func (s *IssueOptionService) WithCustomFieldDateUntil(id int, date string) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldDateUntil(id, date).SetName("WithCustomFieldDateUntil")}
+}
+
 // WithCustomFieldItems sets the selected items of a list-type custom field
 // (Single list, Multiple list, Checkbox, Radio).
 //
@@ -756,6 +793,29 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 	return &requestOption{opt: option.WithCustomFieldItems(id, itemIDs).SetName("WithCustomFieldItems")}
 }
 
+// WithCustomFieldItemsFilter filters issues by the items of a list-type custom
+// field (Single list, Multiple list, Checkbox, Radio). To set the items of an
+// issue, use [IssueOptionService.WithCustomFieldItems].
+//
+// The parameter name is dynamically generated as "customField_{id}" followed by
+// a pair of square brackets.
+//
+// Returns an error if itemIDs is empty, or if id or any of itemIDs is less than 1.
+func (s *IssueOptionService) WithCustomFieldItemsFilter(id int, itemIDs []int) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldItemsFilter(id, itemIDs).SetName("WithCustomFieldItemsFilter")}
+}
+
+// WithCustomFieldKeyword filters issues by a keyword in a Text or Sentence type
+// custom field. To set the value of an issue, use
+// [IssueOptionService.WithCustomFieldString].
+//
+// The parameter name is dynamically generated as "customField_{id}".
+//
+// Returns an error if id is less than 1 or keyword is empty or whitespace-only.
+func (s *IssueOptionService) WithCustomFieldKeyword(id int, keyword string) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldKeyword(id, keyword).SetName("WithCustomFieldKeyword")}
+}
+
 // WithCustomFieldNum sets the value of a Number type custom field.
 //
 // The parameter name is dynamically generated as "customField_{id}".
@@ -767,6 +827,26 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 // Returns an error if id is less than 1 or value is NaN or infinite.
 func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldNum(id, value).SetName("WithCustomFieldNum")}
+}
+
+// WithCustomFieldNumMax filters issues by the maximum value of a Number type
+// custom field.
+//
+// The parameter name is dynamically generated as "customField_{id}_max".
+//
+// Returns an error if id is less than 1 or max is NaN or infinite.
+func (s *IssueOptionService) WithCustomFieldNumMax(id int, max float64) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldNumMax(id, max).SetName("WithCustomFieldNumMax")}
+}
+
+// WithCustomFieldNumMin filters issues by the minimum value of a Number type
+// custom field.
+//
+// The parameter name is dynamically generated as "customField_{id}_min".
+//
+// Returns an error if id is less than 1 or min is NaN or infinite.
+func (s *IssueOptionService) WithCustomFieldNumMin(id int, min float64) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldNumMin(id, min).SetName("WithCustomFieldNumMin")}
 }
 
 // WithCustomFieldOther sets the free-text "Other" value of a list-type custom
@@ -782,6 +862,15 @@ func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOp
 // Returns an error if id is less than 1 or value is empty or whitespace-only.
 func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldOther(id, value).SetName("WithCustomFieldOther")}
+}
+
+// WithCustomFieldSort sorts issue list results by a custom field. It sets the
+// same parameter as [IssueOptionService.WithSort], so only one of the two can be
+// passed.
+//
+// Returns an error if id is less than 1.
+func (s *IssueOptionService) WithCustomFieldSort(id int) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldSort(id).SetName("WithCustomFieldSort")}
 }
 
 // WithCustomFieldString sets the value of a Text or Sentence type custom field.
@@ -945,6 +1034,7 @@ func (s *IssueOptionService) WithSharedFile(enabled bool) RequestOption {
 
 // WithSort sets the field to sort issue list results by.
 // Use the [IssueSort] constants; other non-empty values are sent to the API as is.
+// To sort by a custom field, use [IssueOptionService.WithCustomFieldSort].
 func (s *IssueOptionService) WithSort(sort IssueSort) RequestOption {
 	return &requestOption{opt: option.WithIssueSort("sort", string(sort)).SetName("WithSort")}
 }

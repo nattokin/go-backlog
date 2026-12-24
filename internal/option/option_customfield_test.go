@@ -203,3 +203,173 @@ func TestOptionService_customField(t *testing.T) {
 		})
 	}
 }
+
+func TestOptionService_customFieldFilter(t *testing.T) {
+	t.Parallel()
+
+	const (
+		idMessage     = "invalid id: must not be less than 1"
+		finiteMessage = "must be a finite number (customField_5)"
+	)
+
+	cases := map[string]struct {
+		option *option.Option
+
+		want        url.Values
+		wantTarget  string
+		wantMessage string
+	}{
+		"WithCustomFieldKeyword-id-zero": {
+			option:      option.WithCustomFieldKeyword(0, "a"),
+			wantTarget:  "id",
+			wantMessage: idMessage,
+		},
+		"WithCustomFieldNumMin-id-zero": {
+			option:      option.WithCustomFieldNumMin(0, 1),
+			wantTarget:  "id",
+			wantMessage: idMessage,
+		},
+		"WithCustomFieldNumMax-id-zero": {
+			option:      option.WithCustomFieldNumMax(0, 1),
+			wantTarget:  "id",
+			wantMessage: idMessage,
+		},
+		"WithCustomFieldDateSince-id-zero": {
+			option:      option.WithCustomFieldDateSince(0, "2024-01-10"),
+			wantTarget:  "id",
+			wantMessage: idMessage,
+		},
+		"WithCustomFieldDateUntil-id-zero": {
+			option:      option.WithCustomFieldDateUntil(0, "2024-01-10"),
+			wantTarget:  "id",
+			wantMessage: idMessage,
+		},
+		"WithCustomFieldItemsFilter-id-zero": {
+			option:      option.WithCustomFieldItemsFilter(0, []int{101}),
+			wantTarget:  "id",
+			wantMessage: idMessage,
+		},
+		"WithCustomFieldKeyword": {
+			option: option.WithCustomFieldKeyword(5, "test"),
+			want:   url.Values{"customField_5": {"test"}},
+		},
+		"WithCustomFieldKeyword-empty": {
+			option:      option.WithCustomFieldKeyword(5, ""),
+			wantTarget:  "keyword",
+			wantMessage: "invalid keyword: must not be empty (customField_5)",
+		},
+		"WithCustomFieldKeyword-blank": {
+			option:      option.WithCustomFieldKeyword(5, "  "),
+			wantTarget:  "keyword",
+			wantMessage: "invalid keyword: must not be empty (customField_5)",
+		},
+		"WithCustomFieldNumMin-zero": {
+			option: option.WithCustomFieldNumMin(5, 0),
+			want:   url.Values{"customField_5_min": {"0"}},
+		},
+		"WithCustomFieldNumMin-negative-fraction": {
+			option: option.WithCustomFieldNumMin(5, -1.5),
+			want:   url.Values{"customField_5_min": {"-1.5"}},
+		},
+		"WithCustomFieldNumMin-nan": {
+			option:      option.WithCustomFieldNumMin(5, math.NaN()),
+			wantTarget:  "min",
+			wantMessage: "invalid min: " + finiteMessage,
+		},
+		"WithCustomFieldNumMin-inf": {
+			option:      option.WithCustomFieldNumMin(5, math.Inf(1)),
+			wantTarget:  "min",
+			wantMessage: "invalid min: " + finiteMessage,
+		},
+		"WithCustomFieldNumMax-zero": {
+			option: option.WithCustomFieldNumMax(5, 0),
+			want:   url.Values{"customField_5_max": {"0"}},
+		},
+		"WithCustomFieldNumMax-negative-fraction": {
+			option: option.WithCustomFieldNumMax(5, -1.5),
+			want:   url.Values{"customField_5_max": {"-1.5"}},
+		},
+		"WithCustomFieldNumMax-nan": {
+			option:      option.WithCustomFieldNumMax(5, math.NaN()),
+			wantTarget:  "max",
+			wantMessage: "invalid max: " + finiteMessage,
+		},
+		"WithCustomFieldNumMax-inf": {
+			option:      option.WithCustomFieldNumMax(5, math.Inf(1)),
+			wantTarget:  "max",
+			wantMessage: "invalid max: " + finiteMessage,
+		},
+		"WithCustomFieldDateSince": {
+			option: option.WithCustomFieldDateSince(5, "2024-01-10"),
+			want:   url.Values{"customField_5_min": {"2024-01-10"}},
+		},
+		"WithCustomFieldDateSince-invalid-format": {
+			option:      option.WithCustomFieldDateSince(5, "2024/01/10"),
+			wantTarget:  "date",
+			wantMessage: `invalid date: must be formatted as yyyy-MM-dd, got "2024/01/10" (customField_5)`,
+		},
+		"WithCustomFieldDateUntil": {
+			option: option.WithCustomFieldDateUntil(5, "2024-01-10"),
+			want:   url.Values{"customField_5_max": {"2024-01-10"}},
+		},
+		"WithCustomFieldDateUntil-invalid-format": {
+			option:      option.WithCustomFieldDateUntil(5, "2024/01/10"),
+			wantTarget:  "date",
+			wantMessage: `invalid date: must be formatted as yyyy-MM-dd, got "2024/01/10" (customField_5)`,
+		},
+		"WithCustomFieldItemsFilter": {
+			option: option.WithCustomFieldItemsFilter(5, []int{101, 202}),
+			want:   url.Values{"customField_5[]": {"101", "202"}},
+		},
+		"WithCustomFieldItemsFilter-nil": {
+			option:      option.WithCustomFieldItemsFilter(5, nil),
+			wantTarget:  "itemIDs",
+			wantMessage: "invalid itemIDs: must not be empty (customField_5)",
+		},
+		"WithCustomFieldItemsFilter-itemID-zero": {
+			option:      option.WithCustomFieldItemsFilter(5, []int{101, 0}),
+			wantTarget:  "itemIDs",
+			wantMessage: "invalid itemIDs: 0 must not be less than 1 (customField_5)",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, option.ParamCustomFieldFilter, tc.option.Type)
+
+			ve := tc.option.Check()
+			if tc.wantTarget != "" {
+				require.NotNil(t, ve)
+				assert.Equal(t, tc.wantTarget, ve.Target())
+				assert.Equal(t, tc.wantMessage, ve.Message())
+				return
+			}
+			require.Nil(t, ve)
+
+			got := url.Values{}
+			require.NoError(t, tc.option.Set(got))
+			assert.Equal(t, tc.want, got)
+			// Key is the request key the option writes.
+			assert.Equal(t, []string{tc.option.Key()}, slices.Collect(maps.Keys(got)))
+		})
+	}
+}
+
+func TestWithCustomFieldSort(t *testing.T) {
+	t.Parallel()
+
+	o := option.WithCustomFieldSort(5)
+	assert.Equal(t, option.ParamSort, o.Type)
+	assert.Equal(t, "sort", o.Key())
+	require.Nil(t, o.Check())
+	got := url.Values{}
+	require.NoError(t, o.Set(got))
+	assert.Equal(t, url.Values{"sort": {"customField_5"}}, got)
+
+	ve := option.WithCustomFieldSort(0).Check()
+	require.NotNil(t, ve)
+	assert.Equal(t, "id", ve.Target())
+	assert.Equal(t, "invalid id: must not be less than 1", ve.Message())
+}
