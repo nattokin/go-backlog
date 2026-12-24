@@ -127,13 +127,18 @@ const (
 	ClearActualHours            ParamType = "_clearActualHours"
 	ClearApplicableIssueTypeIDs ParamType = "_clearApplicableIssueTypes"
 	ClearAssigneeID             ParamType = "_clearAssigneeId"
+	ClearCategoryIDs            ParamType = "_clearCategoryId"
+	ClearCustomField            ParamType = "_clearCustomField"
 	ClearDueDate                ParamType = "_clearDueDate"
 	ClearEmoji                  ParamType = "_clearEmoji"
 	ClearEstimatedHours         ParamType = "_clearEstimatedHours"
 	ClearIssueID                ParamType = "_clearIssueId"
+	ClearMilestoneIDs           ParamType = "_clearMilestoneId"
 	ClearParentIssueID          ParamType = "_clearParentIssueId"
 	ClearReleaseDueDate         ParamType = "_clearReleaseDueDate"
+	ClearResolutionID           ParamType = "_clearResolutionId"
 	ClearStartDate              ParamType = "_clearStartDate"
+	ClearVersionIDs             ParamType = "_clearVersionId"
 )
 
 // ParamType represents a distinct parameter key for Backlog API requests.
@@ -289,7 +294,7 @@ func (e *DuplicateError) Error() string {
 	switch {
 	case slices.ContainsFunc(e.Options, func(o *Option) bool { return o.name == "" }):
 		msg = fmt.Sprintf("option key %q is specified more than once", e.Key())
-	case e.Options[0].Type == ParamCustomField:
+	case e.Options[0].Type == ParamCustomField, e.Options[0].Type == ClearCustomField:
 		msg = "option is specified more than once (" + e.Key() + ")"
 	default:
 		msg = "option is specified more than once"

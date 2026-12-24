@@ -129,13 +129,18 @@ func TestParamType_Value(t *testing.T) {
 		option.ClearActualHours:                       "_clearActualHours",
 		option.ClearApplicableIssueTypeIDs:            "_clearApplicableIssueTypes",
 		option.ClearAssigneeID:                        "_clearAssigneeId",
+		option.ClearCategoryIDs:                       "_clearCategoryId",
+		option.ClearCustomField:                       "_clearCustomField",
 		option.ClearDueDate:                           "_clearDueDate",
 		option.ClearEmoji:                             "_clearEmoji",
 		option.ClearEstimatedHours:                    "_clearEstimatedHours",
 		option.ClearIssueID:                           "_clearIssueId",
+		option.ClearMilestoneIDs:                      "_clearMilestoneId",
 		option.ClearParentIssueID:                     "_clearParentIssueId",
 		option.ClearReleaseDueDate:                    "_clearReleaseDueDate",
+		option.ClearResolutionID:                      "_clearResolutionId",
 		option.ClearStartDate:                         "_clearStartDate",
+		option.ClearVersionIDs:                        "_clearVersionId",
 	}
 
 	for typ, value := range want {

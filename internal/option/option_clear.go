@@ -1,5 +1,11 @@
 package option
 
+import (
+	"net/url"
+
+	"github.com/nattokin/go-backlog/internal/validation"
+)
+
 // WithoutActualHours returns an option to clear `actualHours`.
 func WithoutActualHours() *Option {
 	return clearOption(ParamActualHours, ClearActualHours)
@@ -13,6 +19,27 @@ func WithoutApplicableIssueTypes() *Option {
 // WithoutAssignee returns an option to clear `assigneeId`.
 func WithoutAssignee() *Option {
 	return clearOption(ParamAssigneeID, ClearAssigneeID)
+}
+
+// WithoutCategories returns an option to clear `categoryId[]`.
+func WithoutCategories() *Option {
+	return clearOption(ParamCategoryIDs, ClearCategoryIDs)
+}
+
+// WithoutCustomField returns an option to clear `customField_{id}`. The request
+// is the same for every type of custom field.
+func WithoutCustomField(id int) *Option {
+	return &Option{
+		Type:    ClearCustomField,
+		KeyFunc: func() string { return customFieldKey(id) },
+		CheckFunc: func() *validation.Error {
+			return checkCustomFieldID(id)
+		},
+		SetFunc: func(vals url.Values) error {
+			vals.Set(customFieldKey(id), "")
+			return nil
+		},
+	}
 }
 
 // WithoutDueDate returns an option to clear `dueDate`.
@@ -35,6 +62,11 @@ func WithoutIssue() *Option {
 	return clearOption(ParamIssueID, ClearIssueID)
 }
 
+// WithoutMilestones returns an option to clear `milestoneId[]`.
+func WithoutMilestones() *Option {
+	return clearOption(ParamMilestoneIDs, ClearMilestoneIDs)
+}
+
 // WithoutParentIssue returns an option to clear `parentIssueId`.
 func WithoutParentIssue() *Option {
 	return clearOption(ParamParentIssueID, ClearParentIssueID)
@@ -45,9 +77,19 @@ func WithoutReleaseDueDate() *Option {
 	return clearOption(ParamReleaseDueDate, ClearReleaseDueDate)
 }
 
+// WithoutResolution returns an option to clear `resolutionId`.
+func WithoutResolution() *Option {
+	return clearOption(ParamResolutionID, ClearResolutionID)
+}
+
 // WithoutStartDate returns an option to clear `startDate`.
 func WithoutStartDate() *Option {
 	return clearOption(ParamStartDate, ClearStartDate)
+}
+
+// WithoutVersions returns an option to clear `versionId[]`.
+func WithoutVersions() *Option {
+	return clearOption(ParamVersionIDs, ClearVersionIDs)
 }
 
 // clearOption returns an option that sends paramType with an empty value, which

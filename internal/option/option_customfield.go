@@ -75,7 +75,8 @@ func WithCustomFieldDate(id int, date string) *Option {
 }
 
 // WithCustomFieldItems sets `customField_{id}` to the selected items of a
-// list-type custom field, repeating the key for each item.
+// list-type custom field, repeating the key for each item. itemIDs must not be
+// empty.
 func WithCustomFieldItems(id int, itemIDs []int) *Option {
 	return &Option{
 		Type:    ParamCustomField,
@@ -83,6 +84,9 @@ func WithCustomFieldItems(id int, itemIDs []int) *Option {
 		CheckFunc: func() *validation.Error {
 			if ve := checkCustomFieldID(id); ve != nil {
 				return ve
+			}
+			if len(itemIDs) == 0 {
+				return customFieldError("itemIDs", id, "must not be empty")
 			}
 			for _, itemID := range itemIDs {
 				if itemID < 1 {

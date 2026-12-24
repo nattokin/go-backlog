@@ -218,10 +218,15 @@ var issueUpdateValidTypes = slices.Concat(
 		option.ParamComment,
 		option.ClearActualHours,
 		option.ClearAssigneeID,
+		option.ClearCategoryIDs,
+		option.ClearCustomField,
 		option.ClearDueDate,
 		option.ClearEstimatedHours,
+		option.ClearMilestoneIDs,
 		option.ClearParentIssueID,
+		option.ClearResolutionID,
 		option.ClearStartDate,
+		option.ClearVersionIDs,
 	})
 
 // IssueService handles communication with the issue-related methods of the Backlog API.
@@ -501,10 +506,15 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 //   - [IssueOptionService.WithCustomFieldOther]
 //   - [IssueOptionService.WithoutActualHours]
 //   - [IssueOptionService.WithoutAssignee]
+//   - [IssueOptionService.WithoutCategories]
+//   - [IssueOptionService.WithoutCustomField]
 //   - [IssueOptionService.WithoutDueDate]
 //   - [IssueOptionService.WithoutEstimatedHours]
+//   - [IssueOptionService.WithoutMilestones]
 //   - [IssueOptionService.WithoutParentIssue]
+//   - [IssueOptionService.WithoutResolution]
 //   - [IssueOptionService.WithoutStartDate]
+//   - [IssueOptionService.WithoutVersions]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -677,7 +687,9 @@ func (s *IssueOptionService) WithAttachmentIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithAttachmentIDs("ids", ids).SetName("WithAttachmentIDs")}
 }
 
-// WithCategoryIDs filters issues by category IDs.
+// WithCategoryIDs sets the categories of the issue, or filters issues by category IDs.
+// ids must not be empty. On update, ids replace all the current categories.
+// To clear the categories on update, use [IssueOptionService.WithoutCategories].
 func (s *IssueOptionService) WithCategoryIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithCategoryIDs("ids", ids).SetName("WithCategoryIDs")}
 }
@@ -714,6 +726,8 @@ func (s *IssueOptionService) WithCreatedUserIDs(ids []int) RequestOption {
 //
 // The parameter name is dynamically generated as "customField_{id}".
 //
+// To clear the field on update, use [IssueOptionService.WithoutCustomField].
+//
 // Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
 func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldDate(id, date).SetName("WithCustomFieldDate")}
@@ -726,7 +740,12 @@ func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOpt
 // item IDs are sent as repeated values under the same key, which the Backlog API
 // interprets as a list.
 //
-// Returns an error if id or any of itemIDs is less than 1.
+// On update, itemIDs replace all the current items. For a field with an "Other"
+// value, itemIDs and the value set with [IssueOptionService.WithCustomFieldOther]
+// make up one selection, so passing only one of the two options clears the other.
+// To clear the field on update, use [IssueOptionService.WithoutCustomField].
+//
+// Returns an error if itemIDs is empty, or if id or any of itemIDs is less than 1.
 func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldItems(id, itemIDs).SetName("WithCustomFieldItems")}
 }
@@ -735,6 +754,9 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 //
 // The parameter name is dynamically generated as "customField_{id}".
 // Both integer and fractional values are supported (e.g. 1.0, -3.5).
+// 0 is a valid value.
+//
+// To clear the field on update, use [IssueOptionService.WithoutCustomField].
 //
 // Returns an error if id is less than 1.
 func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOption {
@@ -746,6 +768,11 @@ func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOp
 //
 // The parameter name is dynamically generated as "customField_{id}_otherValue".
 //
+// The value and the items set with [IssueOptionService.WithCustomFieldItems] make
+// up one selection, so on update, passing only one of the two options clears the
+// other.
+// To clear the field on update, use [IssueOptionService.WithoutCustomField].
+//
 // Returns an error if id is less than 1.
 func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldOther(id, value).SetName("WithCustomFieldOther")}
@@ -754,6 +781,8 @@ func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestO
 // WithCustomFieldString sets the value of a Text or Sentence type custom field.
 //
 // The parameter name is dynamically generated as "customField_{id}".
+//
+// To clear the field on update, use [IssueOptionService.WithoutCustomField].
 //
 // Returns an error if id is less than 1 or value is empty or whitespace-only.
 func (s *IssueOptionService) WithCustomFieldString(id int, value string) RequestOption {
@@ -821,7 +850,9 @@ func (s *IssueOptionService) WithKeyword(keyword string) RequestOption {
 	return &requestOption{opt: option.WithKeyword(keyword).SetName("WithKeyword")}
 }
 
-// WithMilestoneIDs filters issues by milestone IDs.
+// WithMilestoneIDs sets the milestones of the issue, or filters issues by milestone IDs.
+// ids must not be empty. On update, ids replace all the current milestones.
+// To clear the milestones on update, use [IssueOptionService.WithoutMilestones].
 func (s *IssueOptionService) WithMilestoneIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithMilestoneIDs("ids", ids).SetName("WithMilestoneIDs")}
 }
@@ -883,6 +914,7 @@ func (s *IssueOptionService) WithProjectIDs(ids []int) RequestOption {
 }
 
 // WithResolutionID sets the resolution ID of the issue.
+// To clear the resolution on update, use [IssueOptionService.WithoutResolution].
 func (s *IssueOptionService) WithResolutionID(id int) RequestOption {
 	return &requestOption{opt: option.WithResolutionID("id", id).SetName("WithResolutionID")}
 }
@@ -949,7 +981,9 @@ func (s *IssueOptionService) WithUpdatedUntil(date string) RequestOption {
 	return &requestOption{opt: option.WithUpdatedUntil("date", date).SetName("WithUpdatedUntil")}
 }
 
-// WithVersionIDs filters issues by version IDs.
+// WithVersionIDs sets the versions of the issue, or filters issues by version IDs.
+// ids must not be empty. On update, ids replace all the current versions.
+// To clear the versions on update, use [IssueOptionService.WithoutVersions].
 func (s *IssueOptionService) WithVersionIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithVersionIDs("ids", ids).SetName("WithVersionIDs")}
 }
@@ -964,6 +998,21 @@ func (s *IssueOptionService) WithoutAssignee() RequestOption {
 	return &requestOption{opt: option.WithoutAssignee().SetName("WithoutAssignee")}
 }
 
+// WithoutCategories removes all the categories of the issue.
+func (s *IssueOptionService) WithoutCategories() RequestOption {
+	return &requestOption{opt: option.WithoutCategories().SetName("WithoutCategories")}
+}
+
+// WithoutCustomField clears the value of a custom field of any type, including
+// the "Other" value of a list-type custom field.
+//
+// The parameter name is dynamically generated as "customField_{id}".
+//
+// Returns an error if id is less than 1.
+func (s *IssueOptionService) WithoutCustomField(id int) RequestOption {
+	return &requestOption{opt: option.WithoutCustomField(id).SetName("WithoutCustomField")}
+}
+
 // WithoutDueDate clears the due date of the issue.
 func (s *IssueOptionService) WithoutDueDate() RequestOption {
 	return &requestOption{opt: option.WithoutDueDate().SetName("WithoutDueDate")}
@@ -974,14 +1023,29 @@ func (s *IssueOptionService) WithoutEstimatedHours() RequestOption {
 	return &requestOption{opt: option.WithoutEstimatedHours().SetName("WithoutEstimatedHours")}
 }
 
+// WithoutMilestones removes all the milestones of the issue.
+func (s *IssueOptionService) WithoutMilestones() RequestOption {
+	return &requestOption{opt: option.WithoutMilestones().SetName("WithoutMilestones")}
+}
+
 // WithoutParentIssue removes the parent issue, so that the issue is no longer a child issue.
 func (s *IssueOptionService) WithoutParentIssue() RequestOption {
 	return &requestOption{opt: option.WithoutParentIssue().SetName("WithoutParentIssue")}
 }
 
+// WithoutResolution clears the resolution of the issue.
+func (s *IssueOptionService) WithoutResolution() RequestOption {
+	return &requestOption{opt: option.WithoutResolution().SetName("WithoutResolution")}
+}
+
 // WithoutStartDate clears the start date of the issue.
 func (s *IssueOptionService) WithoutStartDate() RequestOption {
 	return &requestOption{opt: option.WithoutStartDate().SetName("WithoutStartDate")}
+}
+
+// WithoutVersions removes all the versions of the issue.
+func (s *IssueOptionService) WithoutVersions() RequestOption {
+	return &requestOption{opt: option.WithoutVersions().SetName("WithoutVersions")}
 }
 
 // ──────────────────────────────────────────────────────────────
