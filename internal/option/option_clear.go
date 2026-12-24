@@ -62,6 +62,11 @@ func WithoutIssue() *Option {
 	return clearOption(ParamIssueID, ClearIssueID)
 }
 
+// WithoutItems returns an option to clear `items[]`.
+func WithoutItems() *Option {
+	return clearOption(ParamItems, ClearItems)
+}
+
 // WithoutMilestones returns an option to clear `milestoneId[]`.
 func WithoutMilestones() *Option {
 	return clearOption(ParamMilestoneIDs, ClearMilestoneIDs)

@@ -137,6 +137,7 @@ type ActivityOptionService struct{}
 
 // WithActivityTypeIDs filters activities by type.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
+// activityTypes must not be empty.
 func (s *ActivityOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
 	return &requestOption{opt: option.WithActivityTypeIDs("activityTypes", toInts(activityTypes)).SetName("WithActivityTypeIDs")}
 }

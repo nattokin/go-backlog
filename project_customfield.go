@@ -102,6 +102,7 @@ var projectCustomFieldUpdateValidTypes = []option.ParamType{
 	option.ParamAllowInput,
 	option.ParamAllowAddItem,
 	option.ClearApplicableIssueTypeIDs,
+	option.ClearItems,
 }
 
 // ProjectCustomFieldService handles communication with the project custom-field-related
@@ -222,6 +223,7 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 //   - [ProjectCustomFieldOptionService.WithAllowInput] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowAddItem] (List types)
 //   - [ProjectCustomFieldOptionService.WithoutApplicableIssueTypes]
+//   - [ProjectCustomFieldOptionService.WithoutItems] (List types)
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -490,6 +492,8 @@ func (s *ProjectCustomFieldOptionService) WithMaxDate(date string) RequestOption
 }
 
 // WithItems sets the list items for a list type custom field.
+// items must not be empty. To remove all the items on update, use
+// [ProjectCustomFieldOptionService.WithoutItems].
 func (s *ProjectCustomFieldOptionService) WithItems(items []string) RequestOption {
 	return &requestOption{opt: option.WithItems("items", items).SetName("WithItems")}
 }
@@ -508,6 +512,11 @@ func (s *ProjectCustomFieldOptionService) WithAllowAddItem(enabled bool) Request
 // custom field applies, so that it applies to all issue types.
 func (s *ProjectCustomFieldOptionService) WithoutApplicableIssueTypes() RequestOption {
 	return &requestOption{opt: option.WithoutApplicableIssueTypes().SetName("WithoutApplicableIssueTypes")}
+}
+
+// WithoutItems removes all the list items of a list type custom field.
+func (s *ProjectCustomFieldOptionService) WithoutItems() RequestOption {
+	return &requestOption{opt: option.WithoutItems().SetName("WithoutItems")}
 }
 
 // ──────────────────────────────────────────────────────────────

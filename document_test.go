@@ -81,6 +81,10 @@ func TestDocumentService_List(t *testing.T) {
 			opts:                  []backlog.RequestOption{o.WithCount(0)},
 			wantValidationTargets: []string{"count"},
 		},
+		"error-validation-opt-empty-slice": {
+			opts:                  []backlog.RequestOption{o.WithProjectIDs(nil)},
+			wantValidationTargets: []string{"ids"},
+		},
 		"error-validation-all": {
 			opts:                  []backlog.RequestOption{o.WithOffset(-1), o.WithCount(0)},
 			wantValidationTargets: []string{"offset", "count"},

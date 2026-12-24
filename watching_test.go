@@ -91,6 +91,11 @@ func TestWatchingService_List(t *testing.T) {
 			opts:                  []backlog.RequestOption{o.WithSort("")},
 			wantValidationTargets: []string{"sort"},
 		},
+		"error-validation-opt-empty-slice": {
+			userID:                1,
+			opts:                  []backlog.RequestOption{o.WithIssueIDs(nil)},
+			wantValidationTargets: []string{"ids"},
+		},
 		"error-validation-all": {
 			userID:                0,
 			opts:                  []backlog.RequestOption{o.WithCount(0), o.WithSort("")},

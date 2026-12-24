@@ -293,6 +293,7 @@ func (s *WatchingOptionService) WithCount(count int) RequestOption {
 }
 
 // WithIssueIDs filters results by issue IDs.
+// ids must not be empty.
 func (s *WatchingOptionService) WithIssueIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithIssueIDs("ids", ids).SetName("WithIssueIDs")}
 }

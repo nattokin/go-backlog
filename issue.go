@@ -673,6 +673,7 @@ func (s *IssueOptionService) WithAssigneeID(id int) RequestOption {
 }
 
 // WithAssigneeIDs filters issues by assignee user IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithAssigneeIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithAssigneeIDs("ids", ids).SetName("WithAssigneeIDs")}
 }
@@ -717,6 +718,7 @@ func (s *IssueOptionService) WithCreatedUntil(date string) RequestOption {
 }
 
 // WithCreatedUserIDs filters issues by created user IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithCreatedUserIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithCreatedUserIDs("ids", ids).SetName("WithCreatedUserIDs")}
 }
@@ -831,6 +833,7 @@ func (s *IssueOptionService) WithExpand(expands []IssueExpand) RequestOption {
 }
 
 // WithIDs filters issues by issue IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithIDs("ids", ids).SetName("WithIDs")}
 }
@@ -841,6 +844,7 @@ func (s *IssueOptionService) WithIssueTypeID(id int) RequestOption {
 }
 
 // WithIssueTypeIDs filters issues by issue type IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithIssueTypeIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithIssueTypeIDs("ids", ids).SetName("WithIssueTypeIDs")}
 }
@@ -894,6 +898,7 @@ func (s *IssueOptionService) WithParentIssueID(id int) RequestOption {
 }
 
 // WithParentIssueIDs filters issues by parent issue IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithParentIssueIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithParentIssueIDs("ids", ids).SetName("WithParentIssueIDs")}
 }
@@ -904,11 +909,13 @@ func (s *IssueOptionService) WithPriorityID(id int) RequestOption {
 }
 
 // WithPriorityIDs filters issues by priority IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithPriorityIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithPriorityIDs("ids", ids).SetName("WithPriorityIDs")}
 }
 
 // WithProjectIDs filters issues by project IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithProjectIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithProjectIDs("ids", ids).SetName("WithProjectIDs")}
 }
@@ -920,6 +927,7 @@ func (s *IssueOptionService) WithResolutionID(id int) RequestOption {
 }
 
 // WithResolutionIDs filters issues by resolution IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithResolutionIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithResolutionIDs("ids", ids).SetName("WithResolutionIDs")}
 }
@@ -960,6 +968,7 @@ func (s *IssueOptionService) WithStatusID(id int) RequestOption {
 }
 
 // WithStatusIDs filters issues by status IDs.
+// ids must not be empty.
 func (s *IssueOptionService) WithStatusIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithStatusIDs("ids", ids).SetName("WithStatusIDs")}
 }

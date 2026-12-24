@@ -251,6 +251,7 @@ type ProjectWebhookOptionService struct{}
 
 // WithActivityTypeIDs sets the activity types for webhook events.
 // Use the [ActivityType] constants; other positive values are sent to the API as is.
+// activityTypes must not be empty.
 func (s *ProjectWebhookOptionService) WithActivityTypeIDs(activityTypes []ActivityType) RequestOption {
 	return &requestOption{opt: option.WithWebhookActivityTypeIDs("activityTypes", toInts(activityTypes)).SetName("WithActivityTypeIDs")}
 }

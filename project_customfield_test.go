@@ -299,6 +299,13 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			opts:                  []backlog.RequestOption{o.WithApplicableIssueTypeIDs(nil)},
 			wantValidationTargets: []string{"ids"},
 		},
+		"error-validation-items-empty": {
+			projectIDOrKey:        "TEST",
+			fieldType:             backlog.CustomFieldTypeSingleList,
+			name:                  "Priority",
+			opts:                  []backlog.RequestOption{o.WithItems(nil)},
+			wantValidationTargets: []string{"items"},
+		},
 		"error-validation-fieldType-and-name": {
 			projectIDOrKey:        "TEST",
 			fieldType:             0,
@@ -331,6 +338,13 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
 			opts:           []backlog.RequestOption{o.WithoutApplicableIssueTypes()},
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-without-items": {
+			projectIDOrKey: "TEST",
+			fieldType:      backlog.CustomFieldTypeSingleList,
+			name:           "Priority",
+			opts:           []backlog.RequestOption{o.WithoutItems()},
 			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-typeId": {
@@ -514,6 +528,17 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			},
 			want: fixture.CustomField.Single,
 		},
+		"success-remove-items": {
+			projectIDOrKey: "TEST",
+			customFieldID:  1,
+			opt:            o.WithoutItems(),
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{"items[]": {""}}, req.PostForm)
+				return mock.NewResponse(fixture.CustomField.SingleJSON), nil
+			},
+			want: fixture.CustomField.Single,
+		},
 		"success-numeric-opts": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
@@ -621,6 +646,12 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			customFieldID:         1,
 			opt:                   o.WithApplicableIssueTypeIDs([]int{}),
 			wantValidationTargets: []string{"ids"},
+		},
+		"error-validation-items-empty": {
+			projectIDOrKey:        "TEST",
+			customFieldID:         1,
+			opt:                   o.WithItems([]string{}),
+			wantValidationTargets: []string{"items"},
 		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
@@ -1330,6 +1361,11 @@ func TestProjectCustomFieldOptionService(t *testing.T) {
 			option:   s.WithoutApplicableIssueTypes(),
 			wantType: option.ClearApplicableIssueTypeIDs.Value(),
 			wantKey:  "applicableIssueTypes[]",
+		},
+		"WithoutItems": {
+			option:   s.WithoutItems(),
+			wantType: option.ClearItems.Value(),
+			wantKey:  "items[]",
 		},
 		"WithMin": {
 			option:   s.WithMin(0.5),

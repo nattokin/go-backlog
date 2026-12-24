@@ -135,6 +135,7 @@ func TestParamType_Value(t *testing.T) {
 		option.ClearEmoji:                             "_clearEmoji",
 		option.ClearEstimatedHours:                    "_clearEstimatedHours",
 		option.ClearIssueID:                           "_clearIssueId",
+		option.ClearItems:                             "_clearItems",
 		option.ClearMilestoneIDs:                      "_clearMilestoneId",
 		option.ClearParentIssueID:                     "_clearParentIssueId",
 		option.ClearReleaseDueDate:                    "_clearReleaseDueDate",

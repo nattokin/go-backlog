@@ -63,6 +63,11 @@ func TestOptionService_clear(t *testing.T) {
 			wantType: option.ClearIssueID,
 			wantKey:  "issueId",
 		},
+		"WithoutItems": {
+			option:   option.WithoutItems(),
+			wantType: option.ClearItems,
+			wantKey:  "items[]",
+		},
 		"WithoutMilestones": {
 			option:   option.WithoutMilestones(),
 			wantType: option.ClearMilestoneIDs,

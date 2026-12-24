@@ -114,6 +114,10 @@ func TestSpaceActivityService_List(t *testing.T) {
 			want: fixture.Activity.List,
 		},
 
+		"error-validation-opt-empty-slice": {
+			opts:                  []backlog.RequestOption{o.WithActivityTypeIDs(nil)},
+			wantValidationTargets: []string{"activityTypes"},
+		},
 		"error-validation-opt-single": {
 			opts:                  []backlog.RequestOption{o.WithCount(0)},
 			wantValidationTargets: []string{"count"},
