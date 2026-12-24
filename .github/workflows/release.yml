@@ -117,3 +117,16 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           MILESTONE_NUMBER: ${{ needs.plan.outputs.milestone-number }}
         run: gh api --method PATCH "repos/$REPOSITORY/milestones/$MILESTONE_NUMBER" -f state=closed
+
+      # pkg.go.dev adds a version after it is requested from the module proxy
+      # (https://pkg.go.dev/about). The release is already published here, so
+      # a failure must not fail the workflow.
+      - name: Request the new version from the Go module proxy
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors \
+            "https://proxy.golang.org/github.com/$REPOSITORY/@v/$VERSION.info"
