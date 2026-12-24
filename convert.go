@@ -1233,14 +1233,6 @@ func pullRequestFromModel(m *model.PullRequest) *PullRequest {
 	if m == nil {
 		return nil
 	}
-	attachments := make([]*Attachment, len(m.Attachments))
-	for i, v := range m.Attachments {
-		attachments[i] = attachmentFromModel(v)
-	}
-	stars := make([]*Star, len(m.Stars))
-	for i, v := range m.Stars {
-		stars[i] = starFromModel(v)
-	}
 	return &PullRequest{
 		ID:           m.ID,
 		ProjectID:    m.ProjectID,
