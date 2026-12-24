@@ -20,7 +20,10 @@ func WithEstimatedHours(target string, hours float64) *Option {
 // WithInitialValue sets `initialValue` for Number type custom fields.
 func WithInitialValue(initialValue float64) *Option {
 	return &Option{
-		Type:    ParamInitialValue,
+		Type: ParamInitialValue,
+		CheckFunc: func() *validation.Error {
+			return validation.FiniteFloat64("value", initialValue)
+		},
 		SetFunc: setFloat64Func(ParamInitialValue, initialValue),
 	}
 }
@@ -28,7 +31,10 @@ func WithInitialValue(initialValue float64) *Option {
 // WithMax sets `max` for Number type custom fields.
 func WithMax(max float64) *Option {
 	return &Option{
-		Type:    ParamMax,
+		Type: ParamMax,
+		CheckFunc: func() *validation.Error {
+			return validation.FiniteFloat64("max", max)
+		},
 		SetFunc: setFloat64Func(ParamMax, max),
 	}
 }
@@ -36,7 +42,10 @@ func WithMax(max float64) *Option {
 // WithMin sets `min` for Number type custom fields.
 func WithMin(min float64) *Option {
 	return &Option{
-		Type:    ParamMin,
+		Type: ParamMin,
+		CheckFunc: func() *validation.Error {
+			return validation.FiniteFloat64("min", min)
+		},
 		SetFunc: setFloat64Func(ParamMin, min),
 	}
 }

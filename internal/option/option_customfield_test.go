@@ -2,6 +2,7 @@ package option_test
 
 import (
 	"maps"
+	"math"
 	"net/url"
 	"slices"
 	"testing"
@@ -37,6 +38,16 @@ func TestOptionService_customField(t *testing.T) {
 		"WithCustomFieldNum-negative-fraction": {
 			option: option.WithCustomFieldNum(4, -1.5),
 			want:   url.Values{"customField_4": {"-1.5"}},
+		},
+		"WithCustomFieldNum-nan": {
+			option:      option.WithCustomFieldNum(5, math.NaN()),
+			wantTarget:  "value",
+			wantMessage: "invalid value: must be a finite number (customField_5)",
+		},
+		"WithCustomFieldNum-inf": {
+			option:      option.WithCustomFieldNum(5, math.Inf(1)),
+			wantTarget:  "value",
+			wantMessage: "invalid value: must be a finite number (customField_5)",
 		},
 		"WithCustomFieldNum-id-zero": {
 			option:      option.WithCustomFieldNum(0, 1.0),

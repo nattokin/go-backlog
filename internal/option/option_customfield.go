@@ -10,7 +10,7 @@ import (
 )
 
 // WithCustomFieldNum sets `customField_{id}` to value for a Number type
-// custom field.
+// custom field. value must be finite.
 func WithCustomFieldNum(id int, value float64) *Option {
 	return customFieldOption(id, value)
 }
@@ -32,8 +32,15 @@ func customFieldOption[T string | float64](id int, value T) *Option {
 				return ve
 			}
 
-			if v, ok := any(value).(string); ok && strings.TrimSpace(v) == "" {
-				return customFieldError("value", id, "must not be empty")
+			switch v := any(value).(type) {
+			case string:
+				if strings.TrimSpace(v) == "" {
+					return customFieldError("value", id, "must not be empty")
+				}
+			case float64:
+				if validation.FiniteFloat64("value", v) != nil {
+					return customFieldError("value", id, "must be a finite number")
+				}
 			}
 			return nil
 		},
