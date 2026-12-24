@@ -95,6 +95,41 @@ func WithSubtaskingEnabled(enabled bool) *Option {
 	return boolOption(ParamSubtaskingEnabled, enabled)
 }
 
+// WithUseDevAttributes sets `useDevAttributes`.
+func WithUseDevAttributes(enabled bool) *Option {
+	return boolOption(ParamUseDevAttributes, enabled)
+}
+
+// WithUseDocument sets `useDocument`.
+func WithUseDocument(enabled bool) *Option {
+	return boolOption(ParamUseDocument, enabled)
+}
+
+// WithUseFileSharing sets `useFileSharing`.
+func WithUseFileSharing(enabled bool) *Option {
+	return boolOption(ParamUseFileSharing, enabled)
+}
+
+// WithUseGit sets `useGit`.
+func WithUseGit(enabled bool) *Option {
+	return boolOption(ParamUseGit, enabled)
+}
+
+// WithUseOriginalImageSizeAtWiki sets `useOriginalImageSizeAtWiki`.
+func WithUseOriginalImageSizeAtWiki(enabled bool) *Option {
+	return boolOption(ParamUseOriginalImageSizeAtWiki, enabled)
+}
+
+// WithUseWiki sets `useWiki`.
+func WithUseWiki(enabled bool) *Option {
+	return boolOption(ParamUseWiki, enabled)
+}
+
+// WithUseWikiTreeView sets `useWikiTreeView`.
+func WithUseWikiTreeView(enabled bool) *Option {
+	return boolOption(ParamUseWikiTreeView, enabled)
+}
+
 func boolOption(paramType ParamType, enabled bool) *Option {
 	return &Option{
 		Type:    paramType,

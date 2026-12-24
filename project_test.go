@@ -283,6 +283,12 @@ func TestProjectService_Create(t *testing.T) {
 				o.WithGrandchildIssueEnabled(true),
 				o.WithProjectLeaderCanEditProjectLeader(true),
 				o.WithTextFormattingRule(backlog.FormatBacklog),
+				o.WithUseDevAttributes(true),
+				o.WithUseDocument(false),
+				o.WithUseFileSharing(true),
+				o.WithUseGit(false),
+				o.WithUseOriginalImageSizeAtWiki(true),
+				o.WithUseWikiTreeView(false),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
@@ -294,6 +300,12 @@ func TestProjectService_Create(t *testing.T) {
 					"grandchildIssueEnabled":            {"true"},
 					"projectLeaderCanEditProjectLeader": {"true"},
 					"textFormattingRule":                {"backlog"},
+					"useDevAttributes":                  {"true"},
+					"useDocument":                       {"false"},
+					"useFileSharing":                    {"true"},
+					"useGit":                            {"false"},
+					"useOriginalImageSizeAtWiki":        {"true"},
+					"useWikiTreeView":                   {"false"},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
@@ -351,6 +363,12 @@ func TestProjectService_Create(t *testing.T) {
 			key:         "TEST",
 			name:        "test",
 			opts:        []backlog.RequestOption{o.WithAll(true)},
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-not-allowed-use-wiki": {
+			key:         "TEST",
+			name:        "test",
+			opts:        []backlog.RequestOption{o.WithUseWiki(true)},
 			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-invalid-values": {
@@ -482,6 +500,13 @@ func TestProjectService_Update(t *testing.T) {
 				o.WithTextFormattingRule(backlog.FormatBacklog),
 				o.WithArchived(true),
 				o.WithGrandchildIssueEnabled(true),
+				o.WithUseDevAttributes(true),
+				o.WithUseDocument(false),
+				o.WithUseFileSharing(true),
+				o.WithUseGit(false),
+				o.WithUseOriginalImageSizeAtWiki(true),
+				o.WithUseWiki(false),
+				o.WithUseWikiTreeView(true),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
@@ -494,6 +519,13 @@ func TestProjectService_Update(t *testing.T) {
 					"textFormattingRule":                {"backlog"},
 					"archived":                          {"true"},
 					"grandchildIssueEnabled":            {"true"},
+					"useDevAttributes":                  {"true"},
+					"useDocument":                       {"false"},
+					"useFileSharing":                    {"true"},
+					"useGit":                            {"false"},
+					"useOriginalImageSizeAtWiki":        {"true"},
+					"useWiki":                           {"false"},
+					"useWikiTreeView":                   {"true"},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
 			},
@@ -995,6 +1027,34 @@ func TestProjectOptionService(t *testing.T) {
 		"WithTextFormattingRule": {
 			option:   s.WithTextFormattingRule(backlog.FormatBacklog),
 			wantType: option.ParamTextFormattingRule.Value(),
+		},
+		"WithUseDevAttributes": {
+			option:   s.WithUseDevAttributes(true),
+			wantType: option.ParamUseDevAttributes.Value(),
+		},
+		"WithUseDocument": {
+			option:   s.WithUseDocument(true),
+			wantType: option.ParamUseDocument.Value(),
+		},
+		"WithUseFileSharing": {
+			option:   s.WithUseFileSharing(true),
+			wantType: option.ParamUseFileSharing.Value(),
+		},
+		"WithUseGit": {
+			option:   s.WithUseGit(true),
+			wantType: option.ParamUseGit.Value(),
+		},
+		"WithUseOriginalImageSizeAtWiki": {
+			option:   s.WithUseOriginalImageSizeAtWiki(true),
+			wantType: option.ParamUseOriginalImageSizeAtWiki.Value(),
+		},
+		"WithUseWiki": {
+			option:   s.WithUseWiki(true),
+			wantType: option.ParamUseWiki.Value(),
+		},
+		"WithUseWikiTreeView": {
+			option:   s.WithUseWikiTreeView(true),
+			wantType: option.ParamUseWikiTreeView.Value(),
 		},
 	}
 

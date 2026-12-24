@@ -51,6 +51,12 @@ var projectCreateValidTypes = []option.ParamType{
 	option.ParamProjectLeaderCanEditProjectLeader,
 	option.ParamTextFormattingRule,
 	option.ParamGrandchildIssueEnabled,
+	option.ParamUseDevAttributes,
+	option.ParamUseDocument,
+	option.ParamUseFileSharing,
+	option.ParamUseGit,
+	option.ParamUseOriginalImageSizeAtWiki,
+	option.ParamUseWikiTreeView,
 }
 
 var projectUpdateValidTypes = []option.ParamType{
@@ -62,6 +68,13 @@ var projectUpdateValidTypes = []option.ParamType{
 	option.ParamTextFormattingRule,
 	option.ParamArchived,
 	option.ParamGrandchildIssueEnabled,
+	option.ParamUseDevAttributes,
+	option.ParamUseDocument,
+	option.ParamUseFileSharing,
+	option.ParamUseGit,
+	option.ParamUseOriginalImageSizeAtWiki,
+	option.ParamUseWiki,
+	option.ParamUseWikiTreeView,
 }
 
 // ProjectService handles communication with the project-related methods of the Backlog API.
@@ -165,6 +178,12 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string, opts ..
 //   - [ProjectOptionService.WithProjectLeaderCanEditProjectLeader]
 //   - [ProjectOptionService.WithSubtaskingEnabled]
 //   - [ProjectOptionService.WithTextFormattingRule]
+//   - [ProjectOptionService.WithUseDevAttributes]
+//   - [ProjectOptionService.WithUseDocument]
+//   - [ProjectOptionService.WithUseFileSharing]
+//   - [ProjectOptionService.WithUseGit]
+//   - [ProjectOptionService.WithUseOriginalImageSizeAtWiki]
+//   - [ProjectOptionService.WithUseWikiTreeView]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -206,6 +225,13 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 //   - [ProjectOptionService.WithProjectLeaderCanEditProjectLeader]
 //   - [ProjectOptionService.WithSubtaskingEnabled]
 //   - [ProjectOptionService.WithTextFormattingRule]
+//   - [ProjectOptionService.WithUseDevAttributes]
+//   - [ProjectOptionService.WithUseDocument]
+//   - [ProjectOptionService.WithUseFileSharing]
+//   - [ProjectOptionService.WithUseGit]
+//   - [ProjectOptionService.WithUseOriginalImageSizeAtWiki]
+//   - [ProjectOptionService.WithUseWiki]
+//   - [ProjectOptionService.WithUseWikiTreeView]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -385,6 +411,46 @@ func (s *ProjectOptionService) WithSubtaskingEnabled(enabled bool) RequestOption
 // Use the [Format] constants; other non-empty values are sent to the API as is.
 func (s *ProjectOptionService) WithTextFormattingRule(format Format) RequestOption {
 	return &requestOption{opt: option.WithTextFormattingRule("format", string(format)).SetName("WithTextFormattingRule")}
+}
+
+// WithUseDevAttributes sets whether issues have the priority, version and
+// milestone attributes.
+func (s *ProjectOptionService) WithUseDevAttributes(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithUseDevAttributes(enabled).SetName("WithUseDevAttributes")}
+}
+
+// WithUseDocument sets whether the project uses documents.
+func (s *ProjectOptionService) WithUseDocument(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithUseDocument(enabled).SetName("WithUseDocument")}
+}
+
+// WithUseFileSharing sets whether the project uses shared files.
+func (s *ProjectOptionService) WithUseFileSharing(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithUseFileSharing(enabled).SetName("WithUseFileSharing")}
+}
+
+// WithUseGit sets whether the project uses Git.
+func (s *ProjectOptionService) WithUseGit(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithUseGit(enabled).SetName("WithUseGit")}
+}
+
+// WithUseOriginalImageSizeAtWiki sets whether images in Wiki pages are displayed in
+// their original size.
+func (s *ProjectOptionService) WithUseOriginalImageSizeAtWiki(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithUseOriginalImageSizeAtWiki(enabled).SetName("WithUseOriginalImageSizeAtWiki")}
+}
+
+// WithUseWiki sets whether the project uses the Wiki.
+//
+// Only [ProjectService.Update] supports it, because the API ignores it when
+// creating a project.
+func (s *ProjectOptionService) WithUseWiki(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithUseWiki(enabled).SetName("WithUseWiki")}
+}
+
+// WithUseWikiTreeView sets whether the Wiki pages are displayed as a tree.
+func (s *ProjectOptionService) WithUseWikiTreeView(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithUseWikiTreeView(enabled).SetName("WithUseWikiTreeView")}
 }
 
 // ──────────────────────────────────────────────────────────────

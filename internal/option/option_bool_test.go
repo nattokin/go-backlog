@@ -199,6 +199,76 @@ func TestOptionService_bool(t *testing.T) {
 			key:       option.ParamSubtaskingEnabled.Value(),
 			wantValue: true,
 		},
+		"WithUseDevAttributes-false": {
+			option:    option.WithUseDevAttributes(false),
+			key:       option.ParamUseDevAttributes.Value(),
+			wantValue: false,
+		},
+		"WithUseDevAttributes-true": {
+			option:    option.WithUseDevAttributes(true),
+			key:       option.ParamUseDevAttributes.Value(),
+			wantValue: true,
+		},
+		"WithUseDocument-false": {
+			option:    option.WithUseDocument(false),
+			key:       option.ParamUseDocument.Value(),
+			wantValue: false,
+		},
+		"WithUseDocument-true": {
+			option:    option.WithUseDocument(true),
+			key:       option.ParamUseDocument.Value(),
+			wantValue: true,
+		},
+		"WithUseFileSharing-false": {
+			option:    option.WithUseFileSharing(false),
+			key:       option.ParamUseFileSharing.Value(),
+			wantValue: false,
+		},
+		"WithUseFileSharing-true": {
+			option:    option.WithUseFileSharing(true),
+			key:       option.ParamUseFileSharing.Value(),
+			wantValue: true,
+		},
+		"WithUseGit-false": {
+			option:    option.WithUseGit(false),
+			key:       option.ParamUseGit.Value(),
+			wantValue: false,
+		},
+		"WithUseGit-true": {
+			option:    option.WithUseGit(true),
+			key:       option.ParamUseGit.Value(),
+			wantValue: true,
+		},
+		"WithUseOriginalImageSizeAtWiki-false": {
+			option:    option.WithUseOriginalImageSizeAtWiki(false),
+			key:       option.ParamUseOriginalImageSizeAtWiki.Value(),
+			wantValue: false,
+		},
+		"WithUseOriginalImageSizeAtWiki-true": {
+			option:    option.WithUseOriginalImageSizeAtWiki(true),
+			key:       option.ParamUseOriginalImageSizeAtWiki.Value(),
+			wantValue: true,
+		},
+		"WithUseWiki-false": {
+			option:    option.WithUseWiki(false),
+			key:       option.ParamUseWiki.Value(),
+			wantValue: false,
+		},
+		"WithUseWiki-true": {
+			option:    option.WithUseWiki(true),
+			key:       option.ParamUseWiki.Value(),
+			wantValue: true,
+		},
+		"WithUseWikiTreeView-false": {
+			option:    option.WithUseWikiTreeView(false),
+			key:       option.ParamUseWikiTreeView.Value(),
+			wantValue: false,
+		},
+		"WithUseWikiTreeView-true": {
+			option:    option.WithUseWikiTreeView(true),
+			key:       option.ParamUseWikiTreeView.Value(),
+			wantValue: true,
+		},
 	}
 
 	for name, tc := range cases {
