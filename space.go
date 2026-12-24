@@ -16,28 +16,28 @@ import (
 // DiskUsageProject represents the disk usage of a single project, in bytes.
 type DiskUsageProject struct {
 	ProjectID   int
-	Issue       int
-	Wiki        int
-	File        int
-	Subversion  int
-	Git         int
-	GitLFS      int
-	Document    int
-	PullRequest int
+	Issue       int64
+	Wiki        int64
+	File        int64
+	Subversion  int64
+	Git         int64
+	GitLFS      int64
+	Document    int64
+	PullRequest int64
 }
 
 // DiskUsageSpace represents the disk usage of a space, in bytes.
 // Details holds the breakdown by project.
 type DiskUsageSpace struct {
-	Capacity    int
-	Issue       int
-	Wiki        int
-	File        int
-	Subversion  int
-	Git         int
-	GitLFS      int
-	Document    int
-	PullRequest int
+	Capacity    int64
+	Issue       int64
+	Wiki        int64
+	File        int64
+	Subversion  int64
+	Git         int64
+	GitLFS      int64
+	Document    int64
+	PullRequest int64
 	Details     []*DiskUsageProject
 }
 

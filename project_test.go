@@ -752,6 +752,13 @@ func TestProjectService_DiskUsage(t *testing.T) {
 			},
 			want: fixture.Project.DiskUsage,
 		},
+		"success-over-32-bit": {
+			projectIDOrKey: "TEST",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`{"projectId":1,"issue":4294967296,"document":3221225472}`), nil
+			},
+			want: &backlog.DiskUsageProject{ProjectID: 1, Issue: 4294967296, Document: 3221225472},
+		},
 
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:        "",

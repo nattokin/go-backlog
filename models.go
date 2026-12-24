@@ -9,7 +9,7 @@ type Attachment struct {
 	ID   int
 	Name string
 	// Size is the file size in bytes.
-	Size        int
+	Size        int64
 	CreatedUser *User
 	Created     Timestamp
 }
@@ -250,7 +250,7 @@ type ActivityFile struct {
 	// Dir is the directory of the file, such as "/docs/".
 	Dir  string
 	Name string
-	Size int
+	Size int64
 }
 
 // ActivityGit represents the Git repository in the content of an activity.
@@ -477,7 +477,7 @@ type SharedFile struct {
 	Type        SharedFileType
 	Dir         string
 	Name        string
-	Size        int
+	Size        int64
 	CreatedUser *User
 	Created     Timestamp
 	UpdatedUser *User

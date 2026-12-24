@@ -75,7 +75,7 @@ func main() {
 }
 
 // formatBytes formats a byte count into a human-readable string.
-func formatBytes(b int) string {
+func formatBytes(b int64) string {
 	const (
 		KB = 1024
 		MB = 1024 * KB

@@ -5,9 +5,9 @@ import "time"
 // DiskUsageSpace represents disk usage for the entire space.
 type DiskUsageSpace struct {
 	DiskUsageBase
-	Capacity    int                 `json:"capacity,omitempty"`
-	Document    int                 `json:"document,omitempty"`
-	PullRequest int                 `json:"pullRequest,omitempty"`
+	Capacity    int64               `json:"capacity,omitempty"`
+	Document    int64               `json:"document,omitempty"`
+	PullRequest int64               `json:"pullRequest,omitempty"`
 	Details     []*DiskUsageProject `json:"details,omitempty"`
 }
 

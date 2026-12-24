@@ -48,6 +48,14 @@ func TestProjectSharedFileService_List(t *testing.T) {
 			},
 			want: fixture.SharedFile.List,
 		},
+		"success-size-over-32-bit": {
+			projectIDOrKey: "TEST",
+			dirPath:        "/design/",
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`[{"id":1,"size":4294967296}]`), nil
+			},
+			want: []*backlog.SharedFile{{ID: 1, Size: 4294967296}},
+		},
 		"success-project-id": {
 			projectIDOrKey: "1234",
 			dirPath:        "/design/",
