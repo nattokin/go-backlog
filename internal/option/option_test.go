@@ -576,7 +576,7 @@ func TestApplyRequired(t *testing.T) {
 			if tc.wantErr != "" {
 				var ves validation.Errors
 				require.ErrorAs(t, err, &ves)
-				assert.EqualError(t, err, tc.wantErr)
+				require.EqualError(t, err, tc.wantErr)
 				assert.Empty(t, form)
 				return
 			}
