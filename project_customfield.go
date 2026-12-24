@@ -444,16 +444,22 @@ func (s *ProjectCustomFieldOptionService) WithApplicableIssueTypeIDs(ids []int) 
 }
 
 // WithMin sets the minimum value for a number type custom field.
+//
+// Returns an error if min is NaN or infinite.
 func (s *ProjectCustomFieldOptionService) WithMin(min float64) RequestOption {
 	return &requestOption{opt: option.WithMin(min).SetName("WithMin")}
 }
 
 // WithMax sets the maximum value for a number type custom field.
+//
+// Returns an error if max is NaN or infinite.
 func (s *ProjectCustomFieldOptionService) WithMax(max float64) RequestOption {
 	return &requestOption{opt: option.WithMax(max).SetName("WithMax")}
 }
 
 // WithInitialValue sets the initial value for a number type custom field.
+//
+// Returns an error if value is NaN or infinite.
 func (s *ProjectCustomFieldOptionService) WithInitialValue(value float64) RequestOption {
 	return &requestOption{opt: option.WithInitialValue(value).SetName("WithInitialValue")}
 }

@@ -665,6 +665,8 @@ type IssueOptionService struct{}
 
 // WithActualHours sets the actual hours of the issue. 0 is a valid value.
 // To clear the actual hours on update, use [IssueOptionService.WithoutActualHours].
+//
+// Returns an error if hours is negative, NaN or infinite.
 func (s *IssueOptionService) WithActualHours(hours float64) RequestOption {
 	return &requestOption{opt: option.WithActualHours("hours", hours).SetName("WithActualHours")}
 }
@@ -762,7 +764,7 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 //
 // To clear the field on update, use [IssueOptionService.WithoutCustomField].
 //
-// Returns an error if id is less than 1.
+// Returns an error if id is less than 1 or value is NaN or infinite.
 func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldNum(id, value).SetName("WithCustomFieldNum")}
 }
@@ -819,6 +821,8 @@ func (s *IssueOptionService) WithDueDateUntil(date string) RequestOption {
 
 // WithEstimatedHours sets the estimated hours of the issue. 0 is a valid value.
 // To clear the estimated hours on update, use [IssueOptionService.WithoutEstimatedHours].
+//
+// Returns an error if hours is negative, NaN or infinite.
 func (s *IssueOptionService) WithEstimatedHours(hours float64) RequestOption {
 	return &requestOption{opt: option.WithEstimatedHours("hours", hours).SetName("WithEstimatedHours")}
 }

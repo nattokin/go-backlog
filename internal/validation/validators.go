@@ -3,6 +3,7 @@ package validation
 import (
 	"fmt"
 	"io"
+	"math"
 	"regexp"
 	"strings"
 	"unicode"
@@ -14,6 +15,14 @@ var datePattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 func DateFormat(field, date string) *Error {
 	if !datePattern.MatchString(date) {
 		return Invalid(field, fmt.Sprintf("must be formatted as yyyy-MM-dd, got %q", date))
+	}
+	return nil
+}
+
+// FiniteFloat64 validates that value is neither NaN nor infinite.
+func FiniteFloat64(field string, value float64) *Error {
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		return Invalid(field, "must be a finite number")
 	}
 	return nil
 }
@@ -76,8 +85,11 @@ func NonNilReader(field string, r io.Reader) *Error {
 	return nil
 }
 
-// NonNegativeFloat64 validates that value is not less than 0.
+// NonNegativeFloat64 validates that value is finite and not less than 0.
 func NonNegativeFloat64(field string, value float64) *Error {
+	if ve := FiniteFloat64(field, value); ve != nil {
+		return ve
+	}
 	if value < 0 {
 		return Invalid(field, "must not be less than 0")
 	}

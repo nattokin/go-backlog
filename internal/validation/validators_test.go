@@ -2,6 +2,7 @@ package validation_test
 
 import (
 	"io"
+	"math"
 	"strings"
 	"testing"
 
@@ -85,6 +86,38 @@ func TestIDOrKey(t *testing.T) {
 				if assert.NotNil(t, ve) {
 					assert.Equal(t, "issueIDOrKey", ve.Target())
 					assert.Equal(t, tc.wantErrMsg, ve.Message())
+				}
+				return
+			}
+			assert.Nil(t, ve)
+		})
+	}
+}
+
+func TestFiniteFloat64(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		value   float64
+		wantErr bool
+	}{
+		"valid-zero":      {value: 0},
+		"valid-negative":  {value: -1.5},
+		"valid-max":       {value: math.MaxFloat64},
+		"invalid-nan":     {value: math.NaN(), wantErr: true},
+		"invalid-inf":     {value: math.Inf(1), wantErr: true},
+		"invalid-neg-inf": {value: math.Inf(-1), wantErr: true},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ve := validation.FiniteFloat64("value", tc.value)
+			if tc.wantErr {
+				if assert.NotNil(t, ve) {
+					assert.Equal(t, "value", ve.Target())
+					assert.Equal(t, "invalid value: must be a finite number", ve.Message())
 				}
 				return
 			}
@@ -280,6 +313,14 @@ func TestNonNegativeFloat64(t *testing.T) {
 		"invalid-neg": {
 			value:      -0.5,
 			wantErrMsg: "invalid estimatedHours: must not be less than 0",
+		},
+		"invalid-nan": {
+			value:      math.NaN(),
+			wantErrMsg: "invalid estimatedHours: must be a finite number",
+		},
+		"invalid-inf": {
+			value:      math.Inf(1),
+			wantErrMsg: "invalid estimatedHours: must be a finite number",
 		},
 	}
 

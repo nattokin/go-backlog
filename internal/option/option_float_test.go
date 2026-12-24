@@ -1,6 +1,7 @@
 package option_test
 
 import (
+	"math"
 	"net/url"
 	"strconv"
 	"testing"
@@ -75,5 +76,40 @@ func TestOptionService_float(t *testing.T) {
 			require.NoError(t, tc.option.Set(form))
 			assert.Equal(t, strconv.FormatFloat(tc.wantValue, 'f', -1, 64), form.Get(tc.key))
 		})
+	}
+}
+
+func TestOptionService_float_notFinite(t *testing.T) {
+	t.Parallel()
+
+	options := map[string]struct {
+		newOption  func(float64) *option.Option
+		wantTarget string
+	}{
+		"WithInitialValue": {newOption: option.WithInitialValue, wantTarget: "value"},
+		"WithMax":          {newOption: option.WithMax, wantTarget: "max"},
+		"WithMin":          {newOption: option.WithMin, wantTarget: "min"},
+		"WithActualHours": {
+			newOption:  func(v float64) *option.Option { return option.WithActualHours("hours", v) },
+			wantTarget: "hours",
+		},
+		"WithEstimatedHours": {
+			newOption:  func(v float64) *option.Option { return option.WithEstimatedHours("hours", v) },
+			wantTarget: "hours",
+		},
+	}
+	values := map[string]float64{"nan": math.NaN(), "inf": math.Inf(1), "negative-inf": math.Inf(-1)}
+
+	for name, tc := range options {
+		for valueName, value := range values {
+			t.Run(name+"-"+valueName, func(t *testing.T) {
+				t.Parallel()
+
+				ve := tc.newOption(value).Check()
+				require.NotNil(t, ve)
+				assert.Equal(t, tc.wantTarget, ve.Target())
+				assert.Equal(t, "invalid "+tc.wantTarget+": must be a finite number", ve.Message())
+			})
+		}
 	}
 }
