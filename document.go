@@ -481,6 +481,7 @@ func (s *DocumentOptionService) WithParentID(parentID string) RequestOption {
 }
 
 // WithProjectIDs filters documents by project IDs.
+// ids must not be empty.
 func (s *DocumentOptionService) WithProjectIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithProjectIDs("ids", ids).SetName("WithProjectIDs")}
 }

@@ -117,6 +117,17 @@ func TestPullRequestService_List(t *testing.T) {
 			opts:                  []backlog.RequestOption{o.WithStatusIDs([]backlog.PullRequestStatusType{0})},
 			wantValidationTargets: []string{"statuses"},
 		},
+		"error-validation-opt-empty-slices": {
+			projectIDOrKey:     "PRJ",
+			repositoryIDOrName: "repo1",
+			opts: []backlog.RequestOption{
+				o.WithStatusIDs(nil),
+				o.WithAssigneeIDs(nil),
+				o.WithIssueIDs(nil),
+				o.WithCreatedUserIDs([]int{}),
+			},
+			wantValidationTargets: []string{"statuses", "ids", "ids", "ids"},
+		},
 		"error-validation-opt-invalid-count": {
 			projectIDOrKey:        "PRJ",
 			repositoryIDOrName:    "repo1",

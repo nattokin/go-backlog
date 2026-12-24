@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"sync/atomic"
 	"testing"
 
@@ -141,8 +142,21 @@ func TestIssueService_List(t *testing.T) {
 			wantValidationTargets: []string{"ids"},
 		},
 		"error-validation-opt-empty-slices": {
-			opts:                  []backlog.RequestOption{o.WithCategoryIDs(nil), o.WithVersionIDs(nil), o.WithMilestoneIDs([]int{})},
-			wantValidationTargets: []string{"ids", "ids", "ids"},
+			opts: []backlog.RequestOption{
+				o.WithProjectIDs(nil),
+				o.WithIssueTypeIDs(nil),
+				o.WithCategoryIDs(nil),
+				o.WithVersionIDs(nil),
+				o.WithMilestoneIDs([]int{}),
+				o.WithStatusIDs(nil),
+				o.WithPriorityIDs(nil),
+				o.WithAssigneeIDs(nil),
+				o.WithCreatedUserIDs(nil),
+				o.WithResolutionIDs(nil),
+				o.WithIDs(nil),
+				o.WithParentIssueIDs([]int{}),
+			},
+			wantValidationTargets: slices.Repeat([]string{"ids"}, 12),
 		},
 		"error-validation-opt-sort": {
 			opts:                  []backlog.RequestOption{o.WithSort("")},

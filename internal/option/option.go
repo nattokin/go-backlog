@@ -133,6 +133,7 @@ const (
 	ClearEmoji                  ParamType = "_clearEmoji"
 	ClearEstimatedHours         ParamType = "_clearEstimatedHours"
 	ClearIssueID                ParamType = "_clearIssueId"
+	ClearItems                  ParamType = "_clearItems"
 	ClearMilestoneIDs           ParamType = "_clearMilestoneId"
 	ClearParentIssueID          ParamType = "_clearParentIssueId"
 	ClearReleaseDueDate         ParamType = "_clearReleaseDueDate"

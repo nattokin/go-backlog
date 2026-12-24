@@ -415,6 +415,7 @@ func (s *PullRequestOptionService) WithAssigneeID(id int) RequestOption {
 }
 
 // WithAssigneeIDs filters pull requests by assignee user IDs.
+// ids must not be empty.
 func (s *PullRequestOptionService) WithAssigneeIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithAssigneeIDs("ids", ids).SetName("WithAssigneeIDs")}
 }
@@ -435,6 +436,7 @@ func (s *PullRequestOptionService) WithCount(count int) RequestOption {
 }
 
 // WithCreatedUserIDs filters pull requests by created user IDs.
+// ids must not be empty.
 func (s *PullRequestOptionService) WithCreatedUserIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithCreatedUserIDs("ids", ids).SetName("WithCreatedUserIDs")}
 }
@@ -450,6 +452,7 @@ func (s *PullRequestOptionService) WithIssueID(id int) RequestOption {
 }
 
 // WithIssueIDs filters pull requests by issue IDs.
+// ids must not be empty.
 func (s *PullRequestOptionService) WithIssueIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithIssueIDs("ids", ids).SetName("WithIssueIDs")}
 }
@@ -466,6 +469,7 @@ func (s *PullRequestOptionService) WithOffset(offset int) RequestOption {
 
 // WithStatusIDs filters pull requests by status.
 // Use the [PullRequestStatusType] constants; other positive values are sent to the API as is.
+// statuses must not be empty.
 func (s *PullRequestOptionService) WithStatusIDs(statuses []PullRequestStatusType) RequestOption {
 	return &requestOption{opt: option.WithStatusIDs("statuses", toInts(statuses)).SetName("WithStatusIDs")}
 }

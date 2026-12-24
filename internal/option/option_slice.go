@@ -9,17 +9,19 @@ import (
 )
 
 // WithActivityTypeIDs sets `activityTypeId[]` for activity list endpoints.
-// Only values that can never be valid (less than 1) are rejected; the upper bound is
-// not checked so that activity types added to the API later can be used.
+// typeIDs must not be empty. Only values that can never be valid (less than 1) are
+// rejected; the upper bound is not checked so that activity types added to the API
+// later can be used.
 func WithActivityTypeIDs(target string, typeIDs []int) *Option {
-	return positiveIntSliceOption(ParamActivityTypeIDs, target, typeIDs)
+	return nonEmptyPositiveIntSliceOption(ParamActivityTypeIDs, target, typeIDs)
 }
 
 // WithWebhookActivityTypeIDs sets `activityTypeIds[]` for the Add/Update Webhook endpoints.
-// Only values that can never be valid (less than 1) are rejected; the upper bound is
-// not checked so that activity types added to the API later can be used.
+// typeIDs must not be empty. Only values that can never be valid (less than 1) are
+// rejected; the upper bound is not checked so that activity types added to the API
+// later can be used.
 func WithWebhookActivityTypeIDs(target string, typeIDs []int) *Option {
-	return positiveIntSliceOption(ParamWebhookActivityTypeIDs, target, typeIDs)
+	return nonEmptyPositiveIntSliceOption(ParamWebhookActivityTypeIDs, target, typeIDs)
 }
 
 // WithApplicableIssueTypeIDs sets `applicableIssueTypes[]`.
@@ -53,10 +55,14 @@ func WithIssueExpand(target string, expands []string) *Option {
 }
 
 // WithItems sets `items[]` for List type custom fields.
+// items must not be empty, and must not contain empty strings.
 func WithItems(target string, items []string) *Option {
 	return &Option{
 		Type: ParamItems,
 		CheckFunc: func() *validation.Error {
+			if len(items) == 0 {
+				return validation.Invalid(target, "must not be empty")
+			}
 			for i, item := range items {
 				if item == "" {
 					return validation.Invalid(target, fmt.Sprintf("element %d must not be empty", i))
@@ -69,15 +75,15 @@ func WithItems(target string, items []string) *Option {
 }
 
 // WithProjectIDs sets `projectId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithProjectIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamProjectIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamProjectIDs, target, ids)
 }
 
 // WithIssueTypeIDs sets `issueTypeId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithIssueTypeIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamIssueTypeIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamIssueTypeIDs, target, ids)
 }
 
 // WithCategoryIDs sets `categoryId[]`.
@@ -99,9 +105,9 @@ func WithMilestoneIDs(target string, ids []int) *Option {
 }
 
 // WithIssueIDs sets `issueId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithIssueIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamIssueIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamIssueIDs, target, ids)
 }
 
 // WithNotifiedUserIDs sets `notifiedUserId[]`.
@@ -111,51 +117,56 @@ func WithNotifiedUserIDs(target string, ids []int) *Option {
 }
 
 // WithStatusIDs sets `statusId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithStatusIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamStatusIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamStatusIDs, target, ids)
 }
 
 // WithPriorityIDs sets `priorityId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithPriorityIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamPriorityIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamPriorityIDs, target, ids)
 }
 
 // WithAssigneeIDs sets `assigneeId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithAssigneeIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamAssigneeIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamAssigneeIDs, target, ids)
 }
 
 // WithCreatedUserIDs sets `createdUserId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithCreatedUserIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamCreatedUserIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamCreatedUserIDs, target, ids)
 }
 
 // WithResolutionIDs sets `resolutionId[]`.
-// Each ID must be at least 0.
+// ids must not be empty, and each ID must be at least 0.
 func WithResolutionIDs(target string, ids []int) *Option {
-	return nonNegativeIntSliceOption(ParamResolutionIDs, target, ids)
+	return nonEmptyNonNegativeIntSliceOption(ParamResolutionIDs, target, ids)
 }
 
 // WithIDs sets `id[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamIDs, target, ids)
 }
 
 // WithParentIssueIDs sets `parentIssueId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithParentIssueIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamParentIssueIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamParentIssueIDs, target, ids)
 }
 
-func nonNegativeIntSliceOption(paramType ParamType, target string, values []int) *Option {
+// nonEmptyNonNegativeIntSliceOption is like nonEmptyPositiveIntSliceOption, but
+// accepts 0.
+func nonEmptyNonNegativeIntSliceOption(paramType ParamType, target string, values []int) *Option {
 	return &Option{
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
+			if ve := validation.NonEmptyInts(target, values); ve != nil {
+				return ve
+			}
 			return validation.NonNegativeInts(target, values)
 		},
 		SetFunc: addIntFunc(paramType, values),
@@ -177,6 +188,8 @@ func nonEmptyPositiveIntSliceOption(paramType ParamType, target string, values [
 	}
 }
 
+// positiveIntSliceOption accepts an empty slice, which sends nothing. Use it only
+// when an empty slice has a clear meaning, such as notifying nobody.
 func positiveIntSliceOption(paramType ParamType, target string, values []int) *Option {
 	return &Option{
 		Type: paramType,

@@ -25,6 +25,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamActivityTypeIDs.Value(),
 			wantVals: []string{"1", "2", "26"},
 		},
+		"WithActivityTypeIDs-invalid-empty": {
+			option:        option.WithActivityTypeIDs("activityTypeIds", []int{}),
+			wantErrTarget: "activityTypeIds",
+			wantErrMsg:    "invalid activityTypeIds: must not be empty",
+		},
+		"WithActivityTypeIDs-invalid-nil": {
+			option:        option.WithActivityTypeIDs("activityTypeIds", nil),
+			wantErrTarget: "activityTypeIds",
+			wantErrMsg:    "invalid activityTypeIds: must not be empty",
+		},
 		"WithActivityTypeIDs-invalid-0": {
 			option:        option.WithActivityTypeIDs("activityTypeIds", []int{0}),
 			wantErrTarget: "activityTypeIds",
@@ -39,6 +49,16 @@ func TestOptionService_slice(t *testing.T) {
 			option:   option.WithWebhookActivityTypeIDs("activityTypeIds", []int{1, 2, 26}),
 			key:      "activityTypeIds[]",
 			wantVals: []string{"1", "2", "26"},
+		},
+		"WithWebhookActivityTypeIDs-invalid-empty": {
+			option:        option.WithWebhookActivityTypeIDs("activityTypeIds", []int{}),
+			wantErrTarget: "activityTypeIds",
+			wantErrMsg:    "invalid activityTypeIds: must not be empty",
+		},
+		"WithWebhookActivityTypeIDs-invalid-nil": {
+			option:        option.WithWebhookActivityTypeIDs("activityTypeIds", nil),
+			wantErrTarget: "activityTypeIds",
+			wantErrMsg:    "invalid activityTypeIds: must not be empty",
 		},
 		"WithWebhookActivityTypeIDs-invalid-0": {
 			option:        option.WithWebhookActivityTypeIDs("activityTypeIds", []int{0}),
@@ -85,6 +105,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamItems.Value(),
 			wantVals: []string{"High", "Medium", "Low"},
 		},
+		"WithItems-invalid-empty": {
+			option:        option.WithItems("items[]", []string{}),
+			wantErrTarget: "items[]",
+			wantErrMsg:    "invalid items[]: must not be empty",
+		},
+		"WithItems-invalid-nil": {
+			option:        option.WithItems("items[]", nil),
+			wantErrTarget: "items[]",
+			wantErrMsg:    "invalid items[]: must not be empty",
+		},
 		"WithItems-invalid-empty-element": {
 			option:        option.WithItems("items[]", []string{"High", "", "Low"}),
 			wantErrTarget: "items[]",
@@ -115,6 +145,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamProjectIDs.Value(),
 			wantVals: []string{"1", "2"},
 		},
+		"WithProjectIDs-invalid-empty": {
+			option:        option.WithProjectIDs("projectId", []int{}),
+			wantErrTarget: "projectId",
+			wantErrMsg:    "invalid projectId: must not be empty",
+		},
+		"WithProjectIDs-invalid-nil": {
+			option:        option.WithProjectIDs("projectId", nil),
+			wantErrTarget: "projectId",
+			wantErrMsg:    "invalid projectId: must not be empty",
+		},
 		"WithProjectIDs-invalid-0": {
 			option:        option.WithProjectIDs("projectId", []int{0}),
 			wantErrTarget: "projectId",
@@ -124,6 +164,16 @@ func TestOptionService_slice(t *testing.T) {
 			option:   option.WithIssueTypeIDs("issueTypeId", []int{1}),
 			key:      option.ParamIssueTypeIDs.Value(),
 			wantVals: []string{"1"},
+		},
+		"WithIssueTypeIDs-invalid-empty": {
+			option:        option.WithIssueTypeIDs("issueTypeId", []int{}),
+			wantErrTarget: "issueTypeId",
+			wantErrMsg:    "invalid issueTypeId: must not be empty",
+		},
+		"WithIssueTypeIDs-invalid-nil": {
+			option:        option.WithIssueTypeIDs("issueTypeId", nil),
+			wantErrTarget: "issueTypeId",
+			wantErrMsg:    "invalid issueTypeId: must not be empty",
 		},
 		"WithIssueTypeIDs-invalid-0": {
 			option:        option.WithIssueTypeIDs("issueTypeId", []int{0}),
@@ -195,6 +245,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamIssueIDs.Value(),
 			wantVals: []string{"1", "2"},
 		},
+		"WithIssueIDs-invalid-empty": {
+			option:        option.WithIssueIDs("issueId", []int{}),
+			wantErrTarget: "issueId",
+			wantErrMsg:    "invalid issueId: must not be empty",
+		},
+		"WithIssueIDs-invalid-nil": {
+			option:        option.WithIssueIDs("issueId", nil),
+			wantErrTarget: "issueId",
+			wantErrMsg:    "invalid issueId: must not be empty",
+		},
 		"WithIssueIDs-invalid-0": {
 			option:        option.WithIssueIDs("issueId", []int{0}),
 			wantErrTarget: "issueId",
@@ -215,6 +275,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamStatusIDs.Value(),
 			wantVals: []string{"1", "2"},
 		},
+		"WithStatusIDs-invalid-empty": {
+			option:        option.WithStatusIDs("statusId", []int{}),
+			wantErrTarget: "statusId",
+			wantErrMsg:    "invalid statusId: must not be empty",
+		},
+		"WithStatusIDs-invalid-nil": {
+			option:        option.WithStatusIDs("statusId", nil),
+			wantErrTarget: "statusId",
+			wantErrMsg:    "invalid statusId: must not be empty",
+		},
 		"WithStatusIDs-invalid-0": {
 			option:        option.WithStatusIDs("statusId", []int{0}),
 			wantErrTarget: "statusId",
@@ -224,6 +294,16 @@ func TestOptionService_slice(t *testing.T) {
 			option:   option.WithPriorityIDs("priorityId", []int{2}),
 			key:      option.ParamPriorityIDs.Value(),
 			wantVals: []string{"2"},
+		},
+		"WithPriorityIDs-invalid-empty": {
+			option:        option.WithPriorityIDs("priorityId", []int{}),
+			wantErrTarget: "priorityId",
+			wantErrMsg:    "invalid priorityId: must not be empty",
+		},
+		"WithPriorityIDs-invalid-nil": {
+			option:        option.WithPriorityIDs("priorityId", nil),
+			wantErrTarget: "priorityId",
+			wantErrMsg:    "invalid priorityId: must not be empty",
 		},
 		"WithPriorityIDs-invalid-0": {
 			option:        option.WithPriorityIDs("priorityId", []int{0}),
@@ -235,6 +315,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamAssigneeIDs.Value(),
 			wantVals: []string{"1"},
 		},
+		"WithAssigneeIDs-invalid-empty": {
+			option:        option.WithAssigneeIDs("assigneeId", []int{}),
+			wantErrTarget: "assigneeId",
+			wantErrMsg:    "invalid assigneeId: must not be empty",
+		},
+		"WithAssigneeIDs-invalid-nil": {
+			option:        option.WithAssigneeIDs("assigneeId", nil),
+			wantErrTarget: "assigneeId",
+			wantErrMsg:    "invalid assigneeId: must not be empty",
+		},
 		"WithAssigneeIDs-invalid-0": {
 			option:        option.WithAssigneeIDs("assigneeId", []int{0}),
 			wantErrTarget: "assigneeId",
@@ -244,6 +334,16 @@ func TestOptionService_slice(t *testing.T) {
 			option:   option.WithCreatedUserIDs("createdUserId", []int{1}),
 			key:      option.ParamCreatedUserIDs.Value(),
 			wantVals: []string{"1"},
+		},
+		"WithCreatedUserIDs-invalid-empty": {
+			option:        option.WithCreatedUserIDs("createdUserId", []int{}),
+			wantErrTarget: "createdUserId",
+			wantErrMsg:    "invalid createdUserId: must not be empty",
+		},
+		"WithCreatedUserIDs-invalid-nil": {
+			option:        option.WithCreatedUserIDs("createdUserId", nil),
+			wantErrTarget: "createdUserId",
+			wantErrMsg:    "invalid createdUserId: must not be empty",
 		},
 		"WithCreatedUserIDs-invalid-0": {
 			option:        option.WithCreatedUserIDs("createdUserId", []int{0}),
@@ -260,6 +360,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamResolutionIDs.Value(),
 			wantVals: []string{"0", "1"},
 		},
+		"WithResolutionIDs-invalid-empty": {
+			option:        option.WithResolutionIDs("resolutionId", []int{}),
+			wantErrTarget: "resolutionId",
+			wantErrMsg:    "invalid resolutionId: must not be empty",
+		},
+		"WithResolutionIDs-invalid-nil": {
+			option:        option.WithResolutionIDs("resolutionId", nil),
+			wantErrTarget: "resolutionId",
+			wantErrMsg:    "invalid resolutionId: must not be empty",
+		},
 		"WithResolutionIDs-invalid-neg": {
 			option:        option.WithResolutionIDs("resolutionId", []int{0, -1}),
 			wantErrTarget: "resolutionId",
@@ -270,6 +380,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamIDs.Value(),
 			wantVals: []string{"1", "2", "3"},
 		},
+		"WithIDs-invalid-empty": {
+			option:        option.WithIDs("id", []int{}),
+			wantErrTarget: "id",
+			wantErrMsg:    "invalid id: must not be empty",
+		},
+		"WithIDs-invalid-nil": {
+			option:        option.WithIDs("id", nil),
+			wantErrTarget: "id",
+			wantErrMsg:    "invalid id: must not be empty",
+		},
 		"WithIDs-invalid-0": {
 			option:        option.WithIDs("id", []int{0}),
 			wantErrTarget: "id",
@@ -279,6 +399,16 @@ func TestOptionService_slice(t *testing.T) {
 			option:   option.WithParentIssueIDs("parentIssueId", []int{1}),
 			key:      option.ParamParentIssueIDs.Value(),
 			wantVals: []string{"1"},
+		},
+		"WithParentIssueIDs-invalid-empty": {
+			option:        option.WithParentIssueIDs("parentIssueId", []int{}),
+			wantErrTarget: "parentIssueId",
+			wantErrMsg:    "invalid parentIssueId: must not be empty",
+		},
+		"WithParentIssueIDs-invalid-nil": {
+			option:        option.WithParentIssueIDs("parentIssueId", nil),
+			wantErrTarget: "parentIssueId",
+			wantErrMsg:    "invalid parentIssueId: must not be empty",
 		},
 		"WithParentIssueIDs-invalid-0": {
 			option:        option.WithParentIssueIDs("parentIssueId", []int{0}),

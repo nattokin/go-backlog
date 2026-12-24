@@ -626,6 +626,12 @@ func TestProjectWebhookService_Update(t *testing.T) {
 			opts:                  []backlog.RequestOption{o.WithAllEvent(true)},
 			wantValidationTargets: []string{"name"},
 		},
+		"error-validation-fixed-option-activityTypes-empty": {
+			projectIDOrKey:        "TEST",
+			webhookID:             1,
+			opt:                   o.WithActivityTypeIDs(nil),
+			wantValidationTargets: []string{"activityTypes"},
+		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			webhookID:             0,

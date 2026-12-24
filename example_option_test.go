@@ -839,7 +839,7 @@ func ExampleProjectCustomFieldOptionService_date() {
 }
 
 // ExampleProjectCustomFieldOptionService_list demonstrates creating a Single
-// list type custom field with its items.
+// list type custom field with its items, and removing the items.
 func ExampleProjectCustomFieldOptionService_list() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -865,9 +865,23 @@ func ExampleProjectCustomFieldOptionService_list() {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Println("ID:", field.ID)
+	fmt.Println("Created:", field.ID)
+
+	// Remove all the items.
+	field, err = c.Project.CustomField.Update(
+		context.Background(),
+		"TEST",
+		field.ID,
+		c.Project.CustomField.Option.WithoutItems(),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("Updated:", field.ID)
 	// Output:
-	// ID: 1
+	// Created: 1
+	// Updated: 1
 }
 
 // ExampleProjectCustomFieldOptionService_clear demonstrates making a custom
