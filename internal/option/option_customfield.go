@@ -208,7 +208,7 @@ func customFieldDateFilterOption(id int, suffix, date string) *Option {
 func customFieldFilterOption(id int, suffix string, check func() *validation.Error, values ...string) *Option {
 	key := customFieldKey(id) + suffix
 	return &Option{
-		Type:    ParamCustomFieldFilter,
+		Type:    FilterCustomField,
 		KeyFunc: func() string { return key },
 		CheckFunc: func() *validation.Error {
 			if ve := checkCustomFieldID(id); ve != nil {

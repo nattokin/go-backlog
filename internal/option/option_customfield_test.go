@@ -337,7 +337,7 @@ func TestOptionService_customFieldFilter(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			assert.Equal(t, option.ParamCustomFieldFilter, tc.option.Type)
+			assert.Equal(t, option.FilterCustomField, tc.option.Type)
 
 			ve := tc.option.Check()
 			if tc.wantTarget != "" {

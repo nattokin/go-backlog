@@ -34,6 +34,9 @@ type RequestOption interface {
 	// An option that clears a field, such as
 	// [IssueOptionService.WithoutAssignee], has a type of its own, such as
 	// "_clearAssigneeId", because a method that sets a field may not clear it.
+	// In the same way, an option that filters issues by a custom field, such as
+	// [IssueOptionService.WithCustomFieldFilterKeyword], has the type
+	// "_filterCustomField".
 	//
 	// An option that returns an empty string is accepted by every method.
 	// A custom option can use it to send a parameter that a method does not

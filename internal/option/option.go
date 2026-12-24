@@ -45,7 +45,6 @@ const (
 	ParamCreatedUntil                      ParamType = "createdUntil"
 	ParamCreatedUserIDs                    ParamType = "createdUserId[]"
 	ParamCustomField                       ParamType = "customField"
-	ParamCustomFieldFilter                 ParamType = "customFieldFilter" // never sent; the options that filter issues by a custom field
 	ParamDescription                       ParamType = "description"
 	ParamDueDate                           ParamType = "dueDate"
 	ParamDueDateSince                      ParamType = "dueDateSince"
@@ -141,6 +140,14 @@ const (
 	ClearResolutionID           ParamType = "_clearResolutionId"
 	ClearStartDate              ParamType = "_clearStartDate"
 	ClearVersionIDs             ParamType = "_clearVersionId"
+)
+
+// Types of the options that filter by a field whose request key is generated.
+// They differ from the types of the options that set the field, since an
+// operation that sets a field does not filter by it. Like the types that clear
+// a field, they are never sent.
+const (
+	FilterCustomField ParamType = "_filterCustomField"
 )
 
 // ParamType represents a distinct parameter key for Backlog API requests.
@@ -296,7 +303,7 @@ func (e *DuplicateError) Error() string {
 	switch {
 	case slices.ContainsFunc(e.Options, func(o *Option) bool { return o.name == "" }):
 		msg = fmt.Sprintf("option key %q is specified more than once", e.Key())
-	case slices.Contains([]ParamType{ParamCustomField, ParamCustomFieldFilter, ClearCustomField}, e.Options[0].Type):
+	case slices.Contains([]ParamType{ParamCustomField, FilterCustomField, ClearCustomField}, e.Options[0].Type):
 		msg = "option is specified more than once (" + e.Key() + ")"
 	default:
 		msg = "option is specified more than once"

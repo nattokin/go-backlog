@@ -170,7 +170,7 @@ var issueCountValidTypes = []option.ParamType{
 	option.ParamIDs,
 	option.ParamParentIssueIDs,
 	option.ParamKeyword,
-	option.ParamCustomFieldFilter,
+	option.FilterCustomField,
 }
 
 var issueFilterValidTypes = slices.Concat(issueCountValidTypes,
