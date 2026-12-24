@@ -147,6 +147,16 @@ func TestOptionService_customField(t *testing.T) {
 			option: option.WithCustomFieldOther(5, "other text"),
 			want:   url.Values{"customField_5_otherValue": {"other text"}},
 		},
+		"WithCustomFieldOther-empty": {
+			option:      option.WithCustomFieldOther(5, ""),
+			wantTarget:  "value",
+			wantMessage: "invalid value: must not be empty (customField_5)",
+		},
+		"WithCustomFieldOther-blank": {
+			option:      option.WithCustomFieldOther(5, "  "),
+			wantTarget:  "value",
+			wantMessage: "invalid value: must not be empty (customField_5)",
+		},
 		"WithCustomFieldOther-id-zero": {
 			option:      option.WithCustomFieldOther(0, "other text"),
 			wantTarget:  "id",
