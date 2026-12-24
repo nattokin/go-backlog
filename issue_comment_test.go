@@ -944,10 +944,28 @@ func TestIssueCommentService_Notify(t *testing.T) {
 			userIDs:               []int{0},
 			wantValidationTargets: []string{"userIDs"},
 		},
+		"error-validation-userIDs-empty": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             42,
+			userIDs:               []int{},
+			wantValidationTargets: []string{"userIDs"},
+		},
+		"error-validation-userIDs-nil": {
+			issueIDOrKey:          "PRJ-1",
+			commentID:             42,
+			userIDs:               nil,
+			wantValidationTargets: []string{"userIDs"},
+		},
 		"error-validation-all": {
 			issueIDOrKey:          "",
 			commentID:             0,
 			userIDs:               []int{0},
+			wantValidationTargets: []string{"issueIDOrKey", "commentID", "userIDs"},
+		},
+		"error-validation-all-userIDs-empty": {
+			issueIDOrKey:          "",
+			commentID:             0,
+			userIDs:               nil,
 			wantValidationTargets: []string{"issueIDOrKey", "commentID", "userIDs"},
 		},
 
