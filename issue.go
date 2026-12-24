@@ -284,12 +284,12 @@ type IssueService struct {
 //   - [IssueOptionService.WithIDs]
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
-//   - [IssueOptionService.WithCustomFieldKeyword]
-//   - [IssueOptionService.WithCustomFieldNumMin]
-//   - [IssueOptionService.WithCustomFieldNumMax]
-//   - [IssueOptionService.WithCustomFieldDateSince]
-//   - [IssueOptionService.WithCustomFieldDateUntil]
-//   - [IssueOptionService.WithCustomFieldItemsFilter]
+//   - [IssueOptionService.WithCustomFieldFilterKeyword]
+//   - [IssueOptionService.WithCustomFieldFilterNumMin]
+//   - [IssueOptionService.WithCustomFieldFilterNumMax]
+//   - [IssueOptionService.WithCustomFieldFilterDateSince]
+//   - [IssueOptionService.WithCustomFieldFilterDateUntil]
+//   - [IssueOptionService.WithCustomFieldFilterItems]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -350,12 +350,12 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //   - [IssueOptionService.WithIDs]
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
-//   - [IssueOptionService.WithCustomFieldKeyword]
-//   - [IssueOptionService.WithCustomFieldNumMin]
-//   - [IssueOptionService.WithCustomFieldNumMax]
-//   - [IssueOptionService.WithCustomFieldDateSince]
-//   - [IssueOptionService.WithCustomFieldDateUntil]
-//   - [IssueOptionService.WithCustomFieldItemsFilter]
+//   - [IssueOptionService.WithCustomFieldFilterKeyword]
+//   - [IssueOptionService.WithCustomFieldFilterNumMin]
+//   - [IssueOptionService.WithCustomFieldFilterNumMax]
+//   - [IssueOptionService.WithCustomFieldFilterDateSince]
+//   - [IssueOptionService.WithCustomFieldFilterDateUntil]
+//   - [IssueOptionService.WithCustomFieldFilterItems]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -754,26 +754,69 @@ func (s *IssueOptionService) WithCustomFieldDate(id int, date string) RequestOpt
 	return &requestOption{opt: option.WithCustomFieldDate(id, date).SetName("WithCustomFieldDate")}
 }
 
-// WithCustomFieldDateSince filters issues by a Date type custom field, with a
+// WithCustomFieldFilterDateSince filters issues by a Date type custom field, with a
 // value on or after the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 //
 // The parameter name is dynamically generated as "customField_{id}_min".
 //
 // Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
-func (s *IssueOptionService) WithCustomFieldDateSince(id int, date string) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldDateSince(id, date).SetName("WithCustomFieldDateSince")}
+func (s *IssueOptionService) WithCustomFieldFilterDateSince(id int, date string) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldFilterDateSince(id, date).SetName("WithCustomFieldFilterDateSince")}
 }
 
-// WithCustomFieldDateUntil filters issues by a Date type custom field, with a
+// WithCustomFieldFilterDateUntil filters issues by a Date type custom field, with a
 // value on or before the given date.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 //
 // The parameter name is dynamically generated as "customField_{id}_max".
 //
 // Returns an error if id is less than 1 or date is not formatted as "yyyy-MM-dd".
-func (s *IssueOptionService) WithCustomFieldDateUntil(id int, date string) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldDateUntil(id, date).SetName("WithCustomFieldDateUntil")}
+func (s *IssueOptionService) WithCustomFieldFilterDateUntil(id int, date string) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldFilterDateUntil(id, date).SetName("WithCustomFieldFilterDateUntil")}
+}
+
+// WithCustomFieldFilterItems filters issues by the items of a list-type custom
+// field (Single list, Multiple list, Checkbox, Radio). To set the items of an
+// issue, use [IssueOptionService.WithCustomFieldItems].
+//
+// The parameter name is dynamically generated as "customField_{id}" followed by
+// a pair of square brackets.
+//
+// Returns an error if itemIDs is empty, or if id or any of itemIDs is less than 1.
+func (s *IssueOptionService) WithCustomFieldFilterItems(id int, itemIDs []int) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldFilterItems(id, itemIDs).SetName("WithCustomFieldFilterItems")}
+}
+
+// WithCustomFieldFilterKeyword filters issues by a keyword in a Text or Sentence type
+// custom field. To set the value of an issue, use
+// [IssueOptionService.WithCustomFieldString].
+//
+// The parameter name is dynamically generated as "customField_{id}".
+//
+// Returns an error if id is less than 1 or keyword is empty or whitespace-only.
+func (s *IssueOptionService) WithCustomFieldFilterKeyword(id int, keyword string) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldFilterKeyword(id, keyword).SetName("WithCustomFieldFilterKeyword")}
+}
+
+// WithCustomFieldFilterNumMax filters issues by the maximum value of a Number type
+// custom field.
+//
+// The parameter name is dynamically generated as "customField_{id}_max".
+//
+// Returns an error if id is less than 1 or max is NaN or infinite.
+func (s *IssueOptionService) WithCustomFieldFilterNumMax(id int, max float64) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldFilterNumMax(id, max).SetName("WithCustomFieldFilterNumMax")}
+}
+
+// WithCustomFieldFilterNumMin filters issues by the minimum value of a Number type
+// custom field.
+//
+// The parameter name is dynamically generated as "customField_{id}_min".
+//
+// Returns an error if id is less than 1 or min is NaN or infinite.
+func (s *IssueOptionService) WithCustomFieldFilterNumMin(id int, min float64) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldFilterNumMin(id, min).SetName("WithCustomFieldFilterNumMin")}
 }
 
 // WithCustomFieldItems sets the selected items of a list-type custom field
@@ -793,29 +836,6 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 	return &requestOption{opt: option.WithCustomFieldItems(id, itemIDs).SetName("WithCustomFieldItems")}
 }
 
-// WithCustomFieldItemsFilter filters issues by the items of a list-type custom
-// field (Single list, Multiple list, Checkbox, Radio). To set the items of an
-// issue, use [IssueOptionService.WithCustomFieldItems].
-//
-// The parameter name is dynamically generated as "customField_{id}" followed by
-// a pair of square brackets.
-//
-// Returns an error if itemIDs is empty, or if id or any of itemIDs is less than 1.
-func (s *IssueOptionService) WithCustomFieldItemsFilter(id int, itemIDs []int) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldItemsFilter(id, itemIDs).SetName("WithCustomFieldItemsFilter")}
-}
-
-// WithCustomFieldKeyword filters issues by a keyword in a Text or Sentence type
-// custom field. To set the value of an issue, use
-// [IssueOptionService.WithCustomFieldString].
-//
-// The parameter name is dynamically generated as "customField_{id}".
-//
-// Returns an error if id is less than 1 or keyword is empty or whitespace-only.
-func (s *IssueOptionService) WithCustomFieldKeyword(id int, keyword string) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldKeyword(id, keyword).SetName("WithCustomFieldKeyword")}
-}
-
 // WithCustomFieldNum sets the value of a Number type custom field.
 //
 // The parameter name is dynamically generated as "customField_{id}".
@@ -827,26 +847,6 @@ func (s *IssueOptionService) WithCustomFieldKeyword(id int, keyword string) Requ
 // Returns an error if id is less than 1 or value is NaN or infinite.
 func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldNum(id, value).SetName("WithCustomFieldNum")}
-}
-
-// WithCustomFieldNumMax filters issues by the maximum value of a Number type
-// custom field.
-//
-// The parameter name is dynamically generated as "customField_{id}_max".
-//
-// Returns an error if id is less than 1 or max is NaN or infinite.
-func (s *IssueOptionService) WithCustomFieldNumMax(id int, max float64) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldNumMax(id, max).SetName("WithCustomFieldNumMax")}
-}
-
-// WithCustomFieldNumMin filters issues by the minimum value of a Number type
-// custom field.
-//
-// The parameter name is dynamically generated as "customField_{id}_min".
-//
-// Returns an error if id is less than 1 or min is NaN or infinite.
-func (s *IssueOptionService) WithCustomFieldNumMin(id int, min float64) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldNumMin(id, min).SetName("WithCustomFieldNumMin")}
 }
 
 // WithCustomFieldOther sets the free-text "Other" value of a list-type custom

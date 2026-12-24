@@ -219,115 +219,115 @@ func TestOptionService_customFieldFilter(t *testing.T) {
 		wantTarget  string
 		wantMessage string
 	}{
-		"WithCustomFieldKeyword-id-zero": {
-			option:      option.WithCustomFieldKeyword(0, "a"),
+		"WithCustomFieldFilterKeyword-id-zero": {
+			option:      option.WithCustomFieldFilterKeyword(0, "a"),
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
-		"WithCustomFieldNumMin-id-zero": {
-			option:      option.WithCustomFieldNumMin(0, 1),
+		"WithCustomFieldFilterNumMin-id-zero": {
+			option:      option.WithCustomFieldFilterNumMin(0, 1),
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
-		"WithCustomFieldNumMax-id-zero": {
-			option:      option.WithCustomFieldNumMax(0, 1),
+		"WithCustomFieldFilterNumMax-id-zero": {
+			option:      option.WithCustomFieldFilterNumMax(0, 1),
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
-		"WithCustomFieldDateSince-id-zero": {
-			option:      option.WithCustomFieldDateSince(0, "2024-01-10"),
+		"WithCustomFieldFilterDateSince-id-zero": {
+			option:      option.WithCustomFieldFilterDateSince(0, "2024-01-10"),
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
-		"WithCustomFieldDateUntil-id-zero": {
-			option:      option.WithCustomFieldDateUntil(0, "2024-01-10"),
+		"WithCustomFieldFilterDateUntil-id-zero": {
+			option:      option.WithCustomFieldFilterDateUntil(0, "2024-01-10"),
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
-		"WithCustomFieldItemsFilter-id-zero": {
-			option:      option.WithCustomFieldItemsFilter(0, []int{101}),
+		"WithCustomFieldFilterItems-id-zero": {
+			option:      option.WithCustomFieldFilterItems(0, []int{101}),
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
-		"WithCustomFieldKeyword": {
-			option: option.WithCustomFieldKeyword(5, "test"),
+		"WithCustomFieldFilterKeyword": {
+			option: option.WithCustomFieldFilterKeyword(5, "test"),
 			want:   url.Values{"customField_5": {"test"}},
 		},
-		"WithCustomFieldKeyword-empty": {
-			option:      option.WithCustomFieldKeyword(5, ""),
+		"WithCustomFieldFilterKeyword-empty": {
+			option:      option.WithCustomFieldFilterKeyword(5, ""),
 			wantTarget:  "keyword",
 			wantMessage: "invalid keyword: must not be empty (customField_5)",
 		},
-		"WithCustomFieldKeyword-blank": {
-			option:      option.WithCustomFieldKeyword(5, "  "),
+		"WithCustomFieldFilterKeyword-blank": {
+			option:      option.WithCustomFieldFilterKeyword(5, "  "),
 			wantTarget:  "keyword",
 			wantMessage: "invalid keyword: must not be empty (customField_5)",
 		},
-		"WithCustomFieldNumMin-zero": {
-			option: option.WithCustomFieldNumMin(5, 0),
+		"WithCustomFieldFilterNumMin-zero": {
+			option: option.WithCustomFieldFilterNumMin(5, 0),
 			want:   url.Values{"customField_5_min": {"0"}},
 		},
-		"WithCustomFieldNumMin-negative-fraction": {
-			option: option.WithCustomFieldNumMin(5, -1.5),
+		"WithCustomFieldFilterNumMin-negative-fraction": {
+			option: option.WithCustomFieldFilterNumMin(5, -1.5),
 			want:   url.Values{"customField_5_min": {"-1.5"}},
 		},
-		"WithCustomFieldNumMin-nan": {
-			option:      option.WithCustomFieldNumMin(5, math.NaN()),
+		"WithCustomFieldFilterNumMin-nan": {
+			option:      option.WithCustomFieldFilterNumMin(5, math.NaN()),
 			wantTarget:  "min",
 			wantMessage: "invalid min: " + finiteMessage,
 		},
-		"WithCustomFieldNumMin-inf": {
-			option:      option.WithCustomFieldNumMin(5, math.Inf(1)),
+		"WithCustomFieldFilterNumMin-inf": {
+			option:      option.WithCustomFieldFilterNumMin(5, math.Inf(1)),
 			wantTarget:  "min",
 			wantMessage: "invalid min: " + finiteMessage,
 		},
-		"WithCustomFieldNumMax-zero": {
-			option: option.WithCustomFieldNumMax(5, 0),
+		"WithCustomFieldFilterNumMax-zero": {
+			option: option.WithCustomFieldFilterNumMax(5, 0),
 			want:   url.Values{"customField_5_max": {"0"}},
 		},
-		"WithCustomFieldNumMax-negative-fraction": {
-			option: option.WithCustomFieldNumMax(5, -1.5),
+		"WithCustomFieldFilterNumMax-negative-fraction": {
+			option: option.WithCustomFieldFilterNumMax(5, -1.5),
 			want:   url.Values{"customField_5_max": {"-1.5"}},
 		},
-		"WithCustomFieldNumMax-nan": {
-			option:      option.WithCustomFieldNumMax(5, math.NaN()),
+		"WithCustomFieldFilterNumMax-nan": {
+			option:      option.WithCustomFieldFilterNumMax(5, math.NaN()),
 			wantTarget:  "max",
 			wantMessage: "invalid max: " + finiteMessage,
 		},
-		"WithCustomFieldNumMax-inf": {
-			option:      option.WithCustomFieldNumMax(5, math.Inf(1)),
+		"WithCustomFieldFilterNumMax-inf": {
+			option:      option.WithCustomFieldFilterNumMax(5, math.Inf(1)),
 			wantTarget:  "max",
 			wantMessage: "invalid max: " + finiteMessage,
 		},
-		"WithCustomFieldDateSince": {
-			option: option.WithCustomFieldDateSince(5, "2024-01-10"),
+		"WithCustomFieldFilterDateSince": {
+			option: option.WithCustomFieldFilterDateSince(5, "2024-01-10"),
 			want:   url.Values{"customField_5_min": {"2024-01-10"}},
 		},
-		"WithCustomFieldDateSince-invalid-format": {
-			option:      option.WithCustomFieldDateSince(5, "2024/01/10"),
+		"WithCustomFieldFilterDateSince-invalid-format": {
+			option:      option.WithCustomFieldFilterDateSince(5, "2024/01/10"),
 			wantTarget:  "date",
 			wantMessage: `invalid date: must be formatted as yyyy-MM-dd, got "2024/01/10" (customField_5)`,
 		},
-		"WithCustomFieldDateUntil": {
-			option: option.WithCustomFieldDateUntil(5, "2024-01-10"),
+		"WithCustomFieldFilterDateUntil": {
+			option: option.WithCustomFieldFilterDateUntil(5, "2024-01-10"),
 			want:   url.Values{"customField_5_max": {"2024-01-10"}},
 		},
-		"WithCustomFieldDateUntil-invalid-format": {
-			option:      option.WithCustomFieldDateUntil(5, "2024/01/10"),
+		"WithCustomFieldFilterDateUntil-invalid-format": {
+			option:      option.WithCustomFieldFilterDateUntil(5, "2024/01/10"),
 			wantTarget:  "date",
 			wantMessage: `invalid date: must be formatted as yyyy-MM-dd, got "2024/01/10" (customField_5)`,
 		},
-		"WithCustomFieldItemsFilter": {
-			option: option.WithCustomFieldItemsFilter(5, []int{101, 202}),
+		"WithCustomFieldFilterItems": {
+			option: option.WithCustomFieldFilterItems(5, []int{101, 202}),
 			want:   url.Values{"customField_5[]": {"101", "202"}},
 		},
-		"WithCustomFieldItemsFilter-nil": {
-			option:      option.WithCustomFieldItemsFilter(5, nil),
+		"WithCustomFieldFilterItems-nil": {
+			option:      option.WithCustomFieldFilterItems(5, nil),
 			wantTarget:  "itemIDs",
 			wantMessage: "invalid itemIDs: must not be empty (customField_5)",
 		},
-		"WithCustomFieldItemsFilter-itemID-zero": {
-			option:      option.WithCustomFieldItemsFilter(5, []int{101, 0}),
+		"WithCustomFieldFilterItems-itemID-zero": {
+			option:      option.WithCustomFieldFilterItems(5, []int{101, 0}),
 			wantTarget:  "itemIDs",
 			wantMessage: "invalid itemIDs: 0 must not be less than 1 (customField_5)",
 		},

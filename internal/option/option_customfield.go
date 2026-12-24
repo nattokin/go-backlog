@@ -125,10 +125,10 @@ func WithCustomFieldOther(id int, value string) *Option {
 	}
 }
 
-// WithCustomFieldKeyword sets `customField_{id}` to keyword to filter issues by
+// WithCustomFieldFilterKeyword sets `customField_{id}` to keyword to filter issues by
 // a Text or Sentence type custom field. keyword must not be empty or
 // whitespace-only.
-func WithCustomFieldKeyword(id int, keyword string) *Option {
+func WithCustomFieldFilterKeyword(id int, keyword string) *Option {
 	return customFieldFilterOption(id, "", func() *validation.Error {
 		if strings.TrimSpace(keyword) == "" {
 			return customFieldError("keyword", id, "must not be empty")
@@ -137,34 +137,34 @@ func WithCustomFieldKeyword(id int, keyword string) *Option {
 	}, keyword)
 }
 
-// WithCustomFieldNumMin sets `customField_{id}_min` to min to filter issues by
+// WithCustomFieldFilterNumMin sets `customField_{id}_min` to min to filter issues by
 // a Number type custom field. min must be finite.
-func WithCustomFieldNumMin(id int, min float64) *Option {
+func WithCustomFieldFilterNumMin(id int, min float64) *Option {
 	return customFieldNumFilterOption(id, "_min", "min", min)
 }
 
-// WithCustomFieldNumMax sets `customField_{id}_max` to max to filter issues by
+// WithCustomFieldFilterNumMax sets `customField_{id}_max` to max to filter issues by
 // a Number type custom field. max must be finite.
-func WithCustomFieldNumMax(id int, max float64) *Option {
+func WithCustomFieldFilterNumMax(id int, max float64) *Option {
 	return customFieldNumFilterOption(id, "_max", "max", max)
 }
 
-// WithCustomFieldDateSince sets `customField_{id}_min` to date to filter issues
+// WithCustomFieldFilterDateSince sets `customField_{id}_min` to date to filter issues
 // by a Date type custom field. The date must be formatted as yyyy-MM-dd.
-func WithCustomFieldDateSince(id int, date string) *Option {
+func WithCustomFieldFilterDateSince(id int, date string) *Option {
 	return customFieldDateFilterOption(id, "_min", date)
 }
 
-// WithCustomFieldDateUntil sets `customField_{id}_max` to date to filter issues
+// WithCustomFieldFilterDateUntil sets `customField_{id}_max` to date to filter issues
 // by a Date type custom field. The date must be formatted as yyyy-MM-dd.
-func WithCustomFieldDateUntil(id int, date string) *Option {
+func WithCustomFieldFilterDateUntil(id int, date string) *Option {
 	return customFieldDateFilterOption(id, "_max", date)
 }
 
-// WithCustomFieldItemsFilter sets `customField_{id}[]` to filter issues by the
+// WithCustomFieldFilterItems sets `customField_{id}[]` to filter issues by the
 // items of a list-type custom field, repeating the key for each item. itemIDs
 // must not be empty.
-func WithCustomFieldItemsFilter(id int, itemIDs []int) *Option {
+func WithCustomFieldFilterItems(id int, itemIDs []int) *Option {
 	values := make([]string, len(itemIDs))
 	for i, itemID := range itemIDs {
 		values[i] = strconv.Itoa(itemID)
