@@ -479,8 +479,10 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 
 // Update updates an existing issue.
 //
-// At least one option is required. This method supports the following
-// options returned by methods in [IssueOptionService]:
+// At least one option that sets a parameter is required.
+//
+// This method supports the following options returned by methods in
+// [IssueOptionService]:
 //   - [IssueOptionService.WithSummary]
 //   - [IssueOptionService.WithDescription]
 //   - [IssueOptionService.WithIssueTypeID]
@@ -528,7 +530,7 @@ func (s *IssueService) Update(ctx context.Context, issueIDOrKey string, opt Requ
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, issueUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyRequired(form, &cfg, issueUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

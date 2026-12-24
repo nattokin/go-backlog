@@ -111,8 +111,10 @@ func (s *ProjectStatusService) Create(ctx context.Context, projectIDOrKey, name,
 //
 // Only administrators can use this method.
 //
-// At least one option is required. This method supports the following
-// options returned by methods in [ProjectStatusOptionService]:
+// At least one option that sets a parameter is required.
+//
+// This method supports the following options returned by methods in
+// [ProjectStatusOptionService]:
 //   - [ProjectStatusOptionService.WithColor]
 //   - [ProjectStatusOptionService.WithName]
 //
@@ -131,7 +133,7 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectStatusUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyRequired(form, &cfg, projectStatusUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

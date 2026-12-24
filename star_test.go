@@ -96,6 +96,10 @@ func TestStarService_Add(t *testing.T) {
 			opt:         nil,
 			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
+		"error-validation-opt-no-parameter": {
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"opt"},
+		},
 		"error-validation-opt": {
 			opt:                   o.WithIssueID(0),
 			wantValidationTargets: []string{"id"},

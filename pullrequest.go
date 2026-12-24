@@ -309,8 +309,10 @@ func (s *PullRequestService) Create(ctx context.Context, projectIDOrKey string, 
 
 // Update updates an existing pull request.
 //
-// At least one option is required. This method supports the following
-// options returned by methods in [PullRequestOptionService]:
+// At least one option that sets a parameter is required.
+//
+// This method supports the following options returned by methods in
+// [PullRequestOptionService]:
 //   - [PullRequestOptionService.WithSummary]
 //   - [PullRequestOptionService.WithDescription]
 //   - [PullRequestOptionService.WithIssueID]
@@ -338,7 +340,7 @@ func (s *PullRequestService) Update(ctx context.Context, projectIDOrKey string, 
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, pullRequestUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyRequired(form, &cfg, pullRequestUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

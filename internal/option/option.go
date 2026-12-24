@@ -454,6 +454,20 @@ func Apply(v url.Values, cfg *CallConfig, validTypes []ParamType, fixed []*Optio
 	return nil
 }
 
+// ApplyRequired calls Apply without fixed options, for an operation that has
+// nothing to send unless opts set a parameter. If every option is valid but
+// nothing is written to v, it returns a validation error for "opt", as
+// validation.Errors. v must be empty.
+func ApplyRequired(v url.Values, cfg *CallConfig, validTypes []ParamType, opts ...*Option) error {
+	if err := Apply(v, cfg, validTypes, nil, opts...); err != nil {
+		return err
+	}
+	if len(v) == 0 {
+		return validation.Errors{validation.Invalid("opt", "must include an option that sets a parameter")}
+	}
+	return nil
+}
+
 // MergeValidationErrors merges the error returned by Apply (optErr)
 // into an already-collected validation.Errors value (ves) and returns a
 // single error to propagate to the caller.

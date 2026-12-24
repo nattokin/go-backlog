@@ -105,6 +105,8 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 
 // Update updates an issue type in a project.
 //
+// At least one option that sets a parameter is required.
+//
 // This method supports the following options returned by methods in
 // [ProjectIssueTypeOptionService]:
 //   - [ProjectIssueTypeOptionService.WithColor]
@@ -127,7 +129,7 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectIssueTypeUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyRequired(form, &cfg, projectIssueTypeUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

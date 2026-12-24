@@ -594,6 +594,18 @@ func TestProjectWebhookService_Update(t *testing.T) {
 			want: fixture.Webhook.AllEvent,
 		},
 
+		"error-validation-opt-no-parameter": {
+			projectIDOrKey:        "TEST",
+			webhookID:             1,
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-opt-no-parameter-and-projectIDOrKey": {
+			projectIDOrKey:        "",
+			webhookID:             1,
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"projectIDOrKey", "opt"},
+		},
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:        "",
 			webhookID:             1,

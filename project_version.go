@@ -110,8 +110,10 @@ func (s *ProjectVersionService) Create(ctx context.Context, projectIDOrKey, name
 
 // Update updates a version/milestone.
 //
-// At least one option is required. This method supports the following
-// options returned by methods in [ProjectVersionOptionService]:
+// At least one option that sets a parameter is required.
+//
+// This method supports the following options returned by methods in
+// [ProjectVersionOptionService]:
 //   - [ProjectVersionOptionService.WithArchived]
 //   - [ProjectVersionOptionService.WithDescription]
 //   - [ProjectVersionOptionService.WithName]
@@ -135,7 +137,7 @@ func (s *ProjectVersionService) Update(ctx context.Context, projectIDOrKey strin
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectVersionUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyRequired(form, &cfg, projectVersionUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

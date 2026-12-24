@@ -204,8 +204,10 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 //
 // Only administrators and project administrators can use this method.
 //
-// At least one option must be provided. This method supports the following
-// options returned by methods in [ProjectCustomFieldOptionService]:
+// At least one option that sets a parameter is required.
+//
+// This method supports the following options returned by methods in
+// [ProjectCustomFieldOptionService]:
 //   - [ProjectCustomFieldOptionService.WithName]
 //   - [ProjectCustomFieldOptionService.WithDescription]
 //   - [ProjectCustomFieldOptionService.WithRequired]
@@ -240,7 +242,7 @@ func (s *ProjectCustomFieldService) Update(ctx context.Context, projectIDOrKey s
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectCustomFieldUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyRequired(form, &cfg, projectCustomFieldUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
 	}
 
