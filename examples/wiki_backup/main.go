@@ -50,6 +50,7 @@ func main() {
 	}
 	fmt.Printf("%d wiki page(s) found in %s\n", len(wikis), projectKey)
 
+	used := map[string]bool{}
 	for _, w := range wikis {
 		// Fetch full content.
 		page, err := c.Wiki.One(ctx, w.ID)
@@ -59,7 +60,7 @@ func main() {
 		}
 
 		// Save page content as Markdown.
-		mdPath := filepath.Join(outDir, safeFilename(page.Name)+".md")
+		mdPath := filepath.Join(outDir, uniqueFilename(page.Name, w.ID, used)+".md")
 		if err := os.WriteFile(mdPath, []byte(page.Content), 0644); err != nil {
 			log.Printf("warning: failed to write %s: %v", mdPath, err)
 		}
@@ -123,6 +124,18 @@ func saveFile(fd *backlog.FileData, outDir, fallback string) error {
 		return fmt.Errorf("write file: %w", err)
 	}
 	return nil
+}
+
+// uniqueFilename returns a filename for a wiki page from its name. When another
+// page already uses the filename, the wiki ID is added to tell the pages apart.
+// Filenames are compared without case, as some file systems do.
+func uniqueFilename(name string, wikiID int, used map[string]bool) string {
+	filename := safeFilename(name)
+	if used[strings.ToLower(filename)] {
+		filename = fmt.Sprintf("%s_%d", filename, wikiID)
+	}
+	used[strings.ToLower(filename)] = true
+	return filename
 }
 
 // safeFilename replaces characters that are unsafe for filenames.
