@@ -104,6 +104,16 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 			},
 			want: fixture.Space.DiskUsage,
 		},
+		"success-over-32-bit": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`{"capacity":107374182400,"issue":4294967296,"details":[{"projectId":1,"git":3221225472}]}`), nil
+			},
+			want: &backlog.DiskUsageSpace{
+				Capacity: 107374182400,
+				Issue:    4294967296,
+				Details:  []*backlog.DiskUsageProject{{ProjectID: 1, Git: 3221225472}},
+			},
+		},
 
 		"error-client-network": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {

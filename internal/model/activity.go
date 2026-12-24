@@ -153,7 +153,7 @@ type ActivityFile struct {
 	ID   int    `json:"id,omitempty"`
 	Dir  string `json:"dir,omitempty"`
 	Name string `json:"name,omitempty"`
-	Size int    `json:"size,omitempty"`
+	Size int64  `json:"size,omitempty"`
 }
 
 // ActivityGit represents the content of an activity about a Git repository.

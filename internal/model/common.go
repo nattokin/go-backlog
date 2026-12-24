@@ -9,7 +9,7 @@ import (
 type Attachment struct {
 	ID          int       `json:"id,omitempty"`
 	Name        string    `json:"name,omitempty"`
-	Size        int       `json:"size,omitempty"`
+	Size        int64     `json:"size,omitempty"`
 	CreatedUser *User     `json:"createdUser,omitempty"`
 	Created     time.Time `json:"created,omitempty"`
 }
@@ -63,12 +63,12 @@ type Comment struct {
 
 // DiskUsageBase holds the common disk usage breakdown shared by space and project.
 type DiskUsageBase struct {
-	Issue      int `json:"issue,omitempty"`
-	Wiki       int `json:"wiki,omitempty"`
-	File       int `json:"file,omitempty"`
-	Subversion int `json:"subversion,omitempty"`
-	Git        int `json:"git,omitempty"`
-	GitLFS     int `json:"gitLFS,omitempty"`
+	Issue      int64 `json:"issue,omitempty"`
+	Wiki       int64 `json:"wiki,omitempty"`
+	File       int64 `json:"file,omitempty"`
+	Subversion int64 `json:"subversion,omitempty"`
+	Git        int64 `json:"git,omitempty"`
+	GitLFS     int64 `json:"gitLFS,omitempty"`
 }
 
 // FileData represents a downloaded binary file with its metadata.
@@ -105,7 +105,7 @@ type SharedFile struct {
 	Type        string    `json:"type,omitempty"`
 	Dir         string    `json:"dir,omitempty"`
 	Name        string    `json:"name,omitempty"`
-	Size        int       `json:"size,omitempty"`
+	Size        int64     `json:"size,omitempty"`
 	CreatedUser *User     `json:"createdUser,omitempty"`
 	Created     time.Time `json:"created,omitempty"`
 	UpdatedUser *User     `json:"updatedUser,omitempty"`

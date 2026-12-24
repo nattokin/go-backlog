@@ -95,9 +95,9 @@ type CustomFieldItem struct {
 // DiskUsageProject represents disk usage for a specific project.
 type DiskUsageProject struct {
 	DiskUsageBase
-	ProjectID   int `json:"projectId,omitempty"`
-	Document    int `json:"document,omitempty"`
-	PullRequest int `json:"pullRequest,omitempty"`
+	ProjectID   int   `json:"projectId,omitempty"`
+	Document    int64 `json:"document,omitempty"`
+	PullRequest int64 `json:"pullRequest,omitempty"`
 }
 
 // Status represents a project status that can be assigned to issues.
