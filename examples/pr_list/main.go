@@ -61,12 +61,18 @@ func main() {
 	}
 	fmt.Printf("%d pull request(s) found in %s/%s\n", total, projectKey, repoName)
 
-	prs, err := c.PullRequest.List(ctx, projectKey, repoName, opts...)
+	// PullRequest.All fetches the pull requests page by page, 100 at a time, so
+	// that the list is not limited to the first page.
+	prs, err := c.PullRequest.All(ctx, projectKey, repoName, 100, opts...)
 	if err != nil {
 		log.Fatalf("failed to fetch pull requests: %v", err)
 	}
 
-	for _, pr := range prs {
+	for pr, err := range prs {
+		if err != nil {
+			log.Fatalf("failed to fetch pull requests: %v", err)
+		}
+
 		statusName := ""
 		if pr.Status != nil {
 			statusName = pr.Status.Name
@@ -76,15 +82,17 @@ func main() {
 			assigneeName = pr.Assignee.Name
 		}
 
-		comments, err := c.PullRequest.Comment.List(ctx, projectKey, repoName, pr.Number)
+		// Comment.List returns only one page of comments, so count them with
+		// Comment.Count.
+		commentCount, err := c.PullRequest.Comment.Count(ctx, projectKey, repoName, pr.Number)
 		if err != nil {
-			log.Printf("warning: failed to fetch comments for PR #%d: %v", pr.Number, err)
+			log.Printf("warning: failed to count comments for PR #%d: %v", pr.Number, err)
 		}
 
 		fmt.Printf("#%d [%s] %s\n", pr.Number, statusName, pr.Summary)
 		fmt.Printf("  branch   : %s -> %s\n", pr.Branch, pr.Base)
 		fmt.Printf("  assignee : %s\n", assigneeName)
-		fmt.Printf("  comments : %d\n", len(comments))
+		fmt.Printf("  comments : %d\n", commentCount)
 		fmt.Printf("  created  : %s\n", pr.Created.String())
 	}
 }
