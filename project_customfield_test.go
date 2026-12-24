@@ -616,6 +616,18 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			want: fixture.CustomField.Single,
 		},
 
+		"error-validation-opt-no-parameter": {
+			projectIDOrKey:        "TEST",
+			customFieldID:         1,
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-opt-no-parameter-and-projectIDOrKey": {
+			projectIDOrKey:        "",
+			customFieldID:         1,
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"projectIDOrKey", "opt"},
+		},
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:        "",
 			customFieldID:         1,

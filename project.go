@@ -194,8 +194,10 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 //
 // Only administrators and project administrators can use this method.
 //
-// At least one option is required. This method supports the following
-// options returned by methods in [ProjectOptionService]:
+// At least one option that sets a parameter is required.
+//
+// This method supports the following options returned by methods in
+// [ProjectOptionService]:
 //   - [ProjectOptionService.WithArchived]
 //   - [ProjectOptionService.WithChartEnabled]
 //   - [ProjectOptionService.WithGrandchildIssueEnabled]
@@ -217,7 +219,7 @@ func (s *ProjectService) Update(ctx context.Context, projectIDOrKey string, opt 
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyRequired(form, &cfg, projectUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

@@ -529,6 +529,63 @@ func TestApply(t *testing.T) {
 // accepting them from the caller) can never actually produce a fail-fast
 // optErr in practice, so the fail-fast branch is only reachable through
 // this direct test.
+func TestApplyRequired(t *testing.T) {
+	t.Parallel()
+
+	validTypes := []option.ParamType{option.ParamName, option.ParamAttachmentIDs}
+	config := &option.Option{
+		SetFunc:    func(url.Values) error { return nil },
+		ConfigFunc: func(*option.CallConfig) {},
+	}
+
+	cases := map[string]struct {
+		opts []*option.Option
+
+		want    url.Values
+		wantErr string
+	}{
+		"parameter": {
+			opts: []*option.Option{option.WithName("name", "a")},
+			want: url.Values{"name": {"a"}},
+		},
+		"parameter-after-config": {
+			opts: []*option.Option{config, option.WithName("name", "a")},
+			want: url.Values{"name": {"a"}},
+		},
+		"error-config-only": {
+			opts:    []*option.Option{config},
+			wantErr: "invalid opt: must include an option that sets a parameter",
+		},
+		"error-empty-slice-only": {
+			opts:    []*option.Option{option.WithAttachmentIDs("ids", nil)},
+			wantErr: "invalid opt: must include an option that sets a parameter",
+		},
+		"error-invalid-option": {
+			opts:    []*option.Option{option.WithName("name", "")},
+			wantErr: "invalid name: must not be empty",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			form := url.Values{}
+			err := option.ApplyRequired(form, &option.CallConfig{}, validTypes, tc.opts...)
+
+			if tc.wantErr != "" {
+				var ves validation.Errors
+				require.ErrorAs(t, err, &ves)
+				assert.EqualError(t, err, tc.wantErr)
+				assert.Empty(t, form)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, form)
+		})
+	}
+}
+
 func TestMergeValidationErrors(t *testing.T) {
 	t.Parallel()
 

@@ -397,6 +397,18 @@ func TestProjectIssueTypeService_Update(t *testing.T) {
 			want: fixture.IssueType.Single,
 		},
 
+		"error-validation-opt-no-parameter": {
+			projectIDOrKey:        "TEST",
+			issueTypeID:           1,
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-opt-no-parameter-and-projectIDOrKey": {
+			projectIDOrKey:        "",
+			issueTypeID:           1,
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"projectIDOrKey", "opt"},
+		},
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:        "",
 			issueTypeID:           1,

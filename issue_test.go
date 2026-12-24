@@ -1316,6 +1316,22 @@ func TestIssueService_Update(t *testing.T) {
 			want: &fixture.Issue.Single,
 		},
 
+		"error-validation-opt-no-parameter": {
+			issueIDOrKey:          "PRJ-1",
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-opt-no-parameter-empty-slices": {
+			issueIDOrKey:          "PRJ-1",
+			opt:                   o.WithAttachmentIDs(nil),
+			opts:                  []backlog.RequestOption{o.WithNotifiedUserIDs([]int{})},
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-opt-no-parameter-and-issueIDOrKey": {
+			issueIDOrKey:          "",
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"issueIDOrKey", "opt"},
+		},
 		"error-validation-issueIDOrKey-empty": {
 			issueIDOrKey:          "",
 			opt:                   o.WithSummary("x"),

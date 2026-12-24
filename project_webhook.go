@@ -164,8 +164,10 @@ func (s *ProjectWebhookService) One(ctx context.Context, projectIDOrKey string, 
 //
 // Only administrators and project administrators can use this method.
 //
-// At least one option is required. This method supports the following
-// options returned by methods in [ProjectWebhookOptionService]:
+// At least one option that sets a parameter is required.
+//
+// This method supports the following options returned by methods in
+// [ProjectWebhookOptionService]:
 //   - [ProjectWebhookOptionService.WithActivityTypeIDs]
 //   - [ProjectWebhookOptionService.WithAllEvent]
 //   - [ProjectWebhookOptionService.WithDescription]
@@ -187,7 +189,7 @@ func (s *ProjectWebhookService) Update(ctx context.Context, projectIDOrKey strin
 		ves = append(ves, ve)
 	}
 	var cfg option.CallConfig
-	if err := option.MergeValidationErrors(ves, option.Apply(form, &cfg, projectWebhookUpdateValidTypes, nil, options...)); err != nil {
+	if err := option.MergeValidationErrors(ves, option.ApplyRequired(form, &cfg, projectWebhookUpdateValidTypes, options...)); err != nil {
 		return nil, convertError(err)
 	}
 

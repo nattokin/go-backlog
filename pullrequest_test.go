@@ -1229,6 +1229,27 @@ func TestPullRequestService_Update(t *testing.T) {
 			want: &fixture.PullRequest.Single,
 		},
 
+		"error-validation-opt-no-parameter": {
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			prNumber:              1,
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-opt-no-parameter-empty-slice": {
+			projectIDOrKey:        "PRJ",
+			repositoryIDOrName:    "repo1",
+			prNumber:              1,
+			opt:                   o.WithNotifiedUserIDs(nil),
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-opt-no-parameter-and-projectIDOrKey": {
+			projectIDOrKey:        "",
+			repositoryIDOrName:    "repo1",
+			prNumber:              1,
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"projectIDOrKey", "opt"},
+		},
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:        "",
 			repositoryIDOrName:    "repo1",

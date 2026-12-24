@@ -62,7 +62,7 @@ type StarService struct {
 func (s *StarService) Add(ctx context.Context, opt RequestOption, opts ...RequestOption) error {
 	form := url.Values{}
 	var cfg option.CallConfig
-	if err := option.Apply(form, &cfg, starAddValidTypes, nil, toInnerOption(opt)); err != nil {
+	if err := option.ApplyRequired(form, &cfg, starAddValidTypes, toInnerOption(opt)); err != nil {
 		return convertError(err)
 	}
 	if err := option.Apply(form, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {

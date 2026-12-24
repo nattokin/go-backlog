@@ -500,6 +500,16 @@ func TestProjectService_Update(t *testing.T) {
 			want: fixture.Project.Single,
 		},
 
+		"error-validation-opt-no-parameter": {
+			projectIDOrKey:        "TEST",
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"opt"},
+		},
+		"error-validation-opt-no-parameter-and-projectIDOrKey": {
+			projectIDOrKey:        "",
+			opt:                   oc.Option.CaptureHeader(&backlog.ResponseHeader{}),
+			wantValidationTargets: []string{"projectIDOrKey", "opt"},
+		},
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:        "",
 			opt:                   o.WithName("test"),
