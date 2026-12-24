@@ -81,21 +81,21 @@ func WithIssueTypeIDs(target string, ids []int) *Option {
 }
 
 // WithCategoryIDs sets `categoryId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithCategoryIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamCategoryIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamCategoryIDs, target, ids)
 }
 
 // WithVersionIDs sets `versionId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithVersionIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamVersionIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamVersionIDs, target, ids)
 }
 
 // WithMilestoneIDs sets `milestoneId[]`.
-// Each ID must be at least 1.
+// ids must not be empty, and each ID must be at least 1.
 func WithMilestoneIDs(target string, ids []int) *Option {
-	return positiveIntSliceOption(ParamMilestoneIDs, target, ids)
+	return nonEmptyPositiveIntSliceOption(ParamMilestoneIDs, target, ids)
 }
 
 // WithIssueIDs sets `issueId[]`.

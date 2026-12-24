@@ -337,6 +337,37 @@ func ExampleIssueOptionService_update() {
 	// Key: PRJ-1, Summary: First issue
 }
 
+// ExampleIssueOptionService_clear demonstrates clearing fields of an issue,
+// including a custom field.
+func ExampleIssueOptionService_clear() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issue, err := c.Issue.Update(
+		context.Background(),
+		"PRJ-1",
+		c.Issue.Option.WithoutCategories(),
+		c.Issue.Option.WithoutVersions(),
+		c.Issue.Option.WithoutMilestones(),
+		c.Issue.Option.WithoutResolution(),
+		// The custom field can be of any type.
+		c.Issue.Option.WithoutCustomField(5),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("Key: %s, Summary: %s\n", issue.IssueKey, issue.Summary)
+	// Output:
+	// Key: PRJ-1, Summary: First issue
+}
+
 // ExampleIssueOptionService_close demonstrates closing an issue with a
 // resolution, the actual hours and a comment.
 func ExampleIssueOptionService_close() {

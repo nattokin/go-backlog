@@ -140,6 +140,10 @@ func TestIssueService_List(t *testing.T) {
 			opts:                  []backlog.RequestOption{o.WithProjectIDs([]int{0})},
 			wantValidationTargets: []string{"ids"},
 		},
+		"error-validation-opt-empty-slices": {
+			opts:                  []backlog.RequestOption{o.WithCategoryIDs(nil), o.WithVersionIDs(nil), o.WithMilestoneIDs([]int{})},
+			wantValidationTargets: []string{"ids", "ids", "ids"},
+		},
 		"error-validation-opt-sort": {
 			opts:                  []backlog.RequestOption{o.WithSort("")},
 			wantValidationTargets: []string{"sort"},
@@ -1048,6 +1052,14 @@ func TestIssueService_Create(t *testing.T) {
 			opts:        []backlog.RequestOption{o.WithoutAssignee()},
 			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
+		"error-option-not-allowed-clear-custom-field": {
+			projectID:   10,
+			summary:     "New issue",
+			issueTypeID: 2,
+			priorityID:  3,
+			opts:        []backlog.RequestOption{o.WithoutCustomField(1)},
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
 		"error-option-not-allowed-with-invalid-values": {
 			projectID:   0,
 			summary:     "",
@@ -1248,6 +1260,12 @@ func TestIssueService_Update(t *testing.T) {
 				o.WithoutActualHours(),
 				o.WithoutStartDate(),
 				o.WithoutDueDate(),
+				o.WithoutCategories(),
+				o.WithoutVersions(),
+				o.WithoutMilestones(),
+				o.WithoutResolution(),
+				o.WithoutCustomField(1),
+				o.WithoutCustomField(2),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
@@ -1258,6 +1276,12 @@ func TestIssueService_Update(t *testing.T) {
 					"actualHours":    {""},
 					"startDate":      {""},
 					"dueDate":        {""},
+					"categoryId[]":   {""},
+					"versionId[]":    {""},
+					"milestoneId[]":  {""},
+					"resolutionId":   {""},
+					"customField_1":  {""},
+					"customField_2":  {""},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Issue.SingleJSON), nil
 			},
@@ -1297,6 +1321,21 @@ func TestIssueService_Update(t *testing.T) {
 			issueIDOrKey:          "PRJ-1",
 			opt:                   o.WithSummary("x"),
 			opts:                  []backlog.RequestOption{o.WithStatusID(0)},
+			wantValidationTargets: []string{"id"},
+		},
+		"error-validation-opt-empty-slices": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithCategoryIDs(nil),
+			opts: []backlog.RequestOption{
+				o.WithVersionIDs([]int{}),
+				o.WithMilestoneIDs(nil),
+				o.WithCustomFieldItems(1, nil),
+			},
+			wantValidationTargets: []string{"ids", "ids", "ids", "itemIDs"},
+		},
+		"error-validation-opt-clear-custom-field": {
+			issueIDOrKey:          "PRJ-1",
+			opt:                   o.WithoutCustomField(0),
 			wantValidationTargets: []string{"id"},
 		},
 		"error-validation-all": {
@@ -1348,6 +1387,16 @@ func TestIssueService_Update(t *testing.T) {
 			opt:          o.WithCustomFieldString(2, "a"),
 			opts:         []backlog.RequestOption{o.WithCustomFieldNum(2, 1)},
 			assertError:  mock.ErrorAs[*backlog.DuplicateOptionError](),
+		},
+		"error-option-duplicate-clear-and-set-custom-field": {
+			issueIDOrKey: "PRJ-1",
+			opt:          o.WithoutCustomField(2),
+			opts:         []backlog.RequestOption{o.WithCustomFieldString(2, "a")},
+			assertError: func(t assert.TestingT, err error, _ ...any) bool {
+				var target *backlog.DuplicateOptionError
+				return assert.ErrorAs(t, err, &target) &&
+					assert.EqualError(t, err, "backlog: WithoutCustomField, WithCustomFieldString: option is specified more than once (customField_2)")
+			},
 		},
 		"error-option-set-failed": {
 			issueIDOrKey: "PRJ-1",
@@ -1807,10 +1856,15 @@ func TestIssueOptionService(t *testing.T) {
 		"WithVersionIDs":        {option: s.WithVersionIDs([]int{1}), wantType: option.ParamVersionIDs.Value()},
 		"WithoutActualHours":    {option: s.WithoutActualHours(), wantType: option.ClearActualHours.Value(), wantKey: "actualHours"},
 		"WithoutAssignee":       {option: s.WithoutAssignee(), wantType: option.ClearAssigneeID.Value(), wantKey: "assigneeId"},
+		"WithoutCategories":     {option: s.WithoutCategories(), wantType: option.ClearCategoryIDs.Value(), wantKey: "categoryId[]"},
+		"WithoutCustomField":    {option: s.WithoutCustomField(1), wantType: option.ClearCustomField.Value(), wantKey: "customField_1"},
 		"WithoutDueDate":        {option: s.WithoutDueDate(), wantType: option.ClearDueDate.Value(), wantKey: "dueDate"},
 		"WithoutEstimatedHours": {option: s.WithoutEstimatedHours(), wantType: option.ClearEstimatedHours.Value(), wantKey: "estimatedHours"},
+		"WithoutMilestones":     {option: s.WithoutMilestones(), wantType: option.ClearMilestoneIDs.Value(), wantKey: "milestoneId[]"},
 		"WithoutParentIssue":    {option: s.WithoutParentIssue(), wantType: option.ClearParentIssueID.Value(), wantKey: "parentIssueId"},
+		"WithoutResolution":     {option: s.WithoutResolution(), wantType: option.ClearResolutionID.Value(), wantKey: "resolutionId"},
 		"WithoutStartDate":      {option: s.WithoutStartDate(), wantType: option.ClearStartDate.Value(), wantKey: "startDate"},
+		"WithoutVersions":       {option: s.WithoutVersions(), wantType: option.ClearVersionIDs.Value(), wantKey: "versionId[]"},
 	}
 
 	for name, tc := range cases {

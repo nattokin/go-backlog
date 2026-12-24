@@ -117,6 +117,16 @@ func TestOptionService_customField(t *testing.T) {
 			wantTarget:  "id",
 			wantMessage: "invalid id: must not be less than 1",
 		},
+		"WithCustomFieldItems-empty": {
+			option:      option.WithCustomFieldItems(5, []int{}),
+			wantTarget:  "itemIDs",
+			wantMessage: "invalid itemIDs: must not be empty (customField_5)",
+		},
+		"WithCustomFieldItems-nil": {
+			option:      option.WithCustomFieldItems(5, nil),
+			wantTarget:  "itemIDs",
+			wantMessage: "invalid itemIDs: must not be empty (customField_5)",
+		},
 		"WithCustomFieldItems-itemID-zero": {
 			option:      option.WithCustomFieldItems(5, []int{0}),
 			wantTarget:  "itemIDs",

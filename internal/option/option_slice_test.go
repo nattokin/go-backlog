@@ -135,6 +135,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamCategoryIDs.Value(),
 			wantVals: []string{"1", "2"},
 		},
+		"WithCategoryIDs-invalid-empty": {
+			option:        option.WithCategoryIDs("categoryId", []int{}),
+			wantErrTarget: "categoryId",
+			wantErrMsg:    "invalid categoryId: must not be empty",
+		},
+		"WithCategoryIDs-invalid-nil": {
+			option:        option.WithCategoryIDs("categoryId", nil),
+			wantErrTarget: "categoryId",
+			wantErrMsg:    "invalid categoryId: must not be empty",
+		},
 		"WithCategoryIDs-invalid-0": {
 			option:        option.WithCategoryIDs("categoryId", []int{0}),
 			wantErrTarget: "categoryId",
@@ -145,6 +155,16 @@ func TestOptionService_slice(t *testing.T) {
 			key:      option.ParamVersionIDs.Value(),
 			wantVals: []string{"1"},
 		},
+		"WithVersionIDs-invalid-empty": {
+			option:        option.WithVersionIDs("versionId", []int{}),
+			wantErrTarget: "versionId",
+			wantErrMsg:    "invalid versionId: must not be empty",
+		},
+		"WithVersionIDs-invalid-nil": {
+			option:        option.WithVersionIDs("versionId", nil),
+			wantErrTarget: "versionId",
+			wantErrMsg:    "invalid versionId: must not be empty",
+		},
 		"WithVersionIDs-invalid-0": {
 			option:        option.WithVersionIDs("versionId", []int{0}),
 			wantErrTarget: "versionId",
@@ -154,6 +174,16 @@ func TestOptionService_slice(t *testing.T) {
 			option:   option.WithMilestoneIDs("milestoneId", []int{1}),
 			key:      option.ParamMilestoneIDs.Value(),
 			wantVals: []string{"1"},
+		},
+		"WithMilestoneIDs-invalid-empty": {
+			option:        option.WithMilestoneIDs("milestoneId", []int{}),
+			wantErrTarget: "milestoneId",
+			wantErrMsg:    "invalid milestoneId: must not be empty",
+		},
+		"WithMilestoneIDs-invalid-nil": {
+			option:        option.WithMilestoneIDs("milestoneId", nil),
+			wantErrTarget: "milestoneId",
+			wantErrMsg:    "invalid milestoneId: must not be empty",
 		},
 		"WithMilestoneIDs-invalid-0": {
 			option:        option.WithMilestoneIDs("milestoneId", []int{0}),
