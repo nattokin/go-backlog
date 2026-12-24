@@ -5,6 +5,11 @@ func WithoutActualHours() *Option {
 	return clearOption(ParamActualHours, ClearActualHours)
 }
 
+// WithoutApplicableIssueTypes returns an option to clear `applicableIssueTypes[]`.
+func WithoutApplicableIssueTypes() *Option {
+	return clearOption(ParamApplicableIssueTypeIDs, ClearApplicableIssueTypeIDs)
+}
+
 // WithoutAssignee returns an option to clear `assigneeId`.
 func WithoutAssignee() *Option {
 	return clearOption(ParamAssigneeID, ClearAssigneeID)

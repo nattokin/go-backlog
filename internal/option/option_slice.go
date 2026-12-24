@@ -23,14 +23,9 @@ func WithWebhookActivityTypeIDs(target string, typeIDs []int) *Option {
 }
 
 // WithApplicableIssueTypeIDs sets `applicableIssueTypes[]`.
-// Each ID must be at least 1. If ids is empty, an empty value is sent, which
-// the Backlog API interprets as all issue types.
+// ids must not be empty, and each ID must be at least 1.
 func WithApplicableIssueTypeIDs(target string, ids []int) *Option {
-	opt := positiveIntSliceOption(ParamApplicableIssueTypeIDs, target, ids)
-	if len(ids) == 0 {
-		opt.SetFunc = setStringFunc(ParamApplicableIssueTypeIDs, "")
-	}
-	return opt
+	return nonEmptyPositiveIntSliceOption(ParamApplicableIssueTypeIDs, target, ids)
 }
 
 // WithAttachmentIDs sets `attachmentId[]`.
@@ -162,6 +157,21 @@ func nonNegativeIntSliceOption(paramType ParamType, target string, values []int)
 		Type: paramType,
 		CheckFunc: func() *validation.Error {
 			return validation.NonNegativeInts(target, values)
+		},
+		SetFunc: addIntFunc(paramType, values),
+	}
+}
+
+// nonEmptyPositiveIntSliceOption is like positiveIntSliceOption, but rejects an
+// empty slice, which would otherwise send nothing without an error.
+func nonEmptyPositiveIntSliceOption(paramType ParamType, target string, values []int) *Option {
+	return &Option{
+		Type: paramType,
+		CheckFunc: func() *validation.Error {
+			if ve := validation.NonEmptyInts(target, values); ve != nil {
+				return ve
+			}
+			return validation.PositiveInts(target, values)
 		},
 		SetFunc: addIntFunc(paramType, values),
 	}

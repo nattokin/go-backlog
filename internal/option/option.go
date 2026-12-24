@@ -124,15 +124,16 @@ const (
 // clear it. They are never sent: the leading underscore marks that they are
 // not parameter keys.
 const (
-	ClearActualHours    ParamType = "_clearActualHours"
-	ClearAssigneeID     ParamType = "_clearAssigneeId"
-	ClearDueDate        ParamType = "_clearDueDate"
-	ClearEmoji          ParamType = "_clearEmoji"
-	ClearEstimatedHours ParamType = "_clearEstimatedHours"
-	ClearIssueID        ParamType = "_clearIssueId"
-	ClearParentIssueID  ParamType = "_clearParentIssueId"
-	ClearReleaseDueDate ParamType = "_clearReleaseDueDate"
-	ClearStartDate      ParamType = "_clearStartDate"
+	ClearActualHours            ParamType = "_clearActualHours"
+	ClearApplicableIssueTypeIDs ParamType = "_clearApplicableIssueTypes"
+	ClearAssigneeID             ParamType = "_clearAssigneeId"
+	ClearDueDate                ParamType = "_clearDueDate"
+	ClearEmoji                  ParamType = "_clearEmoji"
+	ClearEstimatedHours         ParamType = "_clearEstimatedHours"
+	ClearIssueID                ParamType = "_clearIssueId"
+	ClearParentIssueID          ParamType = "_clearParentIssueId"
+	ClearReleaseDueDate         ParamType = "_clearReleaseDueDate"
+	ClearStartDate              ParamType = "_clearStartDate"
 )
 
 // ParamType represents a distinct parameter key for Backlog API requests.

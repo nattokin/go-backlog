@@ -101,6 +101,7 @@ var projectCustomFieldUpdateValidTypes = []option.ParamType{
 	option.ParamItems,
 	option.ParamAllowInput,
 	option.ParamAllowAddItem,
+	option.ClearApplicableIssueTypeIDs,
 }
 
 // ProjectCustomFieldService handles communication with the project custom-field-related
@@ -220,6 +221,7 @@ func (s *ProjectCustomFieldService) Create(ctx context.Context, projectIDOrKey s
 //   - [ProjectCustomFieldOptionService.WithItems] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowInput] (List types)
 //   - [ProjectCustomFieldOptionService.WithAllowAddItem] (List types)
+//   - [ProjectCustomFieldOptionService.WithoutApplicableIssueTypes]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -430,7 +432,9 @@ func (s *ProjectCustomFieldOptionService) WithRequired(required bool) RequestOpt
 }
 
 // WithApplicableIssueTypeIDs sets the issue type IDs to which the custom field applies.
-// If ids is empty, the custom field applies to all issue types.
+// ids must not be empty. To apply the custom field to all issue types, leave
+// this option out on create, and use
+// [ProjectCustomFieldOptionService.WithoutApplicableIssueTypes] on update.
 func (s *ProjectCustomFieldOptionService) WithApplicableIssueTypeIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithApplicableIssueTypeIDs("ids", ids).SetName("WithApplicableIssueTypeIDs")}
 }
@@ -498,6 +502,12 @@ func (s *ProjectCustomFieldOptionService) WithAllowInput(enabled bool) RequestOp
 // WithAllowAddItem sets whether users can add new items to a list type custom field.
 func (s *ProjectCustomFieldOptionService) WithAllowAddItem(enabled bool) RequestOption {
 	return &requestOption{opt: option.WithAllowAddItem(enabled).SetName("WithAllowAddItem")}
+}
+
+// WithoutApplicableIssueTypes removes the limit on the issue types to which the
+// custom field applies, so that it applies to all issue types.
+func (s *ProjectCustomFieldOptionService) WithoutApplicableIssueTypes() RequestOption {
+	return &requestOption{opt: option.WithoutApplicableIssueTypes().SetName("WithoutApplicableIssueTypes")}
 }
 
 // ──────────────────────────────────────────────────────────────

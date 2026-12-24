@@ -23,6 +23,11 @@ func TestOptionService_clear(t *testing.T) {
 			wantType: option.ClearActualHours,
 			wantKey:  "actualHours",
 		},
+		"WithoutApplicableIssueTypes": {
+			option:   option.WithoutApplicableIssueTypes(),
+			wantType: option.ClearApplicableIssueTypeIDs,
+			wantKey:  "applicableIssueTypes[]",
+		},
 		"WithoutAssignee": {
 			option:   option.WithoutAssignee(),
 			wantType: option.ClearAssigneeID,
