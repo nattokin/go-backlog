@@ -9,6 +9,9 @@ on:
     - cron: "23 0 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   vulncheck:
     name: Vulnerability check
@@ -24,6 +27,8 @@ jobs:
       - vulncheck
     if: always() && needs.vulncheck.result == 'failure'
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
 
     steps:
       - name: Slack Workflow Notification
