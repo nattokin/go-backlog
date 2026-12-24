@@ -107,12 +107,19 @@ func WithCustomFieldItems(id int, itemIDs []int) *Option {
 
 // WithCustomFieldOther sets `customField_{id}_otherValue`, the free-text
 // "Other" value of a list-type custom field where allowInput is enabled.
+// value must not be empty or whitespace-only.
 func WithCustomFieldOther(id int, value string) *Option {
 	return &Option{
 		Type:    ParamCustomField,
 		KeyFunc: func() string { return customFieldKey(id) + "_otherValue" },
 		CheckFunc: func() *validation.Error {
-			return checkCustomFieldID(id)
+			if ve := checkCustomFieldID(id); ve != nil {
+				return ve
+			}
+			if strings.TrimSpace(value) == "" {
+				return customFieldError("value", id, "must not be empty")
+			}
+			return nil
 		},
 		SetFunc: func(vals url.Values) error {
 			key := customFieldKey(id) + "_otherValue"

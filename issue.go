@@ -775,7 +775,7 @@ func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOp
 // other.
 // To clear the field on update, use [IssueOptionService.WithoutCustomField].
 //
-// Returns an error if id is less than 1.
+// Returns an error if id is less than 1 or value is empty or whitespace-only.
 func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldOther(id, value).SetName("WithCustomFieldOther")}
 }
