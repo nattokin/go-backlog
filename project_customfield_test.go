@@ -292,6 +292,13 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			name:                  "",
 			wantValidationTargets: []string{"name"},
 		},
+		"error-validation-applicable-issue-types-empty": {
+			projectIDOrKey:        "TEST",
+			fieldType:             backlog.CustomFieldTypeText,
+			name:                  "Sprint",
+			opts:                  []backlog.RequestOption{o.WithApplicableIssueTypeIDs(nil)},
+			wantValidationTargets: []string{"ids"},
+		},
 		"error-validation-fieldType-and-name": {
 			projectIDOrKey:        "TEST",
 			fieldType:             0,
@@ -318,6 +325,13 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			name:           "",
 			opts:           []backlog.RequestOption{nil},
 			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-without-applicable-issue-types": {
+			projectIDOrKey: "TEST",
+			fieldType:      backlog.CustomFieldTypeText,
+			name:           "Sprint",
+			opts:           []backlog.RequestOption{o.WithoutApplicableIssueTypes()},
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-fixed-arg-typeId": {
 			projectIDOrKey: "TEST",
@@ -490,7 +504,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 		"success-all-issue-types": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
-			opt:            o.WithApplicableIssueTypeIDs([]int{}),
+			opt:            o.WithoutApplicableIssueTypes(),
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
 				assert.Equal(t, url.Values{
@@ -602,6 +616,12 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			opts:                  []backlog.RequestOption{o.WithInitialDate("2025/01/01")},
 			wantValidationTargets: []string{"date"},
 		},
+		"error-validation-applicable-issue-types-empty": {
+			projectIDOrKey:        "TEST",
+			customFieldID:         1,
+			opt:                   o.WithApplicableIssueTypeIDs([]int{}),
+			wantValidationTargets: []string{"ids"},
+		},
 		"error-validation-all": {
 			projectIDOrKey:        "",
 			customFieldID:         0,
@@ -628,6 +648,13 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			opt:            o.WithName(""),
 			opts:           []backlog.RequestOption{nil},
 			assertError:    mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-duplicate-applicable-issue-types": {
+			projectIDOrKey: "TEST",
+			customFieldID:  1,
+			opt:            o.WithApplicableIssueTypeIDs([]int{1}),
+			opts:           []backlog.RequestOption{o.WithoutApplicableIssueTypes()},
+			assertError:    mock.ErrorAs[*backlog.DuplicateOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
 			projectIDOrKey: "TEST",
@@ -1298,6 +1325,11 @@ func TestProjectCustomFieldOptionService(t *testing.T) {
 		"WithApplicableIssueTypeIDs": {
 			option:   s.WithApplicableIssueTypeIDs([]int{1, 2}),
 			wantType: option.ParamApplicableIssueTypeIDs.Value(),
+		},
+		"WithoutApplicableIssueTypes": {
+			option:   s.WithoutApplicableIssueTypes(),
+			wantType: option.ClearApplicableIssueTypeIDs.Value(),
+			wantKey:  "applicableIssueTypes[]",
 		},
 		"WithMin": {
 			option:   s.WithMin(0.5),

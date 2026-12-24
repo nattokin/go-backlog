@@ -839,6 +839,33 @@ func ExampleProjectCustomFieldOptionService_list() {
 	// ID: 1
 }
 
+// ExampleProjectCustomFieldOptionService_clear demonstrates making a custom
+// field that is limited to some issue types apply to all of them.
+func ExampleProjectCustomFieldOptionService_clear() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	field, err := c.Project.CustomField.Update(
+		context.Background(),
+		"TEST",
+		1,
+		c.Project.CustomField.Option.WithoutApplicableIssueTypes(),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", field.ID, field.Name)
+	// Output:
+	// ID: 1, Name: Sprint
+}
+
 // ExampleProjectIssueTypeOptionService demonstrates updating an issue type using multiple options.
 func ExampleProjectIssueTypeOptionService() {
 	c, err := backlog.NewClient(

@@ -127,6 +127,7 @@ func TestParamType_Value(t *testing.T) {
 		option.ParamWebhookActivityTypeIDs:            "activityTypeIds[]",
 		option.ParamWikiID:                            "wikiId",
 		option.ClearActualHours:                       "_clearActualHours",
+		option.ClearApplicableIssueTypeIDs:            "_clearApplicableIssueTypes",
 		option.ClearAssigneeID:                        "_clearAssigneeId",
 		option.ClearDueDate:                           "_clearDueDate",
 		option.ClearEmoji:                             "_clearEmoji",
