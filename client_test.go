@@ -172,7 +172,7 @@ func TestNewOAuthClient(t *testing.T) {
 		c, err := NewOAuthClient(baseURL, nil)
 		var target *ConfigError
 		require.ErrorAs(t, err, &target)
-		assert.EqualError(t, err, "backlog: missing access token function")
+		require.EqualError(t, err, "backlog: missing access token function")
 		assert.Nil(t, c)
 	})
 

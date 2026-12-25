@@ -404,9 +404,9 @@ func Test_convertError_accessTokenError(t *testing.T) {
 			require.NoError(t, err)
 
 			_, err = c.Wiki.List(t.Context(), "PROJECT")
-			assert.EqualError(t, err, tc.wantErr)
+			require.EqualError(t, err, tc.wantErr)
 			if tc.err != nil {
-				assert.ErrorIs(t, err, tc.err)
+				require.ErrorIs(t, err, tc.err)
 			}
 
 			_, err = c.Space.Attachment.Upload(t.Context(), "a.txt", strings.NewReader("content"))
