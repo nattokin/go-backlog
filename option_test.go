@@ -63,6 +63,32 @@ func TestOptionService_CaptureHeader_errorResponse(t *testing.T) {
 	assert.Equal(t, "ok", h.Get("X-Test"))
 }
 
+// Creating the option clears h, so h does not keep the headers of a previous
+// call when no response is received.
+func TestOptionService_CaptureHeader_clear(t *testing.T) {
+	t.Parallel()
+
+	errDoer := errors.New("http client error")
+
+	c, err := backlog.NewClient(
+		"https://example.backlog.com", "apiKey",
+		backlog.WithDoer(mock.NewDoer(t, func(*http.Request) (*http.Response, error) { return nil, errDoer })),
+	)
+	require.NoError(t, err)
+
+	h := backlog.ResponseHeader{
+		Header:    http.Header{"X-Test": {"stale"}},
+		Redirects: []http.Header{{"X-Test": {"stale"}}},
+	}
+	opt := c.Option.CaptureHeader(&h)
+	assert.Equal(t, backlog.ResponseHeader{}, h)
+
+	_, err = c.Wiki.List(t.Context(), "PRJ", opt)
+
+	require.ErrorIs(t, err, errDoer)
+	assert.Equal(t, backlog.ResponseHeader{}, h)
+}
+
 func TestOptionService_CaptureHeader_twice(t *testing.T) {
 	t.Parallel()
 
@@ -248,16 +274,18 @@ func TestOptionService_CaptureRawJSON_errorResponse(t *testing.T) {
 	c := newJSONClient(t, http.StatusNotFound, `{"errors":[{"message":"No project.","code":6,"moreInfo":""}]}`)
 
 	// The errors are in the returned error, so the body is not stored, and
-	// raw is set to nil.
-	raw := json.RawMessage(`"stale"`)
-	_, err := c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureRawJSON(&raw))
+	// the call sets raw to nil.
+	var raw json.RawMessage
+	opt := c.Option.CaptureRawJSON(&raw)
+	raw = json.RawMessage(`"stale"`)
+	_, err := c.Wiki.List(t.Context(), "PRJ", opt)
 
 	mock.ErrorAs[*backlog.APIResponseError]()(t, err)
 	assert.Nil(t, raw)
 }
 
 // The access token is obtained before the request is sent. When that fails, no
-// response is received, so raw is set to nil.
+// response is received, so the call sets raw to nil.
 func TestOptionService_CaptureRawJSON_accessTokenError(t *testing.T) {
 	t.Parallel()
 
@@ -268,14 +296,18 @@ func TestOptionService_CaptureRawJSON_accessTokenError(t *testing.T) {
 	)
 	require.NoError(t, err)
 
-	raw := json.RawMessage(`"stale"`)
-	_, err = c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureRawJSON(&raw))
+	var raw json.RawMessage
+	opt := c.Option.CaptureRawJSON(&raw)
+	raw = json.RawMessage(`"stale"`)
+	_, err = c.Wiki.List(t.Context(), "PRJ", opt)
 
 	require.EqualError(t, err, "backlog: failed to get the access token: refresh failed")
 	assert.Nil(t, raw)
 }
 
-func TestOptionService_CaptureRawJSON_validationError(t *testing.T) {
+// Creating the option sets raw to nil, so raw does not keep the JSON of a
+// previous call even when the method rejects its arguments or options.
+func TestOptionService_CaptureRawJSON_clear(t *testing.T) {
 	t.Parallel()
 
 	c, err := backlog.NewClient(
@@ -285,10 +317,13 @@ func TestOptionService_CaptureRawJSON_validationError(t *testing.T) {
 	require.NoError(t, err)
 
 	raw := json.RawMessage(`"stale"`)
-	_, err = c.Wiki.List(t.Context(), "", c.Option.CaptureRawJSON(&raw))
+	opt := c.Option.CaptureRawJSON(&raw)
+	assert.Nil(t, raw)
+
+	_, err = c.Wiki.List(t.Context(), "", opt)
 
 	mock.ErrorAs[*backlog.ValidationError]()(t, err)
-	assert.Equal(t, `"stale"`, string(raw))
+	assert.Nil(t, raw)
 }
 
 func TestOptionService_CaptureRawJSON_twice(t *testing.T) {
@@ -358,9 +393,11 @@ func TestOptionService_CaptureRawJSON_everyMethod(t *testing.T) {
 
 			c := newJSONClient(t, http.StatusOK, `{}`)
 
-			// raw starts with a value, to check that the call replaces it.
-			raw := json.RawMessage(`"stale"`)
-			call(c, c.Option.CaptureRawJSON(&raw))
+			// raw has a value before the call, to check that the call replaces it.
+			var raw json.RawMessage
+			opt := c.Option.CaptureRawJSON(&raw)
+			raw = json.RawMessage(`"stale"`)
+			call(c, opt)
 
 			if noJSON[name] {
 				assert.Nil(t, raw)
