@@ -99,7 +99,9 @@ func ExampleNewClient_withDoer() {
 func ExampleNewOAuthClient() {
 	c, err := backlog.NewOAuthClient(
 		"https://example.backlog.com",
-		backlog.StaticAccessToken("accessToken"),
+		func(context.Context) (string, error) {
+			return "accessToken", nil
+		},
 	)
 	if err != nil {
 		fmt.Println("error:", err)

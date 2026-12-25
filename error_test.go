@@ -498,7 +498,7 @@ func callWikiListWithOAuthError(t *testing.T, statusCode int, wwwAuthenticate st
 	t.Helper()
 	c, err := backlog.NewOAuthClient(
 		"https://example.backlog.com",
-		backlog.StaticAccessToken("accessToken"),
+		func(context.Context) (string, error) { return "accessToken", nil },
 		backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 			header := http.Header{}
 			header.Set("WWW-Authenticate", wwwAuthenticate)

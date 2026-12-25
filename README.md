@@ -44,12 +44,15 @@ issues, err = c.Issue.List(context.Background(),
 )
 ```
 
-To authenticate with an [OAuth 2.0](https://developer.nulab.com/docs/backlog/auth/) access token, use `NewOAuthClient`. It takes a function that returns the access token and calls it for each request, so you can refresh the token while the client is in use. For a token that is not refreshed, use `StaticAccessToken`.
+To authenticate with an [OAuth 2.0](https://developer.nulab.com/docs/backlog/auth/) access token, use `NewOAuthClient`. It takes a function that returns the access token and calls it for each request, so you can refresh the token while the client is in use.
 
 ```go
 c, err := backlog.NewOAuthClient(
     os.Getenv("BACKLOG_BASE_URL"),
-    backlog.StaticAccessToken(accessToken),
+    func(ctx context.Context) (string, error) {
+        // Return the current access token, refreshing it when needed.
+        return accessToken, nil
+    },
 )
 ```
 

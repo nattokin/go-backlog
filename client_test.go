@@ -104,7 +104,7 @@ func TestNewOAuthClient(t *testing.T) {
 	t.Parallel()
 
 	baseURL := "https://example.com"
-	accessToken := StaticAccessToken("accessToken")
+	accessToken := func(context.Context) (string, error) { return "accessToken", nil }
 
 	t.Run("initialization", func(t *testing.T) {
 		t.Parallel()

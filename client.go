@@ -102,8 +102,8 @@ func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 //
 // Access tokens expire after one hour. The Client does not obtain, refresh or
 // track the expiry of access tokens; accessToken does, so that the same Client
-// can be used after a token expires. For a token that is not refreshed, use
-// [StaticAccessToken].
+// can be used after a token expires. If the Client is not used after that,
+// accessToken can always return the same token.
 //
 // accessToken is called once for each API request, just before it is sent, with
 // the context passed to the method. An iterator, such as the one returned by
@@ -133,15 +133,6 @@ func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 func NewOAuthClient(baseURL string, accessToken func(ctx context.Context) (string, error), opts ...*ClientOption) (*Client, error) {
 	httpClient, err := client.NewOAuth(baseURL, accessToken, innerClientOptions(opts)...)
 	return newClient(httpClient, err)
-}
-
-// StaticAccessToken returns a function for [NewOAuthClient] that always returns
-// token. Use it when the Client is not used after the token expires, such as in a
-// short program.
-func StaticAccessToken(token string) func(ctx context.Context) (string, error) {
-	return func(context.Context) (string, error) {
-		return token, nil
-	}
 }
 
 func innerClientOptions(opts []*ClientOption) []*client.Option {
