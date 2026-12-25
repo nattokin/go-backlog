@@ -778,8 +778,9 @@ func (s *IssueOptionService) WithCustomFieldFilterDateUntil(id int, date string)
 }
 
 // WithCustomFieldFilterItems filters issues by the items of a list-type custom
-// field (Single list, Multiple list, Checkbox, Radio). To set the items of an
-// issue, use [IssueOptionService.WithCustomFieldItems].
+// field (Single list, Multiple list, Checkbox, Radio). It filters to the issues
+// that have any of the items. To set the items of an issue, use
+// [IssueOptionService.WithCustomFieldItems].
 //
 // The parameter name is dynamically generated as "customField_{id}" followed by
 // a pair of square brackets.
@@ -790,8 +791,8 @@ func (s *IssueOptionService) WithCustomFieldFilterItems(id int, itemIDs []int) R
 }
 
 // WithCustomFieldFilterKeyword filters issues by a keyword in a Text or Sentence type
-// custom field. To set the value of an issue, use
-// [IssueOptionService.WithCustomFieldText].
+// custom field. The keyword matches a part of the value, and is case-insensitive.
+// To set the value of an issue, use [IssueOptionService.WithCustomFieldText].
 //
 // The parameter name is dynamically generated as "customField_{id}".
 //
@@ -800,8 +801,8 @@ func (s *IssueOptionService) WithCustomFieldFilterKeyword(id int, keyword string
 	return &requestOption{opt: option.WithCustomFieldFilterKeyword(id, keyword).SetName("WithCustomFieldFilterKeyword")}
 }
 
-// WithCustomFieldFilterNumberMax filters issues by the maximum value of a Number type
-// custom field.
+// WithCustomFieldFilterNumberMax filters issues by a Number type custom field, with a
+// value less than or equal to max.
 //
 // The parameter name is dynamically generated as "customField_{id}_max".
 //
@@ -810,8 +811,8 @@ func (s *IssueOptionService) WithCustomFieldFilterNumberMax(id int, max float64)
 	return &requestOption{opt: option.WithCustomFieldFilterNumberMax(id, max).SetName("WithCustomFieldFilterNumberMax")}
 }
 
-// WithCustomFieldFilterNumberMin filters issues by the minimum value of a Number type
-// custom field.
+// WithCustomFieldFilterNumberMin filters issues by a Number type custom field, with a
+// value greater than or equal to min.
 //
 // The parameter name is dynamically generated as "customField_{id}_min".
 //
@@ -867,7 +868,8 @@ func (s *IssueOptionService) WithCustomFieldOtherValue(id int, value string) Req
 
 // WithCustomFieldSort sorts issue list results by a custom field. It sets the
 // same parameter as [IssueOptionService.WithSort], so only one of the two can be
-// passed.
+// passed. Issues without a value come first in ascending order and last in
+// descending order.
 //
 // Returns an error if id is less than 1.
 func (s *IssueOptionService) WithCustomFieldSort(id int) RequestOption {
