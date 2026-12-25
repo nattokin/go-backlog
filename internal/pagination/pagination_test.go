@@ -313,7 +313,7 @@ func TestAllByID(t *testing.T) {
 			got = append(got, *v)
 		}
 		assert.Equal(t, []int{1}, got)
-		assert.ErrorIs(t, gotErr, wantErr)
+		require.ErrorIs(t, gotErr, wantErr)
 		assert.Equal(t, 2, calls, "iteration must stop after an error")
 	})
 }
