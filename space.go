@@ -58,7 +58,6 @@ type Licence struct {
 	Gantt                             bool
 	Git                               bool
 	GrandchildIssueEnabled            bool
-	InitialCosts                      int
 	IssueLimit                        int
 	IssueTemplate                     bool
 	LicenceTypeID                     int
@@ -67,7 +66,6 @@ type Licence struct {
 	NulabAppsIntegration              bool
 	ParentChildIssue                  bool
 	PostIssueByMail                   bool
-	Price                             int
 	ProjectLimit                      int
 	PullRequestAttachmentLimitPerFile int64
 	PullRequestAttachmentNumLimit     int
