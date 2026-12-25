@@ -2621,7 +2621,7 @@ func TestDecodeResponse_error(t *testing.T) {
 
 			var target *client.DecodeError
 			require.ErrorAs(t, err, &target)
-			assert.EqualError(t, err, tc.wantMsg)
+			require.EqualError(t, err, tc.wantMsg)
 			tc.assertErr(t, err)
 		})
 	}

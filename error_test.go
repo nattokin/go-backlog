@@ -406,7 +406,7 @@ func Test_convertError_decodeError(t *testing.T) {
 
 			_, err = c.Issue.One(t.Context(), "A-1")
 
-			assert.EqualError(t, err, wantMsg)
+			require.EqualError(t, err, wantMsg)
 			var target *json.SyntaxError
 			assert.ErrorAs(t, err, &target)
 		})
