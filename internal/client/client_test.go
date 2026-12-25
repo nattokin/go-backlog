@@ -1372,7 +1372,7 @@ func TestClient_NewRequest_accessTokenError(t *testing.T) {
 			assert.Nil(t, req)
 			var target *client.AccessTokenError
 			require.ErrorAs(t, err, &target)
-			assert.EqualError(t, err, tc.wantErr)
+			require.EqualError(t, err, tc.wantErr)
 			if tc.err != nil {
 				assert.ErrorIs(t, err, tc.err)
 			}
