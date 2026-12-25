@@ -10,6 +10,7 @@ import (
 	"log"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/nattokin/go-backlog"
 )
@@ -66,6 +67,7 @@ func downloadIssueAttachments(ctx context.Context, c *backlog.Client, issueID in
 	}
 	fmt.Printf("%d attachment(s) found on issue %d\n", len(attachments), issueID)
 
+	used := map[string]bool{}
 	for _, a := range attachments {
 		fmt.Printf("  downloading %s...\n", a.Name)
 		fd, err := c.Issue.Attachment.Download(ctx, issueIDStr, a.ID)
@@ -73,7 +75,7 @@ func downloadIssueAttachments(ctx context.Context, c *backlog.Client, issueID in
 			log.Printf("warning: failed to download %s: %v", a.Name, err)
 			continue
 		}
-		if err := saveFile(fd, outDir, fmt.Sprintf("attachment-%d", a.ID)); err != nil {
+		if err := saveFile(fd, outDir, attachmentFilename(fd.Filename, a.ID, used)); err != nil {
 			log.Printf("warning: failed to save %s: %v", a.Name, err)
 		}
 	}
@@ -86,6 +88,7 @@ func downloadWikiAttachments(ctx context.Context, c *backlog.Client, wikiID int,
 	}
 	fmt.Printf("%d attachment(s) found on wiki %d\n", len(attachments), wikiID)
 
+	used := map[string]bool{}
 	for _, a := range attachments {
 		fmt.Printf("  downloading %s...\n", a.Name)
 		fd, err := c.Wiki.Attachment.Download(ctx, wikiID, a.ID)
@@ -93,16 +96,16 @@ func downloadWikiAttachments(ctx context.Context, c *backlog.Client, wikiID int,
 			log.Printf("warning: failed to download %s: %v", a.Name, err)
 			continue
 		}
-		if err := saveFile(fd, outDir, fmt.Sprintf("attachment-%d", a.ID)); err != nil {
+		if err := saveFile(fd, outDir, attachmentFilename(fd.Filename, a.ID, used)); err != nil {
 			log.Printf("warning: failed to save %s: %v", a.Name, err)
 		}
 	}
 }
 
 // saveFile writes FileData to a file in outDir and closes the body.
-// The file is named fd.Filename, or fallback when it is empty. Writing through
-// os.Root keeps the file inside outDir whatever name the uploader chose.
-func saveFile(fd *backlog.FileData, outDir, fallback string) error {
+// Writing through os.Root keeps the file inside outDir whatever name the
+// uploader chose.
+func saveFile(fd *backlog.FileData, outDir, name string) error {
 	defer fd.Body.Close()
 
 	root, err := os.OpenRoot(outDir)
@@ -111,10 +114,6 @@ func saveFile(fd *backlog.FileData, outDir, fallback string) error {
 	}
 	defer root.Close()
 
-	name := fd.Filename
-	if name == "" {
-		name = fallback
-	}
 	f, err := root.Create(name)
 	if err != nil {
 		return fmt.Errorf("create file: %w", err)
@@ -125,4 +124,18 @@ func saveFile(fd *backlog.FileData, outDir, fallback string) error {
 		return fmt.Errorf("write file: %w", err)
 	}
 	return nil
+}
+
+// attachmentFilename returns the filename to save an attachment as. When another
+// attachment already uses the name, the attachment ID is added in front to tell
+// them apart. Filenames are compared without case, as some file systems do.
+func attachmentFilename(name string, id int, used map[string]bool) string {
+	if name == "" {
+		name = fmt.Sprintf("attachment-%d", id)
+	}
+	for used[strings.ToLower(name)] {
+		name = fmt.Sprintf("%d_%s", id, name)
+	}
+	used[strings.ToLower(name)] = true
+	return name
 }

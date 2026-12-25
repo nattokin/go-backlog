@@ -40,7 +40,7 @@ OUTPUT_DIR/
       spec.pdf
 ```
 
-Each wiki page is saved as `<OUTPUT_DIR>/<wiki-name>.md`. Every version of the page is saved as `<OUTPUT_DIR>/history/<wiki-id>/<version>.md`. Attachments are saved under `<OUTPUT_DIR>/attachments/<wiki-id>/`, named after the base name of the filename returned by the API, or `attachment-<ATTACHMENT_ID>` when the API returns none. Characters unsafe for filenames (`/ \ : * ? " < > |`) in wiki names are replaced with `_`. When another page already uses the same filename, the page is saved as `<wiki-name>_<wiki-id>.md`.
+Each wiki page is saved as `<OUTPUT_DIR>/<wiki-name>.md`. Every version of the page is saved as `<OUTPUT_DIR>/history/<wiki-id>/<version>.md`. Attachments are saved under `<OUTPUT_DIR>/attachments/<wiki-id>/`, named after the base name of the filename returned by the API, or `attachment-<ATTACHMENT_ID>` when the API returns none. When another attachment of the page already uses the same filename, the file is saved as `<ATTACHMENT_ID>_<filename>`. Characters unsafe for filenames (`/ \ : * ? " < > |`) in wiki names are replaced with `_`. When another page already uses the same filename, the page is saved as `<wiki-name>_<wiki-id>.md`.
 
 ```
 3 wiki page(s) found in MYPROJECT

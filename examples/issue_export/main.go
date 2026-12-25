@@ -33,6 +33,15 @@ func main() {
 	}
 	projectKey := args[0]
 
+	var statusIDs []int
+	if *statusFlag != "" {
+		ids, err := parseIntList(*statusFlag)
+		if err != nil {
+			log.Fatalf("invalid --status: %v", err)
+		}
+		statusIDs = ids
+	}
+
 	c, err := backlog.NewClient(baseURL, apiKey)
 	if err != nil {
 		log.Fatalln(err)
@@ -50,11 +59,8 @@ func main() {
 		c.Issue.Option.WithProjectIDs([]int{project.ID}),
 	}
 
-	if *statusFlag != "" {
-		ids := parseIntList(*statusFlag)
-		if len(ids) > 0 {
-			opts = append(opts, c.Issue.Option.WithStatusIDs(ids))
-		}
+	if len(statusIDs) > 0 {
+		opts = append(opts, c.Issue.Option.WithStatusIDs(statusIDs))
 	}
 
 	// Issue.All fetches the issues page by page, 100 at a time, so that the
@@ -117,16 +123,17 @@ func main() {
 	w.Flush()
 }
 
-// parseIntList parses a comma-separated string of integers.
-func parseIntList(s string) []int {
+// parseIntList parses a comma-separated string of integers. It returns an error
+// when a value is not an integer.
+func parseIntList(s string) ([]int, error) {
 	parts := strings.Split(s, ",")
 	result := make([]int, 0, len(parts))
 	for _, p := range parts {
-		p = strings.TrimSpace(p)
-		var n int
-		if _, err := fmt.Sscanf(p, "%d", &n); err == nil {
-			result = append(result, n)
+		n, err := strconv.Atoi(strings.TrimSpace(p))
+		if err != nil {
+			return nil, fmt.Errorf("%q is not an integer", p)
 		}
+		result = append(result, n)
 	}
-	return result
+	return result, nil
 }
