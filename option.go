@@ -118,9 +118,10 @@ func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 // of a successful response that the method decodes as JSON. raw is set to nil
 // when the method decodes no JSON, such as for a download or a response with
 // no body, and when the API returns an error response, whose errors the
-// returned [*APIResponseError] holds, or no response is received. With an
-// iterator, such as the one returned by [IssueService.All], raw holds the
-// JSON of the last page fetched.
+// returned [*APIResponseError] holds, or no response is received. raw is left
+// unchanged when the method rejects its arguments or options, such as with a
+// [*ValidationError]. With an iterator, such as the one returned by
+// [IssueService.All], raw holds the JSON of the last page fetched.
 //
 // raw must not be nil. Like [OptionService.CaptureHeader], CaptureRawJSON does
 // not change the request. It stores nothing when wrapped in a custom

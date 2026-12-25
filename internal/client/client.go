@@ -527,13 +527,15 @@ func (c *Client) Do(ctx context.Context, Method, spath string, cfg option.CallCo
 // only for GET requests. cfg.ResponseFunc is called with the first response, and
 // cfg.RedirectFunc with each following one.
 func (c *Client) do(ctx context.Context, Method, spath string, cfg option.CallConfig, followRedirects bool, opts ...*HTTPRequestOption) (*http.Response, error) {
+	// Clear the captured JSON first, since NewRequest can fail to get the access
+	// token.
+	if cfg.JSONFunc != nil {
+		cfg.JSONFunc(nil)
+	}
+
 	req, err := c.NewRequest(ctx, Method, spath, opts...)
 	if err != nil {
 		return nil, err
-	}
-
-	if cfg.JSONFunc != nil {
-		cfg.JSONFunc(nil)
 	}
 
 	resp, err := c.Doer.Do(req)
