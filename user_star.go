@@ -191,14 +191,15 @@ func (s *UserStarOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
 }
 
-// WithSince counts only stars received on or after the given date.
+// WithSince counts only stars received on or after the given date, in the time
+// zone of the space.
 // The date must be in "yyyy-MM-dd" format.
 func (s *UserStarOptionService) WithSince(date string) RequestOption {
 	return &requestOption{opt: option.WithSince("date", date).SetName("WithSince")}
 }
 
-// WithUntil counts only stars received before the given date. Stars received on
-// the date are not counted.
+// WithUntil counts only stars received before the given date, in the time zone
+// of the space. Stars received on the date are not counted.
 // The date must be in "yyyy-MM-dd" format.
 func (s *UserStarOptionService) WithUntil(date string) RequestOption {
 	return &requestOption{opt: option.WithUntil("date", date).SetName("WithUntil")}
