@@ -34,7 +34,8 @@ type documentFixtures struct {
 	TreeJSON string
 	Tree     *backlog.DocumentTree
 
-	// CommentListJSON is the example response of Get document comment.
+	// CommentListJSON is the example response of Get document comment, with a
+	// reaction added in the structure of a real response.
 	CommentListJSON string
 	CommentList     []*backlog.DocumentComment
 
@@ -634,6 +635,51 @@ var Document = documentFixtures{
             "icon": "icons/person_168.gif"
         },
         "replies": []
+    },
+    {
+        "id": "019d465be0a17c2f8d3b5a6c7e8f9012",
+        "documentId": "019d46599c2d7e19adfa562d5b9019a6",
+        "statusId": 0,
+        "content": "{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"content\":[]}]}",
+        "plain": "",
+        "commentType": "reaction",
+        "createdUserId": 2,
+        "created": "2026-04-01T00:05:20Z",
+        "updatedUserId": 2,
+        "updated": "2026-04-01T00:05:20Z",
+        "createdUser": {
+            "id": 2,
+            "userId": "admin",
+            "uniqueId": null,
+            "name": "管理者",
+            "mailAddress": "yamamoto@nulab.co.jp",
+            "roleType": 1,
+            "lang": null,
+            "icon": "icons/person_168.gif"
+        },
+        "replies": [
+            {
+                "id": "019d465be0a27d3e9c4c6b7d8f9a0123",
+                "documentId": "019d46599c2d7e19adfa562d5b9019a6",
+                "commentId": "019d465be0a17c2f8d3b5a6c7e8f9012",
+                "content": "👍",
+                "plain": "👍",
+                "createdUserId": 2,
+                "created": "2026-04-01T00:05:20Z",
+                "updatedUserId": 2,
+                "updated": "2026-04-01T00:05:20Z",
+                "createdUser": {
+                    "id": 2,
+                    "userId": "admin",
+                    "uniqueId": null,
+                    "name": "管理者",
+                    "mailAddress": "yamamoto@nulab.co.jp",
+                    "roleType": 1,
+                    "lang": null,
+                    "icon": "icons/person_168.gif"
+                }
+            }
+        ]
     }
 ]`,
 	CommentList: []*backlog.DocumentComment{
@@ -684,6 +730,32 @@ var Document = documentFixtures{
 			UpdatedUserID: 2,
 			Updated:       mustTime("2026-04-01T00:04:02Z"),
 			Replies:       []*backlog.DocumentCommentReply{},
+		},
+		{
+			ID:            "019d465be0a17c2f8d3b5a6c7e8f9012",
+			DocumentID:    "019d46599c2d7e19adfa562d5b9019a6",
+			Content:       json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[]}]}`),
+			Status:        backlog.DocumentCommentStatusUnresolved,
+			Type:          backlog.DocumentCommentTypeReaction,
+			CreatedUser:   documentCommentAdmin(),
+			CreatedUserID: 2,
+			Created:       mustTime("2026-04-01T00:05:20Z"),
+			UpdatedUserID: 2,
+			Updated:       mustTime("2026-04-01T00:05:20Z"),
+			Replies: []*backlog.DocumentCommentReply{
+				{
+					ID:            "019d465be0a27d3e9c4c6b7d8f9a0123",
+					DocumentID:    "019d46599c2d7e19adfa562d5b9019a6",
+					CommentID:     "019d465be0a17c2f8d3b5a6c7e8f9012",
+					Content:       json.RawMessage(`"👍"`),
+					Plain:         "👍",
+					CreatedUser:   documentCommentAdmin(),
+					CreatedUserID: 2,
+					Created:       mustTime("2026-04-01T00:05:20Z"),
+					UpdatedUserID: 2,
+					Updated:       mustTime("2026-04-01T00:05:20Z"),
+				},
+			},
 		},
 	},
 

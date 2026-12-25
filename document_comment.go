@@ -46,6 +46,8 @@ type DocumentCommentReply struct {
 	CommentID string
 	// Content is the reply as a ProseMirror document in JSON.
 	// Unmarshal it with [encoding/json] to read the document.
+	// For a reaction ([DocumentCommentTypeReaction]), it is the emoji as a JSON
+	// string instead.
 	Content json.RawMessage
 	// Plain is the text of the reply.
 	Plain         string
