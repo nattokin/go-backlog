@@ -150,7 +150,8 @@ type DocumentService struct {
 // List returns a list of documents.
 //
 // The API returns up to 20 documents unless [DocumentOptionService.WithCount]
-// is passed.
+// is passed. The documents are not limited to one project unless
+// [DocumentOptionService.WithProjectIDs] is passed.
 //
 // This method supports the following options returned by methods in
 // [DocumentOptionService]:
@@ -532,7 +533,7 @@ func (s *DocumentOptionService) WithOrder(order Order) RequestOption {
 }
 
 // WithParentID sets the ID of the parent document. The document is added as
-// a child of it in the tree.
+// a child of it in the tree. The parent must be in the same project.
 func (s *DocumentOptionService) WithParentID(parentID string) RequestOption {
 	return &requestOption{opt: option.WithParentID("parentID", parentID).SetName("WithParentID")}
 }
