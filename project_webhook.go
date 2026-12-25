@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -20,9 +21,9 @@ type Webhook struct {
 	AllEvent        bool
 	ActivityTypeIDs []ActivityType
 	CreatedUser     *User
-	Created         Timestamp
+	Created         time.Time
 	UpdatedUser     *User
-	Updated         Timestamp
+	Updated         time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

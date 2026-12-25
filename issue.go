@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -26,7 +27,7 @@ import (
 // Use t.Format(time.DateOnly) to get the date.
 //
 // Fields the issue has no value for hold their zero value: StartDate and DueDate
-// are the zero [Timestamp], and ParentIssueID is 0 for an issue without a parent.
+// are the zero [time.Time], and ParentIssueID is 0 for an issue without a parent.
 // EstimatedHours and ActualHours are nil when they are not set, since 0 is a
 // valid value.
 type Issue struct {
@@ -44,15 +45,15 @@ type Issue struct {
 	Categories     []*Category
 	Versions       []*Version
 	Milestones     []*Version
-	StartDate      Timestamp
-	DueDate        Timestamp
+	StartDate      time.Time
+	DueDate        time.Time
 	EstimatedHours *float64
 	ActualHours    *float64
 	ParentIssueID  int
 	CreatedUser    *User
-	Created        Timestamp
+	Created        time.Time
 	UpdatedUser    *User
-	Updated        Timestamp
+	Updated        time.Time
 	CustomFields   []*IssueCustomField
 	Attachments    []*Attachment
 	SharedFiles    []*SharedFile
@@ -90,7 +91,7 @@ type IssueCustomField struct {
 
 	Text       string
 	Number     *float64
-	Date       Timestamp
+	Date       time.Time
 	Items      []*CustomFieldItem
 	OtherValue string
 }
@@ -103,9 +104,9 @@ type ExternalFileLink struct {
 	Name        string
 	URL         string
 	CreatedUser *User
-	Created     Timestamp
+	Created     time.Time
 	UpdatedUser *User
-	Updated     Timestamp
+	Updated     time.Time
 }
 
 // ChildIssueSummary counts the direct child issues of an issue.

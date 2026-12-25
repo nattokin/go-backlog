@@ -83,9 +83,9 @@ var WikiHistory = wikiHistoryFixtures{
 					IconURL:  "https://example.com/icons/admin.png",
 				},
 				Keyword:       "admin ADMIN",
-				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+				LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 			},
-			Created: mustTimestamp("2014-06-10T09:00:00Z"),
+			Created: mustTime("2014-06-10T09:00:00Z"),
 		},
 		{
 			PageID:  34,
@@ -106,9 +106,9 @@ var WikiHistory = wikiHistoryFixtures{
 					IconURL:  "https://example.com/icons/admin.png",
 				},
 				Keyword:       "admin ADMIN",
-				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+				LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 			},
-			Created: mustTimestamp("2014-06-01T09:00:00Z"),
+			Created: mustTime("2014-06-01T09:00:00Z"),
 		},
 	},
 }

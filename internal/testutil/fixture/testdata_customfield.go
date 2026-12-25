@@ -202,8 +202,8 @@ var CustomField = customFieldFixtures{
 		ApplicableIssueTypeIDs: []int{},
 		Items:                  []*backlog.CustomFieldItem{},
 
-		MinDate:     mustTimestamp("2024-01-15T00:00:00Z"),
-		MaxDate:     mustTimestamp("2024-12-31T00:00:00Z"),
+		MinDate:     mustTime("2024-01-15T00:00:00Z"),
+		MaxDate:     mustTime("2024-12-31T00:00:00Z"),
 		InitialDate: &backlog.CustomFieldInitialDate{InitialValueType: 2, Shift: 7},
 
 		ProjectID:    1,

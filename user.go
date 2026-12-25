@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -33,7 +34,7 @@ type User struct {
 	// documentation, and may be empty.
 	Icon string
 
-	LastLoginTime Timestamp
+	LastLoginTime time.Time
 }
 
 // NulabAccount represents the Nulab account linked to a Backlog user.

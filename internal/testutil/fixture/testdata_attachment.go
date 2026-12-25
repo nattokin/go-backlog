@@ -69,9 +69,9 @@ var Attachment = attachmentFixtures{
 				IconURL:  "https://example.com/icons/admin.png",
 			},
 			Keyword:       "admin ADMIN",
-			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+			LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 		},
-		Created: mustTimestamp("2014-10-28T09:24:43Z"),
+		Created: mustTime("2014-10-28T09:24:43Z"),
 	},
 	ListJSON: `
 [
@@ -140,9 +140,9 @@ var Attachment = attachmentFixtures{
 					IconURL:  "https://example.com/icons/admin.png",
 				},
 				Keyword:       "admin ADMIN",
-				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+				LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 			},
-			Created: mustTimestamp("2014-07-11T06:26:05Z"),
+			Created: mustTime("2014-07-11T06:26:05Z"),
 		},
 		{
 			ID:   5,
@@ -162,9 +162,9 @@ var Attachment = attachmentFixtures{
 					IconURL:  "https://example.com/icons/admin.png",
 				},
 				Keyword:       "admin ADMIN",
-				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+				LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 			},
-			Created: mustTimestamp("2014-07-11T06:26:05Z"),
+			Created: mustTime("2014-07-11T06:26:05Z"),
 		},
 	},
 	SingleListJSON: `
@@ -212,9 +212,9 @@ var Attachment = attachmentFixtures{
 					IconURL:  "https://example.com/icons/admin.png",
 				},
 				Keyword:       "admin ADMIN",
-				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+				LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 			},
-			Created: mustTimestamp("2014-07-11T06:26:05Z"),
+			Created: mustTime("2014-07-11T06:26:05Z"),
 		},
 	},
 	UploadJSON: `

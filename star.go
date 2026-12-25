@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/option"
@@ -22,7 +23,7 @@ type Star struct {
 	URL       string
 	Title     string
 	Presenter *User
-	Created   Timestamp
+	Created   time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

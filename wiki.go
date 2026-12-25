@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -26,9 +27,9 @@ type Wiki struct {
 	SharedFiles []*SharedFile
 	Stars       []*Star
 	CreatedUser *User
-	Created     Timestamp
+	Created     time.Time
 	UpdatedUser *User
-	Updated     Timestamp
+	Updated     time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

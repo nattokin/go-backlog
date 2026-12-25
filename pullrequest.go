@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -35,12 +36,12 @@ type PullRequest struct {
 	BaseCommit   string
 	BranchCommit string
 	MergeCommit  string
-	CloseAt      Timestamp
-	MergeAt      Timestamp
+	CloseAt      time.Time
+	MergeAt      time.Time
 	CreatedUser  *User
-	Created      Timestamp
+	Created      time.Time
 	UpdatedUser  *User
-	Updated      Timestamp
+	Updated      time.Time
 	Attachments  []*Attachment
 	Stars        []*Star
 }

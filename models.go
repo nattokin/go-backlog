@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"io"
+	"time"
 )
 
 // Attachment represents a file attached to an issue, wiki page, pull request, or
@@ -12,7 +13,7 @@ type Attachment struct {
 	// Size is the file size in bytes.
 	Size        int64
 	CreatedUser *User
-	Created     Timestamp
+	Created     time.Time
 }
 
 // Activity represents a recent update or change in the project or space.
@@ -26,7 +27,7 @@ type Activity struct {
 	// stopped returning it there. It is set only by [SpaceActivityService.One].
 	Notifications []*Notification
 	CreatedUser   *User
-	Created       Timestamp
+	Created       time.Time
 }
 
 // ActivityContent holds the content of an activity. The content has a
@@ -401,8 +402,8 @@ type IssueComment struct {
 	Content       string
 	ChangeLogs    []*ChangeLog
 	CreatedUser   *User
-	Created       Timestamp
-	Updated       Timestamp
+	Created       time.Time
+	Updated       time.Time
 	Stars         []*Star
 	Notifications []*Notification
 }
@@ -419,8 +420,8 @@ type PullRequestComment struct {
 	Content       string
 	ChangeLogs    []*ChangeLog
 	CreatedUser   *User
-	Created       Timestamp
-	Updated       Timestamp
+	Created       time.Time
+	Updated       time.Time
 	Stars         []*Star
 	Notifications []*Notification
 }
@@ -477,7 +478,7 @@ type Notification struct {
 	DocumentComment *DocumentComment
 	Sender          *User
 	User            *User
-	Created         Timestamp
+	Created         time.Time
 }
 
 // SharedFile represents a file shared within the project or space.
@@ -488,9 +489,9 @@ type SharedFile struct {
 	Name        string
 	Size        int64
 	CreatedUser *User
-	Created     Timestamp
+	Created     time.Time
 	UpdatedUser *User
-	Updated     Timestamp
+	Updated     time.Time
 
 	ProjectID int
 }
@@ -514,8 +515,8 @@ type Version struct {
 	ProjectID      int
 	Name           string
 	Description    string
-	StartDate      Timestamp
-	ReleaseDueDate Timestamp
+	StartDate      time.Time
+	ReleaseDueDate time.Time
 	Archived       bool
 	DisplayOrder   int
 }
@@ -528,7 +529,7 @@ type Watching struct {
 	Note                string
 	Type                string
 	Issue               *Issue
-	LastContentUpdated  Timestamp
-	Created             Timestamp
-	Updated             Timestamp
+	LastContentUpdated  time.Time
+	Created             time.Time
+	Updated             time.Time
 }

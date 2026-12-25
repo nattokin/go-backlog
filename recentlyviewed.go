@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -23,21 +24,21 @@ import (
 // Updated is the time the issue was last viewed.
 type RecentlyViewedIssue struct {
 	Issue   *Issue
-	Updated Timestamp
+	Updated time.Time
 }
 
 // RecentlyViewedProject represents an entry in the recently viewed projects list.
 // Updated is the time the project was last viewed.
 type RecentlyViewedProject struct {
 	Project *Project
-	Updated Timestamp
+	Updated time.Time
 }
 
 // RecentlyViewedWiki represents an entry in the recently viewed wikis list.
 // Updated is the time the Wiki page was last viewed.
 type RecentlyViewedWiki struct {
 	Page    *Wiki
-	Updated Timestamp
+	Updated time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

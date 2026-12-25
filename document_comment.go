@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -30,9 +31,9 @@ type DocumentComment struct {
 	Type          DocumentCommentType
 	CreatedUser   *User
 	CreatedUserID int
-	Created       Timestamp
+	Created       time.Time
 	UpdatedUserID int
-	Updated       Timestamp
+	Updated       time.Time
 	Replies       []*DocumentCommentReply
 }
 
@@ -50,9 +51,9 @@ type DocumentCommentReply struct {
 	Plain         string
 	CreatedUser   *User
 	CreatedUserID int
-	Created       Timestamp
+	Created       time.Time
 	UpdatedUserID int
-	Updated       Timestamp
+	Updated       time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

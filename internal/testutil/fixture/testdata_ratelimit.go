@@ -38,9 +38,9 @@ var RateLimit = rateLimitFixtures{
 }
 `,
 	RateLimit: &backlog.RateLimit{
-		Read:   &backlog.RateLimitStatus{Limit: 600, Remaining: 599, Reset: mustTimestamp("2020-10-28T10:44:33Z")},
-		Update: &backlog.RateLimitStatus{Limit: 150, Remaining: 149, Reset: mustTimestamp("2020-10-28T10:44:33Z")},
-		Search: &backlog.RateLimitStatus{Limit: 150, Remaining: 148, Reset: mustTimestamp("2020-10-28T10:44:33Z")},
-		Icon:   &backlog.RateLimitStatus{Limit: 60, Remaining: 60, Reset: mustTimestamp("2020-10-28T10:44:33Z")},
+		Read:   &backlog.RateLimitStatus{Limit: 600, Remaining: 599, Reset: mustTime("2020-10-28T10:44:33Z")},
+		Update: &backlog.RateLimitStatus{Limit: 150, Remaining: 149, Reset: mustTime("2020-10-28T10:44:33Z")},
+		Search: &backlog.RateLimitStatus{Limit: 150, Remaining: 148, Reset: mustTime("2020-10-28T10:44:33Z")},
+		Icon:   &backlog.RateLimitStatus{Limit: 60, Remaining: 60, Reset: mustTime("2020-10-28T10:44:33Z")},
 	},
 }

@@ -40,9 +40,9 @@ var webhookAllEvent = &backlog.Webhook{
 			IconURL:  "https://example.com/icons/admin.png",
 		},
 		Keyword:       "admin ADMIN",
-		LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+		LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 	},
-	Created: mustTimestamp("2024-01-01T00:00:00Z"),
+	Created: mustTime("2024-01-01T00:00:00Z"),
 	UpdatedUser: &backlog.User{
 		ID:          2,
 		UserID:      "normal_user",
@@ -57,9 +57,9 @@ var webhookAllEvent = &backlog.Webhook{
 			IconURL:  "https://example.com/icons/normal_user.png",
 		},
 		Keyword:       "normal_user NORMAL_USER",
-		LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
+		LastLoginTime: mustTime("2022-09-02T08:15:20Z"),
 	},
-	Updated: mustTimestamp("2024-01-02T00:00:00Z"),
+	Updated: mustTime("2024-01-02T00:00:00Z"),
 }
 
 var webhookActivityTypes = &backlog.Webhook{
@@ -83,9 +83,9 @@ var webhookActivityTypes = &backlog.Webhook{
 			IconURL:  "https://example.com/icons/admin.png",
 		},
 		Keyword:       "admin ADMIN",
-		LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+		LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 	},
-	Created: mustTimestamp("2024-01-01T00:00:00Z"),
+	Created: mustTime("2024-01-01T00:00:00Z"),
 	UpdatedUser: &backlog.User{
 		ID:          2,
 		UserID:      "normal_user",
@@ -100,9 +100,9 @@ var webhookActivityTypes = &backlog.Webhook{
 			IconURL:  "https://example.com/icons/normal_user.png",
 		},
 		Keyword:       "normal_user NORMAL_USER",
-		LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
+		LastLoginTime: mustTime("2022-09-02T08:15:20Z"),
 	},
-	Updated: mustTimestamp("2024-01-02T00:00:00Z"),
+	Updated: mustTime("2024-01-02T00:00:00Z"),
 }
 
 // Webhook provides test fixtures for Webhook-related tests.

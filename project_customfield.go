@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -41,8 +42,8 @@ type CustomField struct {
 	Max          *float64
 	InitialValue *float64
 	Unit         string
-	MinDate      Timestamp
-	MaxDate      Timestamp
+	MinDate      time.Time
+	MaxDate      time.Time
 	InitialDate  *CustomFieldInitialDate
 	AllowInput   bool
 
@@ -56,7 +57,7 @@ type CustomField struct {
 type CustomFieldInitialDate struct {
 	InitialValueType CustomFieldInitialValueType
 	Shift            int
-	Date             Timestamp
+	Date             time.Time
 }
 
 // CustomFieldItem represents one item in a list type [CustomField].

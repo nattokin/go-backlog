@@ -339,7 +339,7 @@ func activityFromModel(m *model.Activity) *Activity {
 		Content:       activityContentFromModel(m.Content),
 		Notifications: notifications,
 		CreatedUser:   userFromModel(m.CreatedUser),
-		Created:       Timestamp{m.Created},
+		Created:       m.Created,
 	}
 }
 
@@ -392,7 +392,7 @@ func attachmentFromModel(m *model.Attachment) *Attachment {
 		Name:        m.Name,
 		Size:        m.Size,
 		CreatedUser: userFromModel(m.CreatedUser),
-		Created:     Timestamp{m.Created},
+		Created:     m.Created,
 	}
 }
 
@@ -418,8 +418,8 @@ func issueCommentFromModel(m *model.Comment) *IssueComment {
 		Content:       m.Content,
 		ChangeLogs:    changeLogsFromModel(m.ChangeLogs),
 		CreatedUser:   userFromModel(m.CreatedUser),
-		Created:       Timestamp{m.Created},
-		Updated:       Timestamp{m.Updated},
+		Created:       m.Created,
+		Updated:       m.Updated,
 		Stars:         starsFromModel(m.Stars),
 		Notifications: commentNotificationsFromModel(m.Notifications),
 	}
@@ -435,8 +435,8 @@ func pullRequestCommentFromModel(m *model.Comment) *PullRequestComment {
 		Content:       m.Content,
 		ChangeLogs:    changeLogsFromModel(m.ChangeLogs),
 		CreatedUser:   userFromModel(m.CreatedUser),
-		Created:       Timestamp{m.Created},
-		Updated:       Timestamp{m.Updated},
+		Created:       m.Created,
+		Updated:       m.Updated,
 		Stars:         starsFromModel(m.Stars),
 		Notifications: commentNotificationsFromModel(m.Notifications),
 	}
@@ -497,7 +497,7 @@ func notificationFromModel(m *model.Notification) *Notification {
 		DocumentComment:     documentCommentFromModel(m.DocumentComment),
 		Sender:              userFromModel(m.Sender),
 		User:                userFromModel(m.User),
-		Created:             Timestamp{m.Created},
+		Created:             m.Created,
 	}
 }
 
@@ -512,9 +512,9 @@ func sharedFileFromModel(m *model.SharedFile) *SharedFile {
 		Name:        m.Name,
 		Size:        m.Size,
 		CreatedUser: userFromModel(m.CreatedUser),
-		Created:     Timestamp{m.Created},
+		Created:     m.Created,
 		UpdatedUser: userFromModel(m.UpdatedUser),
-		Updated:     Timestamp{m.Updated},
+		Updated:     m.Updated,
 
 		ProjectID: m.ProjectID,
 	}
@@ -598,10 +598,10 @@ func documentFromModel(m *model.Document) *Document {
 		ChildDocumentIDs: m.ChildDocumentIDs,
 		CreatedUser:      userFromModel(m.CreatedUser),
 		CreatedUserID:    createdUserID,
-		Created:          Timestamp{m.Created},
+		Created:          m.Created,
 		UpdatedUser:      userFromModel(m.UpdatedUser),
 		UpdatedUserID:    updatedUserID,
-		Updated:          Timestamp{m.Updated},
+		Updated:          m.Updated,
 	}
 }
 
@@ -689,9 +689,9 @@ func documentCommentFromModel(m *model.DocumentComment) *DocumentComment {
 		Type:          DocumentCommentType(m.CommentType),
 		CreatedUser:   documentCommentUserFromModel(m.CreatedUser),
 		CreatedUserID: m.CreatedUserID,
-		Created:       Timestamp{m.Created},
+		Created:       m.Created,
 		UpdatedUserID: m.UpdatedUserID,
-		Updated:       Timestamp{m.Updated},
+		Updated:       m.Updated,
 		Replies:       documentCommentRepliesFromModel(m.Replies),
 	}
 }
@@ -719,9 +719,9 @@ func documentCommentReplyFromModel(m *model.DocumentCommentReply) *DocumentComme
 		Plain:         m.Plain,
 		CreatedUser:   documentCommentUserFromModel(m.CreatedUser),
 		CreatedUserID: m.CreatedUserID,
-		Created:       Timestamp{m.Created},
+		Created:       m.Created,
 		UpdatedUserID: m.UpdatedUserID,
-		Updated:       Timestamp{m.Updated},
+		Updated:       m.Updated,
 	}
 }
 
@@ -785,8 +785,8 @@ func versionFromModel(m *model.Version) *Version {
 		ProjectID:      m.ProjectID,
 		Name:           m.Name,
 		Description:    m.Description,
-		StartDate:      Timestamp{m.StartDate},
-		ReleaseDueDate: Timestamp{m.ReleaseDueDate},
+		StartDate:      m.StartDate,
+		ReleaseDueDate: m.ReleaseDueDate,
 		Archived:       m.Archived,
 		DisplayOrder:   m.DisplayOrder,
 	}
@@ -859,15 +859,15 @@ func issueFromModel(m *model.Issue) *Issue {
 		Categories:     categoriesFromModel(m.Category),
 		Versions:       versionsFromModel(m.Versions),
 		Milestones:     versionsFromModel(m.Milestone),
-		StartDate:      Timestamp{m.StartDate},
-		DueDate:        Timestamp{m.DueDate},
+		StartDate:      m.StartDate,
+		DueDate:        m.DueDate,
 		EstimatedHours: m.EstimatedHours,
 		ActualHours:    m.ActualHours,
 		ParentIssueID:  m.ParentIssueID,
 		CreatedUser:    userFromModel(m.CreatedUser),
-		Created:        Timestamp{m.Created},
+		Created:        m.Created,
 		UpdatedUser:    userFromModel(m.UpdatedUser),
-		Updated:        Timestamp{m.Updated},
+		Updated:        m.Updated,
 		CustomFields:   issueCustomFieldsFromModel(m.CustomFields),
 		Attachments:    attachmentsFromModel(m.Attachments),
 		SharedFiles:    sharedFilesFromModel(m.SharedFiles),
@@ -891,9 +891,9 @@ func externalFileLinksFromModel(m []*model.ExternalFileLink) []*ExternalFileLink
 			Name:        v.Name,
 			URL:         v.URL,
 			CreatedUser: userFromModel(v.CreatedUser),
-			Created:     Timestamp{v.Created},
+			Created:     v.Created,
 			UpdatedUser: userFromModel(v.UpdatedUser),
-			Updated:     Timestamp{v.Updated},
+			Updated:     v.Updated,
 		}
 	}
 	return result
@@ -917,7 +917,7 @@ func issueCustomFieldFromModel(m *model.IssueCustomField) *IssueCustomField {
 
 		Text:       m.Text,
 		Number:     m.Number,
-		Date:       Timestamp{m.Date},
+		Date:       m.Date,
 		Items:      items,
 		OtherValue: m.OtherValue,
 	}
@@ -1081,11 +1081,11 @@ func numberFromCustomFieldBound(b *model.CustomFieldBound) *float64 {
 	return b.Number
 }
 
-func dateFromCustomFieldBound(b *model.CustomFieldBound) Timestamp {
+func dateFromCustomFieldBound(b *model.CustomFieldBound) time.Time {
 	if b == nil || b.Date == nil {
-		return Timestamp{}
+		return time.Time{}
 	}
-	return Timestamp{*b.Date}
+	return *b.Date
 }
 
 func customFieldInitialDateFromModel(m *model.CustomFieldInitialDate) *CustomFieldInitialDate {
@@ -1095,7 +1095,7 @@ func customFieldInitialDateFromModel(m *model.CustomFieldInitialDate) *CustomFie
 	return &CustomFieldInitialDate{
 		InitialValueType: CustomFieldInitialValueType(m.ID),
 		Shift:            m.Shift,
-		Date:             Timestamp{m.Date},
+		Date:             m.Date,
 	}
 }
 
@@ -1123,9 +1123,9 @@ func webhookFromModel(m *model.Webhook) *Webhook {
 		AllEvent:        m.AllEvent,
 		ActivityTypeIDs: activityTypesFromModel(m.ActivityTypeIDs),
 		CreatedUser:     userFromModel(m.CreatedUser),
-		Created:         Timestamp{m.Created},
+		Created:         m.Created,
 		UpdatedUser:     userFromModel(m.UpdatedUser),
-		Updated:         Timestamp{m.Updated},
+		Updated:         m.Updated,
 	}
 }
 
@@ -1247,12 +1247,12 @@ func pullRequestFromModel(m *model.PullRequest) *PullRequest {
 		BaseCommit:   m.BaseCommit,
 		BranchCommit: m.BranchCommit,
 		MergeCommit:  m.MergeCommit,
-		CloseAt:      Timestamp{m.CloseAt},
-		MergeAt:      Timestamp{m.MergeAt},
+		CloseAt:      m.CloseAt,
+		MergeAt:      m.MergeAt,
 		CreatedUser:  userFromModel(m.CreatedUser),
-		Created:      Timestamp{m.Created},
+		Created:      m.Created,
 		UpdatedUser:  userFromModel(m.UpdatedUser),
-		Updated:      Timestamp{m.Updated},
+		Updated:      m.Updated,
 		Attachments:  attachmentsFromModel(m.Attachments),
 		Stars:        starsFromModel(m.Stars),
 	}
@@ -1298,7 +1298,7 @@ func rateLimitStatusFromModel(m *model.RateLimitTypeStatus) *RateLimitStatus {
 	return &RateLimitStatus{
 		Limit:     m.Limit,
 		Remaining: m.Remaining,
-		Reset:     Timestamp{time.Unix(m.Reset, 0).UTC()},
+		Reset:     time.Unix(m.Reset, 0).UTC(),
 	}
 }
 
@@ -1308,7 +1308,7 @@ func recentlyViewedIssueFromModel(m *model.RecentlyViewedIssue) *RecentlyViewedI
 	}
 	return &RecentlyViewedIssue{
 		Issue:   issueFromModel(m.Issue),
-		Updated: Timestamp{m.Updated},
+		Updated: m.Updated,
 	}
 }
 
@@ -1329,7 +1329,7 @@ func recentlyViewedProjectFromModel(m *model.RecentlyViewedProject) *RecentlyVie
 	}
 	return &RecentlyViewedProject{
 		Project: projectFromModel(m.Project),
-		Updated: Timestamp{m.Updated},
+		Updated: m.Updated,
 	}
 }
 
@@ -1350,7 +1350,7 @@ func recentlyViewedWikiFromModel(m *model.RecentlyViewedWiki) *RecentlyViewedWik
 	}
 	return &RecentlyViewedWiki{
 		Page:    wikiFromModel(m.Page),
-		Updated: Timestamp{m.Updated},
+		Updated: m.Updated,
 	}
 }
 
@@ -1378,11 +1378,11 @@ func gitRepositoryFromModel(m *model.Repository) *GitRepository {
 		HTTPURL:      m.HTTPURL,
 		SSHURL:       m.SSHURL,
 		DisplayOrder: m.DisplayOrder,
-		PushedAt:     Timestamp{m.PushedAt},
+		PushedAt:     m.PushedAt,
 		CreatedUser:  userFromModel(m.CreatedUser),
-		Created:      Timestamp{m.Created},
+		Created:      m.Created,
 		UpdatedUser:  userFromModel(m.UpdatedUser),
-		Updated:      Timestamp{m.Updated},
+		Updated:      m.Updated,
 	}
 }
 
@@ -1420,8 +1420,8 @@ func spaceFromModel(m *model.Space) *Space {
 		Timezone:           m.Timezone,
 		ReportSendTime:     m.ReportSendTime,
 		TextFormattingRule: TextFormattingRule(m.TextFormattingRule),
-		Created:            Timestamp{m.Created},
-		Updated:            Timestamp{m.Updated},
+		Created:            m.Created,
+		Updated:            m.Updated,
 	}
 }
 
@@ -1478,7 +1478,7 @@ func licenceFromModel(m *model.Licence) *Licence {
 		Burndown:                          m.Burndown,
 		CommentLimit:                      m.CommentLimit,
 		ComponentLimit:                    m.ComponentLimit,
-		Created:                           Timestamp{m.Created},
+		Created:                           m.Created,
 		CreatedUserID:                     m.CreatedUserID,
 		FileSharing:                       m.FileSharing,
 		Gantt:                             m.Gantt,
@@ -1487,7 +1487,7 @@ func licenceFromModel(m *model.Licence) *Licence {
 		IssueLimit:                        m.IssueLimit,
 		IssueTemplate:                     m.IssueTemplate,
 		LicenceTypeID:                     m.LicenceTypeID,
-		LimitDate:                         Timestamp{m.LimitDate},
+		LimitDate:                         m.LimitDate,
 		NulabAccount:                      m.NulabAccount,
 		NulabAppsIntegration:              m.NulabAppsIntegration,
 		ParentChildIssue:                  m.ParentChildIssue,
@@ -1497,10 +1497,10 @@ func licenceFromModel(m *model.Licence) *Licence {
 		PullRequestAttachmentNumLimit:     m.PullRequestAttachmentNumLimit,
 		RemoteAddress:                     m.RemoteAddress,
 		RemoteAddressLimit:                m.RemoteAddressLimit,
-		StartedOn:                         Timestamp{m.StartedOn},
+		StartedOn:                         m.StartedOn,
 		StorageLimit:                      m.StorageLimit,
-		SubscribedOn:                      Timestamp{m.SubscribedOn},
-		Updated:                           Timestamp{m.Updated},
+		SubscribedOn:                      m.SubscribedOn,
+		Updated:                           m.Updated,
 		UpdatedUserID:                     m.UpdatedUserID,
 		UserLimit:                         m.UserLimit,
 		VersionLimit:                      m.VersionLimit,
@@ -1516,7 +1516,7 @@ func spaceNotificationFromModel(m *model.SpaceNotification) *SpaceNotification {
 	}
 	return &SpaceNotification{
 		Content: m.Content,
-		Updated: Timestamp{m.Updated},
+		Updated: m.Updated,
 	}
 }
 
@@ -1530,7 +1530,7 @@ func starFromModel(m *model.Star) *Star {
 		URL:       m.URL,
 		Title:     m.Title,
 		Presenter: userFromModel(m.Presenter),
-		Created:   Timestamp{m.Created},
+		Created:   m.Created,
 	}
 }
 
@@ -1555,9 +1555,9 @@ func teamFromModel(m *model.Team) *Team {
 		Members:      usersFromModel(m.Members),
 		DisplayOrder: m.DisplayOrder,
 		CreatedUser:  userFromModel(m.CreatedUser),
-		Created:      Timestamp{m.Created},
+		Created:      m.Created,
 		UpdatedUser:  userFromModel(m.UpdatedUser),
-		Updated:      Timestamp{m.Updated},
+		Updated:      m.Updated,
 	}
 }
 
@@ -1587,7 +1587,7 @@ func userFromModel(m *model.User) *User {
 		NulabAccount: nulabAccountFromModel(m.NulabAccount),
 		Keyword:      m.Keyword,
 
-		LastLoginTime: Timestamp{m.LastLoginTime},
+		LastLoginTime: m.LastLoginTime,
 	}
 }
 
@@ -1624,9 +1624,9 @@ func watchingFromModel(m *model.Watching) *Watching {
 		Note:                m.Note,
 		Type:                m.Type,
 		Issue:               issueFromModel(m.Issue),
-		LastContentUpdated:  Timestamp{m.LastContentUpdated},
-		Created:             Timestamp{m.Created},
-		Updated:             Timestamp{m.Updated},
+		LastContentUpdated:  m.LastContentUpdated,
+		Created:             m.Created,
+		Updated:             m.Updated,
 	}
 }
 
@@ -1671,9 +1671,9 @@ func wikiFromModel(m *model.Wiki) *Wiki {
 		SharedFiles: sharedFiles,
 		Stars:       stars,
 		CreatedUser: userFromModel(m.CreatedUser),
-		Created:     Timestamp{m.Created},
+		Created:     m.Created,
 		UpdatedUser: userFromModel(m.UpdatedUser),
-		Updated:     Timestamp{m.Updated},
+		Updated:     m.Updated,
 	}
 }
 
@@ -1698,7 +1698,7 @@ func wikiHistoryFromModel(m *model.WikiHistory) *WikiHistory {
 		Name:        m.Name,
 		Content:     m.Content,
 		CreatedUser: userFromModel(m.CreatedUser),
-		Created:     Timestamp{m.Created},
+		Created:     m.Created,
 	}
 }
 

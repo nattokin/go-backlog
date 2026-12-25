@@ -122,8 +122,8 @@ func Test_commentFromModel(t *testing.T) {
 			IssueID:       4,
 			Content:       "content",
 			ChangeLogs:    []*ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
-			Created:       Timestamp{created},
-			Updated:       Timestamp{created},
+			Created:       created,
+			Updated:       created,
 			Notifications: []*Notification{{ID: 2, Reason: 2}},
 		}
 		assert.Equal(t, want, issueCommentFromModel(input))
@@ -142,8 +142,8 @@ func Test_commentFromModel(t *testing.T) {
 			},
 			Content:       "content",
 			ChangeLogs:    []*ChangeLog{{Field: "status", NewValue: "4", OriginalValue: "1"}},
-			Created:       Timestamp{created},
-			Updated:       Timestamp{created},
+			Created:       created,
+			Updated:       created,
 			Notifications: []*Notification{{ID: 2, Reason: 2}},
 		}
 		assert.Equal(t, want, pullRequestCommentFromModel(input))
@@ -275,9 +275,9 @@ func Test_customFieldFromModel(t *testing.T) {
 				ID:          4,
 				Type:        4,
 				Items:       []*CustomFieldItem{},
-				MinDate:     Timestamp{minDate},
-				MaxDate:     Timestamp{maxDate},
-				InitialDate: &CustomFieldInitialDate{InitialValueType: 3, Date: Timestamp{initialDate}},
+				MinDate:     minDate,
+				MaxDate:     maxDate,
+				InitialDate: &CustomFieldInitialDate{InitialValueType: 3, Date: initialDate},
 			},
 		},
 		"list_type_allow_input": {
@@ -572,28 +572,28 @@ func Test_issueFromModel(t *testing.T) {
 				Milestones: []*Version{
 					{ID: 31, Name: "v1.1"},
 				},
-				StartDate:      Timestamp{startDate},
-				DueDate:        Timestamp{dueDate},
+				StartDate:      startDate,
+				DueDate:        dueDate,
 				EstimatedHours: &estimatedHours,
 				ActualHours:    &actualHours,
 				ParentIssueID:  0,
 				CreatedUser:    wantUser,
-				Created:        Timestamp{created},
+				Created:        created,
 				UpdatedUser:    wantUser,
-				Updated:        Timestamp{updated},
+				Updated:        updated,
 				CustomFields: []*IssueCustomField{
 					{ID: 1, Type: CustomFieldTypeCheckbox, Name: "OS", Items: []*CustomFieldItem{
 						{ID: 1, Name: "Windows", DisplayOrder: 0},
 					}, OtherValue: "other"},
 				},
 				Attachments: []*Attachment{
-					{ID: 10, Name: "file.txt", Size: 100, CreatedUser: wantUser, Created: Timestamp{created}},
+					{ID: 10, Name: "file.txt", Size: 100, CreatedUser: wantUser, Created: created},
 				},
 				SharedFiles: []*SharedFile{
-					{ID: 20, Type: SharedFileTypeFile, Dir: "/", Name: "shared.txt", Size: 200, CreatedUser: wantUser, Created: Timestamp{created}},
+					{ID: 20, Type: SharedFileTypeFile, Dir: "/", Name: "shared.txt", Size: 200, CreatedUser: wantUser, Created: created},
 				},
 				Stars: []*Star{
-					{ID: 75, Comment: "good", URL: "https://example.com", Title: "title", Presenter: wantUser, Created: Timestamp{created}},
+					{ID: 75, Comment: "good", URL: "https://example.com", Title: "title", Presenter: wantUser, Created: created},
 				},
 				ChildIssueSummary: &ChildIssueSummary{Total: 3, Closed: 1},
 			},
@@ -649,7 +649,7 @@ func Test_issueCustomFieldFromModel(t *testing.T) {
 		},
 		"date": {
 			input: &model.IssueCustomField{ID: 4, FieldTypeID: 4, Name: "date", Date: date},
-			want:  &IssueCustomField{ID: 4, Type: CustomFieldTypeDate, Name: "date", Date: Timestamp{date}},
+			want:  &IssueCustomField{ID: 4, Type: CustomFieldTypeDate, Name: "date", Date: date},
 		},
 		"radio": {
 			input: &model.IssueCustomField{
@@ -711,7 +711,7 @@ func Test_notificationFromModel(t *testing.T) {
 		DocumentComment:     &DocumentComment{ID: "b"},
 		Sender:              wantUser,
 		User:                wantUser,
-		Created:             Timestamp{created},
+		Created:             created,
 	}
 	assert.Equal(t, want, notificationFromModel(input))
 }
@@ -771,17 +771,17 @@ func Test_pullRequestFromModel(t *testing.T) {
 		},
 		BaseCommit:   "abc123",
 		BranchCommit: "def456",
-		CloseAt:      Timestamp{closeAt},
-		MergeAt:      Timestamp{mergeAt},
+		CloseAt:      closeAt,
+		MergeAt:      mergeAt,
 		CreatedUser:  wantUser,
-		Created:      Timestamp{created},
+		Created:      created,
 		UpdatedUser:  wantUser,
-		Updated:      Timestamp{updated},
+		Updated:      updated,
 		Attachments: []*Attachment{
-			{ID: 10, Name: "file.txt", Size: 100, CreatedUser: wantUser, Created: Timestamp{created}},
+			{ID: 10, Name: "file.txt", Size: 100, CreatedUser: wantUser, Created: created},
 		},
 		Stars: []*Star{
-			{ID: 75, Comment: "good", URL: "https://example.com", Title: "title", Presenter: wantUser, Created: Timestamp{created}},
+			{ID: 75, Comment: "good", URL: "https://example.com", Title: "title", Presenter: wantUser, Created: created},
 		},
 	}
 	assert.Equal(t, want, pullRequestFromModel(input))
@@ -811,8 +811,8 @@ func Test_spaceFromModel(t *testing.T) {
 		Timezone:           "Asia/Tokyo",
 		ReportSendTime:     "08:00:00",
 		TextFormattingRule: TextFormattingRuleMarkdown,
-		Created:            Timestamp{created},
-		Updated:            Timestamp{updated},
+		Created:            created,
+		Updated:            updated,
 	}
 	assert.Equal(t, want, spaceFromModel(input))
 }
@@ -827,7 +827,7 @@ func Test_spaceNotificationFromModel(t *testing.T) {
 	}
 	want := &SpaceNotification{
 		Content: "Backlog is a project management tool.",
-		Updated: Timestamp{updated},
+		Updated: updated,
 	}
 	assert.Equal(t, want, spaceNotificationFromModel(input))
 }
@@ -861,8 +861,8 @@ func Test_versionFromModel(t *testing.T) {
 		ProjectID:      1,
 		Name:           "v1.0",
 		Description:    "first release",
-		StartDate:      Timestamp{startDate},
-		ReleaseDueDate: Timestamp{releaseDueDate},
+		StartDate:      startDate,
+		ReleaseDueDate: releaseDueDate,
 		Archived:       false,
 		DisplayOrder:   0,
 	}
