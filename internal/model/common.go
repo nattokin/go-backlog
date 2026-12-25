@@ -22,8 +22,8 @@ type AttachmentInfo struct {
 
 // AttributeInfo represents information about a custom attribute involved in a change log entry.
 type AttributeInfo struct {
-	ID     int    `json:"id,omitempty"`
-	TypeID string `json:"typeId,omitempty"`
+	ID     int `json:"id,omitempty"`
+	TypeID int `json:"typeId,omitempty"`
 }
 
 // NotificationInfo represents information about a notification involved in a change log entry.
