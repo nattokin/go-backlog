@@ -435,7 +435,8 @@ type PullRequestCommentLocation struct {
 	// line number of the file before or after the change.
 	Position int
 	// OldBlobID is the ID of the Git blob of the file before the change. It is
-	// empty when the pull request adds the file.
+	// empty when the pull request adds the file. A file that is renamed and
+	// changed counts as added.
 	OldBlobID string
 	// NewBlobID is the ID of the Git blob of the file after the change.
 	NewBlobID string
