@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -26,8 +27,8 @@ type Doer interface {
 // Call the API through its service fields, such as Issue and Wiki.
 //
 // A Client is safe for concurrent use by multiple goroutines, as long as its
-// [Doer] is. The Client and its services hold no state that changes after the
-// Client is created.
+// [Doer] and the function given to [NewOAuthClient] are. The Client and its
+// services hold no state that changes after the Client is created.
 type Client struct {
 	httpClient *client.Client
 
@@ -95,28 +96,52 @@ func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 
 // NewOAuthClient creates and initializes a Backlog API Client that authenticates
 // with an OAuth 2.0 access token.
-// It requires a baseURL (e.g. "https://example.backlog.com") and an access token.
-// The access token is sent as "Authorization: Bearer <accessToken>".
+// It requires a baseURL (e.g. "https://example.backlog.com") and accessToken, a
+// function that returns the access token to use.
+// The access token is sent as "Authorization: Bearer <access token>".
 //
-// The Client does not obtain, refresh or track the expiry of access tokens.
-// Access tokens expire after one hour; when a token expires, obtain a new one
-// and create a new Client with NewOAuthClient.
+// Access tokens expire after one hour. The Client does not obtain, refresh or
+// track the expiry of access tokens; accessToken does, so that the same Client
+// can be used after a token expires. For a token that is not refreshed, use
+// [StaticAccessToken].
+//
+// accessToken is called once for each API request, just before it is sent, with
+// the context passed to the method. An iterator, such as the one returned by
+// [IssueService.All], sends one request for each page. Keep the token and return
+// it until it is about to expire, rather than obtain a new one each time. To use
+// the Client from multiple goroutines, accessToken must be safe for concurrent
+// use.
+//
+// When accessToken returns an error, the request is not sent, and the method
+// returns an error that wraps it. The request is not sent either when the
+// access token is empty or contains control characters, such as a trailing
+// newline.
 // When the API rejects the access token, the returned error is an [*OAuthError].
+// The request is not retried.
 //
 // The base URL must use the http or https scheme and include a host. It may
 // have a path, but must not have a query or a fragment.
 // With an http base URL, the access token is sent in plain text.
 //
-// It returns a [*ConfigError] if the base URL or access token is invalid.
+// It returns a [*ConfigError] if the base URL is invalid or accessToken is nil.
 //
 // Supported options:
 //   - [WithDoer]
 //   - [WithUserAgent]
 //
 // A nil option is ignored.
-func NewOAuthClient(baseURL, accessToken string, opts ...*ClientOption) (*Client, error) {
+func NewOAuthClient(baseURL string, accessToken func(ctx context.Context) (string, error), opts ...*ClientOption) (*Client, error) {
 	httpClient, err := client.NewOAuth(baseURL, accessToken, innerClientOptions(opts)...)
 	return newClient(httpClient, err)
+}
+
+// StaticAccessToken returns a function for [NewOAuthClient] that always returns
+// token. Use it when the Client is not used after the token expires, such as in a
+// short program.
+func StaticAccessToken(token string) func(ctx context.Context) (string, error) {
+	return func(context.Context) (string, error) {
+		return token, nil
+	}
 }
 
 func innerClientOptions(opts []*ClientOption) []*client.Option {

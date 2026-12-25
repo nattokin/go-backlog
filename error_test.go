@@ -1,6 +1,7 @@
 package backlog_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -372,6 +373,48 @@ func Test_convertError_default_passthroughsUnknownError(t *testing.T) {
 	assert.ErrorIs(t, err, sentinel)
 }
 
+func Test_convertError_accessTokenError(t *testing.T) {
+	errSource := errors.New("refresh failed")
+
+	cases := map[string]struct {
+		token   string
+		err     error
+		wantErr string
+	}{
+		"function-error": {
+			err:     errSource,
+			wantErr: "backlog: failed to get the access token: refresh failed",
+		},
+		"invalid-token": {
+			token:   "",
+			wantErr: "backlog: failed to get the access token: the token is empty",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			c, err := backlog.NewOAuthClient(
+				"https://example.backlog.com",
+				func(context.Context) (string, error) { return tc.token, tc.err },
+				backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+					t.Errorf("unexpected request to %s", req.URL)
+					return nil, errors.New("unexpected request")
+				})),
+			)
+			require.NoError(t, err)
+
+			_, err = c.Wiki.List(t.Context(), "PROJECT")
+			assert.EqualError(t, err, tc.wantErr)
+			if tc.err != nil {
+				assert.ErrorIs(t, err, tc.err)
+			}
+
+			_, err = c.Space.Attachment.Upload(t.Context(), "a.txt", strings.NewReader("content"))
+			assert.EqualError(t, err, tc.wantErr)
+		})
+	}
+}
+
 func Test_convertError_decodeError(t *testing.T) {
 	const wantMsg = "backlog: failed to decode the response of GET /api/v2/issues/A-1 (200 OK, text/html): " +
 		"invalid character '<' looking for beginning of value"
@@ -455,7 +498,7 @@ func callWikiListWithOAuthError(t *testing.T, statusCode int, wwwAuthenticate st
 	t.Helper()
 	c, err := backlog.NewOAuthClient(
 		"https://example.backlog.com",
-		"accessToken",
+		backlog.StaticAccessToken("accessToken"),
 		backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
 			header := http.Header{}
 			header.Set("WWW-Authenticate", wwwAuthenticate)

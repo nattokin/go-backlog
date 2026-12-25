@@ -199,8 +199,8 @@ func (e *ValidationError) Target() string { return e.target }
 func (e *ValidationError) Message() string { return e.message }
 
 // ConfigError is returned by [NewClient] and [NewOAuthClient] when the
-// client configuration is invalid, such as a missing API key or access token,
-// a malformed base URL or an invalid user agent set with [WithUserAgent].
+// client configuration is invalid, such as a missing API key, a malformed
+// base URL or an invalid user agent set with [WithUserAgent].
 // Use [errors.As] to check whether a returned error is a *ConfigError.
 type ConfigError struct {
 	inner *client.ConfigError
@@ -218,9 +218,10 @@ var ErrNoContent = errors.New(errPrefix + "no content to download")
 // convertError converts an error returned from internal packages into the
 // corresponding root-package error type. This prevents internal types from
 // leaking into the public API surface, and the Error methods of the root types
-// add errPrefix. A *client.DecodeError has no root type, so it is only wrapped
-// to add errPrefix. Errors that do not come from internal packages, such as those
-// returned by the Doer, are returned unchanged.
+// add errPrefix. A *client.DecodeError and a *client.AccessTokenError have no
+// root type, so they are only wrapped to add errPrefix. Errors that do not come
+// from internal packages, such as those returned by the Doer, are returned
+// unchanged.
 func convertError(err error) error {
 	if err == nil {
 		return nil
@@ -249,7 +250,7 @@ func convertError(err error) error {
 		return errors.Join(converted...)
 	case *client.ConfigError:
 		return &ConfigError{inner: e}
-	case *client.DecodeError:
+	case *client.DecodeError, *client.AccessTokenError:
 		return fmt.Errorf(errPrefix+"%w", e)
 	default:
 		return err

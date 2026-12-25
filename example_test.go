@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"sync"
 	"time"
 
 	backlog "github.com/nattokin/go-backlog"
@@ -94,12 +95,11 @@ func ExampleNewClient_withDoer() {
 }
 
 // ExampleNewOAuthClient demonstrates client initialization with an OAuth 2.0
-// access token. Obtaining and refreshing the token is up to the caller; create
-// a new Client when the token expires.
+// access token that is not refreshed.
 func ExampleNewOAuthClient() {
 	c, err := backlog.NewOAuthClient(
 		"https://example.backlog.com",
-		"accessToken",
+		backlog.StaticAccessToken("accessToken"),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -108,6 +108,57 @@ func ExampleNewOAuthClient() {
 	fmt.Println(c != nil)
 	// Output:
 	// true
+}
+
+// ExampleNewOAuthClient_refresh demonstrates refreshing the access token while
+// the Client is in use. The function keeps the token until shortly before it
+// expires, and a mutex makes it safe for concurrent use.
+func ExampleNewOAuthClient_refresh() {
+	// refresh stands for your own code that sends the refresh request and
+	// stores the new refresh token.
+	refresh := func(context.Context) (token string, expiresIn time.Duration, err error) {
+		fmt.Println("refreshed")
+		return "accessToken", time.Hour, nil
+	}
+
+	var (
+		mu     sync.Mutex
+		token  string
+		expiry time.Time
+	)
+	accessToken := func(ctx context.Context) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+
+		if time.Until(expiry) < time.Minute {
+			newToken, expiresIn, err := refresh(ctx)
+			if err != nil {
+				return "", err
+			}
+			token, expiry = newToken, time.Now().Add(expiresIn)
+		}
+		return token, nil
+	}
+
+	c, err := backlog.NewOAuthClient("https://example.backlog.com", accessToken)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	// The token is refreshed for the first request, and reused for the second.
+	for range 2 {
+		issue, err := c.Issue.One(context.Background(), "PRJ-1")
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		fmt.Println(issue.IssueKey)
+	}
+	// Output:
+	// refreshed
+	// PRJ-1
+	// PRJ-1
 }
 
 // ExampleActivityType_ID demonstrates telling the kind of a webhook payload

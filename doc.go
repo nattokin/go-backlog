@@ -10,8 +10,9 @@
 //	}
 //
 // To authenticate with an OAuth 2.0 access token, use [NewOAuthClient] instead.
-// The client does not obtain or refresh access tokens; create a new client
-// when the token expires.
+// It takes a function that returns the access token, and calls it for each
+// request, so that the token can be refreshed while the client is in use. The
+// client does not obtain or refresh access tokens itself.
 //
 // Requests are sent with an *http.Client that uses
 // [net/http.DefaultTransport] unless another HTTP client is given with
@@ -138,6 +139,10 @@
 // not come from Backlog, such as an HTML page of a proxy. It wraps the original
 // error, such as a *json.SyntaxError or [context.Canceled], for [errors.As]
 // and [errors.Is].
+//
+// When the function given to [NewOAuthClient] returns an error or an invalid
+// token, no request is sent, and the returned error has no type of its own. It
+// wraps the error of the function.
 //
 // The messages of these errors start with "backlog: ", such as
 // "backlog: 404 Not Found: No project. (code 6)". Errors that come from
