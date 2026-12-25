@@ -2525,6 +2525,108 @@ func TestDecodeResponse(t *testing.T) {
 	}
 }
 
+func TestDecodeResponse_error(t *testing.T) {
+	t.Parallel()
+
+	const syntaxErr = "invalid character '<' looking for beginning of value"
+
+	request := func(rawURL string) *http.Request {
+		req, err := http.NewRequest(http.MethodGet, rawURL, nil)
+		if err != nil {
+			panic(err)
+		}
+		return req
+	}
+	header := func(contentType string) http.Header {
+		return http.Header{"Content-Type": {contentType}}
+	}
+
+	cases := map[string]struct {
+		req        *http.Request
+		statusCode int
+		header     http.Header
+		body       io.Reader
+		assertErr  assert.ErrorAssertionFunc
+		wantMsg    string
+	}{
+		"html": {
+			req:        request("https://example.backlog.com/api/v2/issues/A-1"),
+			statusCode: http.StatusOK,
+			header:     header("text/html; charset=utf-8"),
+			body:       strings.NewReader("<html>login</html>"),
+			assertErr:  mock.ErrorAs[*json.SyntaxError](),
+			wantMsg:    "failed to decode the response of GET /api/v2/issues/A-1 (200 OK, text/html): " + syntaxErr,
+		},
+		"empty-body": {
+			req:        request("https://example.backlog.com/api/v2/space"),
+			statusCode: http.StatusCreated,
+			header:     header("application/json"),
+			body:       strings.NewReader(""),
+			assertErr:  mock.ErrorIs(io.EOF),
+			wantMsg:    "failed to decode the response of GET /api/v2/space (201 Created, application/json): EOF",
+		},
+		"wrong-type": {
+			req:        request("https://example.backlog.com/api/v2/space"),
+			statusCode: http.StatusOK,
+			header:     header("application/json"),
+			body:       strings.NewReader(`{"id":"x"}`),
+			assertErr:  mock.ErrorAs[*json.UnmarshalTypeError](),
+			wantMsg:    "failed to decode the response of GET /api/v2/space (200 OK, application/json): json: cannot unmarshal string into Go struct field .id of type int",
+		},
+		"read-error": {
+			req:        request("https://example.backlog.com/api/v2/space"),
+			statusCode: http.StatusOK,
+			header:     header("application/json"),
+			body:       io.MultiReader(strings.NewReader(`{"id":`), iotest.ErrReader(context.Canceled)),
+			assertErr:  mock.ErrorIs(context.Canceled),
+			wantMsg:    "failed to decode the response of GET /api/v2/space (200 OK, application/json): context canceled",
+		},
+		"query-is-omitted-and-path-is-escaped": {
+			req:        request("https://example.backlog.com/api/v2/a%0Ab?keyword=secret"),
+			statusCode: http.StatusOK,
+			header:     header("text/html"),
+			body:       strings.NewReader("<"),
+			assertErr:  mock.ErrorAs[*json.SyntaxError](),
+			wantMsg:    "failed to decode the response of GET /api/v2/a%0Ab (200 OK, text/html): " + syntaxErr,
+		},
+		"no-content-type": {
+			req:        request("https://example.backlog.com/api/v2/space"),
+			statusCode: http.StatusOK,
+			body:       strings.NewReader("<"),
+			assertErr:  mock.ErrorAs[*json.SyntaxError](),
+			wantMsg:    "failed to decode the response of GET /api/v2/space (200 OK): " + syntaxErr,
+		},
+		"no-request": {
+			statusCode: http.StatusOK,
+			header:     header("text/html"),
+			body:       strings.NewReader("<"),
+			assertErr:  mock.ErrorAs[*json.SyntaxError](),
+			wantMsg:    "failed to decode the response (200 OK, text/html): " + syntaxErr,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var v struct {
+				ID int `json:"id"`
+			}
+			err := client.DecodeResponse(&http.Response{
+				StatusCode: tc.statusCode,
+				Header:     tc.header,
+				Body:       io.NopCloser(tc.body),
+				Request:    tc.req,
+			}, &v)
+
+			var target *client.DecodeError
+			require.ErrorAs(t, err, &target)
+			require.EqualError(t, err, tc.wantMsg)
+			tc.assertErr(t, err)
+		})
+	}
+}
+
 func TestDecodeResponse_noContent(t *testing.T) {
 	t.Parallel()
 

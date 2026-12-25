@@ -1,6 +1,7 @@
 package backlog_test
 
 import (
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -369,6 +370,47 @@ func Test_convertError_default_passthroughsUnknownError(t *testing.T) {
 	require.NoError(t, err)
 	_, err = c.Wiki.List(t.Context(), "PROJECT")
 	assert.ErrorIs(t, err, sentinel)
+}
+
+func Test_convertError_decodeError(t *testing.T) {
+	const wantMsg = "backlog: failed to decode the response of GET /api/v2/issues/A-1 (200 OK, text/html): " +
+		"invalid character '<' looking for beginning of value"
+
+	redirected, err := http.NewRequest(http.MethodGet, "https://login.example.com/form", nil)
+	require.NoError(t, err)
+
+	cases := map[string]struct {
+		request *http.Request
+	}{
+		"doer-without-request": {},
+		"doer-that-followed-a-redirect": {
+			request: redirected,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			c, err := backlog.NewClient(
+				"https://example.backlog.com",
+				"apiKey",
+				backlog.WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+					return &http.Response{
+						StatusCode: http.StatusOK,
+						Header:     http.Header{"Content-Type": {"text/html; charset=utf-8"}},
+						Body:       io.NopCloser(strings.NewReader("<html>login</html>")),
+						Request:    tc.request,
+					}, nil
+				})),
+			)
+			require.NoError(t, err)
+
+			_, err = c.Issue.One(t.Context(), "A-1")
+
+			require.EqualError(t, err, wantMsg)
+			var target *json.SyntaxError
+			assert.ErrorAs(t, err, &target)
+		})
+	}
 }
 
 func Test_convertError_InvalidOptionError(t *testing.T) {

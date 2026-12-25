@@ -132,11 +132,18 @@
 // [ProjectService.Icon], return [ErrNoContent] when the API responds with 204
 // No Content. Use [errors.Is] to check for it.
 //
+// When the body of a successful response cannot be read or decoded, the
+// returned error has no type of its own. Its message gives the method, the path,
+// the status and the content type, which helps to notice a response that does
+// not come from Backlog, such as an HTML page of a proxy. It wraps the original
+// error, such as a *json.SyntaxError or [context.Canceled], for [errors.As]
+// and [errors.Is].
+//
 // The messages of these errors start with "backlog: ", such as
 // "backlog: 404 Not Found: No project. (code 6)". Errors that come from
-// elsewhere, such as network errors returned by the [Doer], context errors
-// and errors returned by the Set method of your own [RequestOption], are
-// returned unchanged.
+// elsewhere, such as network and context errors returned by the [Doer] and
+// errors returned by the Set method of your own [RequestOption], are returned
+// unchanged.
 //
 // # Dates and times
 //
