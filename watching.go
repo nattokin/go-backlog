@@ -2,12 +2,16 @@ package backlog
 
 import (
 	"context"
+	"iter"
+	"maps"
 	"net/url"
+	"slices"
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/pagination"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -15,14 +19,18 @@ import (
 //  WatchingService
 // ──────────────────────────────────────────────────────────────
 
-var watchingListValidTypes = []option.ParamType{
+var watchingFilterValidTypes = []option.ParamType{
 	option.ParamOrder,
 	option.ParamSort,
-	option.ParamCount,
-	option.ParamOffset,
 	option.ParamResourceAlreadyRead,
 	option.ParamIssueIDs,
 }
+
+var watchingListValidTypes = slices.Concat(watchingFilterValidTypes,
+	[]option.ParamType{
+		option.ParamOffset,
+		option.ParamCount,
+	})
 
 var watchingCountValidTypes = []option.ParamType{
 	option.ParamResourceAlreadyRead,
@@ -70,6 +78,56 @@ func (s *WatchingService) List(ctx context.Context, userID int, opts ...RequestO
 		return nil, convertError(err)
 	}
 
+	return s.list(ctx, userID, query, cfg)
+}
+
+// All returns an iterator that lazily fetches all watchings of the user with
+// the given ID with automatic pagination, along with any validation error
+// encountered at call time.
+//
+// perPage controls how many watchings are fetched per API call (1-100).
+// Iteration stops automatically when all watchings have been returned. The
+// caller must not pass WithCount or WithOffset in opts; those are managed
+// internally. If they are passed, an error is returned immediately.
+//
+// Pages are fetched with an offset, so the iterator does not see a consistent
+// snapshot of the watchings. If watchings are added, deleted or updated while
+// iterating, later pages shift, and a watching can be skipped or returned more
+// than once. When consistency matters, sort by a field that does not change,
+// such as [WatchingSortCreated] with [WatchingOptionService.WithSort], and
+// de-duplicate the results by their ID field.
+//
+// This method supports the following options returned by methods in
+// [WatchingOptionService]:
+//   - [WatchingOptionService.WithIssueIDs]
+//   - [WatchingOptionService.WithOrder]
+//   - [WatchingOptionService.WithResourceAlreadyRead]
+//   - [WatchingOptionService.WithSort]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-watching-list/
+func (s *WatchingService) All(ctx context.Context, userID int, perPage int, opts ...RequestOption) (iter.Seq2[*Watching, error], error) {
+	var ves validation.Errors
+	if ve := validation.UserID(userID); ve != nil {
+		ves = append(ves, ve)
+	}
+
+	baseQuery := url.Values{}
+	fixed := []*option.Option{option.WithCount("perPage", perPage)}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(baseQuery, &cfg, watchingFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*Watching, error) {
+		q := maps.Clone(baseQuery)
+		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
+		return s.list(ctx, userID, q, cfg)
+	}), nil
+}
+
+func (s *WatchingService) list(ctx context.Context, userID int, query url.Values, cfg option.CallConfig) ([]*Watching, error) {
 	spath := client.PathJoin("users", strconv.Itoa(userID), "watchings")
 	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {

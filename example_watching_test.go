@@ -30,6 +30,33 @@ func ExampleWatchingService_List() {
 	// ID: 2, IssueKey: PRJ-1, ResourceAlreadyRead: false
 }
 
+func ExampleWatchingService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.Watching.All(context.Background(), 1, 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	for watching, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		fmt.Println(watching.ID)
+	}
+	// Output:
+	// 1
+	// 2
+}
+
 func ExampleWatchingService_Count() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

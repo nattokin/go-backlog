@@ -28,6 +28,33 @@ func ExampleDocumentService_List() {
 	// ID: 01939983409c79d5a06a49859789e38f, Title: Hello
 }
 
+func ExampleDocumentService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.Document.All(context.Background(), 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	for document, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		fmt.Println(document.Title)
+	}
+	// Output:
+	// Hello
+	// top
+}
+
 func ExampleDocumentService_Count() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

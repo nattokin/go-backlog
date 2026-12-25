@@ -2,12 +2,16 @@ package backlog
 
 import (
 	"context"
+	"iter"
+	"maps"
 	"net/url"
+	"slices"
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/pagination"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -40,11 +44,15 @@ type RecentlyViewedWiki struct {
 //  RecentlyViewedService
 // ──────────────────────────────────────────────────────────────
 
-var recentlyViewedListValidTypes = []option.ParamType{
-	option.ParamCount,
-	option.ParamOffset,
+var recentlyViewedFilterValidTypes = []option.ParamType{
 	option.ParamOrder,
 }
+
+var recentlyViewedListValidTypes = slices.Concat(recentlyViewedFilterValidTypes,
+	[]option.ParamType{
+		option.ParamOffset,
+		option.ParamCount,
+	})
 
 // RecentlyViewedService handles communication with the recently-viewed methods of the Backlog API.
 // All endpoints are scoped to the authenticated user (myself), so no userID argument is needed.
@@ -76,6 +84,46 @@ func (s *RecentlyViewedService) Issues(ctx context.Context, opts ...RequestOptio
 		return nil, convertError(err)
 	}
 
+	return s.listIssues(ctx, query, cfg)
+}
+
+// AllIssues returns an iterator that lazily fetches all issues recently viewed
+// by the authenticated user with automatic pagination, along with any
+// validation error encountered at call time.
+//
+// perPage controls how many issues are fetched per API call (1-100). Iteration
+// stops automatically when all issues have been returned. The caller must not
+// pass WithCount or WithOffset in opts; those are managed internally. If they
+// are passed, an error is returned immediately.
+//
+// Pages are fetched with an offset, so the iterator does not see a consistent
+// snapshot of the issues. If an issue is viewed while iterating, it moves to
+// another position and later pages shift, so an entry can be skipped or
+// returned more than once. When consistency matters, de-duplicate the results.
+//
+// This method supports the following options returned by methods in
+// [RecentlyViewedOptionService]:
+//   - [RecentlyViewedOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues/
+func (s *RecentlyViewedService) AllIssues(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*RecentlyViewedIssue, error], error) {
+	baseQuery := url.Values{}
+	fixed := []*option.Option{option.WithCount("perPage", perPage)}
+	var cfg option.CallConfig
+	if err := option.Apply(baseQuery, &cfg, recentlyViewedFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*RecentlyViewedIssue, error) {
+		q := maps.Clone(baseQuery)
+		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
+		return s.listIssues(ctx, q, cfg)
+	}), nil
+}
+
+func (s *RecentlyViewedService) listIssues(ctx context.Context, query url.Values, cfg option.CallConfig) ([]*RecentlyViewedIssue, error) {
 	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedIssues", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
@@ -142,6 +190,46 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 		return nil, convertError(err)
 	}
 
+	return s.listProjects(ctx, query, cfg)
+}
+
+// AllProjects returns an iterator that lazily fetches all projects recently
+// viewed by the authenticated user with automatic pagination, along with any
+// validation error encountered at call time.
+//
+// perPage controls how many projects are fetched per API call (1-100).
+// Iteration stops automatically when all projects have been returned. The
+// caller must not pass WithCount or WithOffset in opts; those are managed
+// internally. If they are passed, an error is returned immediately.
+//
+// Pages are fetched with an offset, so the iterator does not see a consistent
+// snapshot of the projects. If a project is viewed while iterating, it moves
+// to another position and later pages shift, so an entry can be skipped or
+// returned more than once. When consistency matters, de-duplicate the results.
+//
+// This method supports the following options returned by methods in
+// [RecentlyViewedOptionService]:
+//   - [RecentlyViewedOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects/
+func (s *RecentlyViewedService) AllProjects(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*RecentlyViewedProject, error], error) {
+	baseQuery := url.Values{}
+	fixed := []*option.Option{option.WithCount("perPage", perPage)}
+	var cfg option.CallConfig
+	if err := option.Apply(baseQuery, &cfg, recentlyViewedFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*RecentlyViewedProject, error) {
+		q := maps.Clone(baseQuery)
+		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
+		return s.listProjects(ctx, q, cfg)
+	}), nil
+}
+
+func (s *RecentlyViewedService) listProjects(ctx context.Context, query url.Values, cfg option.CallConfig) ([]*RecentlyViewedProject, error) {
 	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedProjects", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
@@ -176,6 +264,47 @@ func (s *RecentlyViewedService) Wikis(ctx context.Context, opts ...RequestOption
 		return nil, convertError(err)
 	}
 
+	return s.listWikis(ctx, query, cfg)
+}
+
+// AllWikis returns an iterator that lazily fetches all Wiki pages recently
+// viewed by the authenticated user with automatic pagination, along with any
+// validation error encountered at call time.
+//
+// perPage controls how many wiki pages are fetched per API call (1-100).
+// Iteration stops automatically when all wiki pages have been returned. The
+// caller must not pass WithCount or WithOffset in opts; those are managed
+// internally. If they are passed, an error is returned immediately.
+//
+// Pages are fetched with an offset, so the iterator does not see a consistent
+// snapshot of the wiki pages. If a wiki page is viewed while iterating, it
+// moves to another position and later pages shift, so an entry can be skipped
+// or returned more than once. When consistency matters, de-duplicate the
+// results.
+//
+// This method supports the following options returned by methods in
+// [RecentlyViewedOptionService]:
+//   - [RecentlyViewedOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis/
+func (s *RecentlyViewedService) AllWikis(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*RecentlyViewedWiki, error], error) {
+	baseQuery := url.Values{}
+	fixed := []*option.Option{option.WithCount("perPage", perPage)}
+	var cfg option.CallConfig
+	if err := option.Apply(baseQuery, &cfg, recentlyViewedFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*RecentlyViewedWiki, error) {
+		q := maps.Clone(baseQuery)
+		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
+		return s.listWikis(ctx, q, cfg)
+	}), nil
+}
+
+func (s *RecentlyViewedService) listWikis(ctx context.Context, query url.Values, cfg option.CallConfig) ([]*RecentlyViewedWiki, error) {
 	resp, err := s.method.Get(ctx, "users/myself/recentlyViewedWikis", query, cfg)
 	if err != nil {
 		return nil, convertError(err)

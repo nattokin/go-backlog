@@ -291,6 +291,7 @@ var methodRoles = map[string]string{
 	"ProjectWebhookService.Update":             roleAdminAndProjectAdmin,
 	"SpaceService.DiskUsage":                   roleAdmin,
 	"SpaceService.UpdateNotification":          roleAdmin,
+	"TeamService.All":                          roleAdminAndProjectAdmin,
 	"TeamService.List":                         roleAdminAndProjectAdmin,
 	"TeamService.One":                          roleAdmin,
 	"UserService.List":                         roleAdminAndProjectAdmin,

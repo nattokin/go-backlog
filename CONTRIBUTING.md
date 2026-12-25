@@ -108,7 +108,7 @@ When a release is close, the maintainer may take over sooner.
 Methods that get data are named after what they return:
 
 - For the service's own resource: `One`, `List`, `Count` and `All`.
-- For other resources: a plural noun, such as `IssueService.Participants`. Do not use names like `ParticipantList`.
+- For other resources: a plural noun, such as `IssueService.Participants`. Do not use names like `ParticipantList`. An iterator over every page adds `All`, such as `RecentlyViewedService.AllIssues`.
 - For a resource that has only one instance and no ID: a noun, such as `SpaceService.Info` and `UserService.Me`.
 
 Methods that change data are named with verbs:
