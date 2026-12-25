@@ -316,13 +316,8 @@ func newDefaultDoerWithOwnTransport(t *testing.T) *http.Client {
 	d, ok := client.DefaultDoer.(*http.Client)
 	require.True(t, ok, "DefaultDoer must be an *http.Client")
 
-	tr, ok := http.DefaultTransport.(*http.Transport)
-	require.True(t, ok, "http.DefaultTransport must be an *http.Transport")
-	own := tr.Clone()
-	t.Cleanup(own.CloseIdleConnections)
-
 	c := *d
-	c.Transport = own
+	c.Transport = newTransport(t)
 	return &c
 }
 
@@ -373,6 +368,122 @@ func TestDefaultDoer_redirect(t *testing.T) {
 			require.ErrorAs(t, err, &apiErr)
 			assert.Equal(t, http.StatusFound, apiErr.StatusCode)
 			assert.False(t, targetCalled.Load(), "redirect must not be followed")
+		})
+	}
+}
+
+// newTransport returns a copy of http.DefaultTransport, for the reasons given
+// for newDefaultDoerWithOwnTransport.
+func newTransport(t *testing.T) *http.Transport {
+	t.Helper()
+
+	tr, ok := http.DefaultTransport.(*http.Transport)
+	require.True(t, ok, "http.DefaultTransport must be an *http.Transport")
+	own := tr.Clone()
+	t.Cleanup(own.CloseIdleConnections)
+	return own
+}
+
+func TestWithDoer_httpClient(t *testing.T) {
+	t.Parallel()
+
+	t.Run("without CheckRedirect uses a copy", func(t *testing.T) {
+		t.Parallel()
+
+		given := &http.Client{Transport: newTransport(t), Timeout: 30 * time.Second}
+		c, err := client.New("https://example.com", "apiKey", client.WithDoer(given))
+		require.NoError(t, err)
+
+		used, ok := c.Doer.(*http.Client)
+		require.True(t, ok)
+		assert.NotSame(t, given, used)
+		assert.Same(t, given.Transport, used.Transport)
+		assert.Equal(t, given.Timeout, used.Timeout)
+		assert.NotNil(t, used.CheckRedirect)
+		assert.Nil(t, given.CheckRedirect, "the given client must not be modified")
+	})
+
+	t.Run("with CheckRedirect is used as is", func(t *testing.T) {
+		t.Parallel()
+
+		given := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return nil }}
+		c, err := client.New("https://example.com", "apiKey", client.WithDoer(given))
+		require.NoError(t, err)
+		assert.Same(t, given, c.Doer)
+	})
+
+	t.Run("nil uses DefaultDoer", func(t *testing.T) {
+		t.Parallel()
+
+		var given *http.Client
+		c, err := client.New("https://example.com", "apiKey", client.WithDoer(given))
+		require.NoError(t, err)
+		assert.Same(t, client.DefaultDoer, c.Doer)
+	})
+}
+
+func TestWithDoer_httpClientRedirect(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		send       func(c *client.Client) (*http.Response, error)
+		wantFollow bool
+	}{
+		"get": {
+			send: func(c *client.Client) (*http.Response, error) {
+				return c.Get(t.Context(), "test", nil, option.CallConfig{})
+			},
+		},
+		"post": {
+			send: func(c *client.Client) (*http.Response, error) {
+				return c.Post(t.Context(), "test", url.Values{"name": {"test"}}, option.CallConfig{})
+			},
+		},
+		"download": {
+			send: func(c *client.Client) (*http.Response, error) {
+				return c.Download(t.Context(), "test", nil, option.CallConfig{})
+			},
+			wantFollow: true,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			targetHeaders := make(chan http.Header, 1)
+			target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				targetHeaders <- r.Header
+				_, _ = w.Write([]byte("body"))
+			}))
+			defer target.Close()
+
+			origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(t, "secret", r.Header.Get("Backlog-API-Key"))
+				http.Redirect(w, r, target.URL+r.URL.Path, http.StatusSeeOther)
+			}))
+			defer origin.Close()
+
+			given := &http.Client{Transport: newTransport(t), Timeout: 30 * time.Second}
+			c, err := client.New(origin.URL, "secret", client.WithDoer(given))
+			require.NoError(t, err)
+
+			resp, err := tc.send(c)
+			if !tc.wantFollow {
+				assert.Nil(t, resp)
+				var apiErr *client.APIResponseError
+				require.ErrorAs(t, err, &apiErr)
+				assert.Equal(t, http.StatusSeeOther, apiErr.StatusCode)
+				assert.Empty(t, targetHeaders, "redirect must not be followed")
+				return
+			}
+
+			require.NoError(t, err)
+			defer resp.Body.Close()
+			got, err := io.ReadAll(resp.Body)
+			require.NoError(t, err)
+			assert.Equal(t, "body", string(got))
+			assert.NotContains(t, <-targetHeaders, "Backlog-Api-Key", "the API key must not be sent to another host")
 		})
 	}
 }

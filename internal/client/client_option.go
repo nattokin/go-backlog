@@ -17,7 +17,9 @@ type clientConfig struct {
 }
 
 // WithDoer sets the Doer that sends requests. DefaultDoer is used when it is
-// not set.
+// not set, or when doer is nil or a nil *http.Client. When doer is an
+// *http.Client without CheckRedirect, a copy of it that does not follow
+// redirects is used.
 func WithDoer(doer Doer) *Option {
 	return &Option{
 		set: func(config *clientConfig) {

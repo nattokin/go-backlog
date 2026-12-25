@@ -204,9 +204,39 @@ type Doer interface {
 // a POST, PATCH or DELETE request as a GET without its body. Download follows
 // redirects itself, without sending the credential to another host.
 var DefaultDoer Doer = &http.Client{
-	CheckRedirect: func(*http.Request, []*http.Request) error {
-		return http.ErrUseLastResponse
-	},
+	CheckRedirect: useLastResponse,
+}
+
+// useLastResponse is a CheckRedirect function that stops an *http.Client from
+// following redirects.
+func useLastResponse(*http.Request, []*http.Request) error {
+	return http.ErrUseLastResponse
+}
+
+// resolveDoer returns the Doer that a Client uses for doer, the one set with
+// WithDoer. It is DefaultDoer when doer is nil or a nil *http.Client. An
+// *http.Client without CheckRedirect would follow redirects, so it is replaced
+// with a copy that does not, for the reasons given for DefaultDoer. Any other
+// Doer is returned as is.
+func resolveDoer(doer Doer) Doer {
+	if doer == nil {
+		return DefaultDoer
+	}
+
+	hc, ok := doer.(*http.Client)
+	if !ok {
+		return doer
+	}
+	if hc == nil {
+		return DefaultDoer
+	}
+	if hc.CheckRedirect != nil {
+		return hc
+	}
+
+	noRedirect := *hc
+	noRedirect.CheckRedirect = useLastResponse
+	return &noRedirect
 }
 
 // CredentialType identifies how a credential is sent to the Backlog API.
@@ -315,10 +345,6 @@ func newClient(baseURL string, credential Credential, opts ...*Option) (*Client,
 		}
 	}
 
-	if config.Doer == nil {
-		config.Doer = DefaultDoer
-	}
-
 	userAgent := UserAgent
 	if ua := config.UserAgent; ua != nil {
 		switch {
@@ -333,7 +359,7 @@ func newClient(baseURL string, credential Credential, opts ...*Option) (*Client,
 	c := &Client{
 		BaseURL:    u,
 		Credential: credential,
-		Doer:       config.Doer,
+		Doer:       resolveDoer(config.Doer),
 		Wrapper:    &DefaultWrapper{},
 		UserAgent:  userAgent,
 	}
