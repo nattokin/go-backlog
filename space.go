@@ -44,8 +44,8 @@ type SpaceDiskUsage struct {
 // Licence represents the licence information for a Backlog space.
 type Licence struct {
 	Active                            bool
-	AttachmentLimit                   int
-	AttachmentLimitPerFile            int
+	AttachmentLimit                   int64
+	AttachmentLimitPerFile            int64
 	AttachmentNumLimit                int
 	Attribute                         bool
 	AttributeLimit                    int
@@ -69,7 +69,7 @@ type Licence struct {
 	PostIssueByMail                   bool
 	Price                             int
 	ProjectLimit                      int
-	PullRequestAttachmentLimitPerFile int
+	PullRequestAttachmentLimitPerFile int64
 	PullRequestAttachmentNumLimit     int
 	RemoteAddress                     bool
 	RemoteAddressLimit                int
@@ -81,7 +81,7 @@ type Licence struct {
 	UserLimit                         int
 	VersionLimit                      int
 	WikiAttachment                    bool
-	WikiAttachmentLimitPerFile        int
+	WikiAttachmentLimitPerFile        int64
 	WikiAttachmentNumLimit            int
 }
 

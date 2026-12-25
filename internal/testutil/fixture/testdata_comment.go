@@ -177,6 +177,17 @@ var IssueComment = issueCommentFixtures{
                 },
                 "attributeInfo": null,
                 "notificationInfo": null
+            },
+            {
+                "field": "attribute",
+                "newValue": null,
+                "originalValue": "10",
+                "attachmentInfo": null,
+                "attributeInfo": {
+                    "id": 3,
+                    "typeId": 2
+                },
+                "notificationInfo": null
             }
         ],
         "createdUser": {
@@ -239,6 +250,11 @@ var IssueComment = issueCommentFixtures{
 					Field:          "attachment",
 					NewValue:       "screenshot.png",
 					AttachmentInfo: &backlog.Attachment{ID: 8, Name: "screenshot.png"},
+				},
+				{
+					Field:         "attribute",
+					OriginalValue: "10",
+					AttributeInfo: &backlog.ChangeLogAttributeInfo{ID: 3, TypeID: 2},
 				},
 			},
 			CreatedUser: &backlog.User{

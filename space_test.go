@@ -182,6 +182,18 @@ func TestSpaceService_Licence(t *testing.T) {
 			},
 			want: fixture.Space.Licence,
 		},
+		"success-sizes-over-32-bits": {
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(`{"attachmentLimit":3000000001,"attachmentLimitPerFile":3000000002,"pullRequestAttachmentLimitPerFile":3000000003,"storageLimit":3000000004,"wikiAttachmentLimitPerFile":3000000005}`), nil
+			},
+			want: &backlog.Licence{
+				AttachmentLimit:                   3000000001,
+				AttachmentLimitPerFile:            3000000002,
+				PullRequestAttachmentLimitPerFile: 3000000003,
+				StorageLimit:                      3000000004,
+				WikiAttachmentLimitPerFile:        3000000005,
+			},
+		},
 
 		"error-client-network": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {

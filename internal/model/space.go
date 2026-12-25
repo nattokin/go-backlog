@@ -14,8 +14,8 @@ type SpaceDiskUsage struct {
 // Licence represents the licence settings of a Backlog space.
 type Licence struct {
 	Active                            bool      `json:"active,omitempty"`
-	AttachmentLimit                   int       `json:"attachmentLimit,omitempty"`
-	AttachmentLimitPerFile            int       `json:"attachmentLimitPerFile,omitempty"`
+	AttachmentLimit                   int64     `json:"attachmentLimit,omitempty"`
+	AttachmentLimitPerFile            int64     `json:"attachmentLimitPerFile,omitempty"`
 	AttachmentNumLimit                int       `json:"attachmentNumLimit,omitempty"`
 	Attribute                         bool      `json:"attribute,omitempty"`
 	AttributeLimit                    int       `json:"attributeLimit,omitempty"`
@@ -39,7 +39,7 @@ type Licence struct {
 	PostIssueByMail                   bool      `json:"postIssueByMail,omitempty"`
 	Price                             int       `json:"price,omitempty"`
 	ProjectLimit                      int       `json:"projectLimit,omitempty"`
-	PullRequestAttachmentLimitPerFile int       `json:"pullRequestAttachmentLimitPerFile,omitempty"`
+	PullRequestAttachmentLimitPerFile int64     `json:"pullRequestAttachmentLimitPerFile,omitempty"`
 	PullRequestAttachmentNumLimit     int       `json:"pullRequestAttachmentNumLimit,omitempty"`
 	RemoteAddress                     bool      `json:"remoteAddress,omitempty"`
 	RemoteAddressLimit                int       `json:"remoteAddressLimit,omitempty"`
@@ -51,7 +51,7 @@ type Licence struct {
 	UserLimit                         int       `json:"userLimit,omitempty"`
 	VersionLimit                      int       `json:"versionLimit,omitempty"`
 	WikiAttachment                    bool      `json:"wikiAttachment,omitempty"`
-	WikiAttachmentLimitPerFile        int       `json:"wikiAttachmentLimitPerFile,omitempty"`
+	WikiAttachmentLimitPerFile        int64     `json:"wikiAttachmentLimitPerFile,omitempty"`
 	WikiAttachmentNumLimit            int       `json:"wikiAttachmentNumLimit,omitempty"`
 }
 

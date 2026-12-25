@@ -43,10 +43,10 @@ func TestAttributeInfo_decode(t *testing.T) {
 	assertDecode(t, `
 {
     "id": 1,
-    "typeId": "2"
+    "typeId": 2
 }`, AttributeInfo{
 		ID:     1,
-		TypeID: "2",
+		TypeID: 2,
 	})
 }
 

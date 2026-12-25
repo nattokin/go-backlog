@@ -16,7 +16,6 @@ var prStatuses = map[string]backlog.PullRequestStatusType{
 	"open":   backlog.PullRequestStatusTypeOpen,
 	"closed": backlog.PullRequestStatusTypeClosed,
 	"merged": backlog.PullRequestStatusTypeMerged,
-	"draft":  backlog.PullRequestStatusTypeDraft,
 }
 
 func main() {
@@ -29,12 +28,12 @@ func main() {
 		log.Fatalln("You need Backlog API key.")
 	}
 
-	statusFlag := flag.String("status", "", "filter by status: open, closed, merged, draft")
+	statusFlag := flag.String("status", "", "filter by status: open, closed, merged")
 	flag.Parse()
 
 	args := flag.Args()
 	if len(args) < 2 {
-		log.Fatalln("Usage: go run . [--status open|closed|merged|draft] <PROJECT_KEY> <REPO_NAME>")
+		log.Fatalln("Usage: go run . [--status open|closed|merged] <PROJECT_KEY> <REPO_NAME>")
 	}
 	projectKey := args[0]
 	repoName := args[1]
@@ -50,7 +49,7 @@ func main() {
 	if *statusFlag != "" {
 		status, ok := prStatuses[*statusFlag]
 		if !ok {
-			log.Fatalf("unknown status %q: must be open, closed, merged, or draft", *statusFlag)
+			log.Fatalf("unknown status %q: must be open, closed, or merged", *statusFlag)
 		}
 		opts = append(opts, c.PullRequest.Option.WithStatusIDs([]backlog.PullRequestStatusType{status}))
 	}

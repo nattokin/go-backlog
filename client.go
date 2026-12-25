@@ -194,7 +194,7 @@ type ClientOption struct {
 // WithDoer returns a ClientOption that sets the HTTP client (Doer) for the Client.
 // This is useful for providing a custom *http.Client or a mock implementation during testing.
 //
-// If this option is not provided, an *http.Client that uses
+// If this option is not provided, or doer is nil, an *http.Client that uses
 // [net/http.DefaultTransport] and does not follow redirects is used. A 3xx
 // response is returned as an [*APIResponseError], except that the methods that
 // download a file, such as [UserService.Icon], follow redirects without sending
@@ -206,18 +206,19 @@ type ClientOption struct {
 //		backlog.WithDoer(&http.Client{Timeout: 30 * time.Second}),
 //	)
 //
-// An *http.Client follows redirects unless its CheckRedirect says otherwise.
-// On a redirect to another host, it drops the Authorization header but sends
-// the Backlog-API-Key header of a [NewClient] client to that host. It also
-// resends a POST, PATCH or DELETE request as a GET without its body on a 301,
-// 302 or 303 response. To stop following redirects, set CheckRedirect:
+// Timeout applies to each request, so a download that is redirected can take
+// longer in total.
 //
-//	&http.Client{
-//		Timeout: 30 * time.Second,
-//		CheckRedirect: func(*http.Request, []*http.Request) error {
-//			return http.ErrUseLastResponse
-//		},
-//	}
+// When doer is an *http.Client whose CheckRedirect is nil, the Client uses a
+// copy of it that handles redirects as described above. The given *http.Client
+// is not modified, and later changes to its fields do not affect the Client.
+//
+// An *http.Client with CheckRedirect set, and any other [Doer], is used as is.
+// When an *http.Client follows a redirect to another host, it drops the
+// Authorization header but sends the Backlog-API-Key header of a [NewClient]
+// client to that host. It also resends a POST, PATCH or DELETE request as a GET
+// without its body on a 301, 302 or 303 response. Unless you need this, do not
+// let doer follow redirects.
 //
 // To use the Client from multiple goroutines, doer must be safe for
 // concurrent use, as *http.Client is.

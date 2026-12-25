@@ -34,11 +34,11 @@ func Test_changeLogFromModel(t *testing.T) {
 		"with_attribute_info": {
 			input: &model.ChangeLog{
 				Field:         "attribute",
-				AttributeInfo: &model.AttributeInfo{ID: 5, TypeID: "text"},
+				AttributeInfo: &model.AttributeInfo{ID: 5, TypeID: 1},
 			},
 			want: &ChangeLog{
 				Field:         "attribute",
-				AttributeInfo: &ChangeLogAttributeInfo{ID: 5, TypeID: "text"},
+				AttributeInfo: &ChangeLogAttributeInfo{ID: 5, TypeID: 1},
 			},
 		},
 		"with_notification_info": {
@@ -57,7 +57,7 @@ func Test_changeLogFromModel(t *testing.T) {
 				NewValue:         "4",
 				OriginalValue:    "1",
 				AttachmentInfo:   &model.AttachmentInfo{ID: 10, Name: "file.txt"},
-				AttributeInfo:    &model.AttributeInfo{ID: 5, TypeID: "text"},
+				AttributeInfo:    &model.AttributeInfo{ID: 5, TypeID: 1},
 				NotificationInfo: &model.NotificationInfo{Type: "issueAssigned"},
 			},
 			want: &ChangeLog{
@@ -65,7 +65,7 @@ func Test_changeLogFromModel(t *testing.T) {
 				NewValue:         "4",
 				OriginalValue:    "1",
 				AttachmentInfo:   &Attachment{ID: 10, Name: "file.txt"},
-				AttributeInfo:    &ChangeLogAttributeInfo{ID: 5, TypeID: "text"},
+				AttributeInfo:    &ChangeLogAttributeInfo{ID: 5, TypeID: 1},
 				NotificationInfo: &ChangeLogNotificationInfo{Type: "issueAssigned"},
 			},
 		},
