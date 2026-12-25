@@ -171,103 +171,79 @@ func TestNew_validation(t *testing.T) {
 			require.NoError(t, err)
 			assert.NotNil(t, c)
 			assert.Equal(t, tc.baseURL, c.BaseURL.String())
-			assert.Equal(t, client.Credential{Type: client.CredentialAPIKey, Value: tc.apiKey}, c.Credential)
+			assert.Equal(t, client.Credential{Type: client.CredentialAPIKey, APIKey: tc.apiKey}, c.Credential)
 		})
 	}
+}
+
+// staticToken returns an access token function that always returns token.
+func staticToken(token string) func(context.Context) (string, error) {
+	return func(context.Context) (string, error) { return token, nil }
 }
 
 func TestNewOAuth_validation(t *testing.T) {
 	cases := map[string]struct {
 		baseURL     string
-		accessToken string
+		accessToken func(context.Context) (string, error)
 		wantError   bool
 		errMsg      string
 	}{
 		"missing-accessToken": {
 			baseURL:     "https://example.com",
-			accessToken: "",
+			accessToken: nil,
 			wantError:   true,
-			errMsg:      "missing access token",
-		},
-		"accessToken-with-trailing-newline": {
-			baseURL:     "https://example.com",
-			accessToken: "accessToken\n",
-			wantError:   true,
-			errMsg:      "invalid access token: must not contain control characters",
-		},
-		"accessToken-with-carriage-return": {
-			baseURL:     "https://example.com",
-			accessToken: "accessToken\r\n",
-			wantError:   true,
-			errMsg:      "invalid access token: must not contain control characters",
-		},
-		"accessToken-with-tab": {
-			baseURL:     "https://example.com",
-			accessToken: "access\tToken",
-			wantError:   true,
-			errMsg:      "invalid access token: must not contain control characters",
-		},
-		"accessToken-with-injected-header": {
-			baseURL:     "https://example.com",
-			accessToken: "accessToken\r\nX-Injected: 1",
-			wantError:   true,
-			errMsg:      "invalid access token: must not contain control characters",
+			errMsg:      "missing access token function",
 		},
 		"missing-baseURL": {
 			baseURL:     "",
-			accessToken: "accessToken",
+			accessToken: staticToken("accessToken"),
 			wantError:   true,
 			errMsg:      "missing baseURL",
 		},
 		"invalid-baseURL": {
 			baseURL:     "://invalid-url",
-			accessToken: "accessToken",
+			accessToken: staticToken("accessToken"),
 			wantError:   true,
 			errMsg:      "invalid baseURL",
 		},
 		"baseURL-without-scheme": {
 			baseURL:     "example.backlog.com",
-			accessToken: "accessToken",
+			accessToken: staticToken("accessToken"),
 			wantError:   true,
 			errMsg:      "invalid baseURL",
 		},
 		"relative-baseURL": {
 			baseURL:     "/relative",
-			accessToken: "accessToken",
+			accessToken: staticToken("accessToken"),
 			wantError:   true,
 			errMsg:      "scheme must be http or https",
 		},
 		"unsupported-scheme": {
 			baseURL:     "ftp://example.com",
-			accessToken: "accessToken",
+			accessToken: staticToken("accessToken"),
 			wantError:   true,
 			errMsg:      "scheme must be http or https",
 		},
 		"missing-host": {
 			baseURL:     "https://",
-			accessToken: "accessToken",
+			accessToken: staticToken("accessToken"),
 			wantError:   true,
 			errMsg:      "missing host",
 		},
 		"missing-hostname": {
 			baseURL:     "https://:443",
-			accessToken: "accessToken",
+			accessToken: staticToken("accessToken"),
 			wantError:   true,
 			errMsg:      "missing host",
 		},
 		"valid-input": {
 			baseURL:     "https://example.com",
-			accessToken: "accessToken",
+			accessToken: staticToken("accessToken"),
 			wantError:   false,
 		},
 		"valid-http": {
 			baseURL:     "http://127.0.0.1:8080",
-			accessToken: "accessToken",
-			wantError:   false,
-		},
-		"valid-accessToken-with-surrounding-spaces": {
-			baseURL:     "https://example.com",
-			accessToken: " accessToken ",
+			accessToken: staticToken("accessToken"),
 			wantError:   false,
 		},
 	}
@@ -289,7 +265,7 @@ func TestNewOAuth_validation(t *testing.T) {
 			require.NoError(t, err)
 			assert.NotNil(t, c)
 			assert.Equal(t, tc.baseURL, c.BaseURL.String())
-			assert.Equal(t, client.Credential{Type: client.CredentialAccessToken, Value: tc.accessToken}, c.Credential)
+			assert.Equal(t, client.CredentialAccessToken, c.Credential.Type)
 		})
 	}
 }
@@ -325,7 +301,7 @@ func TestNew_initialization(t *testing.T) {
 		assert.NotNil(t, c)
 
 		assert.Equal(t, baseURL, c.BaseURL.String())
-		assert.Equal(t, client.Credential{Type: client.CredentialAPIKey, Value: apiKey}, c.Credential)
+		assert.Equal(t, client.Credential{Type: client.CredentialAPIKey, APIKey: apiKey}, c.Credential)
 		assert.Same(t, client.DefaultDoer, c.Doer)
 		assert.IsType(t, &client.DefaultWrapper{}, c.Wrapper)
 		assert.IsType(t, &client.Method{}, c.Method)
@@ -659,8 +635,14 @@ func TestClient_Download_redirect(t *testing.T) {
 		header    string
 		want      string
 	}{
-		"api-key":      {newClient: client.New, header: "Backlog-API-Key", want: "secret"},
-		"access-token": {newClient: client.NewOAuth, header: "Authorization", want: "Bearer secret"},
+		"api-key": {newClient: client.New, header: "Backlog-API-Key", want: "secret"},
+		"access-token": {
+			newClient: func(baseURL, credential string, opts ...*client.Option) (*client.Client, error) {
+				return client.NewOAuth(baseURL, staticToken(credential), opts...)
+			},
+			header: "Authorization",
+			want:   "Bearer secret",
+		},
 	}
 
 	for name, tc := range cases {
@@ -1314,8 +1296,16 @@ func TestClient_NewRequest_credential(t *testing.T) {
 			wantAPIKey: "apiKey",
 		},
 		"access-token": {
-			newClient:     func() (*client.Client, error) { return client.NewOAuth("https://example.com", "accessToken") },
+			newClient: func() (*client.Client, error) {
+				return client.NewOAuth("https://example.com", staticToken("accessToken"))
+			},
 			wantAuthorize: "Bearer accessToken",
+		},
+		"access-token-with-surrounding-spaces": {
+			newClient: func() (*client.Client, error) {
+				return client.NewOAuth("https://example.com", staticToken(" accessToken "))
+			},
+			wantAuthorize: "Bearer  accessToken ",
 		},
 	}
 
@@ -1332,6 +1322,60 @@ func TestClient_NewRequest_credential(t *testing.T) {
 			assert.Equal(t, tc.wantAPIKey, req.Header.Get("Backlog-API-Key"))
 			assert.Equal(t, tc.wantAuthorize, req.Header.Get("Authorization"))
 			assert.Empty(t, req.URL.Query().Get("apiKey"))
+		})
+	}
+}
+
+func TestClient_NewRequest_accessTokenError(t *testing.T) {
+	t.Parallel()
+
+	errSource := errors.New("refresh failed")
+
+	cases := map[string]struct {
+		token   string
+		err     error
+		wantErr string
+	}{
+		"function-error": {
+			token:   "accessToken",
+			err:     errSource,
+			wantErr: "failed to get the access token: refresh failed",
+		},
+		"empty": {
+			token:   "",
+			wantErr: "failed to get the access token: the token is empty",
+		},
+		"trailing-newline": {
+			token:   "accessToken\n",
+			wantErr: "failed to get the access token: the token must not contain control characters",
+		},
+		"tab": {
+			token:   "access\tToken",
+			wantErr: "failed to get the access token: the token must not contain control characters",
+		},
+		"injected-header": {
+			token:   "accessToken\r\nX-Injected: 1",
+			wantErr: "failed to get the access token: the token must not contain control characters",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			c, err := client.NewOAuth("https://example.com", func(context.Context) (string, error) {
+				return tc.token, tc.err
+			})
+			require.NoError(t, err)
+
+			req, err := c.NewRequest(t.Context(), http.MethodGet, "test")
+			assert.Nil(t, req)
+			var target *client.AccessTokenError
+			require.ErrorAs(t, err, &target)
+			require.EqualError(t, err, tc.wantErr)
+			if tc.err != nil {
+				assert.ErrorIs(t, err, tc.err)
+			}
 		})
 	}
 }

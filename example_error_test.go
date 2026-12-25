@@ -136,12 +136,11 @@ func ExampleAPIResponseError() {
 }
 
 // ExampleOAuthError demonstrates reading the details of a rejected OAuth 2.0
-// access token. Create a new Client with a new access token when the token
-// has expired.
+// access token, such as an expired one.
 func ExampleOAuthError() {
 	c, err := backlog.NewOAuthClient(
 		"https://example.backlog.com",
-		"accessToken",
+		func(context.Context) (string, error) { return "accessToken", nil },
 	)
 	if err != nil {
 		fmt.Println("error:", err)

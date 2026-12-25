@@ -186,6 +186,22 @@ func (e *DecodeError) Error() string {
 // Unwrap returns the error from reading or decoding the body.
 func (e *DecodeError) Unwrap() error { return e.Err }
 
+// AccessTokenError is returned when no usable OAuth 2.0 access token is
+// obtained for a request. The request is not sent. Its message never includes
+// the token.
+type AccessTokenError struct {
+	Err error
+}
+
+// Error implements the error interface.
+func (e *AccessTokenError) Error() string {
+	return fmt.Sprintf("failed to get the access token: %v", e.Err)
+}
+
+// Unwrap returns the reason, such as the error from the function that returns
+// the access token.
+func (e *AccessTokenError) Unwrap() error { return e.Err }
+
 // OAuthError represents an OAuth 2.0 error reported in the WWW-Authenticate
 // response header (RFC 6750), such as an invalid or expired access token.
 // Response holds the underlying API error response.
@@ -290,10 +306,14 @@ const (
 	CredentialAccessToken
 )
 
-// Credential holds the value used to authenticate requests.
+// Credential holds what is used to authenticate requests.
 type Credential struct {
-	Type  CredentialType
-	Value string
+	Type CredentialType
+	// APIKey is the API key of a CredentialAPIKey.
+	APIKey string
+	// AccessToken returns the access token of a CredentialAccessToken. It is
+	// called for each request.
+	AccessToken func(ctx context.Context) (string, error)
 }
 
 // Client sends authenticated requests to the Backlog API at BaseURL.
@@ -330,35 +350,45 @@ func New(baseURL, apiKey string, opts ...*Option) (*Client, error) {
 	if apiKey == "" {
 		return nil, NewConfigError("missing API key")
 	}
-	if err := validateCredentialValue("API key", apiKey); err != nil {
-		return nil, err
+	if hasControl(apiKey) {
+		return nil, NewConfigError("invalid API key: must not contain control characters")
 	}
-	return newClient(baseURL, Credential{Type: CredentialAPIKey, Value: apiKey}, opts...)
+	return newClient(baseURL, Credential{Type: CredentialAPIKey, APIKey: apiKey}, opts...)
 }
 
-// NewOAuth creates a Client that authenticates with an OAuth 2.0 access token.
+// NewOAuth creates a Client that authenticates with the OAuth 2.0 access token
+// that accessToken returns. accessToken is called for each request, and must not
+// be nil. Otherwise NewOAuth returns a *ConfigError.
 //
-// The access token must not contain characters that are not allowed in a
-// header field value, such as a trailing newline left by os.ReadFile.
-// Otherwise NewOAuth returns a *ConfigError.
-func NewOAuth(baseURL, accessToken string, opts ...*Option) (*Client, error) {
-	if accessToken == "" {
-		return nil, NewConfigError("missing access token")
+// The access token must not be empty or contain characters that are not
+// allowed in a header field value, such as a trailing newline left by
+// os.ReadFile. Otherwise the request fails with an *AccessTokenError.
+func NewOAuth(baseURL string, accessToken func(ctx context.Context) (string, error), opts ...*Option) (*Client, error) {
+	if accessToken == nil {
+		return nil, NewConfigError("missing access token function")
 	}
-	if err := validateCredentialValue("access token", accessToken); err != nil {
-		return nil, err
-	}
-	return newClient(baseURL, Credential{Type: CredentialAccessToken, Value: accessToken}, opts...)
+	return newClient(baseURL, Credential{Type: CredentialAccessToken, AccessToken: accessToken}, opts...)
 }
 
-// validateCredentialValue rejects a credential that cannot be sent as a header
-// field value. The message names the credential but never includes its value.
-func validateCredentialValue(field, value string) error {
-	if strings.IndexFunc(value, unicode.IsControl) >= 0 {
-		return NewConfigError(fmt.Sprintf("invalid %s: must not contain control characters", field))
-	}
+// hasControl reports whether value has a control character, which cannot be
+// sent in a header field value.
+func hasControl(value string) bool {
+	return strings.IndexFunc(value, unicode.IsControl) >= 0
+}
 
-	return nil
+// accessToken returns the access token for one request. The error is an
+// *AccessTokenError.
+func (c Credential) accessToken(ctx context.Context) (string, error) {
+	token, err := c.AccessToken(ctx)
+	switch {
+	case err != nil:
+		return "", &AccessTokenError{Err: err}
+	case token == "":
+		return "", &AccessTokenError{Err: errors.New("the token is empty")}
+	case hasControl(token):
+		return "", &AccessTokenError{Err: errors.New("the token must not contain control characters")}
+	}
+	return token, nil
 }
 
 func newClient(baseURL string, credential Credential, opts ...*Option) (*Client, error) {
@@ -428,6 +458,8 @@ func newClient(baseURL string, credential Credential, opts ...*Option) (*Client,
 // NewRequest builds a request for spath, a path relative to /api/v2/, with
 // the User-Agent and credential headers set. It rejects an empty spath and
 // any segment that would change the path structure, such as "..".
+// With a CredentialAccessToken, it gets the access token last, and returns an
+// *AccessTokenError if that fails.
 func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*HTTPRequestOption) (*http.Request, error) {
 	if spath == "" {
 		return nil, errors.New("spath must not be empty")
@@ -471,9 +503,13 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 	req.Header.Set("User-Agent", c.UserAgent)
 	switch c.Credential.Type {
 	case CredentialAPIKey:
-		req.Header.Set("Backlog-API-Key", c.Credential.Value)
+		req.Header.Set("Backlog-API-Key", c.Credential.APIKey)
 	case CredentialAccessToken:
-		req.Header.Set("Authorization", "Bearer "+c.Credential.Value)
+		token, err := c.Credential.accessToken(ctx)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+token)
 	}
 
 	return req, nil
