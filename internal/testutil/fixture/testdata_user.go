@@ -52,7 +52,7 @@ var User = userFixtures{
 		},
 		Keyword: "admin ADMIN",
 
-		LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+		LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 	},
 	ListJSON: `
 [ 
@@ -132,7 +132,7 @@ var User = userFixtures{
 				IconURL:  "https://example.com/icons/admin.png",
 			},
 			Keyword:       "admin ADMIN",
-			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+			LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 		},
 		{
 			ID:            2,
@@ -142,7 +142,7 @@ var User = userFixtures{
 			Lang:          "ja",
 			MailAddress:   "sato@nulab.example",
 			Keyword:       "normal_user NORMAL_USER",
-			LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
+			LastLoginTime: mustTime("2022-09-02T08:15:20Z"),
 		},
 		{
 			ID:          3,
@@ -158,7 +158,7 @@ var User = userFixtures{
 				IconURL:  "https://example.com/icons/reporter.png",
 			},
 			Keyword:       "reporter REPORTER",
-			LastLoginTime: mustTimestamp("2022-09-03T10:05:00Z"),
+			LastLoginTime: mustTime("2022-09-03T10:05:00Z"),
 		},
 		{
 			ID:          4,

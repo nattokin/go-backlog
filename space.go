@@ -3,6 +3,7 @@ package backlog
 import (
 	"context"
 	"net/url"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -52,7 +53,7 @@ type Licence struct {
 	Burndown                          bool
 	CommentLimit                      int
 	ComponentLimit                    int
-	Created                           Timestamp
+	Created                           time.Time
 	CreatedUserID                     int
 	FileSharing                       bool
 	Gantt                             bool
@@ -61,7 +62,7 @@ type Licence struct {
 	IssueLimit                        int
 	IssueTemplate                     bool
 	LicenceTypeID                     int
-	LimitDate                         Timestamp
+	LimitDate                         time.Time
 	NulabAccount                      bool
 	NulabAppsIntegration              bool
 	ParentChildIssue                  bool
@@ -71,10 +72,10 @@ type Licence struct {
 	PullRequestAttachmentNumLimit     int
 	RemoteAddress                     bool
 	RemoteAddressLimit                int
-	StartedOn                         Timestamp
+	StartedOn                         time.Time
 	StorageLimit                      int64
-	SubscribedOn                      Timestamp
-	Updated                           Timestamp
+	SubscribedOn                      time.Time
+	Updated                           time.Time
 	UpdatedUserID                     int
 	UserLimit                         int
 	VersionLimit                      int
@@ -92,14 +93,14 @@ type Space struct {
 	Timezone           string
 	ReportSendTime     string
 	TextFormattingRule TextFormattingRule
-	Created            Timestamp
-	Updated            Timestamp
+	Created            time.Time
+	Updated            time.Time
 }
 
 // SpaceNotification represents the notification message set for a space.
 type SpaceNotification struct {
 	Content string
-	Updated Timestamp
+	Updated time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

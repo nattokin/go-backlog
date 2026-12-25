@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -57,10 +58,10 @@ type Document struct {
 	ChildDocumentIDs []string
 	CreatedUser      *User
 	CreatedUserID    int
-	Created          Timestamp
+	Created          time.Time
 	UpdatedUser      *User
 	UpdatedUserID    int
-	Updated          Timestamp
+	Updated          time.Time
 }
 
 // DocumentContentUpdate represents the result of [DocumentService.UpdateContent].

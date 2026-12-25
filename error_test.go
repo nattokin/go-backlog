@@ -64,7 +64,7 @@ func TestAPIResponseError_RateLimitStatus(t *testing.T) {
 	require.NotNil(t, rl)
 	assert.Equal(t, 150, rl.Limit)
 	assert.Equal(t, 0, rl.Remaining)
-	assert.True(t, time.Date(2020, 11, 16, 0, 1, 0, 0, time.UTC).Equal(rl.Reset.Time))
+	assert.True(t, time.Date(2020, 11, 16, 0, 1, 0, 0, time.UTC).Equal(rl.Reset))
 	assert.Equal(t, time.UTC, rl.Reset.Location())
 }
 

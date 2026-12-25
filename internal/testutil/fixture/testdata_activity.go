@@ -1075,9 +1075,9 @@ var Activity = activityFixtures{
 				Lang:          "ja",
 				MailAddress:   "eguchi@nulab.example",
 				Keyword:       "admin ADMIN",
-				LastLoginTime: mustTimestamp("2014-07-21T06:00:00Z"),
+				LastLoginTime: mustTime("2014-07-21T06:00:00Z"),
 			},
-			Created: mustTimestamp("2014-07-21T06:48:40Z"),
+			Created: mustTime("2014-07-21T06:48:40Z"),
 		},
 		{
 			ID:      3154,
@@ -1095,7 +1095,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T01:00:00Z"),
+			Created:       mustTime("2014-07-22T01:00:00Z"),
 		},
 		{
 			ID:      3155,
@@ -1114,7 +1114,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T02:00:00Z"),
+			Created:       mustTime("2014-07-22T02:00:00Z"),
 		},
 		{
 			ID:      3156,
@@ -1132,7 +1132,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T03:00:00Z"),
+			Created:       mustTime("2014-07-22T03:00:00Z"),
 		},
 		{
 			ID:      3157,
@@ -1148,7 +1148,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T04:00:00Z"),
+			Created:       mustTime("2014-07-22T04:00:00Z"),
 		},
 		{
 			ID:      3158,
@@ -1174,7 +1174,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T05:00:00Z"),
+			Created:       mustTime("2014-07-22T05:00:00Z"),
 		},
 		{
 			ID:      3159,
@@ -1211,7 +1211,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T06:00:00Z"),
+			Created:       mustTime("2014-07-22T06:00:00Z"),
 		},
 		{
 			ID:      3160,
@@ -1222,7 +1222,7 @@ var Activity = activityFixtures{
 			Content:       &backlog.ActivityContent{},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T07:00:00Z"),
+			Created:       mustTime("2014-07-22T07:00:00Z"),
 		},
 		{
 			ID:      3161,
@@ -1238,7 +1238,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T08:00:00Z"),
+			Created:       mustTime("2014-07-22T08:00:00Z"),
 		},
 		{
 			ID:      3162,
@@ -1259,7 +1259,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T09:00:00Z"),
+			Created:       mustTime("2014-07-22T09:00:00Z"),
 		},
 		{
 			ID:      3163,
@@ -1275,7 +1275,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T10:00:00Z"),
+			Created:       mustTime("2014-07-22T10:00:00Z"),
 		},
 		{
 			ID:      3164,
@@ -1298,14 +1298,14 @@ var Activity = activityFixtures{
 								IconURL:  "https://example.com/icons/takada.png",
 							},
 							Keyword:       "takada TAKADA",
-							LastLoginTime: mustTimestamp("2014-07-21T06:00:00Z"),
+							LastLoginTime: mustTime("2014-07-21T06:00:00Z"),
 						},
 					},
 				},
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T11:00:00Z"),
+			Created:       mustTime("2014-07-22T11:00:00Z"),
 		},
 		{
 			ID:      3165,
@@ -1320,7 +1320,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T12:00:00Z"),
+			Created:       mustTime("2014-07-22T12:00:00Z"),
 		},
 		{
 			ID:      3166,
@@ -1337,7 +1337,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T13:00:00Z"),
+			Created:       mustTime("2014-07-22T13:00:00Z"),
 		},
 		{
 			ID:      3167,
@@ -1354,7 +1354,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T14:00:00Z"),
+			Created:       mustTime("2014-07-22T14:00:00Z"),
 		},
 		{
 			ID:      3168,
@@ -1372,7 +1372,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T15:00:00Z"),
+			Created:       mustTime("2014-07-22T15:00:00Z"),
 		},
 		{
 			ID:      3169,
@@ -1389,7 +1389,7 @@ var Activity = activityFixtures{
 			},
 			Notifications: []*backlog.Notification{},
 			CreatedUser:   activityUser(),
-			Created:       mustTimestamp("2014-07-22T16:00:00Z"),
+			Created:       mustTime("2014-07-22T16:00:00Z"),
 		},
 	},
 	SingleJSON: `{
@@ -1507,7 +1507,7 @@ var Activity = activityFixtures{
 			},
 		},
 		CreatedUser: activityUser(),
-		Created:     mustTimestamp("2014-07-21T06:48:40Z"),
+		Created:     mustTime("2014-07-21T06:48:40Z"),
 	},
 }
 
@@ -1545,6 +1545,6 @@ func activityUser() *backlog.User {
 			IconURL:  "https://example.com/icons/admin.png",
 		},
 		Keyword:       "admin ADMIN",
-		LastLoginTime: mustTimestamp("2014-07-21T06:00:00Z"),
+		LastLoginTime: mustTime("2014-07-21T06:00:00Z"),
 	}
 }

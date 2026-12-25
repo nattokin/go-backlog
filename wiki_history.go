@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -25,7 +26,7 @@ type WikiHistory struct {
 	Name        string
 	Content     string
 	CreatedUser *User
-	Created     Timestamp
+	Created     time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

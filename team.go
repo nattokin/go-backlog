@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
@@ -26,9 +27,9 @@ type Team struct {
 	Members      []*User
 	DisplayOrder int
 	CreatedUser  *User
-	Created      Timestamp
+	Created      time.Time
 	UpdatedUser  *User
-	Updated      Timestamp
+	Updated      time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

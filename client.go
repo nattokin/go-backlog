@@ -295,7 +295,7 @@ type RateLimitStatus struct {
 	// Remaining is the number of requests accepted until Reset.
 	Remaining int
 	// Reset is the time at which the request count is reset.
-	Reset Timestamp
+	Reset time.Time
 }
 
 // rateLimitStatusFromClient converts the rate limit status parsed by the
@@ -308,6 +308,6 @@ func rateLimitStatusFromClient(rl *client.RateLimitStatus) *RateLimitStatus {
 	return &RateLimitStatus{
 		Limit:     rl.Limit,
 		Remaining: rl.Remaining,
-		Reset:     Timestamp{time.Unix(rl.Reset, 0).UTC()},
+		Reset:     time.Unix(rl.Reset, 0).UTC(),
 	}
 }

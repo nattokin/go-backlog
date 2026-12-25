@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"context"
+	"time"
 
 	"net/url"
 
@@ -21,11 +22,11 @@ type GitRepository struct {
 	HTTPURL      string
 	SSHURL       string
 	DisplayOrder int
-	PushedAt     Timestamp
+	PushedAt     time.Time
 	CreatedUser  *User
-	Created      Timestamp
+	Created      time.Time
 	UpdatedUser  *User
-	Updated      Timestamp
+	Updated      time.Time
 }
 
 // ──────────────────────────────────────────────────────────────

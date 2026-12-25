@@ -236,7 +236,7 @@ func TestResponseHeader_RateLimitStatus(t *testing.T) {
 			want: &RateLimitStatus{
 				Limit:     150,
 				Remaining: 142,
-				Reset:     Timestamp{Time: time.Unix(1605484860, 0).UTC()},
+				Reset:     time.Unix(1605484860, 0).UTC(),
 			},
 		},
 		"missing": {

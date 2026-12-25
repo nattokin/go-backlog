@@ -91,7 +91,7 @@ func newTeam() *backlog.Team {
 			Lang:          "ja",
 			MailAddress:   "eguchi@nulab.example",
 			Keyword:       "admin ADMIN",
-			LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+			LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 			NulabAccount: &backlog.NulabAccount{
 				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
 				Name:     "admin",
@@ -112,7 +112,7 @@ func newTeam() *backlog.Team {
 				Lang:          "ja",
 				MailAddress:   "developer@nulab.example",
 				Keyword:       "developer DEVELOPER",
-				LastLoginTime: mustTimestamp("2022-09-01T06:35:39Z"),
+				LastLoginTime: mustTime("2022-09-01T06:35:39Z"),
 				NulabAccount: &backlog.NulabAccount{
 					NulabID:  "wZmTYcgsR75zebBQpyYRNES4cBZySC5rRizXxNeLJ83swN4nrS",
 					Name:     "developer",
@@ -123,9 +123,9 @@ func newTeam() *backlog.Team {
 		},
 		DisplayOrder: 2147483646,
 		CreatedUser:  admin(),
-		Created:      mustTimestamp("2013-05-30T09:11:36Z"),
+		Created:      mustTime("2013-05-30T09:11:36Z"),
 		UpdatedUser:  admin(),
-		Updated:      mustTimestamp("2013-05-30T09:11:36Z"),
+		Updated:      mustTime("2013-05-30T09:11:36Z"),
 	}
 }
 
@@ -145,8 +145,8 @@ var Team = teamFixtures{
 			Name:         "test2",
 			Members:      []*backlog.User{},
 			DisplayOrder: 2147483646,
-			Created:      mustTimestamp("2013-05-31T09:11:36Z"),
-			Updated:      mustTimestamp("2013-05-31T09:11:36Z"),
+			Created:      mustTime("2013-05-31T09:11:36Z"),
+			Updated:      mustTime("2013-05-31T09:11:36Z"),
 		},
 	},
 }

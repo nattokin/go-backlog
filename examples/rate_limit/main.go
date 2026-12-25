@@ -131,7 +131,7 @@ func exportComments(ctx context.Context, c *backlog.Client, enc *json.Encoder, i
 				IssueKey:  issueKey,
 				CommentID: comment.ID,
 				Author:    author,
-				Created:   comment.Created.Time,
+				Created:   comment.Created,
 				Content:   comment.Content,
 			}); err != nil {
 				return err
@@ -183,7 +183,7 @@ func call[T any](ctx context.Context, c *backlog.Client, fn func(capture backlog
 func waitForReset(ctx context.Context, rl *backlog.RateLimitStatus) error {
 	d := time.Minute
 	if rl != nil {
-		d = time.Until(rl.Reset.Time)
+		d = time.Until(rl.Reset)
 	}
 	if d <= 0 {
 		return nil

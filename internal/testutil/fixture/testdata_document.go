@@ -320,7 +320,7 @@ func documentWoody(mailAddress string) *backlog.User {
 		Lang:          "en",
 		MailAddress:   mailAddress,
 		Keyword:       "Woody",
-		LastLoginTime: mustTimestamp("2025-05-28T22:24:36Z"),
+		LastLoginTime: mustTime("2025-05-28T22:24:36Z"),
 	}
 }
 
@@ -338,7 +338,7 @@ func documentAttachments() []*backlog.Attachment {
 				Lang:          "ja",
 				MailAddress:   "woody@nulab.com",
 				Keyword:       "woody",
-				LastLoginTime: mustTimestamp("2025-05-22T23:04:03Z"),
+				LastLoginTime: mustTime("2025-05-22T23:04:03Z"),
 				NulabAccount: &backlog.NulabAccount{
 					NulabID:  "aaa",
 					Name:     "woody",
@@ -346,7 +346,7 @@ func documentAttachments() []*backlog.Attachment {
 					IconURL:  "https://photo",
 				},
 			},
-			Created: mustTimestamp("2025-05-29T02:19:54Z"),
+			Created: mustTime("2025-05-29T02:19:54Z"),
 		},
 	}
 }
@@ -376,10 +376,10 @@ var Document = documentFixtures{
 		Tags:          []*backlog.DocumentTag{{ID: 1, Name: "Backlog"}},
 		CreatedUser:   documentWoody("woody@nulab.com"),
 		CreatedUserID: 2,
-		Created:       mustTimestamp("2024-12-06T01:08:56Z"),
+		Created:       mustTime("2024-12-06T01:08:56Z"),
 		UpdatedUser:   documentWoody("woody@nulab.com"),
 		UpdatedUserID: 2,
-		Updated:       mustTimestamp("2025-04-28T01:47:02Z"),
+		Updated:       mustTime("2025-04-28T01:47:02Z"),
 	},
 
 	ListJSON: documentListJSON,
@@ -396,10 +396,10 @@ var Document = documentFixtures{
 			Tags:          []*backlog.DocumentTag{{ID: 1, Name: "Backlog"}},
 			CreatedUser:   documentWoody("woody@nulab.com"),
 			CreatedUserID: 2,
-			Created:       mustTimestamp("2024-12-06T01:08:56Z"),
+			Created:       mustTime("2024-12-06T01:08:56Z"),
 			UpdatedUser:   documentWoody("uchida@nulab.com"),
 			UpdatedUserID: 2,
-			Updated:       mustTimestamp("2025-04-28T01:47:02Z"),
+			Updated:       mustTime("2025-04-28T01:47:02Z"),
 		},
 		{
 			ID:            "0193b335c62173de9547bab5dd0b5324",
@@ -412,10 +412,10 @@ var Document = documentFixtures{
 			Tags:          []*backlog.DocumentTag{},
 			CreatedUser:   documentWoody("woody@nulab.com"),
 			CreatedUserID: 2,
-			Created:       mustTimestamp("2024-12-06T01:08:56Z"),
+			Created:       mustTime("2024-12-06T01:08:56Z"),
 			UpdatedUser:   documentWoody("woody@nulab.com"),
 			UpdatedUserID: 2,
-			Updated:       mustTimestamp("2025-04-28T01:47:02Z"),
+			Updated:       mustTime("2025-04-28T01:47:02Z"),
 		},
 	},
 
@@ -429,9 +429,9 @@ var Document = documentFixtures{
 		Status:        1,
 		Emoji:         "👍",
 		CreatedUserID: 2,
-		Created:       mustTimestamp("2025-12-24T02:19:42Z"),
+		Created:       mustTime("2025-12-24T02:19:42Z"),
 		UpdatedUserID: 2,
-		Updated:       mustTimestamp("2025-12-24T02:19:42Z"),
+		Updated:       mustTime("2025-12-24T02:19:42Z"),
 	},
 
 	UpdateJSON: `
@@ -455,9 +455,9 @@ var Document = documentFixtures{
 		Status:        1,
 		Emoji:         "📝",
 		CreatedUserID: 2,
-		Created:       mustTimestamp("2025-12-24T02:19:42Z"),
+		Created:       mustTime("2025-12-24T02:19:42Z"),
 		UpdatedUserID: 2,
-		Updated:       mustTimestamp("2025-12-25T04:11:08Z"),
+		Updated:       mustTime("2025-12-25T04:11:08Z"),
 	},
 
 	DeleteJSON: `
@@ -481,9 +481,9 @@ var Document = documentFixtures{
 		Status:        1,
 		Emoji:         "👍",
 		CreatedUserID: 2,
-		Created:       mustTimestamp("2025-12-24T02:19:42Z"),
+		Created:       mustTime("2025-12-24T02:19:42Z"),
 		UpdatedUserID: 2,
-		Updated:       mustTimestamp("2025-12-24T02:19:42Z"),
+		Updated:       mustTime("2025-12-24T02:19:42Z"),
 	},
 
 	ContentUpdateJSON: documentContentUpdateJSON,
@@ -497,9 +497,9 @@ var Document = documentFixtures{
 			Status:        1,
 			Emoji:         "👍",
 			CreatedUserID: 2,
-			Created:       mustTimestamp("2025-12-24T02:19:42Z"),
+			Created:       mustTime("2025-12-24T02:19:42Z"),
 			UpdatedUserID: 2,
-			Updated:       mustTimestamp("2025-12-25T04:11:08Z"),
+			Updated:       mustTime("2025-12-25T04:11:08Z"),
 		},
 	},
 
@@ -646,9 +646,9 @@ var Document = documentFixtures{
 			Type:          backlog.DocumentCommentTypeComment,
 			CreatedUser:   documentCommentAdmin(),
 			CreatedUserID: 2,
-			Created:       mustTimestamp("2026-04-01T00:03:47Z"),
+			Created:       mustTime("2026-04-01T00:03:47Z"),
 			UpdatedUserID: 2,
-			Updated:       mustTimestamp("2026-04-01T00:03:47Z"),
+			Updated:       mustTime("2026-04-01T00:03:47Z"),
 			Replies: []*backlog.DocumentCommentReply{
 				{
 					ID:         "019d4661a4cc781ba6d94ac1d73e3af6",
@@ -665,9 +665,9 @@ var Document = documentFixtures{
 						Icon:        "icons/default/09.png",
 					},
 					CreatedUserID: 5,
-					Created:       mustTimestamp("2026-04-01T00:11:37Z"),
+					Created:       mustTime("2026-04-01T00:11:37Z"),
 					UpdatedUserID: 5,
-					Updated:       mustTimestamp("2026-04-01T00:11:37Z"),
+					Updated:       mustTime("2026-04-01T00:11:37Z"),
 				},
 			},
 		},
@@ -680,9 +680,9 @@ var Document = documentFixtures{
 			Type:          backlog.DocumentCommentTypeComment,
 			CreatedUser:   documentCommentAdmin(),
 			CreatedUserID: 2,
-			Created:       mustTimestamp("2026-04-01T00:04:02Z"),
+			Created:       mustTime("2026-04-01T00:04:02Z"),
 			UpdatedUserID: 2,
-			Updated:       mustTimestamp("2026-04-01T00:04:02Z"),
+			Updated:       mustTime("2026-04-01T00:04:02Z"),
 			Replies:       []*backlog.DocumentCommentReply{},
 		},
 	},
@@ -737,13 +737,13 @@ var Document = documentFixtures{
 			Lang:          "ja",
 			MailAddress:   "eguchi@nulab.example",
 			Keyword:       "admin admin",
-			LastLoginTime: mustTimestamp("2025-12-24T02:10:00Z"),
+			LastLoginTime: mustTime("2025-12-24T02:10:00Z"),
 			NulabAccount: &backlog.NulabAccount{
 				NulabID:  "Prm9ZD9DQD5snNWcSYSwZiQoA9WFBUEa2ySznrSnSQRhdC2X8G",
 				Name:     "admin",
 				UniqueID: "admin",
 			},
 		},
-		Created: mustTimestamp("2025-12-24T02:19:42Z"),
+		Created: mustTime("2025-12-24T02:19:42Z"),
 	},
 }
