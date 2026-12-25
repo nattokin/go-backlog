@@ -44,7 +44,7 @@ type ProjectSharedFileService struct {
 // Use "/" to list the project root. The path is always sent with a trailing
 // slash, so "/design" and "/design/" are equivalent.
 //
-// The API returns up to 20 shared files unless
+// The API returns up to 1000 shared files unless
 // [ProjectSharedFileOptionService.WithCount] is passed.
 //
 // This method supports the following options returned by methods in
@@ -188,7 +188,7 @@ func splitDirPath(dirPath string) []string {
 type ProjectSharedFileOptionService struct{}
 
 // WithCount sets the number of shared files to retrieve (1-1000). The API
-// returns up to 20 if this option is not passed.
+// returns up to 1000 if this option is not passed.
 func (s *ProjectSharedFileOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithSharedFileCount("count", count).SetName("WithCount")}
 }
