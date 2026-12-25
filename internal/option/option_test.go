@@ -129,6 +129,7 @@ func TestParamType_Value(t *testing.T) {
 		option.ParamUseFileSharing:                    "useFileSharing",
 		option.ParamUseGit:                            "useGit",
 		option.ParamUseOriginalImageSizeAtWiki:        "useOriginalImageSizeAtWiki",
+		option.ParamUseResolvedForChart:               "useResolvedForChart",
 		option.ParamUseWiki:                           "useWiki",
 		option.ParamUseWikiTreeView:                   "useWikiTreeView",
 		option.ParamVersionIDs:                        "versionId[]",

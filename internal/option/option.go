@@ -119,6 +119,7 @@ const (
 	ParamUseFileSharing                    ParamType = "useFileSharing"
 	ParamUseGit                            ParamType = "useGit"
 	ParamUseOriginalImageSizeAtWiki        ParamType = "useOriginalImageSizeAtWiki"
+	ParamUseResolvedForChart               ParamType = "useResolvedForChart"
 	ParamUseWiki                           ParamType = "useWiki"
 	ParamUseWikiTreeView                   ParamType = "useWikiTreeView"
 	ParamVersionIDs                        ParamType = "versionId[]"
