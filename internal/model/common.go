@@ -81,22 +81,21 @@ type FileData struct {
 
 // Notification represents a notification sent to a user.
 type Notification struct {
-	ID                   int                   `json:"id,omitempty"`
-	AlreadyRead          bool                  `json:"alreadyRead,omitempty"`
-	Reason               int                   `json:"reason,omitempty"`
-	ResourceAlreadyRead  bool                  `json:"resourceAlreadyRead,omitempty"`
-	Project              *Project              `json:"project,omitempty"`
-	Issue                *Issue                `json:"issue,omitempty"`
-	Comment              *Comment              `json:"comment,omitempty"`
-	Repository           *Repository           `json:"repository,omitempty"`
-	PullRequest          *PullRequest          `json:"pullRequest,omitempty"`
-	PullRequestComment   *Comment              `json:"pullRequestComment,omitempty"`
-	Document             *Document             `json:"document,omitempty"`
-	DocumentComment      *DocumentComment      `json:"documentComment,omitempty"`
-	DocumentCommentReply *DocumentCommentReply `json:"documentCommentReply,omitempty"`
-	Sender               *User                 `json:"sender,omitempty"`
-	User                 *User                 `json:"user,omitempty"`
-	Created              time.Time             `json:"created,omitempty"`
+	ID                  int              `json:"id,omitempty"`
+	AlreadyRead         bool             `json:"alreadyRead,omitempty"`
+	Reason              int              `json:"reason,omitempty"`
+	ResourceAlreadyRead bool             `json:"resourceAlreadyRead,omitempty"`
+	Project             *Project         `json:"project,omitempty"`
+	Issue               *Issue           `json:"issue,omitempty"`
+	Comment             *Comment         `json:"comment,omitempty"`
+	Repository          *Repository      `json:"repository,omitempty"`
+	PullRequest         *PullRequest     `json:"pullRequest,omitempty"`
+	PullRequestComment  *Comment         `json:"pullRequestComment,omitempty"`
+	Document            *Document        `json:"document,omitempty"`
+	DocumentComment     *DocumentComment `json:"documentComment,omitempty"`
+	Sender              *User            `json:"sender,omitempty"`
+	User                *User            `json:"user,omitempty"`
+	Created             time.Time        `json:"created,omitempty"`
 }
 
 // SharedFile represents a file shared within the project or space.

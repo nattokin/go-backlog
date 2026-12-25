@@ -466,15 +466,16 @@ type Notification struct {
 	IssueComment        *IssueComment
 	// Repository is the repository of the pull request the notification is about.
 	// Only ID, Name and Description are set.
-	Repository           *GitRepository
-	PullRequest          *PullRequest
-	PullRequestComment   *PullRequestComment
-	Document             *Document
-	DocumentComment      *DocumentComment
-	DocumentCommentReply *DocumentCommentReply
-	Sender               *User
-	User                 *User
-	Created              Timestamp
+	Repository         *GitRepository
+	PullRequest        *PullRequest
+	PullRequestComment *PullRequestComment
+	Document           *Document
+	// DocumentComment is the comment on a document that the notification is about.
+	// For a reply to a comment, it is the comment, with the reply in Replies.
+	DocumentComment *DocumentComment
+	Sender          *User
+	User            *User
+	Created         Timestamp
 }
 
 // SharedFile represents a file shared within the project or space.
