@@ -32,7 +32,7 @@ func TestNewClient(t *testing.T) {
 		for i := 0; i < clientType.NumField(); i++ {
 			field := clientType.Field(i)
 			value := clientValue.Field(i)
-			if field.Type.Kind() == reflect.Ptr {
+			if field.Type.Kind() == reflect.Pointer {
 				assert.Falsef(t, value.IsNil(), "%s should not be nil", field.Name)
 			}
 		}
@@ -115,7 +115,7 @@ func TestNewOAuthClient(t *testing.T) {
 		for i := 0; i < clientType.NumField(); i++ {
 			field := clientType.Field(i)
 			value := clientValue.Field(i)
-			if field.Type.Kind() == reflect.Ptr {
+			if field.Type.Kind() == reflect.Pointer {
 				assert.Falsef(t, value.IsNil(), "%s should not be nil", field.Name)
 			}
 		}
