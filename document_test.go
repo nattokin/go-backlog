@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -147,6 +148,225 @@ func TestDocumentService_List(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestDocumentService_All(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	oc, err := backlog.NewClient("https://example.backlog.com", "apiKey")
+	require.NoError(t, err)
+	o := oc.Document.Option
+
+	type page struct {
+		query url.Values
+		body  string
+	}
+
+	// pages returns a doFunc that serves the pages in order and checks the
+	// query of each request. It fails on an extra request.
+	pages := func(pages ...page) func(*testing.T, *http.Request) (*http.Response, error) {
+		var calls atomic.Int32
+		return func(t *testing.T, req *http.Request) (*http.Response, error) {
+			n := int(calls.Add(1))
+			if n > len(pages) {
+				t.Errorf("unexpected request #%d", n)
+				return nil, mock.ErrNetwork
+			}
+			assert.Equal(t, http.MethodGet, req.Method)
+			assert.Equal(t, "/api/v2/documents", req.URL.Path)
+			assert.Equal(t, pages[n-1].query, req.URL.Query())
+			return mock.NewResponse(pages[n-1].body), nil
+		}
+	}
+
+	cases := map[string]struct {
+		perPage int
+		opts    []backlog.RequestOption
+
+		doFunc func(*testing.T, *http.Request) (*http.Response, error)
+		// limit stops the iteration after that many documents when it is not 0.
+		limit int
+
+		want                  []*backlog.Document
+		wantIDs               []string
+		assertError           assert.ErrorAssertionFunc
+		assertIterError       assert.ErrorAssertionFunc
+		wantValidationTargets []string
+	}{
+		"success-single-page": {
+			perPage: 100,
+			doFunc:  pages(page{url.Values{"count": {"100"}, "offset": {"0"}}, fixture.Document.ListJSON}),
+			want:    fixture.Document.List,
+		},
+		"success-multi-page": {
+			perPage: 2,
+			doFunc: pages(
+				page{url.Values{"count": {"2"}, "offset": {"0"}}, `[{"id":"1"},{"id":"2"}]`},
+				page{url.Values{"count": {"2"}, "offset": {"2"}}, `[{"id":"3"},{"id":"4"}]`},
+				page{url.Values{"count": {"2"}, "offset": {"4"}}, `[{"id":"5"}]`},
+			),
+			wantIDs: []string{"1", "2", "3", "4", "5"},
+		},
+		"success-exact-multiple-of-perPage": {
+			perPage: 2,
+			doFunc: pages(
+				page{url.Values{"count": {"2"}, "offset": {"0"}}, `[{"id":"1"},{"id":"2"}]`},
+				page{url.Values{"count": {"2"}, "offset": {"2"}}, `[]`},
+			),
+			wantIDs: []string{"1", "2"},
+		},
+		"success-with-all-options": {
+			perPage: 2,
+			opts:    []backlog.RequestOption{o.WithProjectIDs([]int{1}), o.WithKeyword("text"), o.WithSort(backlog.DocumentSortCreated), o.WithOrder(backlog.OrderAsc)},
+			doFunc: pages(
+				page{url.Values{"projectId[]": {"1"}, "keyword": {"text"}, "sort": {"created"}, "order": {"asc"}, "count": {"2"}, "offset": {"0"}}, `[{"id":"1"},{"id":"2"}]`},
+				page{url.Values{"projectId[]": {"1"}, "keyword": {"text"}, "sort": {"created"}, "order": {"asc"}, "count": {"2"}, "offset": {"2"}}, `[{"id":"3"}]`},
+			),
+			wantIDs: []string{"1", "2", "3"},
+		},
+		"success-break": {
+			perPage: 2,
+			doFunc:  pages(page{url.Values{"count": {"2"}, "offset": {"0"}}, `[{"id":"1"},{"id":"2"}]`}),
+			limit:   1,
+			wantIDs: []string{"1"},
+		},
+
+		"error-validation-perPage-zero": {
+			perPage:               0,
+			wantValidationTargets: []string{"perPage"},
+		},
+		"error-validation-perPage-too-large": {
+			perPage:               101,
+			wantValidationTargets: []string{"perPage"},
+		},
+		"error-validation-all": {
+			perPage:               0,
+			opts:                  []backlog.RequestOption{o.WithOrder("")},
+			wantValidationTargets: []string{"perPage", "order"},
+		},
+
+		"error-nil-option": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{nil},
+			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
+		},
+		"error-option-not-allowed": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{o.WithTitle("title")},
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-count": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{o.WithCount(50)},
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-offset": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{o.WithOffset(5)},
+			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-set-failed": {
+			perPage:     10,
+			opts:        []backlog.RequestOption{&failingSetOption{key: option.ParamOrder.Value()}},
+			assertError: mock.ErrorIs(mock.ErrSetFailed),
+		},
+
+		"error-client-network": {
+			perPage: 10,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return nil, mock.ErrNetwork
+			},
+			assertIterError: mock.ErrorIs(mock.ErrNetwork),
+		},
+		"error-response-invalid-json": {
+			perPage: 10,
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewResponse(fixture.InvalidJSON), nil
+			},
+			assertIterError: mock.ErrorAs[*json.SyntaxError](),
+		},
+		"error-on-second-page": {
+			perPage: 2,
+			doFunc: func() func(*testing.T, *http.Request) (*http.Response, error) {
+				first := pages(page{url.Values{"count": {"2"}, "offset": {"0"}}, `[{"id":"1"},{"id":"2"}]`})
+				var calls atomic.Int32
+				return func(t *testing.T, req *http.Request) (*http.Response, error) {
+					if calls.Add(1) == 1 {
+						return first(t, req)
+					}
+					return mock.NewNotFoundResponse(), nil
+				}
+			}(),
+			wantIDs:         []string{"1", "2"},
+			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.WithValue(t.Context(), ctxKey{}, name)
+			doFunc := mock.NewUnexpectedDoFunc(t)
+			if tc.doFunc != nil {
+				doFunc = func(req *http.Request) (*http.Response, error) {
+					assert.Equal(t, name, req.Context().Value(ctxKey{}))
+					return tc.doFunc(t, req)
+				}
+			}
+			c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, doFunc)))
+			require.NoError(t, err)
+
+			seq, err := c.Document.All(ctx, tc.perPage, tc.opts...)
+
+			if len(tc.wantValidationTargets) > 0 {
+				assert.Nil(t, seq)
+				var target *backlog.ValidationError
+				if assert.ErrorAs(t, err, &target) {
+					assert.Equal(t, tc.wantValidationTargets, mock.JoinedValidationTargets(err))
+				}
+				return
+			}
+
+			if tc.assertError != nil {
+				assert.Nil(t, seq)
+				tc.assertError(t, err)
+				return
+			}
+
+			require.NoError(t, err)
+
+			var got []*backlog.Document
+			var gotIDs []string
+			var iterErr error
+			for v, err := range seq {
+				if err != nil {
+					assert.Nil(t, v)
+					iterErr = err
+					break
+				}
+				got = append(got, v)
+				gotIDs = append(gotIDs, v.ID)
+				if tc.limit > 0 && len(got) == tc.limit {
+					break
+				}
+			}
+
+			if tc.assertIterError != nil {
+				tc.assertIterError(t, iterErr)
+			} else {
+				require.NoError(t, iterErr)
+			}
+
+			if tc.want != nil {
+				assert.Equal(t, tc.want, got)
+				return
+			}
+			assert.Equal(t, tc.wantIDs, gotIDs)
 		})
 	}
 }

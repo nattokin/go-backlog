@@ -2,13 +2,17 @@ package backlog
 
 import (
 	"context"
+	"iter"
+	"maps"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/pagination"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -16,11 +20,15 @@ import (
 //  ProjectSharedFileService
 // ──────────────────────────────────────────────────────────────
 
-var projectSharedFileListValidTypes = []option.ParamType{
+var projectSharedFileFilterValidTypes = []option.ParamType{
 	option.ParamOrder,
-	option.ParamOffset,
-	option.ParamCount,
 }
+
+var projectSharedFileListValidTypes = slices.Concat(projectSharedFileFilterValidTypes,
+	[]option.ParamType{
+		option.ParamOffset,
+		option.ParamCount,
+	})
 
 // ProjectSharedFileService handles communication with the project shared-file-related methods of the Backlog API.
 type ProjectSharedFileService struct {
@@ -63,6 +71,58 @@ func (s *ProjectSharedFileService) List(ctx context.Context, projectIDOrKey, dir
 		return nil, convertError(err)
 	}
 
+	return s.list(ctx, projectIDOrKey, dirPath, query, cfg)
+}
+
+// All returns an iterator that lazily fetches all shared files in the
+// directory of the project with automatic pagination, along with any
+// validation error encountered at call time.
+//
+// dirPath is the directory path, in the same form as for
+// [ProjectSharedFileService.List].
+//
+// perPage controls how many shared files are fetched per API call (1-1000).
+// Iteration stops automatically when all shared files have been returned. The
+// caller must not pass WithCount or WithOffset in opts; those are managed
+// internally. If they are passed, an error is returned immediately.
+//
+// Pages are fetched with an offset, so the iterator does not see a consistent
+// snapshot of the shared files. If shared files are added, deleted or updated
+// while iterating, later pages shift, and a shared file can be skipped or
+// returned more than once. When consistency matters, de-duplicate the results
+// by their ID field.
+//
+// This method supports the following options returned by methods in
+// [ProjectSharedFileOptionService]:
+//   - [ProjectSharedFileOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files/
+func (s *ProjectSharedFileService) All(ctx context.Context, projectIDOrKey, dirPath string, perPage int, opts ...RequestOption) (iter.Seq2[*SharedFile, error], error) {
+	var ves validation.Errors
+	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
+		ves = append(ves, ve)
+	}
+	if ve := validation.DirPath(dirPath); ve != nil {
+		ves = append(ves, ve)
+	}
+
+	baseQuery := url.Values{}
+	fixed := []*option.Option{option.WithSharedFileCount("perPage", perPage)}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(baseQuery, &cfg, projectSharedFileFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*SharedFile, error) {
+		q := maps.Clone(baseQuery)
+		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
+		return s.list(ctx, projectIDOrKey, dirPath, q, cfg)
+	}), nil
+}
+
+func (s *ProjectSharedFileService) list(ctx context.Context, projectIDOrKey, dirPath string, query url.Values, cfg option.CallConfig) ([]*SharedFile, error) {
 	// The directory is sent in its directory form, with a trailing slash:
 	// "/design/" -> files/metadata/design/, "/" -> files/metadata/.
 	// Each directory name becomes its own segment; the empty segments

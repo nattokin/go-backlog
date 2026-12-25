@@ -339,6 +339,15 @@ func TestOptionService_CaptureRawJSON_everyMethod(t *testing.T) {
 // passes opts to the method and ignores its results.
 func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlog.RequestOption) {
 	return map[string]func(c *backlog.Client, opts ...backlog.RequestOption){
+		"Document.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Document.All(t.Context(), 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"Document.Attachment.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Document.Attachment.Add(t.Context(), "doc", "f.txt", strings.NewReader("x"), opts...)
 		},
@@ -573,6 +582,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		"Project.One": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Project.One(t.Context(), "PRJ", opts...)
 		},
+		"Project.SharedFile.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Project.SharedFile.All(t.Context(), "PRJ", "/", 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"Project.SharedFile.Download": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Project.SharedFile.Download(t.Context(), "PRJ", 1, opts...)
 		},
@@ -720,6 +738,33 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		"RecentlyViewed.AddWiki": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.RecentlyViewed.AddWiki(t.Context(), 1, opts...)
 		},
+		"RecentlyViewed.AllIssues": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.RecentlyViewed.AllIssues(t.Context(), 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
+		"RecentlyViewed.AllProjects": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.RecentlyViewed.AllProjects(t.Context(), 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
+		"RecentlyViewed.AllWikis": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.RecentlyViewed.AllWikis(t.Context(), 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"RecentlyViewed.Issues": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.RecentlyViewed.Issues(t.Context(), opts...)
 		},
@@ -792,6 +837,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		"User.Activity.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.User.Activity.List(t.Context(), 1, opts...)
 		},
+		"Team.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Team.All(t.Context(), 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"Team.Icon": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Team.Icon(t.Context(), 1, opts...)
 		},
@@ -827,6 +881,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		},
 		"User.Star.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.User.Star.List(t.Context(), 1, opts...)
+		},
+		"Watching.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Watching.All(t.Context(), 1, 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
 		},
 		"Watching.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Watching.Add(t.Context(), "PRJ-1", opts...)

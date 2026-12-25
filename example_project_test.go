@@ -526,6 +526,33 @@ func ExampleProjectSharedFileService_List() {
 	// ID: 454403, Name: 01_buz.png
 }
 
+func ExampleProjectSharedFileService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.Project.SharedFile.All(context.Background(), "TEST", "/design/", 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	for file, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		fmt.Println(file.Name)
+	}
+	// Output:
+	// 01_buz.png
+	// readme.md
+}
+
 func ExampleProjectSharedFileService_Download() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

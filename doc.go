@@ -100,14 +100,16 @@
 //		fmt.Println(issue.IssueKey, issue.Summary)
 //	}
 //
-// The iterators over issues and pull requests fetch pages with an offset and do
-// not see a consistent snapshot of the data. If items are created, deleted or
-// updated while iterating, an item can be skipped or returned more than once.
-// When consistency matters, de-duplicate the results by ID. For issues, also
-// sort by a field that does not change, such as [IssueSortCreated].
+// The iterators over comments, activities, notifications and received stars
+// fetch pages by ID, and the one over the history of a wiki page by version, so
+// items created or deleted while iterating do not shift later pages.
 //
-// The other iterators fetch pages by ID, or by version for the history of a wiki
-// page, so items created or deleted while iterating do not shift later pages.
+// The other iterators fetch pages with an offset and do not see a consistent
+// snapshot of the data. If items are created, deleted or updated while
+// iterating, an item can be skipped or returned more than once. When
+// consistency matters, de-duplicate the results by ID. For issues, documents
+// and watchings, also sort by a field that does not change, such as
+// [IssueSortCreated].
 //
 // # Errors
 //

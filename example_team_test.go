@@ -27,6 +27,33 @@ func ExampleTeamService_List() {
 	// ID: 1, Name: test
 }
 
+func ExampleTeamService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.Team.All(context.Background(), 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	for team, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		fmt.Println(team.Name)
+	}
+	// Output:
+	// test
+	// test2
+}
+
 func ExampleTeamService_One() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

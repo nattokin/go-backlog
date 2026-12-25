@@ -3,12 +3,16 @@ package backlog
 import (
 	"context"
 	"encoding/json"
+	"iter"
+	"maps"
 	"net/url"
+	"slices"
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/pagination"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -102,14 +106,17 @@ type DocumentTag struct {
 // ──────────────────────────────────────────────────────────────
 
 var (
-	documentListValidTypes = []option.ParamType{
+	documentFilterValidTypes = []option.ParamType{
 		option.ParamProjectIDs,
 		option.ParamKeyword,
 		option.ParamSort,
 		option.ParamOrder,
-		option.ParamOffset,
-		option.ParamCount,
 	}
+	documentListValidTypes = slices.Concat(documentFilterValidTypes,
+		[]option.ParamType{
+			option.ParamOffset,
+			option.ParamCount,
+		})
 	documentCreateValidTypes = []option.ParamType{
 		option.ParamTitle,
 		option.ParamContent,
@@ -163,6 +170,51 @@ func (s *DocumentService) List(ctx context.Context, opts ...RequestOption) ([]*D
 		return nil, convertError(err)
 	}
 
+	return s.list(ctx, query, cfg)
+}
+
+// All returns an iterator that lazily fetches all documents with automatic
+// pagination, along with any validation error encountered at call time.
+//
+// perPage controls how many documents are fetched per API call (1-100).
+// Iteration stops automatically when all documents have been returned. The
+// caller must not pass WithCount or WithOffset in opts; those are managed
+// internally. If they are passed, an error is returned immediately.
+//
+// Pages are fetched with an offset, so the iterator does not see a consistent
+// snapshot of the documents. If documents are created, deleted or updated
+// while iterating, later pages shift, and a document can be skipped or
+// returned more than once. When consistency matters, sort by a field that does
+// not change, such as [DocumentSortCreated] with
+// [DocumentOptionService.WithSort], and de-duplicate the results by their ID
+// field.
+//
+// This method supports the following options returned by methods in
+// [DocumentOptionService]:
+//   - [DocumentOptionService.WithProjectIDs]
+//   - [DocumentOptionService.WithKeyword]
+//   - [DocumentOptionService.WithSort]
+//   - [DocumentOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-document-list/
+func (s *DocumentService) All(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*Document, error], error) {
+	baseQuery := url.Values{}
+	fixed := []*option.Option{option.WithCount("perPage", perPage)}
+	var cfg option.CallConfig
+	if err := option.Apply(baseQuery, &cfg, documentFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*Document, error) {
+		q := maps.Clone(baseQuery)
+		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
+		return s.list(ctx, q, cfg)
+	}), nil
+}
+
+func (s *DocumentService) list(ctx context.Context, query url.Values, cfg option.CallConfig) ([]*Document, error) {
 	resp, err := s.method.Get(ctx, "documents", query, cfg)
 	if err != nil {
 		return nil, convertError(err)
