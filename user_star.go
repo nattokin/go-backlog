@@ -2,21 +2,28 @@ package backlog
 
 import (
 	"context"
+	"iter"
 	"net/url"
+	"slices"
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/pagination"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-var userStarListValidTypes = []option.ParamType{
+var userStarFilterValidTypes = []option.ParamType{
 	option.ParamMinID,
 	option.ParamMaxID,
-	option.ParamCount,
 	option.ParamOrder,
 }
+
+var userStarListValidTypes = slices.Concat(userStarFilterValidTypes,
+	[]option.ParamType{
+		option.ParamCount,
+	})
 
 var userStarCountValidTypes = []option.ParamType{
 	option.ParamSince,
@@ -58,6 +65,56 @@ func (s *UserStarService) List(ctx context.Context, userID int, opts ...RequestO
 		return nil, convertError(err)
 	}
 
+	return s.list(ctx, userID, query, cfg)
+}
+
+// All returns an iterator that lazily fetches all stars received by the user
+// with the given ID with automatic pagination, along with any validation error
+// encountered at call time.
+//
+// perPage controls how many stars are fetched per API call (1-100).
+// Iteration stops automatically when all stars have been returned.
+// The caller must not pass WithCount in opts; it is managed internally. If it
+// is passed, an error is returned immediately.
+//
+// Pages are fetched by ID, from the newest star unless [OrderAsc] is
+// passed to [UserStarOptionService.WithOrder]. Stars added or
+// deleted while iterating do not shift later pages. Those added are returned
+// only with [OrderAsc].
+//
+// [UserStarOptionService.WithIDAfter] and
+// [UserStarOptionService.WithIDBefore] limit the range that is iterated
+// over, such as the stars added since the last one that was processed.
+//
+// This method supports the following options returned by methods in
+// [UserStarOptionService]:
+//   - [UserStarOptionService.WithIDAfter]
+//   - [UserStarOptionService.WithIDBefore]
+//   - [UserStarOptionService.WithOrder]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-received-star-list/
+func (s *UserStarService) All(ctx context.Context, userID int, perPage int, opts ...RequestOption) (iter.Seq2[*Star, error], error) {
+	var ves validation.Errors
+	if ve := validation.UserID(userID); ve != nil {
+		ves = append(ves, ve)
+	}
+
+	baseQuery := url.Values{}
+	fixed := []*option.Option{option.WithCount("perPage", perPage)}
+	var cfg option.CallConfig
+	if err := option.MergeValidationErrors(ves, option.Apply(baseQuery, &cfg, userStarFilterValidTypes, fixed, toInnerOptions(opts)...)); err != nil {
+		return nil, convertError(err)
+	}
+
+	id := func(star *Star) int { return star.ID }
+	return pagination.AllByID(ctx, perPage, baseQuery, id, func(ctx context.Context, query url.Values) ([]*Star, error) {
+		return s.list(ctx, userID, query, cfg)
+	}), nil
+}
+
+func (s *UserStarService) list(ctx context.Context, userID int, query url.Values, cfg option.CallConfig) ([]*Star, error) {
 	spath := client.PathJoin("users", strconv.Itoa(userID), "stars")
 	resp, err := s.method.Get(ctx, spath, query, cfg)
 	if err != nil {

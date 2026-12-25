@@ -253,6 +253,34 @@ func ExampleWikiHistoryService_List() {
 	// PageID: 34, Version: 2, Name: Home
 }
 
+func ExampleWikiHistoryService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.Wiki.History.All(context.Background(), 34, 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	count := 0
+	for _, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		count++
+	}
+	fmt.Println("Count:", count)
+	// Output:
+	// Count: 2
+}
+
 func ExampleWikiSharedFileService_Link() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

@@ -33,6 +33,34 @@ func ExampleNotificationService_List() {
 	// ID: 299, Issue: TEST2-17, Sender: eguchi
 }
 
+func ExampleNotificationService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.Notification.All(context.Background(), 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	var ids []int
+	for n, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		ids = append(ids, n.ID)
+	}
+	fmt.Printf("Count: %d, IDs: %v\n", len(ids), ids)
+	// Output:
+	// Count: 1, IDs: [299]
+}
+
 func ExampleNotificationService_Count() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
