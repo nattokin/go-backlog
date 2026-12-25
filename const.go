@@ -368,16 +368,12 @@ type Role int
 const (
 	// RoleAdministrator is an administrator.
 	RoleAdministrator Role = 1
-	// RoleNormalUser is a normal user.
+	// RoleNormalUser is a member or a guest without a restriction.
 	RoleNormalUser Role = 2
-	// RoleReporter is a reporter.
+	// RoleReporter is a member or a guest limited to adding issues.
 	RoleReporter Role = 3
-	// RoleViewer is a viewer.
+	// RoleViewer is a member or a guest limited to viewing.
 	RoleViewer Role = 4
-	// RoleGuestReporter is a guest reporter.
-	RoleGuestReporter Role = 5
-	// RoleGuestViewer is a guest viewer.
-	RoleGuestViewer Role = 6
 )
 
 // String returns the name of the role, such as "Administrator".
@@ -391,10 +387,6 @@ func (r Role) String() string {
 		return "Reporter"
 	case RoleViewer:
 		return "Viewer"
-	case RoleGuestReporter:
-		return "GuestReporter"
-	case RoleGuestViewer:
-		return "GuestViewer"
 	default:
 		return fmt.Sprintf("unknown Role type %d", r)
 	}

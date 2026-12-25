@@ -83,14 +83,6 @@ func TestRole_String(t *testing.T) {
 			roleType: backlog.RoleViewer,
 			want:     "Viewer",
 		},
-		"GuestReporter": {
-			roleType: backlog.RoleGuestReporter,
-			want:     "GuestReporter",
-		},
-		"GuestViewer": {
-			roleType: backlog.RoleGuestViewer,
-			want:     "GuestViewer",
-		},
 		"Unknown": {
 			roleType: backlog.Role(0),
 			want:     "unknown Role type 0",
