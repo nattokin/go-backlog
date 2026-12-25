@@ -20,11 +20,17 @@
 // Only the methods that download a file, such as [UserService.Icon], follow
 // redirects, without sending the credential to another host.
 // It has no timeout, so set a deadline on the context passed to each method,
-// or give an *http.Client with a Timeout:
+// or give an *http.Client with a Timeout, which applies to each request of a
+// redirected download:
 //
 //	c, err := backlog.NewClient("https://example.backlog.com", apiKey,
 //		backlog.WithDoer(&http.Client{Timeout: 30 * time.Second}),
 //	)
+//
+// An *http.Client given without CheckRedirect handles redirects in the same way
+// as the default one. An *http.Client with CheckRedirect set, or another
+// [Doer], may follow redirects itself and send the API key to another host; see
+// [WithDoer].
 //
 // A [Client] is safe for concurrent use by multiple goroutines, as long as the
 // HTTP client given with [WithDoer] is.
