@@ -333,7 +333,9 @@ func (s *WikiOptionService) WithContent(content string) RequestOption {
 	return &requestOption{opt: option.WithContent("content", content).SetName("WithContent")}
 }
 
-// WithMailNotify sets whether to send a mail notification.
+// WithMailNotify sets whether to send a mail notification. No mail is sent if
+// this option is not passed. [WikiService.Delete] accepts it, but sends no mail
+// even if enabled is true.
 func (s *WikiOptionService) WithMailNotify(enabled bool) RequestOption {
 	return &requestOption{opt: option.WithMailNotify(enabled).SetName("WithMailNotify")}
 }
