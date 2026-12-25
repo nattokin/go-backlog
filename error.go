@@ -2,6 +2,7 @@ package backlog
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/option"
@@ -217,7 +218,8 @@ var ErrNoContent = errors.New(errPrefix + "no content to download")
 // convertError converts an error returned from internal packages into the
 // corresponding root-package error type. This prevents internal types from
 // leaking into the public API surface, and the Error methods of the root types
-// add errPrefix. Errors that do not come from internal packages, such as those
+// add errPrefix. A *client.DecodeError has no root type, so it is only wrapped
+// to add errPrefix. Errors that do not come from internal packages, such as those
 // returned by the Doer, are returned unchanged.
 func convertError(err error) error {
 	if err == nil {
@@ -247,6 +249,8 @@ func convertError(err error) error {
 		return errors.Join(converted...)
 	case *client.ConfigError:
 		return &ConfigError{inner: e}
+	case *client.DecodeError:
+		return fmt.Errorf(errPrefix+"%w", e)
 	default:
 		return err
 	}

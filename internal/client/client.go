@@ -145,6 +145,47 @@ func statusLine(code int) string {
 	return strconv.Itoa(code)
 }
 
+// DecodeError is returned when the body of a successful response cannot be read
+// or decoded. Its message describes the response without the query and the
+// body, which can hold private data.
+type DecodeError struct {
+	Method      string // empty when the request is unknown
+	Path        string // escaped path of the request URL, without the query
+	StatusCode  int
+	ContentType string // media type without parameters, empty when missing or invalid
+	Err         error
+}
+
+// newDecodeError returns a *DecodeError that describes resp and wraps err.
+func newDecodeError(resp *http.Response, err error) *DecodeError {
+	e := &DecodeError{StatusCode: resp.StatusCode, Err: err}
+	if resp.Request != nil {
+		e.Method = resp.Request.Method
+		e.Path = resp.Request.URL.EscapedPath()
+	}
+	// The media type is empty when the header cannot be parsed.
+	e.ContentType, _, _ = mime.ParseMediaType(resp.Header.Get("Content-Type"))
+	return e
+}
+
+// Error implements the error interface.
+func (e *DecodeError) Error() string {
+	msg := "failed to decode the response"
+	if e.Method != "" {
+		msg += " of " + e.Method + " " + e.Path
+	}
+
+	desc := statusLine(e.StatusCode)
+	if e.ContentType != "" {
+		desc += ", " + e.ContentType
+	}
+
+	return fmt.Sprintf("%s (%s): %v", msg, desc, e.Err)
+}
+
+// Unwrap returns the error from reading or decoding the body.
+func (e *DecodeError) Unwrap() error { return e.Err }
+
 // OAuthError represents an OAuth 2.0 error reported in the WWW-Authenticate
 // response header (RFC 6750), such as an invalid or expired access token.
 // Response holds the underlying API error response.
@@ -474,6 +515,10 @@ func (c *Client) do(ctx context.Context, Method, spath string, cfg option.CallCo
 			return nil, err
 		}
 	}
+
+	// A Doer set with WithDoer may leave Request empty, or set it to the request
+	// of a redirect that it followed. DecodeResponse describes this one.
+	resp.Request = req
 
 	if cfg.JSONFunc != nil && resp.Body != nil {
 		resp.Body = &jsonBody{ReadCloser: resp.Body, store: cfg.JSONFunc}
@@ -808,13 +853,17 @@ func ParseRateLimitStatus(header http.Header) *RateLimitStatus {
 // DecodeResponse decodes the JSON body of resp into v and closes the body.
 // A nil resp (as returned by CheckResponse for 204 No Content) or a nil body
 // has nothing to decode, so v is left untouched and nil is returned.
+// When the body cannot be read or decoded, the error is a *DecodeError.
 func DecodeResponse(resp *http.Response, v any) error {
 	if resp == nil || resp.Body == nil {
 		return nil
 	}
 	defer drainAndClose(resp.Body)
 
-	return decodeJSON(resp.Body, v)
+	if err := decodeJSON(resp.Body, v); err != nil {
+		return newDecodeError(resp, err)
+	}
+	return nil
 }
 
 // DecodeCount decodes a JSON body of the form {"count": N} and returns N.
