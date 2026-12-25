@@ -129,19 +129,15 @@ func WithSummary(target string, summary string) *Option {
 }
 
 // WithTemplateDescription sets `templateDescription`.
-func WithTemplateDescription(description string) *Option {
-	return &Option{
-		Type:    ParamTemplateDescription,
-		SetFunc: setStringFunc(ParamTemplateDescription, description),
-	}
+// The value must not be empty or whitespace-only.
+func WithTemplateDescription(target string, description string) *Option {
+	return nonEmptyStringOption(ParamTemplateDescription, target, description)
 }
 
 // WithTemplateSummary sets `templateSummary`.
-func WithTemplateSummary(summary string) *Option {
-	return &Option{
-		Type:    ParamTemplateSummary,
-		SetFunc: setStringFunc(ParamTemplateSummary, summary),
-	}
+// The value must not be empty or whitespace-only.
+func WithTemplateSummary(target string, summary string) *Option {
+	return nonEmptyStringOption(ParamTemplateSummary, target, summary)
 }
 
 // WithTextFormattingRule sets `textFormattingRule`.

@@ -146,6 +146,8 @@ const (
 	ClearReleaseDueDate         ParamType = "_clearReleaseDueDate"
 	ClearResolutionID           ParamType = "_clearResolutionId"
 	ClearStartDate              ParamType = "_clearStartDate"
+	ClearTemplateDescription    ParamType = "_clearTemplateDescription"
+	ClearTemplateSummary        ParamType = "_clearTemplateSummary"
 	ClearVersionIDs             ParamType = "_clearVersionId"
 )
 

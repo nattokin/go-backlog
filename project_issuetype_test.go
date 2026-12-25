@@ -208,6 +208,13 @@ func TestProjectIssueTypeService_Create(t *testing.T) {
 			color:                 "",
 			wantValidationTargets: []string{"color"},
 		},
+		"error-validation-templates-empty": {
+			projectIDOrKey:        "TEST",
+			name:                  "Bug",
+			color:                 "#e30000",
+			opts:                  []backlog.RequestOption{o.WithTemplateSummary(""), o.WithTemplateDescription("")},
+			wantValidationTargets: []string{"summary", "description"},
+		},
 		"error-validation-name-and-color-empty": {
 			projectIDOrKey:        "TEST",
 			name:                  "",
@@ -247,6 +254,20 @@ func TestProjectIssueTypeService_Create(t *testing.T) {
 			name:           "Bug",
 			color:          "#e30000",
 			opts:           []backlog.RequestOption{o.WithColor("#ffffff")},
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-clear-template-summary": {
+			projectIDOrKey: "TEST",
+			name:           "Bug",
+			color:          "#e30000",
+			opts:           []backlog.RequestOption{o.WithoutTemplateSummary()},
+			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
+		},
+		"error-option-clear-template-description": {
+			projectIDOrKey: "TEST",
+			name:           "Bug",
+			color:          "#e30000",
+			opts:           []backlog.RequestOption{o.WithoutTemplateDescription()},
 			assertError:    mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-with-valid-values": {
@@ -397,6 +418,29 @@ func TestProjectIssueTypeService_Update(t *testing.T) {
 			want: fixture.IssueType.Single,
 		},
 
+		"success-clear-templates": {
+			projectIDOrKey: "TEST",
+			issueTypeID:    1,
+			opt:            o.WithoutTemplateSummary(),
+			opts:           []backlog.RequestOption{o.WithoutTemplateDescription()},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"templateSummary":     {""},
+					"templateDescription": {""},
+				}, req.PostForm)
+				return mock.NewResponse(fixture.IssueType.SingleJSON), nil
+			},
+			want: fixture.IssueType.Single,
+		},
+
+		"error-validation-templates-empty": {
+			projectIDOrKey:        "TEST",
+			issueTypeID:           1,
+			opt:                   o.WithTemplateSummary(""),
+			opts:                  []backlog.RequestOption{o.WithTemplateDescription("")},
+			wantValidationTargets: []string{"summary", "description"},
+		},
 		"error-validation-opt-no-parameter": {
 			projectIDOrKey:        "TEST",
 			issueTypeID:           1,
