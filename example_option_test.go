@@ -942,6 +942,34 @@ func ExampleProjectIssueTypeOptionService() {
 	// ID: 1, Name: Bug, Color: #e30000
 }
 
+// ExampleProjectIssueTypeOptionService_clear demonstrates removing the
+// templates of an issue type.
+func ExampleProjectIssueTypeOptionService_clear() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	issueType, err := c.Project.IssueType.Update(
+		context.Background(),
+		"TEST",
+		1,
+		c.Project.IssueType.Option.WithoutTemplateSummary(),
+		c.Project.IssueType.Option.WithoutTemplateDescription(),
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("ID: %d, Name: %s\n", issueType.ID, issueType.Name)
+	// Output:
+	// ID: 1, Name: Bug
+}
+
 // ExampleProjectStatusOptionService demonstrates updating a status using multiple options.
 func ExampleProjectStatusOptionService() {
 	c, err := backlog.NewClient(
