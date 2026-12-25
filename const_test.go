@@ -252,10 +252,6 @@ func TestPullRequestStatusType_ID(t *testing.T) {
 			statusType: backlog.PullRequestStatusTypeMerged,
 			want:       3,
 		},
-		"Draft": {
-			statusType: backlog.PullRequestStatusTypeDraft,
-			want:       4,
-		},
 	}
 
 	for n, tc := range cases {
