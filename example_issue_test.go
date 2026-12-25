@@ -256,6 +256,34 @@ func ExampleIssueCommentService_List() {
 	// Count: 3, ID: 1, Content: This is a comment.
 }
 
+func ExampleIssueCommentService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.Issue.Comment.All(context.Background(), "PRJ-1", 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	var ids []int
+	for comment, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		ids = append(ids, comment.ID)
+	}
+	fmt.Printf("Count: %d, IDs: %v\n", len(ids), ids)
+	// Output:
+	// Count: 3, IDs: [1 2 3]
+}
+
 func ExampleIssueCommentService_Add() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

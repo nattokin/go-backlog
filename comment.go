@@ -3,19 +3,25 @@ package backlog
 import (
 	"context"
 	"net/url"
+	"slices"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
-// commentListValidTypes are the option types accepted by comment list endpoints.
-var commentListValidTypes = []option.ParamType{
+// commentFilterValidTypes are the option types accepted by the iterators over comments.
+var commentFilterValidTypes = []option.ParamType{
 	option.ParamMinID,
 	option.ParamMaxID,
-	option.ParamCount,
 	option.ParamOrder,
 }
+
+// commentListValidTypes are the option types accepted by comment list endpoints.
+var commentListValidTypes = slices.Concat(commentFilterValidTypes,
+	[]option.ParamType{
+		option.ParamCount,
+	})
 
 // commentService holds the requests shared by [IssueCommentService] and
 // [PullRequestCommentService]. It returns the internal model, which each

@@ -3,20 +3,26 @@ package backlog
 import (
 	"context"
 	"net/url"
+	"slices"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
 )
 
-// activityValidOptionTypes are the option types accepted by activity list endpoints.
-var activityValidOptionTypes = []option.ParamType{
+// activityFilterValidTypes are the option types accepted by the iterators over activities.
+var activityFilterValidTypes = []option.ParamType{
 	option.ParamActivityTypeIDs,
 	option.ParamMinID,
 	option.ParamMaxID,
-	option.ParamCount,
 	option.ParamOrder,
 }
+
+// activityValidOptionTypes are the option types accepted by activity list endpoints.
+var activityValidOptionTypes = slices.Concat(activityFilterValidTypes,
+	[]option.ParamType{
+		option.ParamCount,
+	})
 
 // activityService holds the requests shared by [ProjectActivityService],
 // [SpaceActivityService] and [UserActivityService].

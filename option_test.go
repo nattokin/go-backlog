@@ -396,6 +396,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		"Issue.Attachment.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Issue.Attachment.List(t.Context(), "PRJ-1", opts...)
 		},
+		"Issue.Comment.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Issue.Comment.All(t.Context(), "PRJ-1", 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"Issue.Comment.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Issue.Comment.Add(t.Context(), "PRJ-1", "text", opts...)
 		},
@@ -479,6 +488,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		},
 		"Priority.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Priority.List(t.Context(), opts...)
+		},
+		"Project.Activity.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Project.Activity.All(t.Context(), "PRJ", 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
 		},
 		"Project.Activity.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Project.Activity.List(t.Context(), "PRJ", opts...)
@@ -642,6 +660,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		"PullRequest.Attachment.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.PullRequest.Attachment.List(t.Context(), "PRJ", "repo", 1, opts...)
 		},
+		"PullRequest.Comment.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.PullRequest.Comment.All(t.Context(), "PRJ", "repo", 1, 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"PullRequest.Comment.Add": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.PullRequest.Comment.Add(t.Context(), "PRJ", "repo", 1, "text", opts...)
 		},
@@ -702,6 +729,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		"Resolution.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Resolution.List(t.Context(), opts...)
 		},
+		"Space.Activity.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Space.Activity.All(t.Context(), 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"Space.Activity.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Space.Activity.List(t.Context(), opts...)
 		},
@@ -734,6 +770,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		},
 		"Star.Remove": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_ = c.Star.Remove(t.Context(), 1, opts...)
+		},
+		"User.Activity.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.User.Activity.All(t.Context(), 1, 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
 		},
 		"User.Activity.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.User.Activity.List(t.Context(), 1, opts...)
