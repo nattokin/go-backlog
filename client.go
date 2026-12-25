@@ -77,7 +77,8 @@ type Client struct {
 // The API key is sent in the "Backlog-API-Key" request header.
 // To authenticate with an OAuth 2.0 access token, use [NewOAuthClient].
 //
-// The base URL must use the http or https scheme and include a host.
+// The base URL must use the http or https scheme and include a host. It may
+// have a path, but must not have a query or a fragment.
 // With an http base URL, the API key is sent in plain text.
 //
 // It returns a [*ConfigError] if the base URL or API key is invalid.
@@ -102,7 +103,8 @@ func NewClient(baseURL, apiKey string, opts ...*ClientOption) (*Client, error) {
 // and create a new Client with NewOAuthClient.
 // When the API rejects the access token, the returned error is an [*OAuthError].
 //
-// The base URL must use the http or https scheme and include a host.
+// The base URL must use the http or https scheme and include a host. It may
+// have a path, but must not have a query or a fragment.
 // With an http base URL, the access token is sent in plain text.
 //
 // It returns a [*ConfigError] if the base URL or access token is invalid.
