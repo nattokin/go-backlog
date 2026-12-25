@@ -207,22 +207,22 @@ func TestDuplicateOptionError_Error(t *testing.T) {
 		"different-options-same-key": {
 			call: func() error {
 				_, err := c.Issue.Update(t.Context(), "PRJ-1",
-					c.Issue.Option.WithCustomFieldString(5, "a"),
+					c.Issue.Option.WithCustomFieldText(5, "a"),
 					c.Issue.Option.WithCustomFieldDate(5, "2024-01-01"),
 				)
 				return err
 			},
-			want: `backlog: WithCustomFieldString, WithCustomFieldDate: option is specified more than once (customField_5)`,
+			want: `backlog: WithCustomFieldText, WithCustomFieldDate: option is specified more than once (customField_5)`,
 		},
 		"custom-field-filters-same-key": {
 			call: func() error {
 				_, err := c.Issue.List(t.Context(),
-					c.Issue.Option.WithCustomFieldFilterNumMin(5, 1),
+					c.Issue.Option.WithCustomFieldFilterNumberMin(5, 1),
 					c.Issue.Option.WithCustomFieldFilterDateSince(5, "2024-01-01"),
 				)
 				return err
 			},
-			want: `backlog: WithCustomFieldFilterNumMin, WithCustomFieldFilterDateSince: option is specified more than once (customField_5_min)`,
+			want: `backlog: WithCustomFieldFilterNumberMin, WithCustomFieldFilterDateSince: option is specified more than once (customField_5_min)`,
 		},
 		"custom-option-and-option-of-this-package": {
 			call: func() error {

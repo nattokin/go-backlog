@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-func TestDiskUsageSpace_decode(t *testing.T) {
+func TestSpaceDiskUsage_decode(t *testing.T) {
 	t.Parallel()
 
 	assertDecode(t, `
@@ -15,12 +15,12 @@ func TestDiskUsageSpace_decode(t *testing.T) {
     "document": 4,
     "pullRequest": 5,
     "details": [{"projectId": 3}]
-}`, DiskUsageSpace{
+}`, SpaceDiskUsage{
 		DiskUsageBase: DiskUsageBase{Issue: 2},
 		Capacity:      1,
 		Document:      4,
 		PullRequest:   5,
-		Details:       []*DiskUsageProject{{ProjectID: 3}},
+		Details:       []*ProjectDiskUsage{{ProjectID: 3}},
 	})
 }
 

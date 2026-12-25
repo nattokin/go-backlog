@@ -81,7 +81,7 @@ var IssueComment = issueCommentFixtures{
 			ID:          5686,
 			UserID:      "takada",
 			Name:        "takada",
-			RoleType:    backlog.RoleNormalUser,
+			RoleType:    backlog.RoleNoRestriction,
 			Lang:        "ja",
 			MailAddress: "takada@nulab.example",
 			NulabAccount: &backlog.NulabAccount{
@@ -104,7 +104,7 @@ var IssueComment = issueCommentFixtures{
 					ID:          5686,
 					UserID:      "takada",
 					Name:        "takada",
-					RoleType:    backlog.RoleNormalUser,
+					RoleType:    backlog.RoleNoRestriction,
 					Lang:        "ja",
 					MailAddress: "takada@nulab.example",
 					NulabAccount: &backlog.NulabAccount{
@@ -211,7 +211,7 @@ var IssueComment = issueCommentFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{
@@ -245,7 +245,7 @@ var IssueComment = issueCommentFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{
@@ -345,7 +345,7 @@ var PullRequestComment = pullRequestCommentFixtures{
 			ID:          5686,
 			UserID:      "takada",
 			Name:        "takada",
-			RoleType:    backlog.RoleNormalUser,
+			RoleType:    backlog.RoleNoRestriction,
 			Lang:        "ja",
 			MailAddress: "takada@nulab.example",
 			NulabAccount: &backlog.NulabAccount{
@@ -368,7 +368,7 @@ var PullRequestComment = pullRequestCommentFixtures{
 					ID:          5686,
 					UserID:      "takada",
 					Name:        "takada",
-					RoleType:    backlog.RoleNormalUser,
+					RoleType:    backlog.RoleNoRestriction,
 					Lang:        "ja",
 					MailAddress: "takada@nulab.example",
 					NulabAccount: &backlog.NulabAccount{
@@ -473,7 +473,7 @@ var PullRequestComment = pullRequestCommentFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{
@@ -500,7 +500,7 @@ var PullRequestComment = pullRequestCommentFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{

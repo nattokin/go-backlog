@@ -92,8 +92,8 @@ type CustomFieldItem struct {
 	DisplayOrder int    `json:"displayOrder,omitempty"`
 }
 
-// DiskUsageProject represents disk usage for a specific project.
-type DiskUsageProject struct {
+// ProjectDiskUsage represents disk usage for a specific project.
+type ProjectDiskUsage struct {
 	DiskUsageBase
 	ProjectID   int   `json:"projectId,omitempty"`
 	Document    int64 `json:"document,omitempty"`

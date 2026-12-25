@@ -43,8 +43,8 @@ Custom field values depend on the type of the custom field:
 
 | Type | Value | Option |
 |------|-------|--------|
-| Text, Sentence | Text | `WithCustomFieldString` |
-| Number | Number, such as `3` or `1.5` | `WithCustomFieldNum` |
+| Text, Sentence | Text | `WithCustomFieldText` |
+| Number | Number, such as `3` or `1.5` | `WithCustomFieldNumber` |
 | Date | Date in the `yyyy-MM-dd` format | `WithCustomFieldDate` |
 | Single list, Multiple list, Checkbox, Radio | Names of items, separated by `;` | `WithCustomFieldItems` |
 

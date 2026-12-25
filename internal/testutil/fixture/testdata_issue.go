@@ -341,7 +341,7 @@ var Issue = issueFixtures{
 			ID:          2,
 			UserID:      "user1",
 			Name:        "User One",
-			RoleType:    backlog.RoleNormalUser,
+			RoleType:    backlog.RoleNoRestriction,
 			Lang:        "en",
 			MailAddress: "user1@example.com",
 			NulabAccount: &backlog.NulabAccount{
@@ -353,7 +353,7 @@ var Issue = issueFixtures{
 			Keyword:       "User One USER ONE",
 			LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 		},
-		Category: []*backlog.Category{
+		Categories: []*backlog.Category{
 			{ID: 12, ProjectID: 10, Name: "API", DisplayOrder: 0},
 		},
 		Versions: []*backlog.Version{
@@ -366,7 +366,7 @@ var Issue = issueFixtures{
 				DisplayOrder:   0,
 			},
 		},
-		Milestone: []*backlog.Version{
+		Milestones: []*backlog.Version{
 			{
 				ID:             31,
 				ProjectID:      10,
@@ -484,7 +484,7 @@ var Issue = issueFixtures{
 					ID:          2,
 					UserID:      "user1",
 					Name:        "User One",
-					RoleType:    backlog.RoleNormalUser,
+					RoleType:    backlog.RoleNoRestriction,
 					Lang:        "en",
 					MailAddress: "user1@example.com",
 					NulabAccount: &backlog.NulabAccount{
@@ -510,7 +510,7 @@ var Issue = issueFixtures{
 					ID:          2,
 					UserID:      "user1",
 					Name:        "User One",
-					RoleType:    backlog.RoleNormalUser,
+					RoleType:    backlog.RoleNoRestriction,
 					Lang:        "en",
 					MailAddress: "user1@example.com",
 					NulabAccount: &backlog.NulabAccount{
@@ -527,7 +527,7 @@ var Issue = issueFixtures{
 					ID:          2,
 					UserID:      "user1",
 					Name:        "User One",
-					RoleType:    backlog.RoleNormalUser,
+					RoleType:    backlog.RoleNoRestriction,
 					Lang:        "en",
 					MailAddress: "user1@example.com",
 					NulabAccount: &backlog.NulabAccount{
@@ -551,7 +551,7 @@ var Issue = issueFixtures{
 					ID:          2,
 					UserID:      "user1",
 					Name:        "User One",
-					RoleType:    backlog.RoleNormalUser,
+					RoleType:    backlog.RoleNoRestriction,
 					Lang:        "en",
 					MailAddress: "user1@example.com",
 					NulabAccount: &backlog.NulabAccount{
@@ -763,9 +763,9 @@ var Issue = issueFixtures{
 				Color:        "#ed8077",
 				DisplayOrder: 1000,
 			},
-			Category:  []*backlog.Category{},
-			Versions:  []*backlog.Version{},
-			Milestone: []*backlog.Version{},
+			Categories: []*backlog.Category{},
+			Versions:   []*backlog.Version{},
+			Milestones: []*backlog.Version{},
 			CreatedUser: &backlog.User{
 				ID:          1,
 				UserID:      "admin",
@@ -833,7 +833,7 @@ var Issue = issueFixtures{
 				ID:          2,
 				UserID:      "user1",
 				Name:        "User One",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "en",
 				MailAddress: "user1@example.com",
 				NulabAccount: &backlog.NulabAccount{
@@ -845,9 +845,9 @@ var Issue = issueFixtures{
 				Keyword:       "User One USER ONE",
 				LastLoginTime: mustTimestamp("2022-09-02T08:15:20Z"),
 			},
-			Category:  []*backlog.Category{},
-			Versions:  []*backlog.Version{},
-			Milestone: []*backlog.Version{},
+			Categories: []*backlog.Category{},
+			Versions:   []*backlog.Version{},
+			Milestones: []*backlog.Version{},
 			CreatedUser: &backlog.User{
 				ID:          1,
 				UserID:      "admin",
@@ -869,7 +869,7 @@ var Issue = issueFixtures{
 				ID:          2,
 				UserID:      "user1",
 				Name:        "User One",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "en",
 				MailAddress: "user1@example.com",
 				NulabAccount: &backlog.NulabAccount{

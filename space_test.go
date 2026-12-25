@@ -92,7 +92,7 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 	cases := map[string]struct {
 		doFunc func(*testing.T, *http.Request) (*http.Response, error)
 
-		want        *backlog.DiskUsageSpace
+		want        *backlog.SpaceDiskUsage
 		assertError assert.ErrorAssertionFunc
 	}{
 		"success": {
@@ -108,10 +108,10 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
 				return mock.NewResponse(`{"capacity":107374182400,"issue":4294967296,"details":[{"projectId":1,"git":3221225472}]}`), nil
 			},
-			want: &backlog.DiskUsageSpace{
+			want: &backlog.SpaceDiskUsage{
 				Capacity: 107374182400,
 				Issue:    4294967296,
-				Details:  []*backlog.DiskUsageProject{{ProjectID: 1, Git: 3221225472}},
+				Details:  []*backlog.ProjectDiskUsage{{ProjectID: 1, Git: 3221225472}},
 			},
 		},
 

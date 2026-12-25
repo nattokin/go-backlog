@@ -208,7 +208,7 @@ func TestCustomFieldItem_decode(t *testing.T) {
 	})
 }
 
-func TestDiskUsageProject_decode(t *testing.T) {
+func TestProjectDiskUsage_decode(t *testing.T) {
 	t.Parallel()
 
 	assertDecode(t, `
@@ -217,7 +217,7 @@ func TestDiskUsageProject_decode(t *testing.T) {
     "issue": 2,
     "document": 3,
     "pullRequest": 4
-}`, DiskUsageProject{
+}`, ProjectDiskUsage{
 		DiskUsageBase: DiskUsageBase{Issue: 2},
 		ProjectID:     1,
 		Document:      3,

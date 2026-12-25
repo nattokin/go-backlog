@@ -399,7 +399,7 @@ func TestApply(t *testing.T) {
 			assertError: assertDuplicateKey("customField_5"),
 		},
 		"error-duplicate-custom-field-same-id": {
-			opts:        []*option.Option{option.WithCustomFieldString(5, "a"), option.WithCustomFieldDate(5, "2026-01-01")},
+			opts:        []*option.Option{option.WithCustomFieldText(5, "a"), option.WithCustomFieldDate(5, "2026-01-01")},
 			assertError: assertDuplicateKey("customField_5"),
 		},
 		"error-duplicate-discards-validation-errors": {
@@ -409,10 +409,10 @@ func TestApply(t *testing.T) {
 		},
 		"success-custom-field-different-keys": {
 			opts: []*option.Option{
-				option.WithCustomFieldString(5, "a"),
-				option.WithCustomFieldString(6, "b"),
+				option.WithCustomFieldText(5, "a"),
+				option.WithCustomFieldText(6, "b"),
 				option.WithCustomFieldItems(7, []int{1}),
-				option.WithCustomFieldOther(7, "other"),
+				option.WithCustomFieldOtherValue(7, "other"),
 			},
 			want: url.Values{
 				"customField_5":            {"a"},
@@ -721,12 +721,12 @@ func TestDuplicateError_Error(t *testing.T) {
 			want: `WithCustomFieldDate: option is specified more than once (customField_5)`,
 		},
 		"different-names": {
-			opts: []*option.Option{customField("WithCustomFieldString"), customField("WithCustomFieldDate")},
-			want: `WithCustomFieldString, WithCustomFieldDate: option is specified more than once (customField_5)`,
+			opts: []*option.Option{customField("WithCustomFieldText"), customField("WithCustomFieldDate")},
+			want: `WithCustomFieldText, WithCustomFieldDate: option is specified more than once (customField_5)`,
 		},
 		"three-options": {
-			opts: []*option.Option{customField("WithCustomFieldString"), customField("WithCustomFieldDate"), customField("WithCustomFieldNumeric")},
-			want: `WithCustomFieldString, WithCustomFieldDate, WithCustomFieldNumeric: option is specified more than once (customField_5)`,
+			opts: []*option.Option{customField("WithCustomFieldText"), customField("WithCustomFieldDate"), customField("WithCustomFieldNumeric")},
+			want: `WithCustomFieldText, WithCustomFieldDate, WithCustomFieldNumeric: option is specified more than once (customField_5)`,
 		},
 	}
 

@@ -138,7 +138,7 @@ var User = userFixtures{
 			ID:            2,
 			UserID:        "normal_user",
 			Name:          "normal_user",
-			RoleType:      backlog.RoleNormalUser,
+			RoleType:      backlog.RoleNoRestriction,
 			Lang:          "ja",
 			MailAddress:   "sato@nulab.example",
 			Keyword:       "normal_user NORMAL_USER",
@@ -148,7 +148,7 @@ var User = userFixtures{
 			ID:          3,
 			UserID:      "reporter",
 			Name:        "reporter",
-			RoleType:    backlog.RoleReporter,
+			RoleType:    backlog.RoleAddIssueOnly,
 			Lang:        "ja",
 			MailAddress: "yamada@nulab.example",
 			NulabAccount: &backlog.NulabAccount{
@@ -164,7 +164,7 @@ var User = userFixtures{
 			ID:          4,
 			UserID:      "viewer",
 			Name:        "viewer",
-			RoleType:    backlog.RoleViewer,
+			RoleType:    backlog.RoleViewOnly,
 			Lang:        "ja",
 			MailAddress: "tanaka@nulab.example",
 			NulabAccount: &backlog.NulabAccount{

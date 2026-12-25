@@ -77,7 +77,7 @@ var SharedFile = sharedFileFixtures{
 			ID:          5686,
 			UserID:      "takada",
 			Name:        "takada",
-			RoleType:    backlog.RoleNormalUser,
+			RoleType:    backlog.RoleNoRestriction,
 			Lang:        "ja",
 			MailAddress: "takada@nulab.example",
 			NulabAccount: &backlog.NulabAccount{
@@ -94,7 +94,7 @@ var SharedFile = sharedFileFixtures{
 			ID:          5686,
 			UserID:      "takada",
 			Name:        "takada",
-			RoleType:    backlog.RoleNormalUser,
+			RoleType:    backlog.RoleNoRestriction,
 			Lang:        "ja",
 			MailAddress: "takada@nulab.example",
 			NulabAccount: &backlog.NulabAccount{
@@ -167,7 +167,7 @@ var SharedFile = sharedFileFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{
@@ -184,7 +184,7 @@ var SharedFile = sharedFileFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{
@@ -285,7 +285,7 @@ var SharedFile = sharedFileFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{
@@ -302,7 +302,7 @@ var SharedFile = sharedFileFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{
@@ -328,7 +328,7 @@ var SharedFile = sharedFileFixtures{
 				ID:          5686,
 				UserID:      "takada",
 				Name:        "takada",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "takada@nulab.example",
 				NulabAccount: &backlog.NulabAccount{

@@ -1288,7 +1288,7 @@ var Activity = activityFixtures{
 							ID:          5686,
 							UserID:      "takada",
 							Name:        "takada",
-							RoleType:    backlog.RoleNormalUser,
+							RoleType:    backlog.RoleNoRestriction,
 							Lang:        "ja",
 							MailAddress: "takada@nulab.example",
 							NulabAccount: &backlog.NulabAccount{
@@ -1493,7 +1493,7 @@ var Activity = activityFixtures{
 					ID:          5686,
 					UserID:      "takada",
 					Name:        "takada",
-					RoleType:    backlog.RoleNormalUser,
+					RoleType:    backlog.RoleNoRestriction,
 					Lang:        "ja",
 					MailAddress: "takada@nulab.example",
 					NulabAccount: &backlog.NulabAccount{
@@ -1519,7 +1519,7 @@ func activityProject() *backlog.Project {
 		Name:               "Subtasking",
 		ChartEnabled:       true,
 		SubtaskingEnabled:  true,
-		TextFormattingRule: backlog.FormatMarkdown,
+		TextFormattingRule: backlog.TextFormattingRuleMarkdown,
 		UseWiki:            true,
 		UseDocument:        true,
 		UseFileSharing:     true,

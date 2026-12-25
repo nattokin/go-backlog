@@ -83,11 +83,11 @@ func ExampleIssueOptionService_customField() {
 		dateValue string
 		itemIDs   []int
 	}{
-		"Num": {
+		"Number": {
 			id:       1,
 			numValue: 1.5,
 		},
-		"String": {
+		"Text": {
 			id:       2,
 			strValue: "test",
 		},
@@ -99,7 +99,7 @@ func ExampleIssueOptionService_customField() {
 			id:      4,
 			itemIDs: []int{1, 2},
 		},
-		"Other": {
+		"OtherValue": {
 			id:       4,
 			strValue: "test",
 		},
@@ -108,14 +108,14 @@ func ExampleIssueOptionService_customField() {
 	issue, err := c.Issue.Update(
 		context.Background(),
 		"PRJ-1",
-		c.Issue.Option.WithCustomFieldNum(params["Num"].id, params["Num"].numValue),
-		c.Issue.Option.WithCustomFieldString(params["String"].id, params["String"].strValue),
+		c.Issue.Option.WithCustomFieldNumber(params["Number"].id, params["Number"].numValue),
+		c.Issue.Option.WithCustomFieldText(params["Text"].id, params["Text"].strValue),
 		c.Issue.Option.WithCustomFieldDate(params["Date"].id, params["Date"].dateValue),
 
 		// Select items from the list custom field.
 		c.Issue.Option.WithCustomFieldItems(params["Items"].id, params["Items"].itemIDs),
 		// Set the "Other" text value for the list custom field.
-		c.Issue.Option.WithCustomFieldOther(params["Other"].id, params["Other"].strValue),
+		c.Issue.Option.WithCustomFieldOtherValue(params["OtherValue"].id, params["OtherValue"].strValue),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -175,7 +175,7 @@ func ExampleIssueOptionService_noDueDate() {
 	issues, err := c.Issue.List(
 		context.Background(),
 		c.Issue.Option.WithProjectIDs([]int{10}),
-		c.Issue.Option.WithNoDueDate(),
+		c.Issue.Option.WithHasNoDueDate(),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
@@ -812,7 +812,7 @@ func ExampleProjectCustomFieldOptionService_date() {
 		"Review date",
 		c.Project.CustomField.Option.WithMinDate("2024-01-01"),
 		c.Project.CustomField.Option.WithMaxDate("2024-12-31"),
-		c.Project.CustomField.Option.WithInitialValueType(backlog.CustomFieldInitialValueShift),
+		c.Project.CustomField.Option.WithInitialValueType(backlog.CustomFieldInitialValueTypeShift),
 		c.Project.CustomField.Option.WithInitialShift(7),
 	)
 	if err != nil {
@@ -825,7 +825,7 @@ func ExampleProjectCustomFieldOptionService_date() {
 		context.Background(),
 		"TEST",
 		field.ID,
-		c.Project.CustomField.Option.WithInitialValueType(backlog.CustomFieldInitialValueDate),
+		c.Project.CustomField.Option.WithInitialValueType(backlog.CustomFieldInitialValueTypeDate),
 		c.Project.CustomField.Option.WithInitialDate("2024-04-01"),
 	)
 	if err != nil {
@@ -1447,7 +1447,7 @@ func ExampleProjectOptionService_create() {
 		context.Background(),
 		"TEST",
 		"test",
-		c.Project.Option.WithTextFormattingRule(backlog.FormatMarkdown),
+		c.Project.Option.WithTextFormattingRule(backlog.TextFormattingRuleMarkdown),
 		c.Project.Option.WithChartEnabled(true),
 		c.Project.Option.WithSubtaskingEnabled(true),
 		c.Project.Option.WithGrandchildIssueEnabled(true),

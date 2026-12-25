@@ -23,64 +23,64 @@ func TestOptionService_customField(t *testing.T) {
 		wantTarget  string
 		wantMessage string
 	}{
-		"WithCustomFieldNum-integer": {
-			option: option.WithCustomFieldNum(1, 1.0),
+		"WithCustomFieldNumber-integer": {
+			option: option.WithCustomFieldNumber(1, 1.0),
 			want:   url.Values{"customField_1": {"1"}},
 		},
-		"WithCustomFieldNum-fraction": {
-			option: option.WithCustomFieldNum(2, 1.5),
+		"WithCustomFieldNumber-fraction": {
+			option: option.WithCustomFieldNumber(2, 1.5),
 			want:   url.Values{"customField_2": {"1.5"}},
 		},
-		"WithCustomFieldNum-negative-integer": {
-			option: option.WithCustomFieldNum(3, -1.0),
+		"WithCustomFieldNumber-negative-integer": {
+			option: option.WithCustomFieldNumber(3, -1.0),
 			want:   url.Values{"customField_3": {"-1"}},
 		},
-		"WithCustomFieldNum-negative-fraction": {
-			option: option.WithCustomFieldNum(4, -1.5),
+		"WithCustomFieldNumber-negative-fraction": {
+			option: option.WithCustomFieldNumber(4, -1.5),
 			want:   url.Values{"customField_4": {"-1.5"}},
 		},
-		"WithCustomFieldNum-nan": {
-			option:      option.WithCustomFieldNum(5, math.NaN()),
+		"WithCustomFieldNumber-nan": {
+			option:      option.WithCustomFieldNumber(5, math.NaN()),
 			wantTarget:  "value",
 			wantMessage: "invalid value: must be a finite number (customField_5)",
 		},
-		"WithCustomFieldNum-inf": {
-			option:      option.WithCustomFieldNum(5, math.Inf(1)),
+		"WithCustomFieldNumber-inf": {
+			option:      option.WithCustomFieldNumber(5, math.Inf(1)),
 			wantTarget:  "value",
 			wantMessage: "invalid value: must be a finite number (customField_5)",
 		},
-		"WithCustomFieldNum-id-zero": {
-			option:      option.WithCustomFieldNum(0, 1.0),
+		"WithCustomFieldNumber-id-zero": {
+			option:      option.WithCustomFieldNumber(0, 1.0),
 			wantTarget:  "id",
 			wantMessage: "invalid id: must not be less than 1",
 		},
-		"WithCustomFieldNum-id-negative": {
-			option:      option.WithCustomFieldNum(-1, 1.0),
+		"WithCustomFieldNumber-id-negative": {
+			option:      option.WithCustomFieldNumber(-1, 1.0),
 			wantTarget:  "id",
 			wantMessage: "invalid id: must not be less than 1",
 		},
 
-		"WithCustomFieldString": {
-			option: option.WithCustomFieldString(1, "test"),
+		"WithCustomFieldText": {
+			option: option.WithCustomFieldText(1, "test"),
 			want:   url.Values{"customField_1": {"test"}},
 		},
-		"WithCustomFieldString-empty": {
-			option:      option.WithCustomFieldString(2, ""),
+		"WithCustomFieldText-empty": {
+			option:      option.WithCustomFieldText(2, ""),
 			wantTarget:  "value",
 			wantMessage: "invalid value: must not be empty (customField_2)",
 		},
-		"WithCustomFieldString-blank": {
-			option:      option.WithCustomFieldString(2, "  "),
+		"WithCustomFieldText-blank": {
+			option:      option.WithCustomFieldText(2, "  "),
 			wantTarget:  "value",
 			wantMessage: "invalid value: must not be empty (customField_2)",
 		},
-		"WithCustomFieldString-id-zero": {
-			option:      option.WithCustomFieldString(0, "test"),
+		"WithCustomFieldText-id-zero": {
+			option:      option.WithCustomFieldText(0, "test"),
 			wantTarget:  "id",
 			wantMessage: "invalid id: must not be less than 1",
 		},
-		"WithCustomFieldString-id-negative": {
-			option:      option.WithCustomFieldString(-1, "test"),
+		"WithCustomFieldText-id-negative": {
+			option:      option.WithCustomFieldText(-1, "test"),
 			wantTarget:  "id",
 			wantMessage: "invalid id: must not be less than 1",
 		},
@@ -154,27 +154,27 @@ func TestOptionService_customField(t *testing.T) {
 			wantMessage: "invalid itemIDs: -1 must not be less than 1 (customField_5)",
 		},
 
-		"WithCustomFieldOther": {
-			option: option.WithCustomFieldOther(5, "other text"),
+		"WithCustomFieldOtherValue": {
+			option: option.WithCustomFieldOtherValue(5, "other text"),
 			want:   url.Values{"customField_5_otherValue": {"other text"}},
 		},
-		"WithCustomFieldOther-empty": {
-			option:      option.WithCustomFieldOther(5, ""),
+		"WithCustomFieldOtherValue-empty": {
+			option:      option.WithCustomFieldOtherValue(5, ""),
 			wantTarget:  "value",
 			wantMessage: "invalid value: must not be empty (customField_5)",
 		},
-		"WithCustomFieldOther-blank": {
-			option:      option.WithCustomFieldOther(5, "  "),
+		"WithCustomFieldOtherValue-blank": {
+			option:      option.WithCustomFieldOtherValue(5, "  "),
 			wantTarget:  "value",
 			wantMessage: "invalid value: must not be empty (customField_5)",
 		},
-		"WithCustomFieldOther-id-zero": {
-			option:      option.WithCustomFieldOther(0, "other text"),
+		"WithCustomFieldOtherValue-id-zero": {
+			option:      option.WithCustomFieldOtherValue(0, "other text"),
 			wantTarget:  "id",
 			wantMessage: "invalid id: must not be less than 1",
 		},
-		"WithCustomFieldOther-id-negative": {
-			option:      option.WithCustomFieldOther(-1, "other text"),
+		"WithCustomFieldOtherValue-id-negative": {
+			option:      option.WithCustomFieldOtherValue(-1, "other text"),
 			wantTarget:  "id",
 			wantMessage: "invalid id: must not be less than 1",
 		},
@@ -224,13 +224,13 @@ func TestOptionService_customFieldFilter(t *testing.T) {
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
-		"WithCustomFieldFilterNumMin-id-zero": {
-			option:      option.WithCustomFieldFilterNumMin(0, 1),
+		"WithCustomFieldFilterNumberMin-id-zero": {
+			option:      option.WithCustomFieldFilterNumberMin(0, 1),
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
-		"WithCustomFieldFilterNumMax-id-zero": {
-			option:      option.WithCustomFieldFilterNumMax(0, 1),
+		"WithCustomFieldFilterNumberMax-id-zero": {
+			option:      option.WithCustomFieldFilterNumberMax(0, 1),
 			wantTarget:  "id",
 			wantMessage: idMessage,
 		},
@@ -263,39 +263,39 @@ func TestOptionService_customFieldFilter(t *testing.T) {
 			wantTarget:  "keyword",
 			wantMessage: "invalid keyword: must not be empty (customField_5)",
 		},
-		"WithCustomFieldFilterNumMin-zero": {
-			option: option.WithCustomFieldFilterNumMin(5, 0),
+		"WithCustomFieldFilterNumberMin-zero": {
+			option: option.WithCustomFieldFilterNumberMin(5, 0),
 			want:   url.Values{"customField_5_min": {"0"}},
 		},
-		"WithCustomFieldFilterNumMin-negative-fraction": {
-			option: option.WithCustomFieldFilterNumMin(5, -1.5),
+		"WithCustomFieldFilterNumberMin-negative-fraction": {
+			option: option.WithCustomFieldFilterNumberMin(5, -1.5),
 			want:   url.Values{"customField_5_min": {"-1.5"}},
 		},
-		"WithCustomFieldFilterNumMin-nan": {
-			option:      option.WithCustomFieldFilterNumMin(5, math.NaN()),
+		"WithCustomFieldFilterNumberMin-nan": {
+			option:      option.WithCustomFieldFilterNumberMin(5, math.NaN()),
 			wantTarget:  "min",
 			wantMessage: "invalid min: " + finiteMessage,
 		},
-		"WithCustomFieldFilterNumMin-inf": {
-			option:      option.WithCustomFieldFilterNumMin(5, math.Inf(1)),
+		"WithCustomFieldFilterNumberMin-inf": {
+			option:      option.WithCustomFieldFilterNumberMin(5, math.Inf(1)),
 			wantTarget:  "min",
 			wantMessage: "invalid min: " + finiteMessage,
 		},
-		"WithCustomFieldFilterNumMax-zero": {
-			option: option.WithCustomFieldFilterNumMax(5, 0),
+		"WithCustomFieldFilterNumberMax-zero": {
+			option: option.WithCustomFieldFilterNumberMax(5, 0),
 			want:   url.Values{"customField_5_max": {"0"}},
 		},
-		"WithCustomFieldFilterNumMax-negative-fraction": {
-			option: option.WithCustomFieldFilterNumMax(5, -1.5),
+		"WithCustomFieldFilterNumberMax-negative-fraction": {
+			option: option.WithCustomFieldFilterNumberMax(5, -1.5),
 			want:   url.Values{"customField_5_max": {"-1.5"}},
 		},
-		"WithCustomFieldFilterNumMax-nan": {
-			option:      option.WithCustomFieldFilterNumMax(5, math.NaN()),
+		"WithCustomFieldFilterNumberMax-nan": {
+			option:      option.WithCustomFieldFilterNumberMax(5, math.NaN()),
 			wantTarget:  "max",
 			wantMessage: "invalid max: " + finiteMessage,
 		},
-		"WithCustomFieldFilterNumMax-inf": {
-			option:      option.WithCustomFieldFilterNumMax(5, math.Inf(1)),
+		"WithCustomFieldFilterNumberMax-inf": {
+			option:      option.WithCustomFieldFilterNumberMax(5, math.Inf(1)),
 			wantTarget:  "max",
 			wantMessage: "invalid max: " + finiteMessage,
 		},
