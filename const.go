@@ -430,8 +430,6 @@ const (
 	PullRequestStatusTypeClosed PullRequestStatusType = 2
 	// PullRequestStatusTypeMerged is a merged pull request.
 	PullRequestStatusTypeMerged PullRequestStatusType = 3
-	// PullRequestStatusTypeDraft is a draft pull request.
-	PullRequestStatusTypeDraft PullRequestStatusType = 4
 )
 
 // ID returns the pull request status ID used by the Backlog API.
