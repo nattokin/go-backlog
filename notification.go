@@ -2,12 +2,15 @@ package backlog
 
 import (
 	"context"
+	"iter"
 	"net/url"
+	"slices"
 	"strconv"
 
 	"github.com/nattokin/go-backlog/internal/client"
 	"github.com/nattokin/go-backlog/internal/model"
 	"github.com/nattokin/go-backlog/internal/option"
+	"github.com/nattokin/go-backlog/internal/pagination"
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
@@ -15,13 +18,17 @@ import (
 //  NotificationService
 // ──────────────────────────────────────────────────────────────
 
-var notificationListValidTypes = []option.ParamType{
+var notificationFilterValidTypes = []option.ParamType{
 	option.ParamMinID,
 	option.ParamMaxID,
-	option.ParamCount,
 	option.ParamOrder,
 	option.ParamSenderID,
 }
+
+var notificationListValidTypes = slices.Concat(notificationFilterValidTypes,
+	[]option.ParamType{
+		option.ParamCount,
+	})
 
 var notificationCountValidTypes = []option.ParamType{
 	option.ParamAlreadyRead,
@@ -60,6 +67,52 @@ func (s *NotificationService) List(ctx context.Context, opts ...RequestOption) (
 		return nil, convertError(err)
 	}
 
+	return s.list(ctx, query, cfg)
+}
+
+// All returns an iterator that lazily fetches all notifications for the
+// authenticated user with automatic pagination, along with any validation error
+// encountered at call time.
+//
+// perPage controls how many notifications are fetched per API call (1-100).
+// Iteration stops automatically when all notifications have been returned.
+// The caller must not pass WithCount in opts; it is managed internally. If it
+// is passed, an error is returned immediately.
+//
+// Pages are fetched by ID, from the newest notification unless [OrderAsc] is
+// passed to [NotificationOptionService.WithOrder]. Notifications added or
+// deleted while iterating do not shift later pages. Those added are returned
+// only with [OrderAsc].
+//
+// [NotificationOptionService.WithIDAfter] and
+// [NotificationOptionService.WithIDBefore] limit the range that is iterated
+// over, such as the notifications added since the last one that was processed.
+//
+// This method supports the following options returned by methods in
+// [NotificationOptionService]:
+//   - [NotificationOptionService.WithIDAfter]
+//   - [NotificationOptionService.WithIDBefore]
+//   - [NotificationOptionService.WithOrder]
+//   - [NotificationOptionService.WithSenderID]
+//
+// It also accepts the options of [OptionService], which every method accepts.
+//
+// Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-notification/
+func (s *NotificationService) All(ctx context.Context, perPage int, opts ...RequestOption) (iter.Seq2[*Notification, error], error) {
+	baseQuery := url.Values{}
+	fixed := []*option.Option{option.WithCount("perPage", perPage)}
+	var cfg option.CallConfig
+	if err := option.Apply(baseQuery, &cfg, notificationFilterValidTypes, fixed, toInnerOptions(opts)...); err != nil {
+		return nil, convertError(err)
+	}
+
+	id := func(n *Notification) int { return n.ID }
+	return pagination.AllByID(ctx, perPage, baseQuery, id, func(ctx context.Context, query url.Values) ([]*Notification, error) {
+		return s.list(ctx, query, cfg)
+	}), nil
+}
+
+func (s *NotificationService) list(ctx context.Context, query url.Values, cfg option.CallConfig) ([]*Notification, error) {
 	resp, err := s.method.Get(ctx, "notifications", query, cfg)
 	if err != nil {
 		return nil, convertError(err)

@@ -176,3 +176,31 @@ func ExampleUserStarService_List() {
 	// Output:
 	// ID: 10, Title: [TEST-1] first issue
 }
+
+func ExampleUserStarService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.User.Star.All(context.Background(), 1, 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	var ids []int
+	for star, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		ids = append(ids, star.ID)
+	}
+	fmt.Printf("Count: %d, IDs: %v\n", len(ids), ids)
+	// Output:
+	// Count: 2, IDs: [10 20]
+}

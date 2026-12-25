@@ -106,8 +106,8 @@
 // When consistency matters, de-duplicate the results by ID. For issues, also
 // sort by a field that does not change, such as [IssueSortCreated].
 //
-// The iterators over comments and activities fetch pages by ID, so items
-// created or deleted while iterating do not shift later pages.
+// The other iterators fetch pages by ID, or by version for the history of a wiki
+// page, so items created or deleted while iterating do not shift later pages.
 //
 // # Errors
 //

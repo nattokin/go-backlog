@@ -43,7 +43,8 @@ func All[T any](
 
 // AllByID returns an iter.Seq2 that drives ID-based pagination over any list endpoint
 // that returns its items in the order of their IDs and accepts `minId` and `maxId`,
-// neither of which includes the given ID.
+// neither of which includes the given ID. The ID can also be another number that the
+// endpoint compares with `minId` and `maxId`, such as the version of a history entry.
 // fetch must accept (ctx, query) and return a page of results. query is a copy of
 // baseQuery that starts after the last item of the previous page: `minId` is set to its
 // ID if `order` is "asc", and `maxId` otherwise. The first page is requested with

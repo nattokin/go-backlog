@@ -474,6 +474,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		"Issue.Update": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Issue.Update(t.Context(), "PRJ-1", c.Issue.Option.WithSummary("summary"), opts...)
 		},
+		"Notification.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Notification.All(t.Context(), 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"Notification.Count": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Notification.Count(t.Context(), opts...)
 		},
@@ -804,6 +813,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		"User.One": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.User.One(t.Context(), 1, opts...)
 		},
+		"User.Star.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.User.Star.All(t.Context(), 1, 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
+		},
 		"User.Star.Count": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.User.Star.Count(t.Context(), 1, opts...)
 		},
@@ -851,6 +869,15 @@ func everyMethod(t *testing.T) map[string]func(c *backlog.Client, opts ...backlo
 		},
 		"Wiki.Delete": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Wiki.Delete(t.Context(), 1, opts...)
+		},
+		"Wiki.History.All": func(c *backlog.Client, opts ...backlog.RequestOption) {
+			seq, err := c.Wiki.History.All(t.Context(), 1, 1, opts...)
+			if err != nil {
+				return
+			}
+			for range seq {
+				break
+			}
 		},
 		"Wiki.History.List": func(c *backlog.Client, opts ...backlog.RequestOption) {
 			_, _ = c.Wiki.History.List(t.Context(), 1, opts...)
