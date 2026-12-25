@@ -249,6 +249,16 @@ func TestOptionService_bool(t *testing.T) {
 			key:       option.ParamUseOriginalImageSizeAtWiki.Value(),
 			wantValue: true,
 		},
+		"WithUseResolvedForChart-false": {
+			option:    option.WithUseResolvedForChart(false),
+			key:       option.ParamUseResolvedForChart.Value(),
+			wantValue: false,
+		},
+		"WithUseResolvedForChart-true": {
+			option:    option.WithUseResolvedForChart(true),
+			key:       option.ParamUseResolvedForChart.Value(),
+			wantValue: true,
+		},
 		"WithUseWiki-false": {
 			option:    option.WithUseWiki(false),
 			key:       option.ParamUseWiki.Value(),

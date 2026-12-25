@@ -56,6 +56,7 @@ var projectCreateValidTypes = []option.ParamType{
 	option.ParamUseFileSharing,
 	option.ParamUseGit,
 	option.ParamUseOriginalImageSizeAtWiki,
+	option.ParamUseResolvedForChart,
 	option.ParamUseWikiTreeView,
 }
 
@@ -73,6 +74,7 @@ var projectUpdateValidTypes = []option.ParamType{
 	option.ParamUseFileSharing,
 	option.ParamUseGit,
 	option.ParamUseOriginalImageSizeAtWiki,
+	option.ParamUseResolvedForChart,
 	option.ParamUseWiki,
 	option.ParamUseWikiTreeView,
 }
@@ -183,6 +185,7 @@ func (s *ProjectService) One(ctx context.Context, projectIDOrKey string, opts ..
 //   - [ProjectOptionService.WithUseFileSharing]
 //   - [ProjectOptionService.WithUseGit]
 //   - [ProjectOptionService.WithUseOriginalImageSizeAtWiki]
+//   - [ProjectOptionService.WithUseResolvedForChart]
 //   - [ProjectOptionService.WithUseWikiTreeView]
 //
 // It also accepts the options of [OptionService], which every method accepts.
@@ -230,6 +233,7 @@ func (s *ProjectService) Create(ctx context.Context, key, name string, opts ...R
 //   - [ProjectOptionService.WithUseFileSharing]
 //   - [ProjectOptionService.WithUseGit]
 //   - [ProjectOptionService.WithUseOriginalImageSizeAtWiki]
+//   - [ProjectOptionService.WithUseResolvedForChart]
 //   - [ProjectOptionService.WithUseWiki]
 //   - [ProjectOptionService.WithUseWikiTreeView]
 //
@@ -443,6 +447,12 @@ func (s *ProjectOptionService) WithUseGit(enabled bool) RequestOption {
 // their original size.
 func (s *ProjectOptionService) WithUseOriginalImageSizeAtWiki(enabled bool) RequestOption {
 	return &requestOption{opt: option.WithUseOriginalImageSizeAtWiki(enabled).SetName("WithUseOriginalImageSizeAtWiki")}
+}
+
+// WithUseResolvedForChart sets whether the chart counts issues in the Resolved
+// status, or in a status after it, as closed.
+func (s *ProjectOptionService) WithUseResolvedForChart(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithUseResolvedForChart(enabled).SetName("WithUseResolvedForChart")}
 }
 
 // WithUseWiki sets whether the project uses the Wiki.

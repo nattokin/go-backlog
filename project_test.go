@@ -288,6 +288,7 @@ func TestProjectService_Create(t *testing.T) {
 				o.WithUseFileSharing(true),
 				o.WithUseGit(false),
 				o.WithUseOriginalImageSizeAtWiki(true),
+				o.WithUseResolvedForChart(true),
 				o.WithUseWikiTreeView(false),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -305,6 +306,7 @@ func TestProjectService_Create(t *testing.T) {
 					"useFileSharing":                    {"true"},
 					"useGit":                            {"false"},
 					"useOriginalImageSizeAtWiki":        {"true"},
+					"useResolvedForChart":               {"true"},
 					"useWikiTreeView":                   {"false"},
 				}, req.PostForm)
 				return mock.NewResponse(fixture.Project.SingleJSON), nil
@@ -505,6 +507,7 @@ func TestProjectService_Update(t *testing.T) {
 				o.WithUseFileSharing(true),
 				o.WithUseGit(false),
 				o.WithUseOriginalImageSizeAtWiki(true),
+				o.WithUseResolvedForChart(true),
 				o.WithUseWiki(false),
 				o.WithUseWikiTreeView(true),
 			},
@@ -524,6 +527,7 @@ func TestProjectService_Update(t *testing.T) {
 					"useFileSharing":                    {"true"},
 					"useGit":                            {"false"},
 					"useOriginalImageSizeAtWiki":        {"true"},
+					"useResolvedForChart":               {"true"},
 					"useWiki":                           {"false"},
 					"useWikiTreeView":                   {"true"},
 				}, req.PostForm)
@@ -1047,6 +1051,10 @@ func TestProjectOptionService(t *testing.T) {
 		"WithUseOriginalImageSizeAtWiki": {
 			option:   s.WithUseOriginalImageSizeAtWiki(true),
 			wantType: option.ParamUseOriginalImageSizeAtWiki.Value(),
+		},
+		"WithUseResolvedForChart": {
+			option:   s.WithUseResolvedForChart(true),
+			wantType: option.ParamUseResolvedForChart.Value(),
 		},
 		"WithUseWiki": {
 			option:   s.WithUseWiki(true),

@@ -120,6 +120,11 @@ func WithUseOriginalImageSizeAtWiki(enabled bool) *Option {
 	return boolOption(ParamUseOriginalImageSizeAtWiki, enabled)
 }
 
+// WithUseResolvedForChart sets `useResolvedForChart`.
+func WithUseResolvedForChart(enabled bool) *Option {
+	return boolOption(ParamUseResolvedForChart, enabled)
+}
+
 // WithUseWiki sets `useWiki`.
 func WithUseWiki(enabled bool) *Option {
 	return boolOption(ParamUseWiki, enabled)
