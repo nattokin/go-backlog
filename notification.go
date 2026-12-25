@@ -39,6 +39,9 @@ type NotificationService struct {
 
 // List returns a list of notifications for the authenticated user.
 //
+// The API returns up to 20 notifications unless
+// [NotificationOptionService.WithCount] is passed.
+//
 // This method supports the following options returned by methods in
 // [NotificationOptionService]:
 //   - [NotificationOptionService.WithCount]
@@ -163,7 +166,8 @@ func (s *NotificationOptionService) WithAlreadyRead(enabled bool) RequestOption 
 	return &requestOption{opt: option.WithAlreadyRead(enabled).SetName("WithAlreadyRead")}
 }
 
-// WithCount sets the number of notifications to retrieve (1-100).
+// WithCount sets the number of notifications to retrieve (1-100). The API
+// returns up to 20 if this option is not passed.
 func (s *NotificationOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }

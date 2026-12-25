@@ -108,6 +108,9 @@ type PullRequestService struct {
 
 // List returns a list of pull requests.
 //
+// The API returns up to 20 pull requests unless
+// [PullRequestOptionService.WithCount] is passed.
+//
 // This method supports the following options returned by methods in
 // [PullRequestOptionService]:
 //   - [PullRequestOptionService.WithStatusIDs]
@@ -412,6 +415,7 @@ func (s *PullRequestStarService) Remove(ctx context.Context, starID int, opts ..
 type PullRequestOptionService struct{}
 
 // WithAssigneeID sets the ID of the user assigned to the pull request.
+// To remove the assignee on update, use [PullRequestOptionService.WithoutAssignee].
 func (s *PullRequestOptionService) WithAssigneeID(id int) RequestOption {
 	return &requestOption{opt: option.WithAssigneeID("id", id).SetName("WithAssigneeID")}
 }
@@ -432,7 +436,8 @@ func (s *PullRequestOptionService) WithComment(comment string) RequestOption {
 	return &requestOption{opt: option.WithComment(comment).SetName("WithComment")}
 }
 
-// WithCount sets the number of pull requests to retrieve (1-100).
+// WithCount sets the number of pull requests to retrieve (1-100). The API
+// returns up to 20 if this option is not passed.
 func (s *PullRequestOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
@@ -449,6 +454,7 @@ func (s *PullRequestOptionService) WithDescription(description string) RequestOp
 }
 
 // WithIssueID sets the ID of the issue related to the pull request.
+// To remove the link on update, use [PullRequestOptionService.WithoutIssue].
 func (s *PullRequestOptionService) WithIssueID(id int) RequestOption {
 	return &requestOption{opt: option.WithIssueID("id", id).SetName("WithIssueID")}
 }

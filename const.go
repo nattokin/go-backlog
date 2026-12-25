@@ -8,7 +8,9 @@ type ActivityType int
 // ActivityType constants for use with [ActivityOptionService.WithActivityTypeIDs],
 // [ProjectWebhookOptionService.WithActivityTypeIDs], the Type field of [Activity]
 // and the ActivityTypeIDs field of [Webhook].
-// The Backlog API does not document the values 27 to 33.
+// The Backlog API does not document the values 27 to 33. It documents 50 and 51,
+// but they have no constants, because Backlog neither records activities of these
+// types nor sends webhooks for them.
 const (
 	// ActivityTypeIssueCreated is an issue being created.
 	ActivityTypeIssueCreated ActivityType = 1
@@ -203,7 +205,7 @@ const (
 	DocumentSortUpdated DocumentSort = "updated"
 )
 
-// TextFormattingRule defines the text formatting rule for the Backlog wiki.
+// TextFormattingRule defines the text formatting rule of a project or a space.
 type TextFormattingRule string
 
 // Available text formatting rules.

@@ -57,6 +57,9 @@ type RecentlyViewedService struct {
 
 // Issues returns a list of issues recently viewed by the authenticated user.
 //
+// The API returns up to 20 issues unless
+// [RecentlyViewedOptionService.WithCount] is passed.
+//
 // This method supports the following options returned by methods in
 // [RecentlyViewedOptionService]:
 //   - [RecentlyViewedOptionService.WithCount]
@@ -120,6 +123,9 @@ func (s *RecentlyViewedService) AddIssue(ctx context.Context, issueIDOrKey strin
 
 // Projects returns a list of projects recently viewed by the authenticated user.
 //
+// The API returns up to 20 projects unless
+// [RecentlyViewedOptionService.WithCount] is passed.
+//
 // This method supports the following options returned by methods in
 // [RecentlyViewedOptionService]:
 //   - [RecentlyViewedOptionService.WithCount]
@@ -150,6 +156,9 @@ func (s *RecentlyViewedService) Projects(ctx context.Context, opts ...RequestOpt
 }
 
 // Wikis returns a list of Wiki pages recently viewed by the authenticated user.
+//
+// The API returns up to 20 wiki pages unless
+// [RecentlyViewedOptionService.WithCount] is passed.
 //
 // This method supports the following options returned by methods in
 // [RecentlyViewedOptionService]:
@@ -219,7 +228,8 @@ func (s *RecentlyViewedService) AddWiki(ctx context.Context, wikiID int, opts ..
 // RecentlyViewedService.
 type RecentlyViewedOptionService struct{}
 
-// WithCount sets the number of results to return (1-100).
+// WithCount sets the number of results to return (1-100). The API returns up
+// to 20 if this option is not passed.
 func (s *RecentlyViewedOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }

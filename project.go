@@ -366,12 +366,17 @@ func (s *ProjectService) Icon(ctx context.Context, projectIDOrKey string, opts .
 // ProjectService.
 type ProjectOptionService struct{}
 
-// WithAll sets whether to include all projects.
+// WithAll sets whether to list all the projects of the space (true) or only the
+// projects that the user has joined (false). It applies only to administrators.
+// The API uses false if this option is not passed.
 func (s *ProjectOptionService) WithAll(enabled bool) RequestOption {
 	return &requestOption{opt: option.WithAll(enabled).SetName("WithAll")}
 }
 
-// WithArchived sets whether to include archived projects.
+// WithArchived has a different meaning for each method:
+//   - [ProjectService.List] returns only archived projects (true) or only
+//     unarchived projects (false). It returns both if this option is not passed.
+//   - [ProjectService.Update] sets whether the project is archived.
 func (s *ProjectOptionService) WithArchived(enabled bool) RequestOption {
 	return &requestOption{opt: option.WithArchived(enabled).SetName("WithArchived")}
 }

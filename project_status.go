@@ -73,6 +73,8 @@ func (s *ProjectStatusService) List(ctx context.Context, projectIDOrKey string, 
 }
 
 // Create creates a new status in the project.
+// The available colors are listed at the WithColor option of
+// [ProjectStatusOptionService].
 //
 // Only administrators can use this method.
 //
@@ -151,7 +153,8 @@ func (s *ProjectStatusService) Update(ctx context.Context, projectIDOrKey string
 	return statusFromModel(&v), nil
 }
 
-// Delete deletes a status from a project.
+// Delete deletes a status from a project. The issues with the deleted status are
+// changed to the status with substituteStatusID.
 //
 // Only administrators can use this method.
 //
@@ -246,7 +249,9 @@ func (s *ProjectStatusService) UpdateOrder(ctx context.Context, projectIDOrKey s
 // ProjectStatusService.
 type ProjectStatusOptionService struct{}
 
-// WithColor sets the status color.
+// WithColor sets the status color. The available colors are "#ea2c00",
+// "#e87758", "#e07b9a", "#868cb7", "#3b9dbd", "#4caf93", "#b0be3c",
+// "#eda62a", "#f42858" and "#393939".
 func (s *ProjectStatusOptionService) WithColor(color string) RequestOption {
 	return &requestOption{opt: option.WithColor("color", color).SetName("WithColor")}
 }

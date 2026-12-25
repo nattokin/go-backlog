@@ -46,6 +46,9 @@ type WikiHistoryService struct {
 
 // List returns the version history of a wiki page.
 //
+// The API returns up to 20 history entries unless
+// [WikiHistoryOptionService.WithCount] is passed.
+//
 // This method supports the following options returned by methods in
 // [WikiHistoryOptionService]:
 //   - [WikiHistoryOptionService.WithCount]
@@ -86,7 +89,8 @@ func (s *WikiHistoryService) List(ctx context.Context, wikiID int, opts ...Reque
 // WikiHistoryService.
 type WikiHistoryOptionService struct{}
 
-// WithCount sets the number of history entries to retrieve (1-100).
+// WithCount sets the number of history entries to retrieve (1-100). The API
+// returns up to 20 if this option is not passed.
 func (s *WikiHistoryOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }

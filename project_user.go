@@ -105,7 +105,7 @@ func (s *ProjectUserService) Remove(ctx context.Context, projectIDOrKey string, 
 	return s.delete(ctx, spath, form, userID, cfg)
 }
 
-// AddAdmin adds an admin user to the project.
+// AddAdmin gives the project administrator role to a user.
 //
 // Only administrators can use this method.
 //

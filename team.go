@@ -49,6 +49,9 @@ type TeamService struct {
 //
 // Only administrators and project administrators can use this method.
 //
+// The API returns up to 20 teams unless [TeamOptionService.WithCount] is
+// passed.
+//
 // This method supports the following options returned by methods in
 // [TeamOptionService]:
 //   - [TeamOptionService.WithCount]
@@ -148,7 +151,8 @@ func (s *TeamService) Icon(ctx context.Context, teamID int, opts ...RequestOptio
 // TeamService.
 type TeamOptionService struct{}
 
-// WithCount sets the number of teams to retrieve (1-100).
+// WithCount sets the number of teams to retrieve (1-100). The API returns up
+// to 20 if this option is not passed.
 func (s *TeamOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }

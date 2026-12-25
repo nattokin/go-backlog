@@ -23,6 +23,9 @@ type PullRequestCommentService struct {
 
 // List returns a list of comments on a pull request.
 //
+// The API returns up to 20 comments unless
+// [PullRequestCommentOptionService.WithCount] is passed.
+//
 // This method supports the following options returned by methods in
 // [PullRequestCommentOptionService]:
 //   - [PullRequestCommentOptionService.WithIDAfter]
@@ -153,7 +156,8 @@ func (s *PullRequestCommentService) Update(ctx context.Context, projectIDOrKey s
 // PullRequestCommentService.
 type PullRequestCommentOptionService struct{}
 
-// WithCount sets the number of comments to retrieve (1-100).
+// WithCount sets the number of comments to retrieve (1-100). The API returns
+// up to 20 if this option is not passed.
 func (s *PullRequestCommentOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }

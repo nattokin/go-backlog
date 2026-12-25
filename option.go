@@ -161,7 +161,8 @@ func (s *ActivityOptionService) WithIDBefore(id int) RequestOption {
 	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithIDBefore")}
 }
 
-// WithCount sets the number of activities to retrieve (1-100).
+// WithCount sets the number of activities to retrieve (1-100). The API
+// returns up to 20 if this option is not passed.
 func (s *ActivityOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }

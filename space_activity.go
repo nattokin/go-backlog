@@ -26,6 +26,9 @@ type SpaceActivityService struct {
 
 // List returns a list of activities in your space.
 //
+// The API returns up to 20 activities unless
+// [ActivityOptionService.WithCount] is passed.
+//
 // This method supports the following options returned by methods in
 // [ActivityOptionService]:
 //   - [ActivityOptionService.WithActivityTypeIDs]
