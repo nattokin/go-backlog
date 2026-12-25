@@ -93,13 +93,14 @@ func main() {
 			if err := os.MkdirAll(attachDir, 0755); err != nil {
 				log.Printf("warning: failed to create attachment dir: %v", err)
 			}
+			usedAttachments := map[string]bool{}
 			for _, a := range attachments {
 				fd, err := c.Wiki.Attachment.Download(ctx, w.ID, a.ID)
 				if err != nil {
 					log.Printf("warning: failed to download attachment %s: %v", a.Name, err)
 					continue
 				}
-				if err := saveFile(fd, attachDir, fmt.Sprintf("attachment-%d", a.ID)); err != nil {
+				if err := saveFile(fd, attachDir, attachmentFilename(fd.Filename, a.ID, usedAttachments)); err != nil {
 					log.Printf("warning: failed to save attachment %s: %v", a.Name, err)
 				}
 			}
@@ -136,9 +137,9 @@ func listHistory(ctx context.Context, c *backlog.Client, wikiID int) ([]*backlog
 }
 
 // saveFile writes FileData to a file in outDir and closes the body.
-// The file is named fd.Filename, or fallback when it is empty. Writing through
-// os.Root keeps the file inside outDir whatever name the uploader chose.
-func saveFile(fd *backlog.FileData, outDir, fallback string) error {
+// Writing through os.Root keeps the file inside outDir whatever name the
+// uploader chose.
+func saveFile(fd *backlog.FileData, outDir, name string) error {
 	defer fd.Body.Close()
 
 	root, err := os.OpenRoot(outDir)
@@ -147,10 +148,6 @@ func saveFile(fd *backlog.FileData, outDir, fallback string) error {
 	}
 	defer root.Close()
 
-	name := fd.Filename
-	if name == "" {
-		name = fallback
-	}
 	f, err := root.Create(name)
 	if err != nil {
 		return fmt.Errorf("create file: %w", err)
@@ -161,6 +158,20 @@ func saveFile(fd *backlog.FileData, outDir, fallback string) error {
 		return fmt.Errorf("write file: %w", err)
 	}
 	return nil
+}
+
+// attachmentFilename returns the filename to save an attachment as. When another
+// attachment already uses the name, the attachment ID is added in front to tell
+// them apart. Filenames are compared without case, as some file systems do.
+func attachmentFilename(name string, id int, used map[string]bool) string {
+	if name == "" {
+		name = fmt.Sprintf("attachment-%d", id)
+	}
+	for used[strings.ToLower(name)] {
+		name = fmt.Sprintf("%d_%s", id, name)
+	}
+	used[strings.ToLower(name)] = true
+	return name
 }
 
 // uniqueFilename returns a filename for a wiki page from its name. When another

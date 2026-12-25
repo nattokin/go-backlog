@@ -20,7 +20,7 @@ go run . [--status <id,...>] <PROJECT_KEY>
 
 | Flag | Description |
 |------|-------------|
-| `--status` | Comma-separated status IDs to filter (e.g. `1,2,3`) |
+| `--status` | Comma-separated status IDs to filter (e.g. `1,2,3`). A value that is not a number is an error |
 
 ## Output
 

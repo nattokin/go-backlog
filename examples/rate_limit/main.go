@@ -116,10 +116,6 @@ func exportComments(ctx context.Context, c *backlog.Client, enc *json.Encoder, i
 		}
 
 		for _, comment := range comments {
-			// Skip the comment the page started from, in case it is included.
-			if comment.ID <= lastID {
-				continue
-			}
 			lastID = comment.ID
 
 			// Comments that only change fields of the issue have no content.
