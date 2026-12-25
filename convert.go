@@ -483,22 +483,21 @@ func notificationFromModel(m *model.Notification) *Notification {
 		return nil
 	}
 	return &Notification{
-		ID:                   m.ID,
-		AlreadyRead:          m.AlreadyRead,
-		Reason:               NotificationReason(m.Reason),
-		ResourceAlreadyRead:  m.ResourceAlreadyRead,
-		Project:              projectFromModel(m.Project),
-		Issue:                issueFromModel(m.Issue),
-		IssueComment:         issueCommentFromModel(m.Comment),
-		Repository:           gitRepositoryFromModel(m.Repository),
-		PullRequest:          pullRequestFromModel(m.PullRequest),
-		PullRequestComment:   pullRequestCommentFromModel(m.PullRequestComment),
-		Document:             documentFromModel(m.Document),
-		DocumentComment:      documentCommentFromModel(m.DocumentComment),
-		DocumentCommentReply: documentCommentReplyFromModel(m.DocumentCommentReply),
-		Sender:               userFromModel(m.Sender),
-		User:                 userFromModel(m.User),
-		Created:              Timestamp{m.Created},
+		ID:                  m.ID,
+		AlreadyRead:         m.AlreadyRead,
+		Reason:              NotificationReason(m.Reason),
+		ResourceAlreadyRead: m.ResourceAlreadyRead,
+		Project:             projectFromModel(m.Project),
+		Issue:               issueFromModel(m.Issue),
+		IssueComment:        issueCommentFromModel(m.Comment),
+		Repository:          gitRepositoryFromModel(m.Repository),
+		PullRequest:         pullRequestFromModel(m.PullRequest),
+		PullRequestComment:  pullRequestCommentFromModel(m.PullRequestComment),
+		Document:            documentFromModel(m.Document),
+		DocumentComment:     documentCommentFromModel(m.DocumentComment),
+		Sender:              userFromModel(m.Sender),
+		User:                userFromModel(m.User),
+		Created:             Timestamp{m.Created},
 	}
 }
 
