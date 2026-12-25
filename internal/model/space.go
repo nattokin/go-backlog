@@ -28,7 +28,6 @@ type Licence struct {
 	Gantt                             bool      `json:"gantt,omitempty"`
 	Git                               bool      `json:"git,omitempty"`
 	GrandchildIssueEnabled            bool      `json:"grandchildIssueEnabled,omitempty"`
-	InitialCosts                      int       `json:"initialCosts,omitempty"`
 	IssueLimit                        int       `json:"issueLimit,omitempty"`
 	IssueTemplate                     bool      `json:"issueTemplate,omitempty"`
 	LicenceTypeID                     int       `json:"licenceTypeId,omitempty"`
@@ -37,7 +36,6 @@ type Licence struct {
 	NulabAppsIntegration              bool      `json:"nulabAppsIntegration,omitempty"`
 	ParentChildIssue                  bool      `json:"parentChildIssue,omitempty"`
 	PostIssueByMail                   bool      `json:"postIssueByMail,omitempty"`
-	Price                             int       `json:"price,omitempty"`
 	ProjectLimit                      int       `json:"projectLimit,omitempty"`
 	PullRequestAttachmentLimitPerFile int64     `json:"pullRequestAttachmentLimitPerFile,omitempty"`
 	PullRequestAttachmentNumLimit     int       `json:"pullRequestAttachmentNumLimit,omitempty"`
