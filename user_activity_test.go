@@ -56,9 +56,9 @@ func TestUserActivityService_List(t *testing.T) {
 			},
 			want: fixture.Activity.List,
 		},
-		"success-withMinID": {
+		"success-withIDAfter": {
 			userID: 1234,
-			opts:   []backlog.RequestOption{o.WithMinID(1)},
+			opts:   []backlog.RequestOption{o.WithIDAfter(1)},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"minId": {"1"},
@@ -67,9 +67,9 @@ func TestUserActivityService_List(t *testing.T) {
 			},
 			want: fixture.Activity.List,
 		},
-		"success-withMaxID": {
+		"success-withIDBefore": {
 			userID: 1234,
-			opts:   []backlog.RequestOption{o.WithMaxID(1)},
+			opts:   []backlog.RequestOption{o.WithIDBefore(1)},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"maxId": {"1"},
@@ -104,8 +104,8 @@ func TestUserActivityService_List(t *testing.T) {
 			userID: 1234,
 			opts: []backlog.RequestOption{
 				o.WithActivityTypeIDs([]backlog.ActivityType{1, 2}),
-				o.WithMinID(1),
-				o.WithMaxID(26),
+				o.WithIDAfter(1),
+				o.WithIDBefore(26),
 				o.WithCount(20),
 				o.WithOrder(backlog.OrderAsc),
 			},

@@ -46,8 +46,8 @@ func TestNotificationService_List(t *testing.T) {
 		},
 		"success-multiple-options": {
 			opts: []backlog.RequestOption{
-				o.WithMinID(10),
-				o.WithMaxID(20),
+				o.WithIDAfter(10),
+				o.WithIDBefore(20),
 				o.WithCount(5),
 				o.WithOrder(backlog.OrderAsc),
 				o.WithSenderID(2),
@@ -468,12 +468,12 @@ func TestNotificationOptionService(t *testing.T) {
 				wantValue: 20,
 			},
 			"with-max-id": {
-				option:    o.WithMaxID(100),
+				option:    o.WithIDBefore(100),
 				key:       option.ParamMaxID.Value(),
 				wantValue: 100,
 			},
 			"with-min-id": {
-				option:    o.WithMinID(10),
+				option:    o.WithIDAfter(10),
 				key:       option.ParamMinID.Value(),
 				wantValue: 10,
 			},

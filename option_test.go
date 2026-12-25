@@ -856,22 +856,22 @@ func TestActivityOptionService(t *testing.T) {
 			wantValue int
 		}{
 			"with-query-min-id": {
-				option:    o.WithMinID(5),
+				option:    o.WithIDAfter(5),
 				key:       option.ParamMinID.Value(),
 				wantValue: 5,
 			},
 			"with-query-max-id": {
-				option:    o.WithMaxID(10),
+				option:    o.WithIDBefore(10),
 				key:       option.ParamMaxID.Value(),
 				wantValue: 10,
 			},
 			"with-query-min-id-real-activity-id": {
-				option:    o.WithMinID(123456789),
+				option:    o.WithIDAfter(123456789),
 				key:       option.ParamMinID.Value(),
 				wantValue: 123456789,
 			},
 			"with-query-max-id-real-activity-id": {
-				option:    o.WithMaxID(123456789),
+				option:    o.WithIDBefore(123456789),
 				key:       option.ParamMaxID.Value(),
 				wantValue: 123456789,
 			},

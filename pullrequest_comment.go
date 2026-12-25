@@ -25,8 +25,8 @@ type PullRequestCommentService struct {
 //
 // This method supports the following options returned by methods in
 // [PullRequestCommentOptionService]:
-//   - [PullRequestCommentOptionService.WithMinID]
-//   - [PullRequestCommentOptionService.WithMaxID]
+//   - [PullRequestCommentOptionService.WithIDAfter]
+//   - [PullRequestCommentOptionService.WithIDBefore]
 //   - [PullRequestCommentOptionService.WithCount]
 //   - [PullRequestCommentOptionService.WithOrder]
 //
@@ -158,14 +158,18 @@ func (s *PullRequestCommentOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
-// WithMaxID filters comments with ID at or below the given value.
-func (s *PullRequestCommentOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
+// WithIDAfter filters to the comments whose ID is greater than id. The
+// comment with this ID is not returned. The value must be at least 1. It sets
+// the minId parameter of the API.
+func (s *PullRequestCommentOptionService) WithIDAfter(id int) RequestOption {
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithIDAfter")}
 }
 
-// WithMinID filters comments with ID at or above the given value.
-func (s *PullRequestCommentOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
+// WithIDBefore filters to the comments whose ID is less than id. The comment
+// with this ID is not returned. The value must be at least 1. It sets the
+// maxId parameter of the API.
+func (s *PullRequestCommentOptionService) WithIDBefore(id int) RequestOption {
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithIDBefore")}
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the comment.

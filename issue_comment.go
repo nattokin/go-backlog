@@ -28,8 +28,8 @@ type IssueCommentService struct {
 //
 // This method supports the following options returned by methods in
 // [IssueCommentOptionService]:
-//   - [IssueCommentOptionService.WithMinID]
-//   - [IssueCommentOptionService.WithMaxID]
+//   - [IssueCommentOptionService.WithIDAfter]
+//   - [IssueCommentOptionService.WithIDBefore]
 //   - [IssueCommentOptionService.WithCount]
 //   - [IssueCommentOptionService.WithOrder]
 //
@@ -271,14 +271,18 @@ func (s *IssueCommentOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
-// WithMaxID filters comments with ID at or below the given value.
-func (s *IssueCommentOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
+// WithIDAfter filters to the comments whose ID is greater than id. The
+// comment with this ID is not returned. The value must be at least 1. It sets
+// the minId parameter of the API.
+func (s *IssueCommentOptionService) WithIDAfter(id int) RequestOption {
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithIDAfter")}
 }
 
-// WithMinID filters comments with ID at or above the given value.
-func (s *IssueCommentOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
+// WithIDBefore filters to the comments whose ID is less than id. The comment
+// with this ID is not returned. The value must be at least 1. It sets the
+// maxId parameter of the API.
+func (s *IssueCommentOptionService) WithIDBefore(id int) RequestOption {
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithIDBefore")}
 }
 
 // WithOrder sets the sort order of results.

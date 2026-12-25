@@ -444,8 +444,8 @@ func ExampleIssueCommentOptionService() {
 	comments, err := c.Issue.Comment.List(
 		context.Background(),
 		"PRJ-1",
-		c.Issue.Comment.Option.WithMinID(100),
-		c.Issue.Comment.Option.WithMaxID(200),
+		c.Issue.Comment.Option.WithIDAfter(100),
+		c.Issue.Comment.Option.WithIDBefore(200),
 		c.Issue.Comment.Option.WithCount(20),
 		c.Issue.Comment.Option.WithOrder(backlog.OrderDesc),
 	)
@@ -525,8 +525,8 @@ func ExampleUserStarOptionService() {
 	stars, err := c.User.Star.List(
 		context.Background(),
 		1,
-		c.User.Star.Option.WithMinID(100),
-		c.User.Star.Option.WithMaxID(200),
+		c.User.Star.Option.WithIDAfter(100),
+		c.User.Star.Option.WithIDBefore(200),
 		c.User.Star.Option.WithCount(20),
 		c.User.Star.Option.WithOrder(backlog.OrderDesc),
 	)
@@ -616,8 +616,8 @@ func ExamplePullRequestCommentOptionService() {
 		"TEST",
 		"myrepo",
 		1,
-		c.PullRequest.Comment.Option.WithMinID(100),
-		c.PullRequest.Comment.Option.WithMaxID(200),
+		c.PullRequest.Comment.Option.WithIDAfter(100),
+		c.PullRequest.Comment.Option.WithIDBefore(200),
 		c.PullRequest.Comment.Option.WithCount(20),
 		c.PullRequest.Comment.Option.WithOrder(backlog.OrderDesc),
 	)
@@ -666,8 +666,8 @@ func ExampleActivityOptionService_spaceWithOptions() {
 	activities, err := c.Space.Activity.List(
 		context.Background(),
 		c.Space.Activity.Option.WithActivityTypeIDs([]backlog.ActivityType{backlog.ActivityTypeIssueCreated, backlog.ActivityTypeIssueUpdated}),
-		c.Space.Activity.Option.WithMinID(3000),
-		c.Space.Activity.Option.WithMaxID(4000),
+		c.Space.Activity.Option.WithIDAfter(3000),
+		c.Space.Activity.Option.WithIDBefore(4000),
 		c.Space.Activity.Option.WithCount(20),
 	)
 	if err != nil {
@@ -1039,8 +1039,8 @@ func ExampleNotificationOptionService() {
 	notifications, err := c.Notification.List(
 		context.Background(),
 		c.Notification.Option.WithSenderID(2),
-		c.Notification.Option.WithMinID(200),
-		c.Notification.Option.WithMaxID(300),
+		c.Notification.Option.WithIDAfter(200),
+		c.Notification.Option.WithIDBefore(300),
 		c.Notification.Option.WithCount(20),
 	)
 	if err != nil {

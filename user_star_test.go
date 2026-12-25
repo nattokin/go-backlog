@@ -50,8 +50,8 @@ func TestUserStarService_List(t *testing.T) {
 			userID: 1,
 			opts: []backlog.RequestOption{
 				o.WithCount(5),
-				o.WithMinID(100),
-				o.WithMaxID(200),
+				o.WithIDAfter(100),
+				o.WithIDBefore(200),
 				o.WithOrder(backlog.OrderAsc),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -334,12 +334,12 @@ func TestUserStarOptionService(t *testing.T) {
 				wantValue: 20,
 			},
 			"with-min-id": {
-				option:    o.WithMinID(10),
+				option:    o.WithIDAfter(10),
 				key:       option.ParamMinID.Value(),
 				wantValue: 10,
 			},
 			"with-max-id": {
-				option:    o.WithMaxID(99),
+				option:    o.WithIDBefore(99),
 				key:       option.ParamMaxID.Value(),
 				wantValue: 99,
 			},
