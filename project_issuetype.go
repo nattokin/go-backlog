@@ -67,6 +67,7 @@ func (s *ProjectIssueTypeService) List(ctx context.Context, projectIDOrKey strin
 }
 
 // Create creates a new issue type in the project.
+// See [ProjectIssueTypeOptionService.WithColor] for the available colors.
 //
 // This method supports the following options returned by methods in
 // [ProjectIssueTypeOptionService]:
@@ -147,7 +148,8 @@ func (s *ProjectIssueTypeService) Update(ctx context.Context, projectIDOrKey str
 	return issueTypeFromModel(&v), nil
 }
 
-// Delete deletes an issue type from a project.
+// Delete deletes an issue type from a project. The issues with the deleted issue
+// type are changed to the issue type with substituteIssueTypeID.
 //
 // This method accepts only the options of [OptionService], which every
 // method accepts.
@@ -194,7 +196,9 @@ func (s *ProjectIssueTypeService) Delete(ctx context.Context, projectIDOrKey str
 // ProjectIssueTypeService.
 type ProjectIssueTypeOptionService struct{}
 
-// WithColor sets the issue type color.
+// WithColor sets the issue type color. The available colors are "#e30000",
+// "#990000", "#934981", "#814fbc", "#2779ca", "#007e9a", "#7ea800",
+// "#ff9200", "#ff3265" and "#666665".
 func (s *ProjectIssueTypeOptionService) WithColor(color string) RequestOption {
 	return &requestOption{opt: option.WithColor("color", color).SetName("WithColor")}
 }

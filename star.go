@@ -14,7 +14,8 @@ import (
 //  Star models
 // ──────────────────────────────────────────────────────────────
 
-// Star represents a star added to an issue, wiki page, or pull request.
+// Star represents a star added to an issue, wiki page, or pull request, or to a
+// comment on an issue or pull request.
 type Star struct {
 	ID        int
 	Comment   string

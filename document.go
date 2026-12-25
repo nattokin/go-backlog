@@ -141,6 +141,9 @@ type DocumentService struct {
 
 // List returns a list of documents.
 //
+// The API returns up to 20 documents unless [DocumentOptionService.WithCount]
+// is passed.
+//
 // This method supports the following options returned by methods in
 // [DocumentOptionService]:
 //   - [DocumentOptionService.WithProjectIDs]
@@ -447,7 +450,8 @@ func (s *DocumentOptionService) WithContent(content string) RequestOption {
 	return &requestOption{opt: option.WithContent("content", content).SetName("WithContent")}
 }
 
-// WithCount sets the number of documents to retrieve (1-100).
+// WithCount sets the number of documents to retrieve (1-100). The API returns
+// up to 20 if this option is not passed.
 func (s *DocumentOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }

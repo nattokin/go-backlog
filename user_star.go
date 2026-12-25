@@ -33,6 +33,9 @@ type UserStarService struct {
 
 // List returns a list of stars received by the user with the given ID.
 //
+// The API returns up to 20 stars unless [UserStarOptionService.WithCount] is
+// passed.
+//
 // This method supports the following options returned by methods in
 // [UserStarOptionService]:
 //   - [UserStarOptionService.WithCount]
@@ -105,7 +108,8 @@ func (s *UserStarService) Count(ctx context.Context, userID int, opts ...Request
 // UserStarService.
 type UserStarOptionService struct{}
 
-// WithCount sets the number of stars to retrieve (1-100).
+// WithCount sets the number of stars to retrieve (1-100). The API returns up
+// to 20 if this option is not passed.
 func (s *UserStarOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
@@ -136,7 +140,8 @@ func (s *UserStarOptionService) WithSince(date string) RequestOption {
 	return &requestOption{opt: option.WithSince("date", date).SetName("WithSince")}
 }
 
-// WithUntil counts only stars received on or before the given date.
+// WithUntil counts only stars received before the given date. Stars received on
+// the date are not counted.
 // The date must be in "yyyy-MM-dd" format.
 func (s *UserStarOptionService) WithUntil(date string) RequestOption {
 	return &requestOption{opt: option.WithUntil("date", date).SetName("WithUntil")}

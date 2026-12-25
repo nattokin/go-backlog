@@ -4,7 +4,8 @@ import (
 	"io"
 )
 
-// Attachment represents a file attached to an issue, wiki page, or pull request.
+// Attachment represents a file attached to an issue, wiki page, pull request, or
+// document.
 type Attachment struct {
 	ID   int
 	Name string

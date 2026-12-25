@@ -251,6 +251,9 @@ type IssueService struct {
 
 // List returns a list of issues.
 //
+// The API returns up to 20 issues unless [IssueOptionService.WithCount] is
+// passed.
+//
 // This method supports the following options returned by methods in
 // [IssueOptionService]:
 //   - [IssueOptionService.WithProjectIDs]
@@ -377,9 +380,39 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 
 // Count returns the total count of issues matching the given filters.
 //
-// This method supports the same filter options as [IssueService.All], except
-// [IssueOptionService.WithSort], [IssueOptionService.WithCustomFieldSort],
-// [IssueOptionService.WithOrder] and [IssueOptionService.WithExpand].
+// This method supports the following options returned by methods in
+// [IssueOptionService]:
+//   - [IssueOptionService.WithProjectIDs]
+//   - [IssueOptionService.WithIssueTypeIDs]
+//   - [IssueOptionService.WithCategoryIDs]
+//   - [IssueOptionService.WithVersionIDs]
+//   - [IssueOptionService.WithMilestoneIDs]
+//   - [IssueOptionService.WithStatusIDs]
+//   - [IssueOptionService.WithPriorityIDs]
+//   - [IssueOptionService.WithAssigneeIDs]
+//   - [IssueOptionService.WithCreatedUserIDs]
+//   - [IssueOptionService.WithResolutionIDs]
+//   - [IssueOptionService.WithParentChild]
+//   - [IssueOptionService.WithAttachment]
+//   - [IssueOptionService.WithSharedFile]
+//   - [IssueOptionService.WithCreatedSince]
+//   - [IssueOptionService.WithCreatedUntil]
+//   - [IssueOptionService.WithUpdatedSince]
+//   - [IssueOptionService.WithUpdatedUntil]
+//   - [IssueOptionService.WithStartDateSince]
+//   - [IssueOptionService.WithStartDateUntil]
+//   - [IssueOptionService.WithDueDateSince]
+//   - [IssueOptionService.WithDueDateUntil]
+//   - [IssueOptionService.WithHasNoDueDate]
+//   - [IssueOptionService.WithIDs]
+//   - [IssueOptionService.WithParentIssueIDs]
+//   - [IssueOptionService.WithKeyword]
+//   - [IssueOptionService.WithCustomFieldFilterKeyword]
+//   - [IssueOptionService.WithCustomFieldFilterNumberMin]
+//   - [IssueOptionService.WithCustomFieldFilterNumberMax]
+//   - [IssueOptionService.WithCustomFieldFilterDateSince]
+//   - [IssueOptionService.WithCustomFieldFilterDateUntil]
+//   - [IssueOptionService.WithCustomFieldFilterItems]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -687,6 +720,7 @@ func (s *IssueOptionService) WithActualHours(hours float64) RequestOption {
 }
 
 // WithAssigneeID sets the ID of the user assigned to the issue.
+// To remove the assignee on update, use [IssueOptionService.WithoutAssignee].
 func (s *IssueOptionService) WithAssigneeID(id int) RequestOption {
 	return &requestOption{opt: option.WithAssigneeID("id", id).SetName("WithAssigneeID")}
 }
@@ -720,7 +754,8 @@ func (s *IssueOptionService) WithComment(comment string) RequestOption {
 	return &requestOption{opt: option.WithComment(comment).SetName("WithComment")}
 }
 
-// WithCount sets the number of issues to retrieve (1-100).
+// WithCount sets the number of issues to retrieve (1-100). The API returns up
+// to 20 if this option is not passed.
 func (s *IssueOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
@@ -991,6 +1026,7 @@ func (s *IssueOptionService) WithParentChild(parentChild IssueParentChild) Reque
 }
 
 // WithParentIssueID sets the ID of the parent issue.
+// To remove the parent issue on update, use [IssueOptionService.WithoutParentIssue].
 func (s *IssueOptionService) WithParentIssueID(id int) RequestOption {
 	return &requestOption{opt: option.WithParentIssueID("id", id).SetName("WithParentIssueID")}
 }

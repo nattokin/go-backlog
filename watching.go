@@ -43,6 +43,9 @@ type WatchingService struct {
 
 // List returns a list of watchings of the user with the given ID.
 //
+// The API returns up to 20 watchings unless [WatchingOptionService.WithCount]
+// is passed.
+//
 // This method supports the following options returned by methods in
 // [WatchingOptionService]:
 //   - [WatchingOptionService.WithCount]
@@ -287,7 +290,8 @@ func (s *WatchingOptionService) WithAlreadyRead(enabled bool) RequestOption {
 	return &requestOption{opt: option.WithAlreadyRead(enabled).SetName("WithAlreadyRead")}
 }
 
-// WithCount sets the number of watchings to retrieve (1-100).
+// WithCount sets the number of watchings to retrieve (1-100). The API returns
+// up to 20 if this option is not passed.
 func (s *WatchingOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }

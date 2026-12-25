@@ -26,6 +26,9 @@ type IssueCommentService struct {
 
 // List returns a list of comments on an issue.
 //
+// The API returns up to 20 comments unless
+// [IssueCommentOptionService.WithCount] is passed.
+//
 // This method supports the following options returned by methods in
 // [IssueCommentOptionService]:
 //   - [IssueCommentOptionService.WithIDAfter]
@@ -266,7 +269,8 @@ func (s *IssueCommentService) Notify(ctx context.Context, issueIDOrKey string, c
 // IssueCommentService.
 type IssueCommentOptionService struct{}
 
-// WithCount sets the number of comments to retrieve (1-100).
+// WithCount sets the number of comments to retrieve (1-100). The API returns
+// up to 20 if this option is not passed.
 func (s *IssueCommentOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
