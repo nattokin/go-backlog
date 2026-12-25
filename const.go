@@ -10,7 +10,9 @@ type ActivityType int
 // and the ActivityTypeIDs field of [Webhook].
 // The Backlog API does not document the values 27 to 33. It documents 50 and 51,
 // but they have no constants, because Backlog neither records activities of these
-// types nor sends webhooks for them.
+// types nor sends webhooks for them. It also documents 21, a pull request being
+// deleted. That has no constant either, because neither the API nor the web UI can
+// delete a pull request on its own, and deleting its repository does not record it.
 const (
 	// ActivityTypeIssueCreated is an issue being created.
 	ActivityTypeIssueCreated ActivityType = 1
@@ -52,8 +54,6 @@ const (
 	ActivityTypePullRequestUpdated ActivityType = 19
 	// ActivityTypePullRequestCommented is a comment being added to a pull request.
 	ActivityTypePullRequestCommented ActivityType = 20
-	// ActivityTypePullRequestDeleted is a pull request being deleted.
-	ActivityTypePullRequestDeleted ActivityType = 21
 	// ActivityTypeMilestoneCreated is a milestone being created.
 	ActivityTypeMilestoneCreated ActivityType = 22
 	// ActivityTypeMilestoneUpdated is a milestone being updated.
