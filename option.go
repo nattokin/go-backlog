@@ -26,6 +26,12 @@ import (
 //     skips that check.
 //  2. It calls Check on every option and collects the validation errors.
 //  3. Only when every check passes, it calls Set on every option.
+//
+// A custom option can wrap one built by this package, for example by embedding
+// a RequestOption, only when it is a With option. The effect of
+// [OptionService.CaptureHeader] and [OptionService.CaptureRawJSON] is not part
+// of this interface, so when they are wrapped, the method succeeds but they
+// store nothing. Pass them as they are.
 type RequestOption interface {
 	// Type returns the type of the API parameter the option sets, such as
 	// "keyword", "categoryId[]" or "customField". If the method does not
@@ -99,7 +105,8 @@ type OptionService struct{}
 // holds the headers of the last response, and h.Redirects is nil.
 //
 // h must not be nil. Unlike the With options, which build the request,
-// CaptureHeader does not change the request.
+// CaptureHeader does not change the request. Pass the option to the method as
+// it is: it stores nothing when wrapped in a custom [RequestOption].
 func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 	var store, storeRedirect func(http.Header)
 	if h != nil {
@@ -122,7 +129,8 @@ func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 // JSON of the last page fetched.
 //
 // raw must not be nil. Like [OptionService.CaptureHeader], CaptureRawJSON does
-// not change the request.
+// not change the request, and stores nothing when wrapped in a custom
+// [RequestOption].
 func (s *OptionService) CaptureRawJSON(raw *json.RawMessage) RequestOption {
 	var store func(json.RawMessage)
 	if raw != nil {
