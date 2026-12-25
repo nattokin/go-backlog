@@ -8,22 +8,22 @@ import (
 	backlog "github.com/nattokin/go-backlog"
 )
 
-func TestFormat_String(t *testing.T) {
+func TestTextFormattingRule_String(t *testing.T) {
 	cases := map[string]struct {
-		format backlog.Format
+		format backlog.TextFormattingRule
 		want   string
 	}{
 		"Markdown": {
-			format: backlog.FormatMarkdown,
+			format: backlog.TextFormattingRuleMarkdown,
 			want:   "Markdown",
 		},
 		"Backlog": {
-			format: backlog.FormatBacklog,
+			format: backlog.TextFormattingRuleBacklog,
 			want:   "Backlog",
 		},
 		"Unknown": {
-			format: backlog.Format("test"),
-			want:   "unknown Format type test",
+			format: backlog.TextFormattingRule("test"),
+			want:   "unknown TextFormattingRule type test",
 		},
 	}
 
@@ -71,17 +71,17 @@ func TestRole_String(t *testing.T) {
 			roleType: backlog.RoleAdministrator,
 			want:     "Administrator",
 		},
-		"NormalUser": {
-			roleType: backlog.RoleNormalUser,
-			want:     "NormalUser",
+		"NoRestriction": {
+			roleType: backlog.RoleNoRestriction,
+			want:     "NoRestriction",
 		},
-		"Reporter": {
-			roleType: backlog.RoleReporter,
-			want:     "Reporter",
+		"AddIssueOnly": {
+			roleType: backlog.RoleAddIssueOnly,
+			want:     "AddIssueOnly",
 		},
-		"Viewer": {
-			roleType: backlog.RoleViewer,
-			want:     "Viewer",
+		"ViewOnly": {
+			roleType: backlog.RoleViewOnly,
+			want:     "ViewOnly",
 		},
 		"Unknown": {
 			roleType: backlog.Role(0),
@@ -133,15 +133,15 @@ func TestCustomFieldInitialValueType_ID(t *testing.T) {
 		want             int
 	}{
 		"Today": {
-			initialValueType: backlog.CustomFieldInitialValueToday,
+			initialValueType: backlog.CustomFieldInitialValueTypeToday,
 			want:             1,
 		},
 		"Shift": {
-			initialValueType: backlog.CustomFieldInitialValueShift,
+			initialValueType: backlog.CustomFieldInitialValueTypeShift,
 			want:             2,
 		},
 		"Date": {
-			initialValueType: backlog.CustomFieldInitialValueDate,
+			initialValueType: backlog.CustomFieldInitialValueTypeDate,
 			want:             3,
 		},
 	}

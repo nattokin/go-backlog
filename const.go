@@ -107,13 +107,13 @@ type CustomFieldInitialValueType int
 // CustomFieldInitialValueType constants for use with [ProjectCustomFieldOptionService.WithInitialValueType]
 // and the InitialValueType field of [CustomFieldInitialDate].
 const (
-	// CustomFieldInitialValueToday uses the current date.
-	CustomFieldInitialValueToday CustomFieldInitialValueType = 1
-	// CustomFieldInitialValueShift uses the current date plus the days set by
+	// CustomFieldInitialValueTypeToday uses the current date.
+	CustomFieldInitialValueTypeToday CustomFieldInitialValueType = 1
+	// CustomFieldInitialValueTypeShift uses the current date plus the days set by
 	// [ProjectCustomFieldOptionService.WithInitialShift].
-	CustomFieldInitialValueShift CustomFieldInitialValueType = 2
-	// CustomFieldInitialValueDate uses the date set by [ProjectCustomFieldOptionService.WithInitialDate].
-	CustomFieldInitialValueDate CustomFieldInitialValueType = 3
+	CustomFieldInitialValueTypeShift CustomFieldInitialValueType = 2
+	// CustomFieldInitialValueTypeDate uses the date set by [ProjectCustomFieldOptionService.WithInitialDate].
+	CustomFieldInitialValueTypeDate CustomFieldInitialValueType = 3
 )
 
 // ID returns the initial value type ID used by the Backlog API.
@@ -203,24 +203,24 @@ const (
 	DocumentSortUpdated DocumentSort = "updated"
 )
 
-// Format defines the text formatting rule for the Backlog wiki.
-type Format string
+// TextFormattingRule defines the text formatting rule for the Backlog wiki.
+type TextFormattingRule string
 
 // Available text formatting rules.
 const (
-	FormatMarkdown Format = "markdown"
-	FormatBacklog  Format = "backlog"
+	TextFormattingRuleMarkdown TextFormattingRule = "markdown"
+	TextFormattingRuleBacklog  TextFormattingRule = "backlog"
 )
 
-// String returns the name of the format, such as "Markdown".
-func (f Format) String() string {
-	switch f {
-	case FormatMarkdown:
+// String returns the name of the rule, such as "Markdown".
+func (r TextFormattingRule) String() string {
+	switch r {
+	case TextFormattingRuleMarkdown:
 		return "Markdown"
-	case FormatBacklog:
+	case TextFormattingRuleBacklog:
 		return "Backlog"
 	default:
-		return fmt.Sprintf("unknown Format type %s", string(f))
+		return fmt.Sprintf("unknown TextFormattingRule type %s", string(r))
 	}
 }
 
@@ -368,12 +368,12 @@ type Role int
 const (
 	// RoleAdministrator is an administrator.
 	RoleAdministrator Role = 1
-	// RoleNormalUser is a member or a guest without a restriction.
-	RoleNormalUser Role = 2
-	// RoleReporter is a member or a guest limited to adding issues.
-	RoleReporter Role = 3
-	// RoleViewer is a member or a guest limited to viewing.
-	RoleViewer Role = 4
+	// RoleNoRestriction is a member or a guest without a restriction.
+	RoleNoRestriction Role = 2
+	// RoleAddIssueOnly is a member or a guest limited to adding issues.
+	RoleAddIssueOnly Role = 3
+	// RoleViewOnly is a member or a guest limited to viewing.
+	RoleViewOnly Role = 4
 )
 
 // String returns the name of the role, such as "Administrator".
@@ -381,12 +381,12 @@ func (r Role) String() string {
 	switch r {
 	case RoleAdministrator:
 		return "Administrator"
-	case RoleNormalUser:
-		return "NormalUser"
-	case RoleReporter:
-		return "Reporter"
-	case RoleViewer:
-		return "Viewer"
+	case RoleNoRestriction:
+		return "NoRestriction"
+	case RoleAddIssueOnly:
+		return "AddIssueOnly"
+	case RoleViewOnly:
+		return "ViewOnly"
 	default:
 		return fmt.Sprintf("unknown Role type %d", r)
 	}

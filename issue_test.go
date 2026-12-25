@@ -49,8 +49,8 @@ func TestIssueService_List(t *testing.T) {
 		"success-with-custom-field-filters": {
 			opts: []backlog.RequestOption{
 				o.WithCustomFieldFilterKeyword(1, "text"),
-				o.WithCustomFieldFilterNumMin(2, -1.5),
-				o.WithCustomFieldFilterNumMax(2, 10),
+				o.WithCustomFieldFilterNumberMin(2, -1.5),
+				o.WithCustomFieldFilterNumberMax(2, 10),
 				o.WithCustomFieldFilterDateSince(3, "2024-05-01"),
 				o.WithCustomFieldFilterDateUntil(3, "2024-08-31"),
 				o.WithCustomFieldFilterItems(4, []int{101, 202}),
@@ -94,7 +94,7 @@ func TestIssueService_List(t *testing.T) {
 				o.WithStartDateUntil("2024-10-31"),
 				o.WithDueDateSince("2024-04-01"),
 				o.WithDueDateUntil("2024-09-30"),
-				o.WithNoDueDate(),
+				o.WithHasNoDueDate(),
 				o.WithIDs([]int{100}),
 				o.WithParentIssueIDs([]int{200}),
 				o.WithKeyword("test"),
@@ -365,8 +365,8 @@ func TestIssueService_All(t *testing.T) {
 			perPage: 2,
 			opts: []backlog.RequestOption{
 				o.WithCustomFieldFilterKeyword(1, "text"),
-				o.WithCustomFieldFilterNumMin(2, -1.5),
-				o.WithCustomFieldFilterNumMax(2, 10),
+				o.WithCustomFieldFilterNumberMin(2, -1.5),
+				o.WithCustomFieldFilterNumberMax(2, 10),
 				o.WithCustomFieldFilterDateSince(3, "2024-05-01"),
 				o.WithCustomFieldFilterDateUntil(3, "2024-08-31"),
 				o.WithCustomFieldFilterItems(4, []int{101, 202}),
@@ -413,7 +413,7 @@ func TestIssueService_All(t *testing.T) {
 				o.WithStartDateUntil("2024-10-31"),
 				o.WithDueDateSince("2024-04-01"),
 				o.WithDueDateUntil("2024-09-30"),
-				o.WithNoDueDate(),
+				o.WithHasNoDueDate(),
 				o.WithIDs([]int{100}),
 				o.WithParentIssueIDs([]int{200}),
 				o.WithKeyword("test"),
@@ -640,8 +640,8 @@ func TestIssueService_Count(t *testing.T) {
 		"success-with-custom-field-filters": {
 			opts: []backlog.RequestOption{
 				o.WithCustomFieldFilterKeyword(1, "text"),
-				o.WithCustomFieldFilterNumMin(2, -1.5),
-				o.WithCustomFieldFilterNumMax(2, 10),
+				o.WithCustomFieldFilterNumberMin(2, -1.5),
+				o.WithCustomFieldFilterNumberMax(2, 10),
 				o.WithCustomFieldFilterDateSince(3, "2024-05-01"),
 				o.WithCustomFieldFilterDateUntil(3, "2024-08-31"),
 				o.WithCustomFieldFilterItems(4, []int{101, 202}),
@@ -715,7 +715,7 @@ func TestIssueService_Count(t *testing.T) {
 			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed-custom-field-value": {
-			opts:        []backlog.RequestOption{o.WithCustomFieldString(1, "a")},
+			opts:        []backlog.RequestOption{o.WithCustomFieldText(1, "a")},
 			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
@@ -1013,11 +1013,11 @@ func TestIssueService_Create(t *testing.T) {
 				o.WithParentIssueID(7),
 				o.WithNotifiedUserIDs([]int{8, 9}),
 				o.WithAttachmentIDs([]int{3, 4}),
-				o.WithCustomFieldNum(1, 1.5),
-				o.WithCustomFieldString(2, "text"),
+				o.WithCustomFieldNumber(1, 1.5),
+				o.WithCustomFieldText(2, "text"),
 				o.WithCustomFieldDate(3, "2025-02-01"),
 				o.WithCustomFieldItems(4, []int{101, 202}),
-				o.WithCustomFieldOther(4, "other"),
+				o.WithCustomFieldOtherValue(4, "other"),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
@@ -1320,11 +1320,11 @@ func TestIssueService_Update(t *testing.T) {
 				o.WithNotifiedUserIDs([]int{8, 9}),
 				o.WithAttachmentIDs([]int{3, 4}),
 				o.WithComment("fixed"),
-				o.WithCustomFieldNum(1, -3),
-				o.WithCustomFieldString(2, "text"),
+				o.WithCustomFieldNumber(1, -3),
+				o.WithCustomFieldText(2, "text"),
 				o.WithCustomFieldDate(3, "2025-02-01"),
 				o.WithCustomFieldItems(4, []int{101}),
-				o.WithCustomFieldOther(4, "other"),
+				o.WithCustomFieldOtherValue(4, "other"),
 			},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				require.NoError(t, req.ParseForm())
@@ -1506,18 +1506,18 @@ func TestIssueService_Update(t *testing.T) {
 		},
 		"error-option-duplicate-custom-field": {
 			issueIDOrKey: "PRJ-1",
-			opt:          o.WithCustomFieldString(2, "a"),
-			opts:         []backlog.RequestOption{o.WithCustomFieldNum(2, 1)},
+			opt:          o.WithCustomFieldText(2, "a"),
+			opts:         []backlog.RequestOption{o.WithCustomFieldNumber(2, 1)},
 			assertError:  mock.ErrorAs[*backlog.DuplicateOptionError](),
 		},
 		"error-option-duplicate-clear-and-set-custom-field": {
 			issueIDOrKey: "PRJ-1",
 			opt:          o.WithoutCustomField(2),
-			opts:         []backlog.RequestOption{o.WithCustomFieldString(2, "a")},
+			opts:         []backlog.RequestOption{o.WithCustomFieldText(2, "a")},
 			assertError: func(t assert.TestingT, err error, _ ...any) bool {
 				var target *backlog.DuplicateOptionError
 				return assert.ErrorAs(t, err, &target) &&
-					assert.EqualError(t, err, "backlog: WithoutCustomField, WithCustomFieldString: option is specified more than once (customField_2)")
+					assert.EqualError(t, err, "backlog: WithoutCustomField, WithCustomFieldText: option is specified more than once (customField_2)")
 			},
 		},
 		"error-option-set-failed": {
@@ -1942,25 +1942,25 @@ func TestIssueOptionService(t *testing.T) {
 		"WithCustomFieldFilterDateUntil": {option: s.WithCustomFieldFilterDateUntil(1, date), wantType: option.FilterCustomField.Value(), wantKey: "customField_1_max"},
 		"WithCustomFieldFilterItems":     {option: s.WithCustomFieldFilterItems(1, []int{10}), wantType: option.FilterCustomField.Value(), wantKey: "customField_1[]"},
 		"WithCustomFieldFilterKeyword":   {option: s.WithCustomFieldFilterKeyword(1, "bug"), wantType: option.FilterCustomField.Value(), wantKey: "customField_1"},
-		"WithCustomFieldFilterNumMax":    {option: s.WithCustomFieldFilterNumMax(1, 3.0), wantType: option.FilterCustomField.Value(), wantKey: "customField_1_max"},
-		"WithCustomFieldFilterNumMin":    {option: s.WithCustomFieldFilterNumMin(1, 3.0), wantType: option.FilterCustomField.Value(), wantKey: "customField_1_min"},
+		"WithCustomFieldFilterNumberMax": {option: s.WithCustomFieldFilterNumberMax(1, 3.0), wantType: option.FilterCustomField.Value(), wantKey: "customField_1_max"},
+		"WithCustomFieldFilterNumberMin": {option: s.WithCustomFieldFilterNumberMin(1, 3.0), wantType: option.FilterCustomField.Value(), wantKey: "customField_1_min"},
 		"WithCustomFieldItems":           {option: s.WithCustomFieldItems(1, []int{10}), wantType: "customField", wantKey: "customField_1"},
-		"WithCustomFieldNum":             {option: s.WithCustomFieldNum(1, 3.0), wantType: "customField", wantKey: "customField_1"},
-		"WithCustomFieldOther":           {option: s.WithCustomFieldOther(1, "other"), wantType: "customField", wantKey: "customField_1_otherValue"},
+		"WithCustomFieldNumber":          {option: s.WithCustomFieldNumber(1, 3.0), wantType: "customField", wantKey: "customField_1"},
+		"WithCustomFieldOtherValue":      {option: s.WithCustomFieldOtherValue(1, "other"), wantType: "customField", wantKey: "customField_1_otherValue"},
 		"WithCustomFieldSort":            {option: s.WithCustomFieldSort(1), wantType: option.ParamSort.Value()},
-		"WithCustomFieldString":          {option: s.WithCustomFieldString(1, "string"), wantType: "customField", wantKey: "customField_1"},
+		"WithCustomFieldText":            {option: s.WithCustomFieldText(1, "string"), wantType: "customField", wantKey: "customField_1"},
 		"WithDescription":                {option: s.WithDescription("desc"), wantType: option.ParamDescription.Value()},
 		"WithDueDate":                    {option: s.WithDueDate(date), wantType: option.ParamDueDate.Value()},
 		"WithDueDateSince":               {option: s.WithDueDateSince(date), wantType: option.ParamDueDateSince.Value()},
 		"WithDueDateUntil":               {option: s.WithDueDateUntil(date), wantType: option.ParamDueDateUntil.Value()},
 		"WithEstimatedHours":             {option: s.WithEstimatedHours(1.0), wantType: option.ParamEstimatedHours.Value()},
 		"WithExpand":                     {option: s.WithExpand([]backlog.IssueExpand{backlog.IssueExpandChildIssueSummary}), wantType: option.ParamExpand.Value()},
+		"WithHasNoDueDate":               {option: s.WithHasNoDueDate(), wantType: option.ParamHasDueDate.Value()},
 		"WithIDs":                        {option: s.WithIDs([]int{1}), wantType: option.ParamIDs.Value()},
 		"WithIssueTypeID":                {option: s.WithIssueTypeID(1), wantType: option.ParamIssueTypeID.Value()},
 		"WithIssueTypeIDs":               {option: s.WithIssueTypeIDs([]int{1}), wantType: option.ParamIssueTypeIDs.Value()},
 		"WithKeyword":                    {option: s.WithKeyword("bug"), wantType: option.ParamKeyword.Value()},
 		"WithMilestoneIDs":               {option: s.WithMilestoneIDs([]int{1}), wantType: option.ParamMilestoneIDs.Value()},
-		"WithNoDueDate":                  {option: s.WithNoDueDate(), wantType: option.ParamHasDueDate.Value()},
 		"WithNotifiedUserIDs":            {option: s.WithNotifiedUserIDs([]int{1}), wantType: option.ParamNotifiedUserIDs.Value()},
 		"WithOffset":                     {option: s.WithOffset(0), wantType: option.ParamOffset.Value()},
 		"WithOrder":                      {option: s.WithOrder(backlog.OrderAsc), wantType: option.ParamOrder.Value()},

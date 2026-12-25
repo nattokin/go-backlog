@@ -71,11 +71,11 @@ func TestProjectService_List(t *testing.T) {
 			assertError: mock.ErrorAs[*backlog.InvalidOptionError](),
 		},
 		"error-nil-option-with-invalid-values": {
-			opts:        []backlog.RequestOption{o.WithTextFormattingRule(backlog.FormatBacklog), nil},
+			opts:        []backlog.RequestOption{o.WithTextFormattingRule(backlog.TextFormattingRuleBacklog), nil},
 			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-not-allowed": {
-			opts:        []backlog.RequestOption{o.WithTextFormattingRule(backlog.FormatBacklog)},
+			opts:        []backlog.RequestOption{o.WithTextFormattingRule(backlog.TextFormattingRuleBacklog)},
 			assertError: mock.ErrorAs[*backlog.UnsupportedOptionError](),
 		},
 		"error-option-set-failed": {
@@ -282,7 +282,7 @@ func TestProjectService_Create(t *testing.T) {
 				o.WithSubtaskingEnabled(true),
 				o.WithGrandchildIssueEnabled(true),
 				o.WithProjectLeaderCanEditProjectLeader(true),
-				o.WithTextFormattingRule(backlog.FormatBacklog),
+				o.WithTextFormattingRule(backlog.TextFormattingRuleBacklog),
 				o.WithUseDevAttributes(true),
 				o.WithUseDocument(false),
 				o.WithUseFileSharing(true),
@@ -497,7 +497,7 @@ func TestProjectService_Update(t *testing.T) {
 				o.WithChartEnabled(true),
 				o.WithSubtaskingEnabled(true),
 				o.WithProjectLeaderCanEditProjectLeader(true),
-				o.WithTextFormattingRule(backlog.FormatBacklog),
+				o.WithTextFormattingRule(backlog.TextFormattingRuleBacklog),
 				o.WithArchived(true),
 				o.WithGrandchildIssueEnabled(true),
 				o.WithUseDevAttributes(true),
@@ -780,7 +780,7 @@ func TestProjectService_DiskUsage(t *testing.T) {
 		projectIDOrKey string
 		doFunc         func(*testing.T, *http.Request) (*http.Response, error)
 
-		want                  *backlog.DiskUsageProject
+		want                  *backlog.ProjectDiskUsage
 		assertError           assert.ErrorAssertionFunc
 		wantValidationTargets []string
 	}{
@@ -799,7 +799,7 @@ func TestProjectService_DiskUsage(t *testing.T) {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
 				return mock.NewResponse(`{"projectId":1,"issue":4294967296,"document":3221225472}`), nil
 			},
-			want: &backlog.DiskUsageProject{ProjectID: 1, Issue: 4294967296, Document: 3221225472},
+			want: &backlog.ProjectDiskUsage{ProjectID: 1, Issue: 4294967296, Document: 3221225472},
 		},
 
 		"error-validation-projectIDOrKey-empty": {
@@ -1025,7 +1025,7 @@ func TestProjectOptionService(t *testing.T) {
 			wantType: option.ParamSubtaskingEnabled.Value(),
 		},
 		"WithTextFormattingRule": {
-			option:   s.WithTextFormattingRule(backlog.FormatBacklog),
+			option:   s.WithTextFormattingRule(backlog.TextFormattingRuleBacklog),
 			wantType: option.ParamTextFormattingRule.Value(),
 		},
 		"WithUseDevAttributes": {

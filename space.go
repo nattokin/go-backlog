@@ -13,8 +13,8 @@ import (
 //  Space models
 // ──────────────────────────────────────────────────────────────
 
-// DiskUsageProject represents the disk usage of a single project, in bytes.
-type DiskUsageProject struct {
+// ProjectDiskUsage represents the disk usage of a single project, in bytes.
+type ProjectDiskUsage struct {
 	ProjectID   int
 	Issue       int64
 	Wiki        int64
@@ -26,9 +26,9 @@ type DiskUsageProject struct {
 	PullRequest int64
 }
 
-// DiskUsageSpace represents the disk usage of a space, in bytes.
+// SpaceDiskUsage represents the disk usage of a space, in bytes.
 // Details holds the breakdown by project.
-type DiskUsageSpace struct {
+type SpaceDiskUsage struct {
 	Capacity    int64
 	Issue       int64
 	Wiki        int64
@@ -38,7 +38,7 @@ type DiskUsageSpace struct {
 	GitLFS      int64
 	Document    int64
 	PullRequest int64
-	Details     []*DiskUsageProject
+	Details     []*ProjectDiskUsage
 }
 
 // Licence represents the licence information for a Backlog space.
@@ -93,7 +93,7 @@ type Space struct {
 	Lang               string
 	Timezone           string
 	ReportSendTime     string
-	TextFormattingRule Format
+	TextFormattingRule TextFormattingRule
 	Created            Timestamp
 	Updated            Timestamp
 }
@@ -152,7 +152,7 @@ func (s *SpaceService) Info(ctx context.Context, opts ...RequestOption) (*Space,
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage/
-func (s *SpaceService) DiskUsage(ctx context.Context, opts ...RequestOption) (*DiskUsageSpace, error) {
+func (s *SpaceService) DiskUsage(ctx context.Context, opts ...RequestOption) (*SpaceDiskUsage, error) {
 	query := url.Values{}
 	var cfg option.CallConfig
 	if err := option.Apply(query, &cfg, nil, nil, toInnerOptions(opts)...); err != nil {
@@ -164,12 +164,12 @@ func (s *SpaceService) DiskUsage(ctx context.Context, opts ...RequestOption) (*D
 		return nil, convertError(err)
 	}
 
-	v := model.DiskUsageSpace{}
+	v := model.SpaceDiskUsage{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
 		return nil, convertError(err)
 	}
 
-	return diskUsageSpaceFromModel(&v), nil
+	return spaceDiskUsageFromModel(&v), nil
 }
 
 // Licence returns the licence information of your space.

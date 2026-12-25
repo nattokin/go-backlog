@@ -12,7 +12,7 @@ type spaceFixtures struct {
 	// DiskUsageJSON has the keys that Get Space Disk Usage returned on a real
 	// space, with made-up values.
 	DiskUsageJSON string
-	DiskUsage     *backlog.DiskUsageSpace
+	DiskUsage     *backlog.SpaceDiskUsage
 	// LicenceJSON has the keys that Get Licence returned on a real space, with
 	// made-up values. Licence has no fields for the keys that are null here,
 	// because their types are not known.
@@ -47,7 +47,7 @@ var Space = spaceFixtures{
 		Lang:               "ja",
 		Timezone:           "Asia/Tokyo",
 		ReportSendTime:     "08:00:00",
-		TextFormattingRule: backlog.FormatMarkdown,
+		TextFormattingRule: backlog.TextFormattingRuleMarkdown,
 		Created:            mustTimestamp("2008-07-06T15:00:00Z"),
 		Updated:            mustTimestamp("2013-06-18T07:55:37Z"),
 	},
@@ -77,7 +77,7 @@ var Space = spaceFixtures{
     ]
 }
 `,
-	DiskUsage: &backlog.DiskUsageSpace{
+	DiskUsage: &backlog.SpaceDiskUsage{
 		Capacity:    1073741824,
 		Issue:       119511,
 		Wiki:        5120,
@@ -87,7 +87,7 @@ var Space = spaceFixtures{
 		GitLFS:      81920,
 		Document:    163840,
 		PullRequest: 327680,
-		Details: []*backlog.DiskUsageProject{
+		Details: []*backlog.ProjectDiskUsage{
 			{
 				ProjectID:   1,
 				Issue:       11931,

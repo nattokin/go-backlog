@@ -312,10 +312,10 @@ func Test_customFieldItemFromModel(t *testing.T) {
 	assert.Equal(t, want, customFieldItemFromModel(input))
 }
 
-func Test_diskUsageProjectFromModel(t *testing.T) {
+func Test_projectDiskUsageFromModel(t *testing.T) {
 	t.Parallel()
 
-	input := &model.DiskUsageProject{
+	input := &model.ProjectDiskUsage{
 		DiskUsageBase: model.DiskUsageBase{
 			Issue:      11931,
 			Wiki:       0,
@@ -328,7 +328,7 @@ func Test_diskUsageProjectFromModel(t *testing.T) {
 		Document:    2048,
 		PullRequest: 4096,
 	}
-	want := &DiskUsageProject{
+	want := &ProjectDiskUsage{
 		ProjectID:   1,
 		Issue:       11931,
 		Wiki:        0,
@@ -339,18 +339,18 @@ func Test_diskUsageProjectFromModel(t *testing.T) {
 		Document:    2048,
 		PullRequest: 4096,
 	}
-	assert.Equal(t, want, diskUsageProjectFromModel(input))
+	assert.Equal(t, want, projectDiskUsageFromModel(input))
 }
 
-func Test_diskUsageSpaceFromModel(t *testing.T) {
+func Test_spaceDiskUsageFromModel(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
-		input *model.DiskUsageSpace
-		want  *DiskUsageSpace
+		input *model.SpaceDiskUsage
+		want  *SpaceDiskUsage
 	}{
 		"with_details": {
-			input: &model.DiskUsageSpace{
+			input: &model.SpaceDiskUsage{
 				DiskUsageBase: model.DiskUsageBase{
 					Issue:      119511,
 					Wiki:       0,
@@ -362,14 +362,14 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 				Capacity:    1073741824,
 				Document:    2048,
 				PullRequest: 4096,
-				Details: []*model.DiskUsageProject{
+				Details: []*model.ProjectDiskUsage{
 					{
 						DiskUsageBase: model.DiskUsageBase{Issue: 11931},
 						ProjectID:     1,
 					},
 				},
 			},
-			want: &DiskUsageSpace{
+			want: &SpaceDiskUsage{
 				Capacity:    1073741824,
 				Issue:       119511,
 				Wiki:        0,
@@ -379,19 +379,19 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 				GitLFS:      0,
 				Document:    2048,
 				PullRequest: 4096,
-				Details: []*DiskUsageProject{
+				Details: []*ProjectDiskUsage{
 					{ProjectID: 1, Issue: 11931},
 				},
 			},
 		},
 		"empty_details": {
-			input: &model.DiskUsageSpace{
+			input: &model.SpaceDiskUsage{
 				Capacity: 512,
-				Details:  []*model.DiskUsageProject{},
+				Details:  []*model.ProjectDiskUsage{},
 			},
-			want: &DiskUsageSpace{
+			want: &SpaceDiskUsage{
 				Capacity: 512,
-				Details:  []*DiskUsageProject{},
+				Details:  []*ProjectDiskUsage{},
 			},
 		},
 	}
@@ -400,7 +400,7 @@ func Test_diskUsageSpaceFromModel(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			assert.Equal(t, tc.want, diskUsageSpaceFromModel(tc.input))
+			assert.Equal(t, tc.want, spaceDiskUsageFromModel(tc.input))
 		})
 	}
 }
@@ -563,13 +563,13 @@ func Test_issueFromModel(t *testing.T) {
 				Priority:    &Priority{ID: 3, Name: "Normal"},
 				Status:      &Status{ID: 1, ProjectID: 10, Name: "Open", Color: "#ed8077", DisplayOrder: 1000},
 				Assignee:    wantUser,
-				Category: []*Category{
+				Categories: []*Category{
 					{ID: 5, Name: "Frontend", DisplayOrder: 0},
 				},
 				Versions: []*Version{
 					{ID: 30, Name: "v1.0"},
 				},
-				Milestone: []*Version{
+				Milestones: []*Version{
 					{ID: 31, Name: "v1.1"},
 				},
 				StartDate:      Timestamp{startDate},
@@ -609,9 +609,9 @@ func Test_issueFromModel(t *testing.T) {
 				Stars:        []*model.Star{nil},
 			},
 			want: &Issue{
-				Category:     []*Category{nil},
+				Categories:   []*Category{nil},
 				Versions:     []*Version{nil},
-				Milestone:    []*Version{nil},
+				Milestones:   []*Version{nil},
 				CustomFields: []*IssueCustomField{nil},
 				Attachments:  []*Attachment{nil},
 				SharedFiles:  []*SharedFile{nil},
@@ -812,7 +812,7 @@ func Test_spaceFromModel(t *testing.T) {
 		Lang:               "ja",
 		Timezone:           "Asia/Tokyo",
 		ReportSendTime:     "08:00:00",
-		TextFormattingRule: FormatMarkdown,
+		TextFormattingRule: TextFormattingRuleMarkdown,
 		Created:            Timestamp{created},
 		Updated:            Timestamp{updated},
 	}
@@ -1252,8 +1252,8 @@ func Test_fromModel_nil(t *testing.T) {
 		"custom_fields":            {call: func() any { return customFieldsFromModel(nil) }},
 		"custom_field_item":        {call: func() any { return customFieldItemFromModel(nil) }},
 		"custom_field_init_date":   {call: func() any { return customFieldInitialDateFromModel(nil) }},
-		"disk_usage_project":       {call: func() any { return diskUsageProjectFromModel(nil) }},
-		"disk_usage_space":         {call: func() any { return diskUsageSpaceFromModel(nil) }},
+		"project_disk_usage":       {call: func() any { return projectDiskUsageFromModel(nil) }},
+		"space_disk_usage":         {call: func() any { return spaceDiskUsageFromModel(nil) }},
 		"document":                 {call: func() any { return documentFromModel(nil) }},
 		"document_comment":         {call: func() any { return documentCommentFromModel(nil) }},
 		"document_comment_replies": {call: func() any { return documentCommentRepliesFromModel(nil) }},

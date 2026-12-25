@@ -22,7 +22,7 @@ type Project struct {
 	ChartEnabled                      bool
 	SubtaskingEnabled                 bool
 	ProjectLeaderCanEditProjectLeader bool
-	TextFormattingRule                Format
+	TextFormattingRule                TextFormattingRule
 	Archived                          bool
 	UseResolvedForChart               bool
 	UseWiki                           bool
@@ -304,7 +304,7 @@ func (s *ProjectService) Delete(ctx context.Context, projectIDOrKey string, opts
 // method accepts.
 //
 // Backlog API docs: https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage/
-func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*DiskUsageProject, error) {
+func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string, opts ...RequestOption) (*ProjectDiskUsage, error) {
 	var ves validation.Errors
 	if ve := validation.ProjectIDOrKey(projectIDOrKey); ve != nil {
 		ves = append(ves, ve)
@@ -321,12 +321,12 @@ func (s *ProjectService) DiskUsage(ctx context.Context, projectIDOrKey string, o
 		return nil, convertError(err)
 	}
 
-	v := model.DiskUsageProject{}
+	v := model.ProjectDiskUsage{}
 	if err := client.DecodeResponse(resp, &v); err != nil {
 		return nil, convertError(err)
 	}
 
-	return diskUsageProjectFromModel(&v), nil
+	return projectDiskUsageFromModel(&v), nil
 }
 
 // Icon returns the icon image of a project.
@@ -408,8 +408,8 @@ func (s *ProjectOptionService) WithSubtaskingEnabled(enabled bool) RequestOption
 }
 
 // WithTextFormattingRule sets the text formatting rule.
-// Use the [Format] constants; other non-empty values are sent to the API as is.
-func (s *ProjectOptionService) WithTextFormattingRule(format Format) RequestOption {
+// Use the [TextFormattingRule] constants; other non-empty values are sent to the API as is.
+func (s *ProjectOptionService) WithTextFormattingRule(format TextFormattingRule) RequestOption {
 	return &requestOption{opt: option.WithTextFormattingRule("format", string(format)).SetName("WithTextFormattingRule")}
 }
 

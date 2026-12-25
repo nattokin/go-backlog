@@ -125,7 +125,7 @@ func (e *UnsupportedOptionError) SupportedTypes() []string {
 // "WithCount: option is specified more than once". A custom [RequestOption]
 // is called "custom option". The request key is given only when it is needed
 // to tell what is duplicated: at the end of the message for a custom field,
-// such as "WithCustomFieldString, WithCustomFieldDate: option is specified
+// such as "WithCustomFieldText, WithCustomFieldDate: option is specified
 // more than once (customField_5)", and in the message when a custom option is
 // involved, such as `WithCount, custom option: option key "count" is
 // specified more than once`. [DuplicateOptionError.Key] always returns it.

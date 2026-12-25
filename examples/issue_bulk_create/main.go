@@ -267,14 +267,14 @@ func parseRow(c *backlog.Client, p *project, header, row []string, line int) (*i
 func customFieldOption(c *backlog.Client, f *backlog.CustomField, value string) (backlog.RequestOption, error) {
 	switch f.Type {
 	case backlog.CustomFieldTypeText, backlog.CustomFieldTypeSentence:
-		return c.Issue.Option.WithCustomFieldString(f.ID, value), nil
+		return c.Issue.Option.WithCustomFieldText(f.ID, value), nil
 
 	case backlog.CustomFieldTypeNumber:
 		n, err := strconv.ParseFloat(value, 64)
 		if err != nil {
 			return nil, fmt.Errorf("not a number: %q", value)
 		}
-		return c.Issue.Option.WithCustomFieldNum(f.ID, n), nil
+		return c.Issue.Option.WithCustomFieldNumber(f.ID, n), nil
 
 	case backlog.CustomFieldTypeDate:
 		if err := checkDate(value); err != nil {

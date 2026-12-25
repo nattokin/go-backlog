@@ -41,9 +41,9 @@ type Issue struct {
 	Priority       *Priority
 	Status         *Status
 	Assignee       *User
-	Category       []*Category
+	Categories     []*Category
 	Versions       []*Version
-	Milestone      []*Version
+	Milestones     []*Version
 	StartDate      Timestamp
 	DueDate        Timestamp
 	EstimatedHours *float64
@@ -280,13 +280,13 @@ type IssueService struct {
 //   - [IssueOptionService.WithStartDateUntil]
 //   - [IssueOptionService.WithDueDateSince]
 //   - [IssueOptionService.WithDueDateUntil]
-//   - [IssueOptionService.WithNoDueDate]
+//   - [IssueOptionService.WithHasNoDueDate]
 //   - [IssueOptionService.WithIDs]
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
 //   - [IssueOptionService.WithCustomFieldFilterKeyword]
-//   - [IssueOptionService.WithCustomFieldFilterNumMin]
-//   - [IssueOptionService.WithCustomFieldFilterNumMax]
+//   - [IssueOptionService.WithCustomFieldFilterNumberMin]
+//   - [IssueOptionService.WithCustomFieldFilterNumberMax]
 //   - [IssueOptionService.WithCustomFieldFilterDateSince]
 //   - [IssueOptionService.WithCustomFieldFilterDateUntil]
 //   - [IssueOptionService.WithCustomFieldFilterItems]
@@ -346,13 +346,13 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //   - [IssueOptionService.WithStartDateUntil]
 //   - [IssueOptionService.WithDueDateSince]
 //   - [IssueOptionService.WithDueDateUntil]
-//   - [IssueOptionService.WithNoDueDate]
+//   - [IssueOptionService.WithHasNoDueDate]
 //   - [IssueOptionService.WithIDs]
 //   - [IssueOptionService.WithParentIssueIDs]
 //   - [IssueOptionService.WithKeyword]
 //   - [IssueOptionService.WithCustomFieldFilterKeyword]
-//   - [IssueOptionService.WithCustomFieldFilterNumMin]
-//   - [IssueOptionService.WithCustomFieldFilterNumMax]
+//   - [IssueOptionService.WithCustomFieldFilterNumberMin]
+//   - [IssueOptionService.WithCustomFieldFilterNumberMax]
 //   - [IssueOptionService.WithCustomFieldFilterDateSince]
 //   - [IssueOptionService.WithCustomFieldFilterDateUntil]
 //   - [IssueOptionService.WithCustomFieldFilterItems]
@@ -451,11 +451,11 @@ func (s *IssueService) One(ctx context.Context, issueIDOrKey string, opts ...Req
 //   - [IssueOptionService.WithParentIssueID]
 //   - [IssueOptionService.WithNotifiedUserIDs]
 //   - [IssueOptionService.WithAttachmentIDs]
-//   - [IssueOptionService.WithCustomFieldNum]
-//   - [IssueOptionService.WithCustomFieldString]
+//   - [IssueOptionService.WithCustomFieldNumber]
+//   - [IssueOptionService.WithCustomFieldText]
 //   - [IssueOptionService.WithCustomFieldDate]
 //   - [IssueOptionService.WithCustomFieldItems]
-//   - [IssueOptionService.WithCustomFieldOther]
+//   - [IssueOptionService.WithCustomFieldOtherValue]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -516,11 +516,11 @@ func (s *IssueService) Create(ctx context.Context, projectID int, summary string
 //   - [IssueOptionService.WithNotifiedUserIDs]
 //   - [IssueOptionService.WithAttachmentIDs]
 //   - [IssueOptionService.WithComment]
-//   - [IssueOptionService.WithCustomFieldNum]
-//   - [IssueOptionService.WithCustomFieldString]
+//   - [IssueOptionService.WithCustomFieldNumber]
+//   - [IssueOptionService.WithCustomFieldText]
 //   - [IssueOptionService.WithCustomFieldDate]
 //   - [IssueOptionService.WithCustomFieldItems]
-//   - [IssueOptionService.WithCustomFieldOther]
+//   - [IssueOptionService.WithCustomFieldOtherValue]
 //   - [IssueOptionService.WithoutActualHours]
 //   - [IssueOptionService.WithoutAssignee]
 //   - [IssueOptionService.WithoutCategories]
@@ -790,7 +790,7 @@ func (s *IssueOptionService) WithCustomFieldFilterItems(id int, itemIDs []int) R
 
 // WithCustomFieldFilterKeyword filters issues by a keyword in a Text or Sentence type
 // custom field. To set the value of an issue, use
-// [IssueOptionService.WithCustomFieldString].
+// [IssueOptionService.WithCustomFieldText].
 //
 // The parameter name is dynamically generated as "customField_{id}".
 //
@@ -799,24 +799,24 @@ func (s *IssueOptionService) WithCustomFieldFilterKeyword(id int, keyword string
 	return &requestOption{opt: option.WithCustomFieldFilterKeyword(id, keyword).SetName("WithCustomFieldFilterKeyword")}
 }
 
-// WithCustomFieldFilterNumMax filters issues by the maximum value of a Number type
+// WithCustomFieldFilterNumberMax filters issues by the maximum value of a Number type
 // custom field.
 //
 // The parameter name is dynamically generated as "customField_{id}_max".
 //
 // Returns an error if id is less than 1 or max is NaN or infinite.
-func (s *IssueOptionService) WithCustomFieldFilterNumMax(id int, max float64) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldFilterNumMax(id, max).SetName("WithCustomFieldFilterNumMax")}
+func (s *IssueOptionService) WithCustomFieldFilterNumberMax(id int, max float64) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldFilterNumberMax(id, max).SetName("WithCustomFieldFilterNumberMax")}
 }
 
-// WithCustomFieldFilterNumMin filters issues by the minimum value of a Number type
+// WithCustomFieldFilterNumberMin filters issues by the minimum value of a Number type
 // custom field.
 //
 // The parameter name is dynamically generated as "customField_{id}_min".
 //
 // Returns an error if id is less than 1 or min is NaN or infinite.
-func (s *IssueOptionService) WithCustomFieldFilterNumMin(id int, min float64) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldFilterNumMin(id, min).SetName("WithCustomFieldFilterNumMin")}
+func (s *IssueOptionService) WithCustomFieldFilterNumberMin(id int, min float64) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldFilterNumberMin(id, min).SetName("WithCustomFieldFilterNumberMin")}
 }
 
 // WithCustomFieldItems sets the selected items of a list-type custom field
@@ -827,7 +827,7 @@ func (s *IssueOptionService) WithCustomFieldFilterNumMin(id int, min float64) Re
 // interprets as a list.
 //
 // On update, itemIDs replace all the current items. For a field with an "Other"
-// value, itemIDs and the value set with [IssueOptionService.WithCustomFieldOther]
+// value, itemIDs and the value set with [IssueOptionService.WithCustomFieldOtherValue]
 // make up one selection, so passing only one of the two options clears the other.
 // To clear the field on update, use [IssueOptionService.WithoutCustomField].
 //
@@ -836,7 +836,7 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 	return &requestOption{opt: option.WithCustomFieldItems(id, itemIDs).SetName("WithCustomFieldItems")}
 }
 
-// WithCustomFieldNum sets the value of a Number type custom field.
+// WithCustomFieldNumber sets the value of a Number type custom field.
 //
 // The parameter name is dynamically generated as "customField_{id}".
 // Both integer and fractional values are supported (e.g. 1.0, -3.5).
@@ -845,11 +845,11 @@ func (s *IssueOptionService) WithCustomFieldItems(id int, itemIDs []int) Request
 // To clear the field on update, use [IssueOptionService.WithoutCustomField].
 //
 // Returns an error if id is less than 1 or value is NaN or infinite.
-func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldNum(id, value).SetName("WithCustomFieldNum")}
+func (s *IssueOptionService) WithCustomFieldNumber(id int, value float64) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldNumber(id, value).SetName("WithCustomFieldNumber")}
 }
 
-// WithCustomFieldOther sets the free-text "Other" value of a list-type custom
+// WithCustomFieldOtherValue sets the free-text "Other" value of a list-type custom
 // field where allowInput is enabled.
 //
 // The parameter name is dynamically generated as "customField_{id}_otherValue".
@@ -860,8 +860,8 @@ func (s *IssueOptionService) WithCustomFieldNum(id int, value float64) RequestOp
 // To clear the field on update, use [IssueOptionService.WithoutCustomField].
 //
 // Returns an error if id is less than 1 or value is empty or whitespace-only.
-func (s *IssueOptionService) WithCustomFieldOther(id int, value string) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldOther(id, value).SetName("WithCustomFieldOther")}
+func (s *IssueOptionService) WithCustomFieldOtherValue(id int, value string) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldOtherValue(id, value).SetName("WithCustomFieldOtherValue")}
 }
 
 // WithCustomFieldSort sorts issue list results by a custom field. It sets the
@@ -873,15 +873,15 @@ func (s *IssueOptionService) WithCustomFieldSort(id int) RequestOption {
 	return &requestOption{opt: option.WithCustomFieldSort(id).SetName("WithCustomFieldSort")}
 }
 
-// WithCustomFieldString sets the value of a Text or Sentence type custom field.
+// WithCustomFieldText sets the value of a Text or Sentence type custom field.
 //
 // The parameter name is dynamically generated as "customField_{id}".
 //
 // To clear the field on update, use [IssueOptionService.WithoutCustomField].
 //
 // Returns an error if id is less than 1 or value is empty or whitespace-only.
-func (s *IssueOptionService) WithCustomFieldString(id int, value string) RequestOption {
-	return &requestOption{opt: option.WithCustomFieldString(id, value).SetName("WithCustomFieldString")}
+func (s *IssueOptionService) WithCustomFieldText(id int, value string) RequestOption {
+	return &requestOption{opt: option.WithCustomFieldText(id, value).SetName("WithCustomFieldText")}
 }
 
 // WithDescription sets the description of the issue.
@@ -927,6 +927,15 @@ func (s *IssueOptionService) WithExpand(expands []IssueExpand) RequestOption {
 	return &requestOption{opt: option.WithIssueExpand("expands", values).SetName("WithExpand")}
 }
 
+// WithHasNoDueDate filters to the issues that have no due date.
+//
+// To get only the issues that have a due date, use
+// [IssueOptionService.WithDueDateSince] with a date earlier than any due date
+// instead.
+func (s *IssueOptionService) WithHasNoDueDate() RequestOption {
+	return &requestOption{opt: option.WithHasDueDate(false).SetName("WithHasNoDueDate")}
+}
+
 // WithIDs filters issues by issue IDs.
 // ids must not be empty.
 func (s *IssueOptionService) WithIDs(ids []int) RequestOption {
@@ -954,15 +963,6 @@ func (s *IssueOptionService) WithKeyword(keyword string) RequestOption {
 // To clear the milestones on update, use [IssueOptionService.WithoutMilestones].
 func (s *IssueOptionService) WithMilestoneIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithMilestoneIDs("ids", ids).SetName("WithMilestoneIDs")}
-}
-
-// WithNoDueDate filters to the issues that have no due date.
-//
-// To get only the issues that have a due date, use
-// [IssueOptionService.WithDueDateSince] with a date earlier than any due date
-// instead.
-func (s *IssueOptionService) WithNoDueDate() RequestOption {
-	return &requestOption{opt: option.WithHasDueDate(false).SetName("WithNoDueDate")}
 }
 
 // WithNotifiedUserIDs sets the IDs of the users to notify of the issue.

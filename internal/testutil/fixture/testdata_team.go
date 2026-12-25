@@ -108,7 +108,7 @@ func newTeam() *backlog.Team {
 				ID:            2,
 				UserID:        "developer",
 				Name:          "developer",
-				RoleType:      backlog.RoleNormalUser,
+				RoleType:      backlog.RoleNoRestriction,
 				Lang:          "ja",
 				MailAddress:   "developer@nulab.example",
 				Keyword:       "developer DEVELOPER",

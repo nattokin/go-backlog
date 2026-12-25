@@ -100,7 +100,7 @@ var Star = starFixtures{
 				ID:          2,
 				UserID:      "normal_user",
 				Name:        "normal_user",
-				RoleType:    backlog.RoleNormalUser,
+				RoleType:    backlog.RoleNoRestriction,
 				Lang:        "ja",
 				MailAddress: "sato@nulab.example",
 				NulabAccount: &backlog.NulabAccount{

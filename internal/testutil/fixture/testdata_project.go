@@ -12,7 +12,7 @@ type projectFixtures struct {
 	// DiskUsageJSON has the keys that Get Project Disk Usage returned on a real
 	// space, with made-up values.
 	DiskUsageJSON string
-	DiskUsage     *backlog.DiskUsageProject
+	DiskUsage     *backlog.ProjectDiskUsage
 }
 
 type categoryFixtures struct {
@@ -82,7 +82,7 @@ var Project = projectFixtures{
 		ChartEnabled:                      true,
 		SubtaskingEnabled:                 true,
 		ProjectLeaderCanEditProjectLeader: true,
-		TextFormattingRule:                backlog.FormatMarkdown,
+		TextFormattingRule:                backlog.TextFormattingRuleMarkdown,
 		Archived:                          true,
 		UseResolvedForChart:               true,
 		UseWiki:                           true,
@@ -135,7 +135,7 @@ var Project = projectFixtures{
 			ID:                 1,
 			ProjectKey:         "TEST",
 			Name:               "test",
-			TextFormattingRule: backlog.FormatMarkdown,
+			TextFormattingRule: backlog.TextFormattingRuleMarkdown,
 		},
 		{
 			ID:                                2,
@@ -143,13 +143,13 @@ var Project = projectFixtures{
 			Name:                              "test2",
 			ChartEnabled:                      true,
 			ProjectLeaderCanEditProjectLeader: true,
-			TextFormattingRule:                backlog.FormatMarkdown,
+			TextFormattingRule:                backlog.TextFormattingRuleMarkdown,
 		},
 		{
 			ID:                 3,
 			ProjectKey:         "TEST3",
 			Name:               "test3",
-			TextFormattingRule: backlog.FormatMarkdown,
+			TextFormattingRule: backlog.TextFormattingRuleMarkdown,
 		},
 	},
 	DiskUsageJSON: `
@@ -165,7 +165,7 @@ var Project = projectFixtures{
 	"pullRequest": 262144
 }
 `,
-	DiskUsage: &backlog.DiskUsageProject{
+	DiskUsage: &backlog.ProjectDiskUsage{
 		ProjectID:   1,
 		Issue:       11931,
 		Wiki:        4096,

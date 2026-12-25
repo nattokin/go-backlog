@@ -9,15 +9,15 @@ import (
 	"github.com/nattokin/go-backlog/internal/validation"
 )
 
-// WithCustomFieldNum sets `customField_{id}` to value for a Number type
+// WithCustomFieldNumber sets `customField_{id}` to value for a Number type
 // custom field. value must be finite.
-func WithCustomFieldNum(id int, value float64) *Option {
+func WithCustomFieldNumber(id int, value float64) *Option {
 	return customFieldOption(id, value)
 }
 
-// WithCustomFieldString sets `customField_{id}` to value for a Text or
+// WithCustomFieldText sets `customField_{id}` to value for a Text or
 // Sentence type custom field. value must not be empty or whitespace-only.
-func WithCustomFieldString(id int, value string) *Option {
+func WithCustomFieldText(id int, value string) *Option {
 	return customFieldOption(id, value)
 }
 
@@ -101,10 +101,10 @@ func WithCustomFieldItems(id int, itemIDs []int) *Option {
 	}
 }
 
-// WithCustomFieldOther sets `customField_{id}_otherValue`, the free-text
+// WithCustomFieldOtherValue sets `customField_{id}_otherValue`, the free-text
 // "Other" value of a list-type custom field where allowInput is enabled.
 // value must not be empty or whitespace-only.
-func WithCustomFieldOther(id int, value string) *Option {
+func WithCustomFieldOtherValue(id int, value string) *Option {
 	return &Option{
 		Type:    ParamCustomField,
 		KeyFunc: func() string { return customFieldKey(id) + "_otherValue" },
@@ -137,16 +137,16 @@ func WithCustomFieldFilterKeyword(id int, keyword string) *Option {
 	}, keyword)
 }
 
-// WithCustomFieldFilterNumMin sets `customField_{id}_min` to min to filter issues by
+// WithCustomFieldFilterNumberMin sets `customField_{id}_min` to min to filter issues by
 // a Number type custom field. min must be finite.
-func WithCustomFieldFilterNumMin(id int, min float64) *Option {
-	return customFieldNumFilterOption(id, "_min", "min", min)
+func WithCustomFieldFilterNumberMin(id int, min float64) *Option {
+	return customFieldNumberFilterOption(id, "_min", "min", min)
 }
 
-// WithCustomFieldFilterNumMax sets `customField_{id}_max` to max to filter issues by
+// WithCustomFieldFilterNumberMax sets `customField_{id}_max` to max to filter issues by
 // a Number type custom field. max must be finite.
-func WithCustomFieldFilterNumMax(id int, max float64) *Option {
-	return customFieldNumFilterOption(id, "_max", "max", max)
+func WithCustomFieldFilterNumberMax(id int, max float64) *Option {
+	return customFieldNumberFilterOption(id, "_max", "max", max)
 }
 
 // WithCustomFieldFilterDateSince sets `customField_{id}_min` to date to filter issues
@@ -183,9 +183,9 @@ func WithCustomFieldSort(id int) *Option {
 	}
 }
 
-// customFieldNumFilterOption returns an option that filters issues by a limit
+// customFieldNumberFilterOption returns an option that filters issues by a limit
 // of a Number type custom field.
-func customFieldNumFilterOption(id int, suffix, target string, limit float64) *Option {
+func customFieldNumberFilterOption(id int, suffix, target string, limit float64) *Option {
 	return customFieldFilterOption(id, suffix, func() *validation.Error {
 		if validation.FiniteFloat64(target, limit) != nil {
 			return customFieldError(target, id, "must be a finite number")

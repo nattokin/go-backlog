@@ -857,9 +857,9 @@ func issueFromModel(m *model.Issue) *Issue {
 		Priority:       priority,
 		Status:         statusFromModel(m.Status),
 		Assignee:       userFromModel(m.Assignee),
-		Category:       categoriesFromModel(m.Category),
+		Categories:     categoriesFromModel(m.Category),
 		Versions:       versionsFromModel(m.Versions),
-		Milestone:      versionsFromModel(m.Milestone),
+		Milestones:     versionsFromModel(m.Milestone),
 		StartDate:      Timestamp{m.StartDate},
 		DueDate:        Timestamp{m.DueDate},
 		EstimatedHours: m.EstimatedHours,
@@ -1003,7 +1003,7 @@ func projectFromModel(m *model.Project) *Project {
 		ChartEnabled:                      m.ChartEnabled,
 		SubtaskingEnabled:                 m.SubtaskingEnabled,
 		ProjectLeaderCanEditProjectLeader: m.ProjectLeaderCanEditProjectLeader,
-		TextFormattingRule:                Format(m.TextFormattingRule),
+		TextFormattingRule:                TextFormattingRule(m.TextFormattingRule),
 		Archived:                          m.Archived,
 		UseResolvedForChart:               m.UseResolvedForChart,
 		UseWiki:                           m.UseWiki,
@@ -1420,17 +1420,17 @@ func spaceFromModel(m *model.Space) *Space {
 		Lang:               m.Lang,
 		Timezone:           m.Timezone,
 		ReportSendTime:     m.ReportSendTime,
-		TextFormattingRule: Format(m.TextFormattingRule),
+		TextFormattingRule: TextFormattingRule(m.TextFormattingRule),
 		Created:            Timestamp{m.Created},
 		Updated:            Timestamp{m.Updated},
 	}
 }
 
-func diskUsageProjectFromModel(m *model.DiskUsageProject) *DiskUsageProject {
+func projectDiskUsageFromModel(m *model.ProjectDiskUsage) *ProjectDiskUsage {
 	if m == nil {
 		return nil
 	}
-	return &DiskUsageProject{
+	return &ProjectDiskUsage{
 		ProjectID:   m.ProjectID,
 		Issue:       m.Issue,
 		Wiki:        m.Wiki,
@@ -1443,15 +1443,15 @@ func diskUsageProjectFromModel(m *model.DiskUsageProject) *DiskUsageProject {
 	}
 }
 
-func diskUsageSpaceFromModel(m *model.DiskUsageSpace) *DiskUsageSpace {
+func spaceDiskUsageFromModel(m *model.SpaceDiskUsage) *SpaceDiskUsage {
 	if m == nil {
 		return nil
 	}
-	details := make([]*DiskUsageProject, len(m.Details))
+	details := make([]*ProjectDiskUsage, len(m.Details))
 	for i, v := range m.Details {
-		details[i] = diskUsageProjectFromModel(v)
+		details[i] = projectDiskUsageFromModel(v)
 	}
-	return &DiskUsageSpace{
+	return &SpaceDiskUsage{
 		Capacity:    m.Capacity,
 		Issue:       m.Issue,
 		Wiki:        m.Wiki,

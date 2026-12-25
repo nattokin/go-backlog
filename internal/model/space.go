@@ -2,13 +2,13 @@ package model
 
 import "time"
 
-// DiskUsageSpace represents disk usage for the entire space.
-type DiskUsageSpace struct {
+// SpaceDiskUsage represents disk usage for the entire space.
+type SpaceDiskUsage struct {
 	DiskUsageBase
 	Capacity    int64               `json:"capacity,omitempty"`
 	Document    int64               `json:"document,omitempty"`
 	PullRequest int64               `json:"pullRequest,omitempty"`
-	Details     []*DiskUsageProject `json:"details,omitempty"`
+	Details     []*ProjectDiskUsage `json:"details,omitempty"`
 }
 
 // Licence represents the licence settings of a Backlog space.

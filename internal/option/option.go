@@ -323,7 +323,7 @@ func (e *DuplicateError) Error() string {
 // of a duplicate.
 //
 // The names of the options are placed before msg, such as "WithCount: msg",
-// or "WithCustomFieldString, WithCustomFieldDate: msg" for two options.
+// or "WithCustomFieldText, WithCustomFieldDate: msg" for two options.
 // An option without a name, which the caller implements, is named
 // customOptionName. Each name is placed only once.
 func optionErrorMessage(msg string, opt *Option, opts ...*Option) string {

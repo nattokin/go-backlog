@@ -214,7 +214,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			fieldType:      backlog.CustomFieldTypeDate,
 			name:           "Deadline",
 			opts: []backlog.RequestOption{
-				o.WithInitialValueType(backlog.CustomFieldInitialValueDate),
+				o.WithInitialValueType(backlog.CustomFieldInitialValueTypeDate),
 				o.WithInitialDate("2025-01-01"),
 				o.WithInitialShift(7),
 			},
@@ -563,7 +563,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 		"success-date-opts": {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
-			opt:            o.WithInitialValueType(backlog.CustomFieldInitialValueDate),
+			opt:            o.WithInitialValueType(backlog.CustomFieldInitialValueTypeDate),
 			opts: []backlog.RequestOption{
 				o.WithInitialDate("2025-01-01"),
 				o.WithInitialShift(7),
@@ -808,7 +808,7 @@ func TestProjectCustomFieldService_Create_readBack(t *testing.T) {
 			fieldType: backlog.CustomFieldTypeDate,
 			opts: func(o *backlog.ProjectCustomFieldOptionService) []backlog.RequestOption {
 				return []backlog.RequestOption{
-					o.WithMinDate("2024-01-15"), o.WithMaxDate("2024-12-31"), o.WithInitialValueType(backlog.CustomFieldInitialValueShift), o.WithInitialShift(7),
+					o.WithMinDate("2024-01-15"), o.WithMaxDate("2024-12-31"), o.WithInitialValueType(backlog.CustomFieldInitialValueTypeShift), o.WithInitialShift(7),
 				}
 			},
 			wantForm: map[string]string{"min": "2024-01-15", "max": "2024-12-31", "initialValueType": "2", "initialShift": "7"},
@@ -1396,7 +1396,7 @@ func TestProjectCustomFieldOptionService(t *testing.T) {
 			wantType: option.ParamUnit.Value(),
 		},
 		"WithInitialValueType": {
-			option:   s.WithInitialValueType(backlog.CustomFieldInitialValueToday),
+			option:   s.WithInitialValueType(backlog.CustomFieldInitialValueTypeToday),
 			wantType: option.ParamInitialValueType.Value(),
 		},
 		"WithInitialDate": {
