@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -97,6 +98,11 @@ func main() {
 	header := rows[0]
 	var issues []*issue
 	var errs []error
+	for _, name := range []string{colSummary, colIssueType, colPriority} {
+		if !slices.Contains(header, name) {
+			errs = append(errs, fmt.Errorf("line 1: no %q column", name))
+		}
+	}
 	for i, row := range rows[1:] {
 		is, err := parseRow(c, p, header, row, i+2)
 		if err != nil {

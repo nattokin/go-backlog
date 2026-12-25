@@ -35,12 +35,12 @@ c, err := backlog.NewClient(
     os.Getenv("BACKLOG_API_KEY"),
 )
 
-// Get all Wiki pages in a project.
-wikis, err := c.Wiki.List(context.Background(), "MYPROJECT")
+// Get the latest issues in the space.
+issues, err := c.Issue.List(context.Background())
 
 // Filter by keyword using an option.
-wikis, err = c.Wiki.List(context.Background(), "MYPROJECT",
-    c.Wiki.Option.WithKeyword("design"),
+issues, err = c.Issue.List(context.Background(),
+    c.Issue.Option.WithKeyword("design"),
 )
 ```
 

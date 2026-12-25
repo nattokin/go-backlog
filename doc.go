@@ -47,15 +47,15 @@
 // c.Project and c.Wiki, and some services have sub-services, such as
 // c.Issue.Comment. Every method takes a [context.Context]:
 //
-//	wikis, err := c.Wiki.List(ctx, "MYPROJECT")
+//	issues, err := c.Issue.List(ctx)
 //
 // # Options
 //
 // Optional parameters are passed as [RequestOption] values. A service that
 // accepts options has an Option field whose methods build them:
 //
-//	wikis, err := c.Wiki.List(ctx, "MYPROJECT",
-//		c.Wiki.Option.WithKeyword("design"),
+//	issues, err := c.Issue.List(ctx,
+//		c.Issue.Option.WithKeyword("design"),
 //	)
 //
 // The doc comment of each method lists the With options it accepts, and
@@ -70,14 +70,14 @@
 // as the rate limit status:
 //
 //	var h backlog.ResponseHeader
-//	wikis, err := c.Wiki.List(ctx, "MYPROJECT", c.Option.CaptureHeader(&h))
+//	issues, err := c.Issue.List(ctx, c.Option.CaptureHeader(&h))
 //	rl := h.RateLimitStatus()
 //
 // [OptionService.CaptureRawJSON] stores the JSON body of the response, to read
 // what the types of the library do not have:
 //
 //	var raw json.RawMessage
-//	wikis, err := c.Wiki.List(ctx, "MYPROJECT", c.Option.CaptureRawJSON(&raw))
+//	issues, err := c.Issue.List(ctx, c.Option.CaptureRawJSON(&raw))
 //
 // To get the rate limits of every request type at once, use
 // [RateLimitService.Info].
