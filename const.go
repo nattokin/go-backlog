@@ -285,19 +285,23 @@ const (
 	IssueParentChildSubtask IssueParentChild = 2
 	// IssueParentChildStandalone matches issues that are neither parents nor subtasks.
 	IssueParentChildStandalone IssueParentChild = 3
-	// IssueParentChildHasSubtasks matches issues that have subtasks.
+	// IssueParentChildHasSubtasks matches issues that have subtasks, including 2nd level
+	// subtasks that have subtasks of their own.
 	IssueParentChildHasSubtasks IssueParentChild = 4
 	// IssueParentChildThirdLevelSubtask matches 3rd level subtasks.
 	IssueParentChildThirdLevelSubtask IssueParentChild = 5
 	// IssueParentChildSecondLevelSubtask matches 2nd level subtasks.
 	IssueParentChildSecondLevelSubtask IssueParentChild = 6
-	// IssueParentChildTopLevel matches top level issues.
+	// IssueParentChildTopLevel matches top level issues that have subtasks. Issues that
+	// are neither parents nor subtasks are not matched.
 	IssueParentChildTopLevel IssueParentChild = 7
 	// IssueParentChildExcludeThirdLevelSubtask matches issues except 3rd level subtasks.
 	IssueParentChildExcludeThirdLevelSubtask IssueParentChild = 8
-	// IssueParentChildExcludeTopLevel matches issues except top level issues in a 3-level hierarchy.
+	// IssueParentChildExcludeTopLevel matches issues except top level issues in a 3-level
+	// hierarchy. Top level issues with only 2nd level subtasks are matched.
 	IssueParentChildExcludeTopLevel IssueParentChild = 9
-	// IssueParentChildBottomLevelSubtask matches bottom level subtasks.
+	// IssueParentChildBottomLevelSubtask matches 2nd or 3rd level subtasks that have no
+	// subtasks of their own.
 	IssueParentChildBottomLevelSubtask IssueParentChild = 10
 )
 
