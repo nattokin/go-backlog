@@ -30,8 +30,8 @@ type SpaceActivityService struct {
 // [ActivityOptionService]:
 //   - [ActivityOptionService.WithActivityTypeIDs]
 //   - [ActivityOptionService.WithCount]
-//   - [ActivityOptionService.WithMaxID]
-//   - [ActivityOptionService.WithMinID]
+//   - [ActivityOptionService.WithIDAfter]
+//   - [ActivityOptionService.WithIDBefore]
 //   - [ActivityOptionService.WithOrder]
 //
 // It also accepts the options of [OptionService], which every method accepts.

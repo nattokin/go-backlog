@@ -36,8 +36,8 @@ type UserStarService struct {
 // This method supports the following options returned by methods in
 // [UserStarOptionService]:
 //   - [UserStarOptionService.WithCount]
-//   - [UserStarOptionService.WithMaxID]
-//   - [UserStarOptionService.WithMinID]
+//   - [UserStarOptionService.WithIDAfter]
+//   - [UserStarOptionService.WithIDBefore]
 //   - [UserStarOptionService.WithOrder]
 //
 // It also accepts the options of [OptionService], which every method accepts.
@@ -110,14 +110,18 @@ func (s *UserStarOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
-// WithMaxID sets the maximum ID to filter results.
-func (s *UserStarOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
+// WithIDAfter filters to the stars whose ID is greater than id. The star with
+// this ID is not returned. The value must be at least 1. It sets the minId
+// parameter of the API.
+func (s *UserStarOptionService) WithIDAfter(id int) RequestOption {
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithIDAfter")}
 }
 
-// WithMinID sets the minimum ID to filter results.
-func (s *UserStarOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
+// WithIDBefore filters to the stars whose ID is less than id. The star with
+// this ID is not returned. The value must be at least 1. It sets the maxId
+// parameter of the API.
+func (s *UserStarOptionService) WithIDBefore(id int) RequestOption {
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithIDBefore")}
 }
 
 // WithOrder sets the sort order of results.

@@ -42,8 +42,8 @@ type NotificationService struct {
 // This method supports the following options returned by methods in
 // [NotificationOptionService]:
 //   - [NotificationOptionService.WithCount]
-//   - [NotificationOptionService.WithMaxID]
-//   - [NotificationOptionService.WithMinID]
+//   - [NotificationOptionService.WithIDAfter]
+//   - [NotificationOptionService.WithIDBefore]
 //   - [NotificationOptionService.WithOrder]
 //   - [NotificationOptionService.WithSenderID]
 //
@@ -168,14 +168,18 @@ func (s *NotificationOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
-// WithMaxID sets the maximum notification ID to filter results.
-func (s *NotificationOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
+// WithIDAfter filters to the notifications whose ID is greater than id. The
+// notification with this ID is not returned. The value must be at least 1. It
+// sets the minId parameter of the API.
+func (s *NotificationOptionService) WithIDAfter(id int) RequestOption {
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithIDAfter")}
 }
 
-// WithMinID sets the minimum notification ID to filter results.
-func (s *NotificationOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
+// WithIDBefore filters to the notifications whose ID is less than id. The
+// notification with this ID is not returned. The value must be at least 1. It
+// sets the maxId parameter of the API.
+func (s *NotificationOptionService) WithIDBefore(id int) RequestOption {
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithIDBefore")}
 }
 
 // WithOrder sets the sort order of results.

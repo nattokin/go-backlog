@@ -107,7 +107,7 @@ func exportComments(ctx context.Context, c *backlog.Client, enc *json.Encoder, i
 				capture,
 			}
 			if lastID > 0 {
-				opts = append(opts, c.Issue.Comment.Option.WithMinID(lastID))
+				opts = append(opts, c.Issue.Comment.Option.WithIDAfter(lastID))
 			}
 			return c.Issue.Comment.List(ctx, issueKey, opts...)
 		})

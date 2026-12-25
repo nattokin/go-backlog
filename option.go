@@ -147,14 +147,18 @@ func (s *ActivityOptionService) WithActivityTypeIDs(activityTypes []ActivityType
 	return &requestOption{opt: option.WithActivityTypeIDs("activityTypes", toInts(activityTypes)).SetName("WithActivityTypeIDs")}
 }
 
-// WithMinID filters activities whose ID is greater than or equal to id.
-func (s *ActivityOptionService) WithMinID(id int) RequestOption {
-	return &requestOption{opt: option.WithMinID("id", id).SetName("WithMinID")}
+// WithIDAfter filters to the activities whose ID is greater than id. The
+// activity with this ID is not returned. The value must be at least 1. It
+// sets the minId parameter of the API.
+func (s *ActivityOptionService) WithIDAfter(id int) RequestOption {
+	return &requestOption{opt: option.WithMinID("id", id).SetName("WithIDAfter")}
 }
 
-// WithMaxID filters activities whose ID is less than or equal to id.
-func (s *ActivityOptionService) WithMaxID(id int) RequestOption {
-	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithMaxID")}
+// WithIDBefore filters to the activities whose ID is less than id. The
+// activity with this ID is not returned. The value must be at least 1. It
+// sets the maxId parameter of the API.
+func (s *ActivityOptionService) WithIDBefore(id int) RequestOption {
+	return &requestOption{opt: option.WithMaxID("id", id).SetName("WithIDBefore")}
 }
 
 // WithCount sets the number of activities to retrieve (1-100).

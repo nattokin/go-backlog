@@ -67,7 +67,7 @@ func TestPullRequestCommentService_List(t *testing.T) {
 			projectIDOrKey:     "TEST",
 			repositoryIDOrName: "repo",
 			prNumber:           1,
-			opts:               []backlog.RequestOption{o.WithMinID(10), o.WithMaxID(100)},
+			opts:               []backlog.RequestOption{o.WithIDAfter(10), o.WithIDBefore(100)},
 			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
 				assert.Equal(t, url.Values{
 					"minId": {"10"},
@@ -741,8 +741,8 @@ func TestPullRequestCommentOptionService(t *testing.T) {
 		wantKey  string // the request key; empty means the same as wantType
 	}{
 		"WithCount":           {option: s.WithCount(20), wantType: option.ParamCount.Value()},
-		"WithMaxID":           {option: s.WithMaxID(100), wantType: option.ParamMaxID.Value()},
-		"WithMinID":           {option: s.WithMinID(1), wantType: option.ParamMinID.Value()},
+		"WithIDBefore":        {option: s.WithIDBefore(100), wantType: option.ParamMaxID.Value()},
+		"WithIDAfter":         {option: s.WithIDAfter(1), wantType: option.ParamMinID.Value()},
 		"WithNotifiedUserIDs": {option: s.WithNotifiedUserIDs([]int{1}), wantType: option.ParamNotifiedUserIDs.Value()},
 		"WithOrder":           {option: s.WithOrder(backlog.OrderAsc), wantType: option.ParamOrder.Value()},
 	}
