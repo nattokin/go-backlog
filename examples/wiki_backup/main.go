@@ -111,29 +111,22 @@ func main() {
 	}
 }
 
-// listHistory returns all versions of a wiki page, from the oldest. The API
-// returns up to 100 versions at a time, so it gets the versions after the last
-// one until none are left. On an error, it returns the versions that it got.
+// listHistory returns all versions of a wiki page, from the oldest. On an
+// error, it returns the versions that it got.
 func listHistory(ctx context.Context, c *backlog.Client, wikiID int) ([]*backlog.WikiHistory, error) {
-	const count = 100
-	var all []*backlog.WikiHistory
-	for {
-		opts := []backlog.RequestOption{
-			c.Wiki.History.Option.WithCount(count),
-			c.Wiki.History.Option.WithOrder(backlog.OrderAsc),
-		}
-		if len(all) > 0 {
-			opts = append(opts, c.Wiki.History.Option.WithVersionAfter(all[len(all)-1].Version))
-		}
-		page, err := c.Wiki.History.List(ctx, wikiID, opts...)
-		if err != nil {
-			return all, err
-		}
-		all = append(all, page...)
-		if len(page) < count {
-			return all, nil
-		}
+	seq, err := c.Wiki.History.All(ctx, wikiID, 100)
+	if err != nil {
+		return nil, err
 	}
+
+	var histories []*backlog.WikiHistory
+	for h, err := range seq {
+		if err != nil {
+			return histories, err
+		}
+		histories = append(histories, h)
+	}
+	return histories, nil
 }
 
 // saveFile writes FileData to a file in outDir and closes the body.
