@@ -1,6 +1,7 @@
 package backlog_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -253,6 +254,41 @@ func TestOptionService_CaptureRawJSON_errorResponse(t *testing.T) {
 
 	mock.ErrorAs[*backlog.APIResponseError]()(t, err)
 	assert.Nil(t, raw)
+}
+
+// The access token is obtained before the request is sent. When that fails, no
+// response is received, so raw is set to nil.
+func TestOptionService_CaptureRawJSON_accessTokenError(t *testing.T) {
+	t.Parallel()
+
+	c, err := backlog.NewOAuthClient(
+		"https://example.backlog.com",
+		func(context.Context) (string, error) { return "", errors.New("refresh failed") },
+		backlog.WithDoer(mock.NewDoer(t, mock.NewUnexpectedDoFunc(t))),
+	)
+	require.NoError(t, err)
+
+	raw := json.RawMessage(`"stale"`)
+	_, err = c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureRawJSON(&raw))
+
+	require.EqualError(t, err, "backlog: failed to get the access token: refresh failed")
+	assert.Nil(t, raw)
+}
+
+func TestOptionService_CaptureRawJSON_validationError(t *testing.T) {
+	t.Parallel()
+
+	c, err := backlog.NewClient(
+		"https://example.backlog.com", "apiKey",
+		backlog.WithDoer(mock.NewDoer(t, mock.NewUnexpectedDoFunc(t))),
+	)
+	require.NoError(t, err)
+
+	raw := json.RawMessage(`"stale"`)
+	_, err = c.Wiki.List(t.Context(), "", c.Option.CaptureRawJSON(&raw))
+
+	mock.ErrorAs[*backlog.ValidationError]()(t, err)
+	assert.Equal(t, `"stale"`, string(raw))
 }
 
 func TestOptionService_CaptureRawJSON_twice(t *testing.T) {
