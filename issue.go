@@ -697,7 +697,8 @@ func (s *IssueOptionService) WithAssigneeIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithAssigneeIDs("ids", ids).SetName("WithAssigneeIDs")}
 }
 
-// WithAttachment filters to include only issues with attachments.
+// WithAttachment filters to the issues that have attachments if enabled is
+// true, or to the issues that have none if it is false.
 func (s *IssueOptionService) WithAttachment(enabled bool) RequestOption {
 	return &requestOption{opt: option.WithAttachment(enabled).SetName("WithAttachment")}
 }
@@ -1027,7 +1028,8 @@ func (s *IssueOptionService) WithResolutionIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithResolutionIDs("ids", ids).SetName("WithResolutionIDs")}
 }
 
-// WithSharedFile filters to include only issues with shared files.
+// WithSharedFile filters to the issues that have shared files if enabled is
+// true, or to the issues that have none if it is false.
 func (s *IssueOptionService) WithSharedFile(enabled bool) RequestOption {
 	return &requestOption{opt: option.WithSharedFile(enabled).SetName("WithSharedFile")}
 }
