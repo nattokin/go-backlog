@@ -761,13 +761,15 @@ func (s *IssueOptionService) WithCount(count int) RequestOption {
 	return &requestOption{opt: option.WithCount("count", count).SetName("WithCount")}
 }
 
-// WithCreatedSince filters issues created on or after the given date.
+// WithCreatedSince filters issues created on or after the given date, in the
+// time zone of the user who makes the request.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithCreatedSince(date string) RequestOption {
 	return &requestOption{opt: option.WithCreatedSince("date", date).SetName("WithCreatedSince")}
 }
 
-// WithCreatedUntil filters issues created on or before the given date.
+// WithCreatedUntil filters issues created on or before the given date, in the
+// time zone of the user who makes the request.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithCreatedUntil(date string) RequestOption {
 	return &requestOption{opt: option.WithCreatedUntil("date", date).SetName("WithCreatedUntil")}
@@ -1115,13 +1117,15 @@ func (s *IssueOptionService) WithSummary(summary string) RequestOption {
 	return &requestOption{opt: option.WithSummary("summary", summary).SetName("WithSummary")}
 }
 
-// WithUpdatedSince filters issues updated on or after the given date.
+// WithUpdatedSince filters issues updated on or after the given date, in the
+// time zone of the user who makes the request.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithUpdatedSince(date string) RequestOption {
 	return &requestOption{opt: option.WithUpdatedSince("date", date).SetName("WithUpdatedSince")}
 }
 
-// WithUpdatedUntil filters issues updated on or before the given date.
+// WithUpdatedUntil filters issues updated on or before the given date, in the
+// time zone of the user who makes the request.
 // The date must be formatted as "yyyy-MM-dd" (e.g. "2024-01-20").
 func (s *IssueOptionService) WithUpdatedUntil(date string) RequestOption {
 	return &requestOption{opt: option.WithUpdatedUntil("date", date).SetName("WithUpdatedUntil")}
