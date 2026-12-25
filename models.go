@@ -374,8 +374,14 @@ type ChangeLog struct {
 
 // ChangeLogAttributeInfo represents the custom field involved in a change log entry.
 type ChangeLogAttributeInfo struct {
-	ID     int
-	TypeID string
+	ID int
+	// TypeID is the kind of the custom field. The values differ from
+	// [CustomFieldType]:
+	//   - 1: Text and Sentence
+	//   - 2: Number
+	//   - 3: Date
+	//   - 4: Single list, Multiple list, Checkbox and Radio
+	TypeID int
 }
 
 // ChangeLogNotificationInfo represents the notification involved in a change log entry.
