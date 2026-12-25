@@ -12,103 +12,103 @@ import (
 var datePattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 
 // DateFormat validates that date is formatted as yyyy-MM-dd.
-func DateFormat(field, date string) *Error {
+func DateFormat(target, date string) *Error {
 	if !datePattern.MatchString(date) {
-		return Invalid(field, fmt.Sprintf("must be formatted as yyyy-MM-dd, got %q", date))
+		return Invalid(target, fmt.Sprintf("must be formatted as yyyy-MM-dd, got %q", date))
 	}
 	return nil
 }
 
 // FiniteFloat64 validates that value is neither NaN nor infinite.
-func FiniteFloat64(field string, value float64) *Error {
+func FiniteFloat64(target string, value float64) *Error {
 	if math.IsNaN(value) || math.IsInf(value, 0) {
-		return Invalid(field, "must be a finite number")
+		return Invalid(target, "must be a finite number")
 	}
 	return nil
 }
 
 // IDOrKey validates that value is not empty/whitespace-only, not the literal "0",
 // and usable as a single path segment (see PathSegment).
-func IDOrKey(field, value string) *Error {
+func IDOrKey(target, value string) *Error {
 	if strings.TrimSpace(value) == "" {
-		return Invalid(field, "must not be empty")
+		return Invalid(target, "must not be empty")
 	}
 	if value == "0" {
-		return Invalid(field, "must not be '0'")
+		return Invalid(target, "must not be '0'")
 	}
-	return PathSegment(field, value)
+	return PathSegment(target, value)
 }
 
 // IntRange validates that value is within [min, max].
-func IntRange(field string, value, min, max int) *Error {
+func IntRange(target string, value, min, max int) *Error {
 	if value < min || value > max {
-		return Invalid(field, fmt.Sprintf("must be between %d and %d", min, max))
+		return Invalid(target, fmt.Sprintf("must be between %d and %d", min, max))
 	}
 	return nil
 }
 
 // NonEmptyString validates that value is not empty or whitespace-only.
-func NonEmptyString(field, value string) *Error {
+func NonEmptyString(target, value string) *Error {
 	if strings.TrimSpace(value) == "" {
-		return Invalid(field, "must not be empty")
+		return Invalid(target, "must not be empty")
 	}
 	return nil
 }
 
 // NonEmptyInts validates that values has at least one element.
-func NonEmptyInts(field string, values []int) *Error {
+func NonEmptyInts(target string, values []int) *Error {
 	if len(values) == 0 {
-		return Invalid(field, "must not be empty")
+		return Invalid(target, "must not be empty")
 	}
 	return nil
 }
 
 // NonEmptyStrings validates that values has at least one element and that no
 // element is empty or whitespace-only.
-func NonEmptyStrings(field string, values []string) *Error {
+func NonEmptyStrings(target string, values []string) *Error {
 	if len(values) == 0 {
-		return Invalid(field, "must not be empty")
+		return Invalid(target, "must not be empty")
 	}
 	for _, v := range values {
 		if strings.TrimSpace(v) == "" {
-			return Invalid(field, "must not contain empty values")
+			return Invalid(target, "must not contain empty values")
 		}
 	}
 	return nil
 }
 
 // NonNilReader validates that r is not nil.
-func NonNilReader(field string, r io.Reader) *Error {
+func NonNilReader(target string, r io.Reader) *Error {
 	if r == nil {
-		return Invalid(field, "must not be nil")
+		return Invalid(target, "must not be nil")
 	}
 	return nil
 }
 
 // NonNegativeFloat64 validates that value is finite and not less than 0.
-func NonNegativeFloat64(field string, value float64) *Error {
-	if ve := FiniteFloat64(field, value); ve != nil {
+func NonNegativeFloat64(target string, value float64) *Error {
+	if ve := FiniteFloat64(target, value); ve != nil {
 		return ve
 	}
 	if value < 0 {
-		return Invalid(field, "must not be less than 0")
+		return Invalid(target, "must not be less than 0")
 	}
 	return nil
 }
 
 // NonNegativeInt validates that value is not less than 0.
-func NonNegativeInt(field string, value int) *Error {
+func NonNegativeInt(target string, value int) *Error {
 	if value < 0 {
-		return Invalid(field, "must not be less than 0")
+		return Invalid(target, "must not be less than 0")
 	}
 	return nil
 }
 
 // NonNegativeInts validates that every element of values is not less than 0.
-func NonNegativeInts(field string, values []int) *Error {
+func NonNegativeInts(target string, values []int) *Error {
 	for _, v := range values {
 		if v < 0 {
-			return Invalid(field, fmt.Sprintf("%d must not be less than 0", v))
+			return Invalid(target, fmt.Sprintf("%d must not be less than 0", v))
 		}
 	}
 	return nil
@@ -117,31 +117,31 @@ func NonNegativeInts(field string, values []int) *Error {
 // PathSegment validates that value can be placed in a request path as
 // a single segment without changing the path structure: it must not be "." or
 // "..", and must not contain "/", "\" or control characters.
-func PathSegment(field, value string) *Error {
+func PathSegment(target, value string) *Error {
 	switch {
 	case value == "." || value == "..":
-		return Invalid(field, "must not be '.' or '..'")
+		return Invalid(target, "must not be '.' or '..'")
 	case strings.ContainsAny(value, `/\`):
-		return Invalid(field, "must not contain '/' or '\\'")
+		return Invalid(target, "must not contain '/' or '\\'")
 	case strings.IndexFunc(value, unicode.IsControl) >= 0:
-		return Invalid(field, "must not contain control characters")
+		return Invalid(target, "must not contain control characters")
 	}
 	return nil
 }
 
 // PositiveInt validates that value is not less than 1.
-func PositiveInt(field string, value int) *Error {
+func PositiveInt(target string, value int) *Error {
 	if value < 1 {
-		return Invalid(field, "must not be less than 1")
+		return Invalid(target, "must not be less than 1")
 	}
 	return nil
 }
 
 // PositiveInts validates that every element of values is not less than 1.
-func PositiveInts(field string, values []int) *Error {
+func PositiveInts(target string, values []int) *Error {
 	for _, v := range values {
 		if v < 1 {
-			return Invalid(field, fmt.Sprintf("%d must not be less than 1", v))
+			return Invalid(target, fmt.Sprintf("%d must not be less than 1", v))
 		}
 	}
 	return nil
