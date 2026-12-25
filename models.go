@@ -57,7 +57,7 @@ type ActivityContent struct {
 	// ([ActivityTypeGitPushed] and [ActivityTypeGitRepositoryCreated]).
 	Git *ActivityGit
 	// PullRequest is set for the activities about a pull request
-	// ([ActivityTypePullRequestAdded] to [ActivityTypePullRequestDeleted]).
+	// ([ActivityTypePullRequestAdded] to [ActivityTypePullRequestCommented]).
 	PullRequest *ActivityPullRequest
 	// IssueMulti is set for the activities about issues changed in bulk
 	// ([ActivityTypeIssueMultiUpdated], [ActivityTypeIssueDatesMultiUpdated]
