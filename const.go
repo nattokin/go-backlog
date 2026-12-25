@@ -372,9 +372,13 @@ const (
 	RoleAdministrator Role = 1
 	// RoleNoRestriction is a member or a guest without a restriction.
 	RoleNoRestriction Role = 2
-	// RoleAddIssueOnly is a member or a guest limited to adding issues.
+	// RoleAddIssueOnly is a member or a guest limited to adding issues. The
+	// user can view and add issues and comments, but cannot update issues or
+	// use shared files and Git repositories.
 	RoleAddIssueOnly Role = 3
-	// RoleViewOnly is a member or a guest limited to viewing.
+	// RoleViewOnly is a member or a guest limited to viewing. The user can view
+	// issues, but cannot add or update issues, add comments, or use shared files
+	// and Git repositories.
 	RoleViewOnly Role = 4
 )
 

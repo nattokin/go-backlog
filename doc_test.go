@@ -260,7 +260,8 @@ func TestDocMethodsPointToOptionService(t *testing.T) {
 }
 
 // methodRoles lists the methods that the official documentation limits to
-// some roles. Every other method is available to all roles.
+// administrators, with or without project administrators. The limits of
+// restricted users are described at RoleAddIssueOnly and RoleViewOnly instead.
 var methodRoles = map[string]string{
 	"DocumentService.Delete":                   roleAdminAndProjectAdmin,
 	"IssueService.Delete":                      roleAdminAndProjectAdmin,
