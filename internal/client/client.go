@@ -346,9 +346,9 @@ func newClient(baseURL string, credential Credential, opts ...*Option) (*Client,
 	}
 
 	config := &clientConfig{}
-	for _, option := range opts {
-		if option != nil {
-			option.set(config)
+	for _, opt := range opts {
+		if opt != nil {
+			opt.set(config)
 		}
 	}
 
@@ -393,9 +393,9 @@ func (c *Client) NewRequest(ctx context.Context, Method, spath string, opts ...*
 	}
 
 	config := &httpRequestConfig{}
-	for _, option := range opts {
-		if option != nil {
-			option.set(config)
+	for _, opt := range opts {
+		if opt != nil {
+			opt.set(config)
 		}
 	}
 
