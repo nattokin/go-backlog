@@ -109,6 +109,34 @@ func TestNew_validation(t *testing.T) {
 			wantError: true,
 			errMsg:    "missing host",
 		},
+		"baseURL-with-query": {
+			baseURL:   "https://example.com/?x=1",
+			apiKey:    "apiKey",
+			wantError: true,
+			errMsg:    "invalid baseURL: must not have a query or a fragment",
+		},
+		"baseURL-with-empty-query": {
+			baseURL:   "https://example.com?",
+			apiKey:    "apiKey",
+			wantError: true,
+			errMsg:    "invalid baseURL: must not have a query or a fragment",
+		},
+		"baseURL-with-fragment": {
+			baseURL:   "https://example.com/#frag",
+			apiKey:    "apiKey",
+			wantError: true,
+			errMsg:    "invalid baseURL: must not have a query or a fragment",
+		},
+		"valid-path": {
+			baseURL:   "https://example.com/backlog/",
+			apiKey:    "apiKey",
+			wantError: false,
+		},
+		"valid-path-with-escaped-characters": {
+			baseURL:   "https://example.com/a%3Fb%23c/",
+			apiKey:    "apiKey",
+			wantError: false,
+		},
 		"valid-input": {
 			baseURL:   "https://example.com",
 			apiKey:    "apiKey",

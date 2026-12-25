@@ -338,6 +338,13 @@ func newClient(baseURL string, credential Credential, opts ...*Option) (*Client,
 		return nil, NewConfigError(fmt.Sprintf("invalid baseURL %q: missing host", baseURL))
 	}
 
+	// url.ParseRequestURI does not parse a fragment, so look for the characters.
+	// The message does not include the URL, because its query may have a
+	// credential.
+	if strings.ContainsAny(baseURL, "?#") {
+		return nil, NewConfigError("invalid baseURL: must not have a query or a fragment")
+	}
+
 	config := &clientConfig{}
 	for _, option := range opts {
 		if option != nil {
