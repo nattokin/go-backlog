@@ -455,7 +455,7 @@ func ExampleIssueCommentOptionService() {
 	}
 	fmt.Printf("Count: %d, ID: %d, Content: %s\n", len(comments), comments[0].ID, comments[0].Content)
 	// Output:
-	// Count: 2, ID: 1, Content: This is a comment.
+	// Count: 3, ID: 1, Content: This is a comment.
 }
 
 // ExampleProjectOptionService demonstrates listing all the projects of the space

@@ -13,7 +13,9 @@ type issueCommentFixtures struct {
 	Single     *backlog.IssueComment
 	// ListJSON has the keys that Get Comment List returned on a real space, with
 	// made-up values. The second comment is an update of the issue without a
-	// comment, whose content is null.
+	// comment, whose content is null. The third comment is the one that Backlog
+	// adds when an issue is created with a notification; the items of its
+	// notifications are in the form of the official documentation.
 	ListJSON string
 	List     []*backlog.IssueComment
 }
@@ -210,6 +212,67 @@ var IssueComment = issueCommentFixtures{
         "updated": "2013-08-06T06:15:06Z",
         "stars": [],
         "notifications": []
+    },
+    {
+        "id": 3,
+        "projectId": 5,
+        "issueId": 50,
+        "content": null,
+        "changeLog": [
+            {
+                "field": "notification",
+                "newValue": null,
+                "originalValue": null,
+                "attachmentInfo": null,
+                "attributeInfo": null,
+                "notificationInfo": {
+                    "type": "issue.create"
+                }
+            }
+        ],
+        "createdUser": {
+            "id": 5686,
+            "userId": "takada",
+            "name": "takada",
+            "roleType": 2,
+            "lang": "ja",
+            "mailAddress": "takada@nulab.example",
+            "nulabAccount": {
+                "nulabId": "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+                "name": "takada",
+                "uniqueId": "takada",
+                "iconUrl": "https://example.com/icons/takada.png"
+            },
+            "keyword": "takada TAKADA",
+            "lastLoginTime": "2022-09-03T09:20:10Z"
+        },
+        "created": "2013-08-04T06:15:06Z",
+        "updated": "2013-08-04T06:15:06Z",
+        "stars": [],
+        "notifications": [
+            {
+                "id": 25,
+                "alreadyRead": false,
+                "reason": 3,
+                "user": {
+                    "id": 5686,
+                    "userId": "takada",
+                    "name": "takada",
+                    "roleType": 2,
+                    "lang": "ja",
+                    "mailAddress": "takada@nulab.example",
+                    "nulabAccount": {
+                        "nulabId": "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+                        "name": "takada",
+                        "uniqueId": "takada",
+                        "iconUrl": "https://example.com/icons/takada.png"
+                    },
+                    "keyword": "takada TAKADA",
+                    "lastLoginTime": "2022-09-03T09:20:10Z"
+                },
+                "resourceAlreadyRead": false
+            }
+        ]
     }
 ]
 `,
@@ -277,6 +340,56 @@ var IssueComment = issueCommentFixtures{
 			Updated:       mustTimestamp("2013-08-06T06:15:06Z"),
 			Stars:         []*backlog.Star{},
 			Notifications: []*backlog.Notification{},
+
+			ProjectID: 5,
+			IssueID:   50,
+		},
+		{
+			ID: 3,
+			ChangeLogs: []*backlog.ChangeLog{
+				{Field: "notification", NotificationInfo: &backlog.ChangeLogNotificationInfo{Type: "issue.create"}},
+			},
+			CreatedUser: &backlog.User{
+				ID:          5686,
+				UserID:      "takada",
+				Name:        "takada",
+				RoleType:    backlog.RoleNoRestriction,
+				Lang:        "ja",
+				MailAddress: "takada@nulab.example",
+				NulabAccount: &backlog.NulabAccount{
+					NulabID:  "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+					Name:     "takada",
+					UniqueID: "takada",
+					IconURL:  "https://example.com/icons/takada.png",
+				},
+				Keyword:       "takada TAKADA",
+				LastLoginTime: mustTimestamp("2022-09-03T09:20:10Z"),
+			},
+			Created: mustTimestamp("2013-08-04T06:15:06Z"),
+			Updated: mustTimestamp("2013-08-04T06:15:06Z"),
+			Stars:   []*backlog.Star{},
+			Notifications: []*backlog.Notification{
+				{
+					ID:     25,
+					Reason: backlog.NotificationReasonIssueCreated,
+					User: &backlog.User{
+						ID:          5686,
+						UserID:      "takada",
+						Name:        "takada",
+						RoleType:    backlog.RoleNoRestriction,
+						Lang:        "ja",
+						MailAddress: "takada@nulab.example",
+						NulabAccount: &backlog.NulabAccount{
+							NulabID:  "Hd7RmW2qLz9XcVb4NtKs8YfGj3PaEu6CoTi1BnQe5ZwMx0UvAr",
+							Name:     "takada",
+							UniqueID: "takada",
+							IconURL:  "https://example.com/icons/takada.png",
+						},
+						Keyword:       "takada TAKADA",
+						LastLoginTime: mustTimestamp("2022-09-03T09:20:10Z"),
+					},
+				},
+			},
 
 			ProjectID: 5,
 			IssueID:   50,
