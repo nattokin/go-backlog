@@ -85,7 +85,11 @@ func (o *requestOption) Set(v url.Values) error { return o.opt.Set(v) }
 type OptionService struct{}
 
 // CaptureHeader returns an option that stores the headers of the response to
-// the call in h, replacing what h held. Every method accepts it.
+// the call in h. Every method accepts it.
+//
+// CaptureHeader clears h at once, so h does not keep the headers of a previous
+// call when this one fails without a response. Create the option for each call:
+// an option that is used again does not clear h until a response is received.
 //
 // The headers are stored for an error response too, so they can be read
 // when the method returns an [*APIResponseError]. They are not stored when
@@ -104,6 +108,7 @@ type OptionService struct{}
 func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 	var store, storeRedirect func(http.Header)
 	if h != nil {
+		*h = ResponseHeader{}
 		store = func(header http.Header) { *h = ResponseHeader{Header: header} }
 		storeRedirect = func(header http.Header) { h.Redirects = append(h.Redirects, header) }
 	}
@@ -111,17 +116,21 @@ func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 }
 
 // CaptureRawJSON returns an option that stores the JSON body of the response
-// to the call in raw, replacing what raw held. Every method accepts it.
+// to the call in raw. Every method accepts it.
+//
+// CaptureRawJSON sets raw to nil at once, so raw does not keep the JSON of a
+// previous call when this one fails. Create the option for each call: an option
+// that is used again does not clear raw when the method rejects its arguments or
+// options, such as with a [*ValidationError].
 //
 // It is for reading what the library does not decode into its types, such as
 // keys that the API returns but the types do not have yet. raw holds the body
-// of a successful response that the method decodes as JSON. raw is set to nil
+// of a successful response that the method decodes as JSON. raw is nil
 // when the method decodes no JSON, such as for a download or a response with
 // no body, and when the API returns an error response, whose errors the
-// returned [*APIResponseError] holds, or no response is received. raw is left
-// unchanged when the method rejects its arguments or options, such as with a
-// [*ValidationError]. With an iterator, such as the one returned by
-// [IssueService.All], raw holds the JSON of the last page fetched.
+// returned [*APIResponseError] holds, or no response is received. With an
+// iterator, such as the one returned by [IssueService.All], raw holds the
+// JSON of the last page fetched.
 //
 // raw must not be nil. Like [OptionService.CaptureHeader], CaptureRawJSON does
 // not change the request. It stores nothing when wrapped in a custom
@@ -129,6 +138,7 @@ func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 func (s *OptionService) CaptureRawJSON(raw *json.RawMessage) RequestOption {
 	var store func(json.RawMessage)
 	if raw != nil {
+		*raw = nil
 		store = func(v json.RawMessage) { *raw = v }
 	}
 	return &requestOption{opt: option.CaptureRawJSON("raw", store).SetName("CaptureRawJSON")}
