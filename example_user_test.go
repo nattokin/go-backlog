@@ -109,6 +109,34 @@ func ExampleUserActivityService_List() {
 	// ID: 3153, Type: 2
 }
 
+func ExampleUserActivityService_All() {
+	c, err := backlog.NewClient(
+		"https://example.backlog.com",
+		"apiKey",
+	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	seq, err := c.User.Activity.All(context.Background(), 1, 100)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	var ids []int
+	for activity, err := range seq {
+		if err != nil {
+			fmt.Println("error:", err)
+			return
+		}
+		ids = append(ids, activity.ID)
+	}
+	fmt.Printf("Count: %d, First ID: %d\n", len(ids), ids[0])
+	// Output:
+	// Count: 17, First ID: 3153
+}
+
 func ExampleUserStarService_Count() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

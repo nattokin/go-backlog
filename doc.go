@@ -85,8 +85,9 @@
 //
 // # Pagination
 //
-// [IssueService.All] and [PullRequestService.All] return an iterator that
-// fetches the results page by page:
+// The All methods, such as [IssueService.All], [IssueCommentService.All] and
+// [SpaceActivityService.All], return an iterator that fetches the results page
+// by page:
 //
 //	issues, err := c.Issue.All(ctx, 100, c.Issue.Option.WithProjectIDs([]int{projectID}))
 //	if err != nil {
@@ -99,11 +100,14 @@
 //		fmt.Println(issue.IssueKey, issue.Summary)
 //	}
 //
-// The iterators fetch pages with an offset and do not see a consistent
-// snapshot of the data. If items are created, deleted or updated while
-// iterating, an item can be skipped or returned more than once. When
-// consistency matters, de-duplicate the results by ID. For issues, also sort
-// by a field that does not change, such as [IssueSortCreated].
+// The iterators over issues and pull requests fetch pages with an offset and do
+// not see a consistent snapshot of the data. If items are created, deleted or
+// updated while iterating, an item can be skipped or returned more than once.
+// When consistency matters, de-duplicate the results by ID. For issues, also
+// sort by a field that does not change, such as [IssueSortCreated].
+//
+// The iterators over comments and activities fetch pages by ID, so items
+// created or deleted while iterating do not shift later pages.
 //
 // # Errors
 //

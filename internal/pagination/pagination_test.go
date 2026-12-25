@@ -3,6 +3,7 @@ package pagination_test
 import (
 	"context"
 	"errors"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -197,5 +198,122 @@ func TestAll(t *testing.T) {
 
 		assert.Equal(t, []int{1}, got)
 		assert.Equal(t, 1, calls, "breaking out of the range loop must stop further fetches")
+	})
+}
+
+func TestAllByID(t *testing.T) {
+	t.Parallel()
+
+	identity := func(v *int) int { return *v }
+
+	cases := map[string]struct {
+		query url.Values
+		pages [][]int
+
+		wantQueries []string
+		want        []int
+	}{
+		"single-short-page": {
+			query:       url.Values{},
+			pages:       [][]int{{9}},
+			wantQueries: []string{""},
+			want:        []int{9},
+		},
+		"no-order": {
+			query:       url.Values{},
+			pages:       [][]int{{9, 7}, {4, 3}, {1}},
+			wantQueries: []string{"", "maxId=7", "maxId=3"},
+			want:        []int{9, 7, 4, 3, 1},
+		},
+		"asc": {
+			query:       url.Values{"order": {"asc"}},
+			pages:       [][]int{{1, 3}, {4, 7}, {}},
+			wantQueries: []string{"order=asc", "minId=3&order=asc", "minId=7&order=asc"},
+			want:        []int{1, 3, 4, 7},
+		},
+		"desc-with-range": {
+			query:       url.Values{"order": {"desc"}, "minId": {"2"}, "maxId": {"8"}},
+			pages:       [][]int{{7, 4}, {3}},
+			wantQueries: []string{"maxId=8&minId=2&order=desc", "maxId=4&minId=2&order=desc"},
+			want:        []int{7, 4, 3},
+		},
+		"asc-with-range": {
+			query:       url.Values{"order": {"asc"}, "minId": {"2"}, "maxId": {"8"}},
+			pages:       [][]int{{3, 4}, {7}},
+			wantQueries: []string{"maxId=8&minId=2&order=asc", "maxId=8&minId=4&order=asc"},
+			want:        []int{3, 4, 7},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			before := tc.query.Encode()
+			var queries []string
+			seq := pagination.AllByID(t.Context(), 2, tc.query, identity, func(_ context.Context, query url.Values) ([]*int, error) {
+				page := tc.pages[len(queries)]
+				queries = append(queries, query.Encode())
+				out := make([]*int, len(page))
+				for i, v := range page {
+					out[i] = &v
+				}
+				return out, nil
+			})
+
+			// The second pass checks that an iterator starts over when it is
+			// ranged over again.
+			for range 2 {
+				queries = nil
+				var got []int
+				for v, err := range seq {
+					require.NoError(t, err)
+					got = append(got, *v)
+				}
+				assert.Equal(t, tc.want, got)
+				assert.Equal(t, tc.wantQueries, queries)
+			}
+			assert.Equal(t, before, tc.query.Encode(), "the base query must not be changed")
+		})
+	}
+
+	t.Run("break-stops-fetching", func(t *testing.T) {
+		t.Parallel()
+
+		calls := 0
+		for range pagination.AllByID(t.Context(), 1, url.Values{}, identity, func(context.Context, url.Values) ([]*int, error) {
+			calls++
+			return []*int{&calls}, nil
+		}) {
+			break
+		}
+		assert.Equal(t, 1, calls)
+	})
+
+	t.Run("error-on-second-page", func(t *testing.T) {
+		t.Parallel()
+
+		wantErr := errors.New("fetch failed")
+		calls := 0
+		var got []int
+		var gotErr error
+		for v, err := range pagination.AllByID(t.Context(), 1, url.Values{}, identity, func(context.Context, url.Values) ([]*int, error) {
+			calls++
+			if calls == 2 {
+				return nil, wantErr
+			}
+			one := 1
+			return []*int{&one}, nil
+		}) {
+			if err != nil {
+				assert.Nil(t, v)
+				gotErr = err
+				continue
+			}
+			got = append(got, *v)
+		}
+		assert.Equal(t, []int{1}, got)
+		require.ErrorIs(t, gotErr, wantErr)
+		assert.Equal(t, 2, calls, "iteration must stop after an error")
 	})
 }
