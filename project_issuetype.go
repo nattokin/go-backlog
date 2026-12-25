@@ -25,6 +25,8 @@ var projectIssueTypeUpdateValidTypes = []option.ParamType{
 	option.ParamColor,
 	option.ParamTemplateSummary,
 	option.ParamTemplateDescription,
+	option.ClearTemplateSummary,
+	option.ClearTemplateDescription,
 }
 
 // ProjectIssueTypeService handles communication with the project issue-type-related methods of the Backlog API.
@@ -114,6 +116,8 @@ func (s *ProjectIssueTypeService) Create(ctx context.Context, projectIDOrKey, na
 //   - [ProjectIssueTypeOptionService.WithName]
 //   - [ProjectIssueTypeOptionService.WithTemplateDescription]
 //   - [ProjectIssueTypeOptionService.WithTemplateSummary]
+//   - [ProjectIssueTypeOptionService.WithoutTemplateDescription]
+//   - [ProjectIssueTypeOptionService.WithoutTemplateSummary]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -209,13 +213,27 @@ func (s *ProjectIssueTypeOptionService) WithName(name string) RequestOption {
 }
 
 // WithTemplateDescription sets the default description template for new issues of this type.
+// The value must not be empty. To remove the template on update, use
+// [ProjectIssueTypeOptionService.WithoutTemplateDescription].
 func (s *ProjectIssueTypeOptionService) WithTemplateDescription(description string) RequestOption {
-	return &requestOption{opt: option.WithTemplateDescription(description).SetName("WithTemplateDescription")}
+	return &requestOption{opt: option.WithTemplateDescription("description", description).SetName("WithTemplateDescription")}
 }
 
 // WithTemplateSummary sets the default summary template for new issues of this type.
+// The value must not be empty. To remove the template on update, use
+// [ProjectIssueTypeOptionService.WithoutTemplateSummary].
 func (s *ProjectIssueTypeOptionService) WithTemplateSummary(summary string) RequestOption {
-	return &requestOption{opt: option.WithTemplateSummary(summary).SetName("WithTemplateSummary")}
+	return &requestOption{opt: option.WithTemplateSummary("summary", summary).SetName("WithTemplateSummary")}
+}
+
+// WithoutTemplateDescription removes the default description template of the issue type.
+func (s *ProjectIssueTypeOptionService) WithoutTemplateDescription() RequestOption {
+	return &requestOption{opt: option.WithoutTemplateDescription().SetName("WithoutTemplateDescription")}
+}
+
+// WithoutTemplateSummary removes the default summary template of the issue type.
+func (s *ProjectIssueTypeOptionService) WithoutTemplateSummary() RequestOption {
+	return &requestOption{opt: option.WithoutTemplateSummary().SetName("WithoutTemplateSummary")}
 }
 
 // ──────────────────────────────────────────────────────────────

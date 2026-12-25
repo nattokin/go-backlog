@@ -149,6 +149,8 @@ func TestParamType_Value(t *testing.T) {
 		option.ClearReleaseDueDate:                    "_clearReleaseDueDate",
 		option.ClearResolutionID:                      "_clearResolutionId",
 		option.ClearStartDate:                         "_clearStartDate",
+		option.ClearTemplateDescription:               "_clearTemplateDescription",
+		option.ClearTemplateSummary:                   "_clearTemplateSummary",
 		option.ClearVersionIDs:                        "_clearVersionId",
 		option.FilterCustomField:                      "_filterCustomField",
 	}

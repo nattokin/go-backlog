@@ -92,6 +92,16 @@ func WithoutStartDate() *Option {
 	return clearOption(ParamStartDate, ClearStartDate)
 }
 
+// WithoutTemplateDescription returns an option to clear `templateDescription`.
+func WithoutTemplateDescription() *Option {
+	return clearOption(ParamTemplateDescription, ClearTemplateDescription)
+}
+
+// WithoutTemplateSummary returns an option to clear `templateSummary`.
+func WithoutTemplateSummary() *Option {
+	return clearOption(ParamTemplateSummary, ClearTemplateSummary)
+}
+
 // WithoutVersions returns an option to clear `versionId[]`.
 func WithoutVersions() *Option {
 	return clearOption(ParamVersionIDs, ClearVersionIDs)

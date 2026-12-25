@@ -93,6 +93,16 @@ func TestOptionService_clear(t *testing.T) {
 			wantType: option.ClearStartDate,
 			wantKey:  "startDate",
 		},
+		"WithoutTemplateDescription": {
+			option:   option.WithoutTemplateDescription(),
+			wantType: option.ClearTemplateDescription,
+			wantKey:  "templateDescription",
+		},
+		"WithoutTemplateSummary": {
+			option:   option.WithoutTemplateSummary(),
+			wantType: option.ClearTemplateSummary,
+			wantKey:  "templateSummary",
+		},
 		"WithoutVersions": {
 			option:   option.WithoutVersions(),
 			wantType: option.ClearVersionIDs,
