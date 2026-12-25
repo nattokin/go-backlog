@@ -99,7 +99,8 @@ type OptionService struct{}
 // holds the headers of the last response, and h.Redirects is nil.
 //
 // h must not be nil. Unlike the With options, which build the request,
-// CaptureHeader does not change the request.
+// CaptureHeader does not change the request. It stores nothing when wrapped in
+// a custom [RequestOption].
 func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 	var store, storeRedirect func(http.Header)
 	if h != nil {
@@ -122,7 +123,8 @@ func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 // JSON of the last page fetched.
 //
 // raw must not be nil. Like [OptionService.CaptureHeader], CaptureRawJSON does
-// not change the request.
+// not change the request. It stores nothing when wrapped in a custom
+// [RequestOption].
 func (s *OptionService) CaptureRawJSON(raw *json.RawMessage) RequestOption {
 	var store func(json.RawMessage)
 	if raw != nil {
