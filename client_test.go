@@ -1,8 +1,12 @@
 package backlog
 
 import (
+	"context"
+	"fmt"
+	"io"
 	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -38,7 +42,7 @@ func TestNewClient(t *testing.T) {
 		}
 
 		assert.NotNil(t, c.httpClient)
-		assert.Equal(t, client.Credential{Type: client.CredentialAPIKey, Value: apiKey}, c.httpClient.Credential)
+		assert.Equal(t, client.Credential{Type: client.CredentialAPIKey, APIKey: apiKey}, c.httpClient.Credential)
 	})
 
 	t.Run("with-doer", func(t *testing.T) {
@@ -100,7 +104,7 @@ func TestNewOAuthClient(t *testing.T) {
 	t.Parallel()
 
 	baseURL := "https://example.com"
-	accessToken := "accessToken"
+	accessToken := func(context.Context) (string, error) { return "accessToken", nil }
 
 	t.Run("initialization", func(t *testing.T) {
 		t.Parallel()
@@ -121,7 +125,7 @@ func TestNewOAuthClient(t *testing.T) {
 		}
 
 		assert.NotNil(t, c.httpClient)
-		assert.Equal(t, client.Credential{Type: client.CredentialAccessToken, Value: accessToken}, c.httpClient.Credential)
+		assert.Equal(t, client.CredentialAccessToken, c.httpClient.Credential.Type)
 	})
 
 	t.Run("with-doer", func(t *testing.T) {
@@ -165,18 +169,55 @@ func TestNewOAuthClient(t *testing.T) {
 	})
 
 	t.Run("error-client.NewOAuth", func(t *testing.T) {
-		c, err := NewOAuthClient("", "")
+		c, err := NewOAuthClient(baseURL, nil)
 		var target *ConfigError
 		require.ErrorAs(t, err, &target)
+		require.EqualError(t, err, "backlog: missing access token function")
 		assert.Nil(t, c)
 	})
 
 	t.Run("error-invalid-baseURL", func(t *testing.T) {
-		c, err := NewOAuthClient("example.backlog.com", "credential")
+		c, err := NewOAuthClient("example.backlog.com", accessToken)
 		var target *ConfigError
 		require.ErrorAs(t, err, &target)
 		assert.Nil(t, c)
 	})
+}
+
+func TestNewOAuthClient_accessTokenPerRequest(t *testing.T) {
+	t.Parallel()
+
+	type ctxKey struct{}
+
+	calls := 0
+	var got []string
+	c, err := NewOAuthClient(
+		"https://example.com",
+		func(ctx context.Context) (string, error) {
+			assert.Equal(t, "value", ctx.Value(ctxKey{}))
+			calls++
+			return fmt.Sprintf("token%d", calls), nil
+		},
+		WithDoer(mock.NewDoer(t, func(req *http.Request) (*http.Response, error) {
+			got = append(got, req.Header.Get("Authorization"))
+			body := `[{"id":1}]`
+			if len(got) > 2 {
+				body = `[]`
+			}
+			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}, nil
+		})),
+	)
+	require.NoError(t, err)
+	assert.Zero(t, calls, "called before a request")
+
+	// Each page is one request.
+	ctx := context.WithValue(t.Context(), ctxKey{}, "value")
+	issues, err := c.Issue.All(ctx, 1)
+	require.NoError(t, err)
+	for _, err := range issues {
+		require.NoError(t, err)
+	}
+	assert.Equal(t, []string{"Bearer token1", "Bearer token2", "Bearer token3"}, got)
 }
 
 func TestResponseHeader_RateLimitStatus(t *testing.T) {
