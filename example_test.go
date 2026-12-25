@@ -10,7 +10,7 @@ import (
 	backlog "github.com/nattokin/go-backlog"
 )
 
-// Example demonstrates basic usage: creating a client and listing wiki pages.
+// Example demonstrates basic usage: creating a client and listing issues.
 func Example() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -21,14 +21,14 @@ func Example() {
 		return
 	}
 
-	wikis, err := c.Wiki.List(context.Background(), "MYPROJECT")
+	issues, err := c.Issue.List(context.Background())
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Printf("ID: %d, Name: %s\n", wikis[0].ID, wikis[0].Name)
+	fmt.Printf("Key: %s, Summary: %s\n", issues[0].IssueKey, issues[0].Summary)
 	// Output:
-	// ID: 112, Name: test1
+	// Key: PRJ-1, Summary: First issue
 }
 
 // Example_withOptions demonstrates using option methods to filter results.
@@ -42,18 +42,18 @@ func Example_withOptions() {
 		return
 	}
 
-	wikis, err := c.Wiki.List(
+	issues, err := c.Issue.List(
 		context.Background(),
-		"MYPROJECT",
-		c.Wiki.Option.WithKeyword("test"),
+		c.Issue.Option.WithProjectIDs([]int{1}),
+		c.Issue.Option.WithKeyword("First"),
 	)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Printf("ID: %d, Name: %s\n", wikis[0].ID, wikis[0].Name)
+	fmt.Printf("Key: %s, Summary: %s\n", issues[0].IssueKey, issues[0].Summary)
 	// Output:
-	// ID: 112, Name: test1
+	// Key: PRJ-1, Summary: First issue
 }
 
 // ExampleNewClient demonstrates basic client initialization.

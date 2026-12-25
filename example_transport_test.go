@@ -1,6 +1,7 @@
 package backlog_test
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"net/http"
@@ -34,7 +35,13 @@ func (exampleTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		defer req.Body.Close()
 		// Read the body to the end, as a real transport does: an upload body
 		// is streamed, and Upload fails when it is not fully sent.
-		_, _ = io.Copy(io.Discard, req.Body)
+		body, err := io.ReadAll(req.Body)
+		if err != nil {
+			return nil, err
+		}
+		// A RoundTripper must not modify the request, so give a copy to respond.
+		req = req.Clone(req.Context())
+		req.Body = io.NopCloser(bytes.NewReader(body))
 	}
 
 	key := req.Method + " " + strings.TrimPrefix(req.URL.Path, "/api/v2")
@@ -122,15 +129,15 @@ var exampleRoutes = map[string]respondFunc{
 
 	"GET /projects/TEST/categories":       jsonBody(fixture.Category.ListJSON),
 	"POST /projects/TEST/categories":      jsonBody(fixture.Category.SingleJSON),
-	"PATCH /projects/TEST/categories/12":  jsonBody(fixture.Category.SingleJSON),
+	"PATCH /projects/TEST/categories/12":  updateName(fixture.Category.SingleJSON, "Bug"),
 	"DELETE /projects/TEST/categories/12": jsonBody(fixture.Category.SingleJSON),
 
 	"GET /projects/TEST/customFields":               jsonBody(fixture.CustomField.ListJSON),
 	"POST /projects/TEST/customFields":              jsonBody(fixture.CustomField.SingleJSON),
-	"PATCH /projects/TEST/customFields/1":           jsonBody(fixture.CustomField.SingleJSON),
+	"PATCH /projects/TEST/customFields/1":           updateName(fixture.CustomField.SingleJSON, "Sprint"),
 	"DELETE /projects/TEST/customFields/1":          jsonBody(fixture.CustomField.SingleJSON),
 	"POST /projects/TEST/customFields/1/items":      jsonBody(fixture.CustomField.SingleJSON),
-	"PATCH /projects/TEST/customFields/1/items/10":  jsonBody(fixture.CustomField.SingleJSON),
+	"PATCH /projects/TEST/customFields/5/items/20":  updateName(fixture.CustomField.CheckBoxJSON, "Windows"),
 	"DELETE /projects/TEST/customFields/1/items/10": jsonBody(fixture.CustomField.SingleJSON),
 
 	"GET /projects/TEST/diskUsage": jsonBody(fixture.Project.DiskUsageJSON),
@@ -142,7 +149,7 @@ var exampleRoutes = map[string]respondFunc{
 
 	"GET /projects/TEST/issueTypes":      jsonBody(fixture.IssueType.ListJSON),
 	"POST /projects/TEST/issueTypes":     jsonBody(fixture.IssueType.SingleJSON),
-	"PATCH /projects/TEST/issueTypes/1":  jsonBody(fixture.IssueType.SingleJSON),
+	"PATCH /projects/TEST/issueTypes/1":  updateName(fixture.IssueType.SingleJSON, "Bug"),
 	"DELETE /projects/TEST/issueTypes/1": jsonBody(fixture.IssueType.SingleJSON),
 
 	"GET /projects/TEST/statuses":                      jsonBody(fixture.Status.ListJSON),
@@ -161,13 +168,13 @@ var exampleRoutes = map[string]respondFunc{
 
 	"GET /projects/TEST/versions":      jsonBody(fixture.Version.ListJSON),
 	"POST /projects/TEST/versions":     jsonBody(fixture.Version.SingleJSON),
-	"PATCH /projects/TEST/versions/1":  jsonBody(fixture.Version.SingleJSON),
+	"PATCH /projects/TEST/versions/1":  updateName(fixture.Version.SingleJSON, "Version 1.0"),
 	"DELETE /projects/TEST/versions/1": jsonBody(fixture.Version.SingleJSON),
 
 	"GET /projects/TEST/webhooks":      jsonBody(fixture.Webhook.ListJSON),
 	"POST /projects/TEST/webhooks":     jsonBody(fixture.Webhook.AllEventJSON),
 	"GET /projects/TEST/webhooks/1":    jsonBody(fixture.Webhook.AllEventJSON),
-	"PATCH /projects/TEST/webhooks/1":  jsonBody(fixture.Webhook.AllEventJSON),
+	"PATCH /projects/TEST/webhooks/1":  updateName(fixture.Webhook.AllEventJSON, "Example Webhook"),
 	"DELETE /projects/TEST/webhooks/1": jsonBody(fixture.Webhook.AllEventJSON),
 
 	// PullRequest
@@ -335,6 +342,22 @@ type respondFunc = func(*http.Request) (*http.Response, error)
 // jsonBody responds with HTTP 200 and the given JSON body.
 func jsonBody(body string) respondFunc {
 	return mock.NewDoFunc(body)
+}
+
+// updateName responds with HTTP 200 and the given JSON body. When the request
+// has a name parameter, the name oldName in the body is replaced with it, as the
+// API does.
+func updateName(body, oldName string) respondFunc {
+	return func(req *http.Request) (*http.Response, error) {
+		if err := req.ParseForm(); err != nil {
+			return nil, err
+		}
+		updated := body
+		if name := req.PostForm.Get("name"); name != "" {
+			updated = strings.Replace(body, fmt.Sprintf(`"name": %q`, oldName), fmt.Sprintf(`"name": %q`, name), 1)
+		}
+		return jsonBody(updated)(req)
+	}
 }
 
 // redirect returns a respondFunc that redirects to location, with the rate

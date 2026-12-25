@@ -458,7 +458,8 @@ func ExampleIssueCommentOptionService() {
 	// Count: 2, ID: 1, Content: This is a comment.
 }
 
-// ExampleProjectOptionService demonstrates listing all projects including archived ones.
+// ExampleProjectOptionService demonstrates listing all the projects of the space
+// except archived ones, as an administrator.
 func ExampleProjectOptionService() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",

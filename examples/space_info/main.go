@@ -36,18 +36,20 @@ func main() {
 	fmt.Printf("Timezone  : %s\n", space.Timezone)
 	fmt.Printf("Lang      : %s\n", space.Lang)
 
-	// Disk usage
+	// Disk usage. Only administrators can get it, so continue without it on an
+	// error.
 	fmt.Println()
 	disk, err := c.Space.DiskUsage(ctx)
 	if err != nil {
-		log.Fatalf("failed to fetch disk usage: %v", err)
+		log.Printf("warning: failed to fetch disk usage: %v", err)
+	} else {
+		fmt.Printf("Disk Usage (capacity: %s)\n", formatBytes(disk.Capacity))
+		fmt.Printf("  Issue      : %s\n", formatBytes(disk.Issue))
+		fmt.Printf("  Wiki       : %s\n", formatBytes(disk.Wiki))
+		fmt.Printf("  File       : %s\n", formatBytes(disk.File))
+		fmt.Printf("  Git        : %s\n", formatBytes(disk.Git))
+		fmt.Printf("  Subversion : %s\n", formatBytes(disk.Subversion))
 	}
-	fmt.Printf("Disk Usage (capacity: %s)\n", formatBytes(disk.Capacity))
-	fmt.Printf("  Issue      : %s\n", formatBytes(disk.Issue))
-	fmt.Printf("  Wiki       : %s\n", formatBytes(disk.Wiki))
-	fmt.Printf("  File       : %s\n", formatBytes(disk.File))
-	fmt.Printf("  Git        : %s\n", formatBytes(disk.Git))
-	fmt.Printf("  Subversion : %s\n", formatBytes(disk.Subversion))
 
 	// Recent activity
 	fmt.Println()

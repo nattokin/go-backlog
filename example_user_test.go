@@ -82,6 +82,8 @@ func ExampleUserService_Icon() {
 		fmt.Println("error:", err)
 		return
 	}
+	defer icon.Body.Close()
+
 	fmt.Printf("ContentType: %s, FileName: %s\n", icon.ContentType, icon.Filename)
 	// Output:
 	// ContentType: image/png, FileName: icon.png

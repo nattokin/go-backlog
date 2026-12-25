@@ -209,6 +209,8 @@ func ExampleIssueAttachmentService_Download() {
 		fmt.Println("error:", err)
 		return
 	}
+	defer file.Body.Close()
+
 	fmt.Printf("ContentType: %s, FileName: %s\n", file.ContentType, file.Filename)
 	// Output:
 	// ContentType: image/png, FileName: A.png

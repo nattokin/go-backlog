@@ -21,19 +21,30 @@ go run . <PROJECT_KEY> <OUTPUT_DIR>
 ```
 OUTPUT_DIR/
   Home.md
-  Getting_Started.md
+  Getting Started.md
+  API Reference.md
+  history/
+    123/
+      1.md
+      2.md
+    456/
+      1.md
+    789/
+      1.md
+      2.md
+      3.md
   attachments/
     123/
       diagram.png
-    456/
+    789/
       spec.pdf
 ```
 
-Each wiki page is saved as `<OUTPUT_DIR>/<wiki-name>.md`. Attachments are saved under `<OUTPUT_DIR>/attachments/<wiki-id>/`, named after the base name of the filename returned by the API, or `attachment-<ATTACHMENT_ID>` when the API returns none. Characters unsafe for filenames (`/ \ : * ? " < > |`) in wiki names are replaced with `_`. When another page already uses the same filename, the page is saved as `<wiki-name>_<wiki-id>.md`.
+Each wiki page is saved as `<OUTPUT_DIR>/<wiki-name>.md`. Every version of the page is saved as `<OUTPUT_DIR>/history/<wiki-id>/<version>.md`. Attachments are saved under `<OUTPUT_DIR>/attachments/<wiki-id>/`, named after the base name of the filename returned by the API, or `attachment-<ATTACHMENT_ID>` when the API returns none. Characters unsafe for filenames (`/ \ : * ? " < > |`) in wiki names are replaced with `_`. When another page already uses the same filename, the page is saved as `<wiki-name>_<wiki-id>.md`.
 
 ```
 3 wiki page(s) found in MYPROJECT
-  [123] Home — 5 version(s), 1 attachment(s)
-  [456] Getting Started — 2 version(s), 0 attachment(s)
-  [789] API Reference — 8 version(s), 3 attachment(s)
+  [123] Home — 2 version(s), 1 attachment(s)
+  [456] Getting Started — 1 version(s), 0 attachment(s)
+  [789] API Reference — 3 version(s), 1 attachment(s)
 ```

@@ -144,6 +144,8 @@ func ExampleProjectService_Icon() {
 		fmt.Println("error:", err)
 		return
 	}
+	defer icon.Body.Close()
+
 	fmt.Printf("ContentType: %s, FileName: %s\n", icon.ContentType, icon.Filename)
 	// Output:
 	// ContentType: image/png, FileName: test.png
@@ -226,7 +228,7 @@ func ExampleProjectCategoryService_Update() {
 	}
 	fmt.Printf("ID: %d, Name: %s\n", category.ID, category.Name)
 	// Output:
-	// ID: 12, Name: Bug
+	// ID: 12, Name: Bug Fixed
 }
 
 func ExampleProjectCategoryService_Delete() {
@@ -311,7 +313,7 @@ func ExampleProjectCustomFieldService_Update() {
 	}
 	fmt.Printf("ID: %d, Name: %s\n", field.ID, field.Name)
 	// Output:
-	// ID: 1, Name: Sprint
+	// ID: 1, Name: Sprint Updated
 }
 
 func ExampleProjectCustomFieldService_Delete() {
@@ -364,14 +366,14 @@ func ExampleProjectCustomFieldService_UpdateListItem() {
 		return
 	}
 
-	field, err := c.Project.CustomField.UpdateListItem(context.Background(), "TEST", 1, 10, "Item1 Updated")
+	field, err := c.Project.CustomField.UpdateListItem(context.Background(), "TEST", 5, 20, "Windows Updated")
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Printf("ID: %d, Name: %s\n", field.ID, field.Name)
+	fmt.Printf("ID: %d, Item: %s\n", field.ID, field.Items[0].Name)
 	// Output:
-	// ID: 1, Name: Sprint
+	// ID: 5, Item: Windows Updated
 }
 
 func ExampleProjectCustomFieldService_DeleteListItem() {
@@ -453,7 +455,7 @@ func ExampleProjectIssueTypeService_Update() {
 	}
 	fmt.Printf("ID: %d, Name: %s\n", issueType.ID, issueType.Name)
 	// Output:
-	// ID: 1, Name: Bug
+	// ID: 1, Name: Bug Updated
 }
 
 func ExampleProjectIssueTypeService_Delete() {
@@ -511,6 +513,8 @@ func ExampleProjectSharedFileService_Download() {
 		fmt.Println("error:", err)
 		return
 	}
+	defer file.Body.Close()
+
 	fmt.Printf("ContentType: %s, FileName: %s\n", file.ContentType, file.Filename)
 	// Output:
 	// ContentType: image/png, FileName: shared.png
@@ -808,7 +812,7 @@ func ExampleProjectWebhookService_Update() {
 	}
 	fmt.Printf("ID: %d, Name: %s\n", wh.ID, wh.Name)
 	// Output:
-	// ID: 1, Name: Example Webhook
+	// ID: 1, Name: updated
 }
 
 func ExampleProjectWebhookService_Delete() {
@@ -1002,7 +1006,7 @@ func ExampleProjectVersionService_Update() {
 	}
 	fmt.Printf("ID: %d, Name: %s\n", version.ID, version.Name)
 	// Output:
-	// ID: 1, Name: Version 1.0
+	// ID: 1, Name: updated
 }
 
 func ExampleProjectVersionService_Delete() {

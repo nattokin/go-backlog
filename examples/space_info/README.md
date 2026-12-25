@@ -18,6 +18,8 @@ go run .
 
 No arguments required.
 
+Only administrators can get the disk usage. For other users, the program prints a warning and continues without it.
+
 ## Output
 
 ```
@@ -33,6 +35,6 @@ Disk Usage (capacity: 10.00 GB)
   Subversion : 0 B
 
 Recent Activity (10 entries)
-  [type:1] John Doe — MYPROJECT-123: Fix login bug (2026-05-14 10:00:00)
+  [type:1] John Doe — Fix login bug (2026-05-14 10:00:00)
   ...
 ```

@@ -66,9 +66,21 @@ func main() {
 		}
 
 		// Fetch and save version history.
-		histories, err := c.Wiki.History.List(ctx, w.ID)
+		histories, err := listHistory(ctx, c, w.ID)
 		if err != nil {
 			log.Printf("warning: failed to fetch history for wiki %d: %v", w.ID, err)
+		}
+		if len(histories) > 0 {
+			historyDir := filepath.Join(outDir, "history", fmt.Sprintf("%d", w.ID))
+			if err := os.MkdirAll(historyDir, 0755); err != nil {
+				log.Printf("warning: failed to create history dir: %v", err)
+			}
+			for _, h := range histories {
+				path := filepath.Join(historyDir, fmt.Sprintf("%d.md", h.Version))
+				if err := os.WriteFile(path, []byte(h.Content), 0644); err != nil {
+					log.Printf("warning: failed to write %s: %v", path, err)
+				}
+			}
 		}
 
 		// Download attachments.
@@ -95,6 +107,31 @@ func main() {
 
 		fmt.Printf("  [%d] %s — %d version(s), %d attachment(s)\n",
 			w.ID, page.Name, len(histories), len(attachments))
+	}
+}
+
+// listHistory returns all versions of a wiki page, from the oldest. The API
+// returns up to 100 versions at a time, so it gets the versions after the last
+// one until none are left. On an error, it returns the versions that it got.
+func listHistory(ctx context.Context, c *backlog.Client, wikiID int) ([]*backlog.WikiHistory, error) {
+	const count = 100
+	var all []*backlog.WikiHistory
+	for {
+		opts := []backlog.RequestOption{
+			c.Wiki.History.Option.WithCount(count),
+			c.Wiki.History.Option.WithOrder(backlog.OrderAsc),
+		}
+		if len(all) > 0 {
+			opts = append(opts, c.Wiki.History.Option.WithVersionAfter(all[len(all)-1].Version))
+		}
+		page, err := c.Wiki.History.List(ctx, wikiID, opts...)
+		if err != nil {
+			return all, err
+		}
+		all = append(all, page...)
+		if len(page) < count {
+			return all, nil
+		}
 	}
 }
 
