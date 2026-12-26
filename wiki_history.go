@@ -21,7 +21,7 @@ import (
 
 // WikiHistory represents a version history entry for a wiki page.
 type WikiHistory struct {
-	PageID      int
+	WikiID      int
 	Version     int
 	Name        string
 	Content     string

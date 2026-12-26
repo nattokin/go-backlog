@@ -212,8 +212,8 @@ func ExampleIssueOptionService_filter() {
 		c.Issue.Option.WithResolutionIDs([]int{backlog.ResolutionFixed}),
 
 		// Only issues that have attachments and linked shared files.
-		c.Issue.Option.WithAttachment(true),
-		c.Issue.Option.WithSharedFile(true),
+		c.Issue.Option.WithHasAttachment(true),
+		c.Issue.Option.WithHasSharedFile(true),
 
 		// Sort by due date, the earliest first.
 		c.Issue.Option.WithSort(backlog.IssueSortDueDate),
@@ -1130,9 +1130,9 @@ func ExampleWikiHistoryOptionService() {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Printf("Count: %d, PageID: %d\n", len(entries), entries[0].PageID)
+	fmt.Printf("Count: %d, WikiID: %d\n", len(entries), entries[0].WikiID)
 	// Output:
-	// Count: 2, PageID: 34
+	// Count: 2, WikiID: 34
 }
 
 // ExampleWikiHistoryOptionService_versionRange demonstrates getting the

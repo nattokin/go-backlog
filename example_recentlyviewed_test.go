@@ -136,7 +136,7 @@ func ExampleRecentlyViewedService_Wikis() {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Printf("Name: %s\n", wikis[0].Page.Name)
+	fmt.Printf("Name: %s\n", wikis[0].Wiki.Name)
 	// Output:
 	// Name: Home
 }
@@ -161,7 +161,7 @@ func ExampleRecentlyViewedService_AllWikis() {
 			fmt.Println("error:", err)
 			return
 		}
-		fmt.Println(entry.Page.Name)
+		fmt.Println(entry.Wiki.Name)
 	}
 	// Output:
 	// Home

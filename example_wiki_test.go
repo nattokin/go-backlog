@@ -248,9 +248,9 @@ func ExampleWikiHistoryService_List() {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Printf("PageID: %d, Version: %d, Name: %s\n", entries[0].PageID, entries[0].Version, entries[0].Name)
+	fmt.Printf("WikiID: %d, Version: %d, Name: %s\n", entries[0].WikiID, entries[0].Version, entries[0].Name)
 	// Output:
-	// PageID: 34, Version: 2, Name: Home
+	// WikiID: 34, Version: 2, Name: Home
 }
 
 func ExampleWikiHistoryService_All() {

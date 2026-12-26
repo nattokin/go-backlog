@@ -612,7 +612,7 @@ var RecentlyViewed = recentlyViewedFixtures{
 `,
 	WikiList: []*backlog.RecentlyViewedWiki{
 		{
-			Page: &backlog.Wiki{
+			Wiki: &backlog.Wiki{
 				ID:          10,
 				ProjectID:   1,
 				Name:        "Home",
@@ -629,7 +629,7 @@ var RecentlyViewed = recentlyViewedFixtures{
 			Updated: mustTime("2014-07-11T06:21:07Z"),
 		},
 		{
-			Page: &backlog.Wiki{
+			Wiki: &backlog.Wiki{
 				ID:          11,
 				ProjectID:   1,
 				Name:        "Guide",
