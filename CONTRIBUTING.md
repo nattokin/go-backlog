@@ -7,6 +7,7 @@ By taking part in this project, you agree to follow the [Code of Conduct](CODE_O
 ## Reporting issues
 
 - Use the issue templates for bug reports and feature requests.
+- Write issues in English, and use a plain title without prefixes such as `fix:`.
 - Do not report a security vulnerability in a public issue. Follow the [Security Policy](SECURITY.md) instead.
 - Before starting work on a new feature or a large change, open an issue to discuss it. Small fixes, such as typos, can go straight to a pull request.
 - Closed issues and pull requests are locked automatically after a period of inactivity. To follow up on one, open a new issue and link to the old one.
@@ -27,7 +28,7 @@ golangci-lint run
 go test ./... -race -shuffle=on
 ```
 
-Coverage is measured on CI by Codecov. Keep it at 100%. Do not leave code paths that tests cannot reach; if a branch cannot be tested, reconsider the design instead.
+Coverage is measured on CI by Codecov. Keep it at 100% for each package, measured with the tests of that package alone: code in `internal` that only the tests of the root package reach does not count. Do not leave code paths that tests cannot reach; if a branch cannot be tested, reconsider the design instead.
 
 ## Pull requests
 
@@ -35,6 +36,7 @@ Coverage is measured on CI by Codecov. Keep it at 100%. Do not leave code paths 
 
 - Create a branch from `main` and open the pull request against `main`.
 - Keep a pull request focused on one change.
+- Write the title, the description and the commit messages in English.
 - Keep mechanical changes (renaming, moving or splitting files and packages) in a separate pull request from changes that alter behavior. Mixed together, a behavior change is easy to miss in review, and tests may not catch it.
 - Keep the diff minimal. Do not reformat or restructure code that the change does not need to touch.
 - Enable "Allow edits by maintainers" so that the maintainer can push small fixes to your branch.
@@ -53,7 +55,7 @@ Pull requests are squash merged, and the title and description become the commit
 | `chore` | Maintenance that does not affect the library, other than CI |
 | `ci` | CI configuration and workflows |
 
-- Add `!` after the type for a breaking change, such as `feat!: ...`.
+- Add `!` after the type for a breaking change, such as `feat!: ...`. Changes are compared with the latest release, so a change that only breaks an API that is not released yet does not need it. A workflow leaves a comment when `!` looks unnecessary.
 - Do not use scopes, such as `fix(client): ...`.
 - Do not put issue numbers in the title. The pull request number is appended on merge.
 - `test`, `chore` and `ci` changes do not appear in the release notes.
@@ -113,19 +115,27 @@ Methods that get data are named after what they return:
 
 Methods that change data are named with verbs:
 
-- Independent resources: `Create`, `Update` and `Delete`.
-- Child resources: `Add` and `Delete`.
+- Independent resources, and those that a project defines, such as categories, versions and webhooks: `Create`, `Update` and `Delete`.
+- Child resources of other resources, such as the comments of an issue: `Add` and `Delete`.
 - Associations between existing resources: `Add` and `Remove`.
 
 There are two exceptions:
 
-- Attachments use `Attach` and `Delete`. Attaching consumes an uploaded file, so `Add` would read as adding a new file or linking an existing resource.
+- Attaching files that are already uploaded to the space uses `Attach`, such as `WikiAttachmentService.Attach`. It consumes the uploaded files, so `Add` would read as adding a new file or linking an existing resource. A method that sends the file itself uses `Add`, such as `DocumentAttachmentService.Add`. Removing an attachment uses `Delete`.
 - Links to shared files use `Link` and `Unlink`, as the API does. Shared files exist on their own, so `Add` would read as uploading a new file.
 
 Options are named by whether they are part of the request sent to the API:
 
 - An option that builds the request starts with `With`, such as `WithKeyword` and `WithCount`.
 - An option that does not change the request, such as one that handles the response of the call, does not start with `With` and is named after what it does, such as `CaptureHeader`.
+
+Options that clear a field on update depend on what the field holds after it is cleared:
+
+- For a field that becomes `null`, and for a list, add an option without a value that starts with `Without`, such as `WithoutDueDate` and `WithoutCategories`.
+- For a field that becomes an empty string, pass an empty value to the `With` option, such as `WithDescription("")`.
+- For a custom field, use `WithoutCustomField` whatever its type is.
+
+Options that filter by a list or replace a list reject an empty slice, so that a missing value does not silently match everything or clear the field.
 
 Options are provided by the `Option` field that matches where they are accepted:
 
@@ -147,7 +157,10 @@ Options are provided by the `Option` field that matches where they are accepted:
 - Do not validate a typed value against its known constants. The constants are a guide, and other values must stay usable when Backlog adds them. Do reject values that can never be valid: negative values, zero when no constant is zero, and empty strings.
 - Do validate constraints that types cannot express, such as date formats, email addresses, IDs of at least 1 and ranges.
 - Do not add a constant whose meaning is not certain, for example when the documentation and the official clients disagree. Open an issue to verify it first, because renaming or removing a constant later is a breaking change.
+- Do not add a constant for a value that is documented but not used by the API. Record it in [docs/api-differences.md](docs/api-differences.md) instead.
 - Do not drop values that the API returns from the public models.
+- Hold dates and times in the public models as `time.Time`, with the zero value for no value.
+- Hold sizes in bytes as `int64`, because `int` is too small for them on 32-bit platforms.
 
 ### Errors
 
@@ -169,6 +182,8 @@ Options are provided by the `Option` field that matches where they are accepted:
 
 The [Backlog API documentation](https://developer.nulab.com/docs/backlog/) is the specification. The official clients, [backlog-js](https://github.com/nulab/backlog-js) and [backlog4j](https://github.com/nulab/backlog4j), are useful references, but not the specification: a difference from them does not by itself mean that go-backlog is wrong, and something they do not do may still be needed here. When the documentation does not settle the behavior, say so in the issue or the pull request.
 
+When the API is found to behave differently from the documentation, add the difference to [docs/api-differences.md](docs/api-differences.md) in the same pull request that handles it.
+
 ## Testing
 
 - Put tests in the test file paired with the implementation file, such as `issue_test.go` for `issue.go`.
@@ -176,7 +191,7 @@ The [Backlog API documentation](https://developer.nulab.com/docs/backlog/) is th
 - Write table-driven tests, and run them in parallel with `t.Parallel()`.
 - Check the HTTP method and the path of each request, to confirm that the method calls the right endpoint.
 - For errors, check the type with `errors.As` (or `mock.ErrorAs`) and the message, not only that an error was returned. Without the message, a change in the error text goes unnoticed.
-- Put shared test data in `internal/testutil/fixture`.
+- Put shared test data in `internal/testutil/fixture`. Follow the structure of real API responses where it is known, but make up all the values. Never include values from a real space.
 
 ## Breaking changes
 
