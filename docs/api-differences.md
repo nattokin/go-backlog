@@ -105,7 +105,7 @@ The API returns these keys, but the example of the documentation does not have t
 | [Get List of Shared Files] | `count` is 1 to 100, and 20 by default | 1 to 1000, and 1000 by default | As the Japanese page says (2026-12-03, [#526]) | `WithCount` accepts 1 to 1000 |
 | [Count Document], [Get Document Tree] | `projectIdOrKey` is not marked as required | Required | Required. Without it, the API returns 400 and 404 (2026-12-14, [#892]) | An argument of `Count` and `Tree` |
 | [Update Space Notification] | `content` is not listed | Listed, and required | Used, but can be empty (2026-12-20, [#1010]) | An argument of `UpdateNotification` |
-| [Add Webhook] | `name`, `hookUrl` and `allEvent` are not marked as required | Required | Not checked | `name` and `hookURL` are arguments of `Create`. `WithAllEvent` is an option |
+| [Add Webhook] | `name`, `hookUrl` and `allEvent` are not marked as required | Required | `name` and `hookUrl` are required, and leaving one out returns 400. `allEvent` can be left out, and is then `false` (2026-12-26, [#1217]) | `name` and `hookURL` are arguments of `Create`. `WithAllEvent` is an option |
 | [Add List Item for List Type Custom Field] | `name` is not marked as required | Required | Not checked | An argument of `AddListItem` |
 | [Get Notification], [Get Activity] | Do not list the notification reason 16 | Issues added in bulk (set as the assignee) | Returned for a user who is set as the assignee by the batch import on the web page (2026-12-26, [#1214]) | `NotificationReasonIssueMultiAssigned` |
 | [Get Notification], [Get Activity] | Do not list the notification reason 18 | Issues added in bulk (notified) | Never seen (2026-12-26, [#1194], [#1214]) | No constant |
@@ -345,3 +345,4 @@ These issues ask for information that could not be obtained on the spaces used f
 [#1208]: https://github.com/nattokin/go-backlog/issues/1208
 [#1210]: https://github.com/nattokin/go-backlog/issues/1210
 [#1214]: https://github.com/nattokin/go-backlog/issues/1214
+[#1217]: https://github.com/nattokin/go-backlog/issues/1217
