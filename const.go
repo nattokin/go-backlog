@@ -185,9 +185,11 @@ type DocumentCommentType string
 
 // DocumentCommentType constants for the Type field of [DocumentComment].
 const (
-	// DocumentCommentTypeComment is a comment. It is the only type seen in
-	// responses of the API so far.
+	// DocumentCommentTypeComment is a comment.
 	DocumentCommentTypeComment DocumentCommentType = "comment"
+	// DocumentCommentTypeReaction is an emoji reaction to a part of the document.
+	// The comment itself is empty, and the emoji is in its Replies.
+	DocumentCommentTypeReaction DocumentCommentType = "reaction"
 )
 
 // DocumentSort defines the field to sort document list results by.
