@@ -44,6 +44,7 @@ type Licence struct {
 	StartedOn                         time.Time `json:"startedOn,omitempty"`
 	StorageLimit                      int64     `json:"storageLimit,omitempty"`
 	SubscribedOn                      time.Time `json:"subscribedOn,omitempty"`
+	TrialExpiryDate                   time.Time `json:"trialExpiryDate,omitempty"`
 	Updated                           time.Time `json:"updated,omitempty"`
 	UpdatedUserID                     int       `json:"updatedUserId,omitempty"`
 	UserLimit                         int       `json:"userLimit,omitempty"`

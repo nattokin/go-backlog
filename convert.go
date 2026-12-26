@@ -1500,6 +1500,7 @@ func licenceFromModel(m *model.Licence) *Licence {
 		StartedOn:                         m.StartedOn,
 		StorageLimit:                      m.StorageLimit,
 		SubscribedOn:                      m.SubscribedOn,
+		TrialExpiryDate:                   m.TrialExpiryDate,
 		Updated:                           m.Updated,
 		UpdatedUserID:                     m.UpdatedUserID,
 		UserLimit:                         m.UserLimit,
