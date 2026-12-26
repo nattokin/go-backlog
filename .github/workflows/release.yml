@@ -5,6 +5,10 @@ name: Release
 # dry_run is set, the release job then creates the tag at that commit and
 # publishes the release.
 #
+# To put an introduction above the generated release notes, add it to main as
+# .github/release-notes/<version>.md before the release. A major release must
+# have one (see .github/scripts/release-introduction.js).
+#
 # The tag and the release are created in this workflow, with a token of the
 # release GitHub App that the tag ruleset for v* lets through. Nothing runs on
 # tag pushes.
@@ -61,13 +65,20 @@ jobs:
         run: node .github/scripts/release-plan.js
 
       - name: Generate the release notes
-        id: notes
         uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
           config: cliff.toml
           args: --strip header ${{ steps.plan.outputs.previous }}..${{ steps.plan.outputs.sha }}
         env:
           OUTPUT: RELEASE_NOTES.md
+
+      - name: Add the introduction
+        id: notes
+        env:
+          VERSION: ${{ inputs.version }}
+          PREVIOUS: ${{ steps.plan.outputs.previous }}
+          NOTES_FILE: RELEASE_NOTES.md
+        run: node .github/scripts/release-introduction.js
 
       - name: Show the release notes
         run: |
