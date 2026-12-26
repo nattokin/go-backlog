@@ -69,6 +69,7 @@ func TestLicence_decode(t *testing.T) {
     "nulabAppsIntegration": true,
     "price": 20,
     "subscribedOn": "2024-01-04T00:00:00Z",
+    "trialExpiryDate": "2024-01-06T00:00:00Z",
     "updated": "2024-01-05T00:00:00Z",
     "updatedUserId": 21
 }`, Licence{
@@ -108,6 +109,7 @@ func TestLicence_decode(t *testing.T) {
 		IssueTemplate:                     true,
 		NulabAppsIntegration:              true,
 		SubscribedOn:                      time.Date(2024, 1, 4, 0, 0, 0, 0, time.UTC),
+		TrialExpiryDate:                   time.Date(2024, 1, 6, 0, 0, 0, 0, time.UTC),
 		Updated:                           time.Date(2024, 1, 5, 0, 0, 0, 0, time.UTC),
 		UpdatedUserID:                     21,
 	})

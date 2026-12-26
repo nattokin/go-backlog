@@ -75,13 +75,17 @@ type Licence struct {
 	StartedOn                         time.Time
 	StorageLimit                      int64
 	SubscribedOn                      time.Time
-	Updated                           time.Time
-	UpdatedUserID                     int
-	UserLimit                         int
-	VersionLimit                      int
-	WikiAttachment                    bool
-	WikiAttachmentLimitPerFile        int64
-	WikiAttachmentNumLimit            int
+	// TrialExpiryDate is the date when the trial period of the space expires. It
+	// is the zero value if the API returns null. The official documentation does
+	// not describe it.
+	TrialExpiryDate            time.Time
+	Updated                    time.Time
+	UpdatedUserID              int
+	UserLimit                  int
+	VersionLimit               int
+	WikiAttachment             bool
+	WikiAttachmentLimitPerFile int64
+	WikiAttachmentNumLimit     int
 }
 
 // Space represents a Backlog space.

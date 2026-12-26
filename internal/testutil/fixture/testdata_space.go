@@ -14,8 +14,8 @@ type spaceFixtures struct {
 	DiskUsageJSON string
 	DiskUsage     *backlog.SpaceDiskUsage
 	// LicenceJSON has the keys that Get Licence returned on a real space, with
-	// made-up values. Licence has no fields for the keys that are null here,
-	// because their types are not known.
+	// made-up values. Licence has no fields for paymentId, paymentMonth and
+	// licenceKey, because they were always null and their types are not known.
 	LicenceJSON string
 	Licence     *backlog.Licence
 	// NotificationJSON has the keys that Get Space Notification and Update Space
@@ -147,7 +147,7 @@ var Space = spaceFixtures{
     "updatedUserId": 2,
     "paymentId": null,
     "paymentMonth": null,
-    "trialExpiryDate": null,
+    "trialExpiryDate": "2018-02-03T15:00:00Z",
     "licenceKey": null
 }
 `,
@@ -177,6 +177,7 @@ var Space = spaceFixtures{
 		StartedOn:                         mustTime("2018-01-03T15:00:00Z"),
 		StorageLimit:                      1073741824000,
 		SubscribedOn:                      mustTime("2018-01-04T15:00:00Z"),
+		TrialExpiryDate:                   mustTime("2018-02-03T15:00:00Z"),
 		Updated:                           mustTime("2018-12-03T15:00:00Z"),
 		UpdatedUserID:                     2,
 		WikiAttachment:                    true,
