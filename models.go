@@ -169,6 +169,9 @@ type ActivityIssueMultiItem struct {
 	ID      int
 	KeyID   int
 	Summary string
+	// Comment is the comment that the update added to this issue, or nil if there
+	// is none.
+	Comment *ActivityIssueComment
 }
 
 // ActivityDocument represents the document in the content of an activity.

@@ -270,9 +270,10 @@ type ActivityIssueMultiChange struct {
 // ActivityIssueMultiLink represents an issue in the content of an activity
 // about issues changed in bulk, or about a deleted issue status.
 type ActivityIssueMultiLink struct {
-	ID    int    `json:"id,omitempty"`
-	KeyID int    `json:"key_id,omitempty"`
-	Title string `json:"title,omitempty"`
+	ID      int                   `json:"id,omitempty"`
+	KeyID   int                   `json:"key_id,omitempty"`
+	Title   string                `json:"title,omitempty"`
+	Comment *ActivityIssueComment `json:"comment,omitempty"`
 }
 
 // ActivityDocumentMulti represents the content of an activity about documents

@@ -1043,13 +1043,13 @@ func Test_activityIssueMultiFromModel(t *testing.T) {
 			input: &model.ActivityIssueMulti{
 				TxID:    3,
 				Comment: &model.ActivityIssueMultiComment{Content: "comment"},
-				Link:    []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title"}},
+				Link:    []*model.ActivityIssueMultiLink{{ID: 1, KeyID: 2, Title: "title", Comment: &model.ActivityIssueComment{ID: 4, Content: "comment"}}},
 				Changes: []*model.ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
 			},
 			want: &ActivityIssueMulti{
 				TxID:    3,
 				Comment: &ActivityIssueMultiComment{Content: "comment"},
-				Issues:  []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Summary: "title"}},
+				Issues:  []*ActivityIssueMultiItem{{ID: 1, KeyID: 2, Summary: "title", Comment: &ActivityIssueComment{ID: 4, Content: "comment"}}},
 				Changes: []*ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
 			},
 		},

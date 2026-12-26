@@ -586,13 +586,19 @@ var Activity = activityFixtures{
                     "id": 4810,
                     "key_id": 122,
                     "title": "Add the sign-up page",
-                    "comment": null
+                    "comment": {
+                        "id": 7101,
+                        "content": "Moved to the next sprint."
+                    }
                 },
                 {
                     "id": 4811,
                     "key_id": 123,
                     "title": "Add the password reset page",
-                    "comment": null
+                    "comment": {
+                        "id": 7102,
+                        "content": "Moved to the next sprint."
+                    }
                 }
             ],
             "changes": [
@@ -1249,8 +1255,8 @@ var Activity = activityFixtures{
 					TxID:    58,
 					Comment: &backlog.ActivityIssueMultiComment{Content: "Moved to the next sprint."},
 					Issues: []*backlog.ActivityIssueMultiItem{
-						{ID: 4810, KeyID: 122, Summary: "Add the sign-up page"},
-						{ID: 4811, KeyID: 123, Summary: "Add the password reset page"},
+						{ID: 4810, KeyID: 122, Summary: "Add the sign-up page", Comment: &backlog.ActivityIssueComment{ID: 7101, Content: "Moved to the next sprint."}},
+						{ID: 4811, KeyID: 123, Summary: "Add the password reset page", Comment: &backlog.ActivityIssueComment{ID: 7102, Content: "Moved to the next sprint."}},
 					},
 					Changes: []*backlog.ActivityIssueMultiChange{
 						{Field: "priority", NewValue: "2", Type: "standard"},

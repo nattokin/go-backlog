@@ -133,11 +133,14 @@ func TestActivity_UnmarshalJSON_content(t *testing.T) {
 			want:  &ActivityContent{},
 		},
 		"issue_multi_updated": {
-			input: `{"type": 14, "content": {"tx_id": 12, "comment": {"content": ""}, "link": [{"id": 10, "key_id": 11, "title": "Fix it", "comment": null}], "changes": [{"field": "priority", "new_value": "2", "type": "standard"}]}}`,
+			input: `{"type": 14, "content": {"tx_id": 12, "comment": {"content": "Done"}, "link": [{"id": 10, "key_id": 11, "title": "Fix it", "comment": {"id": 13, "content": "Done"}}, {"id": 14, "key_id": 15, "title": "Test it", "comment": null}], "changes": [{"field": "priority", "new_value": "2", "type": "standard"}]}}`,
 			want: &ActivityContent{IssueMulti: &ActivityIssueMulti{
 				TxID:    12,
-				Comment: &ActivityIssueMultiComment{},
-				Link:    []*ActivityIssueMultiLink{{ID: 10, KeyID: 11, Title: "Fix it"}},
+				Comment: &ActivityIssueMultiComment{Content: "Done"},
+				Link: []*ActivityIssueMultiLink{
+					{ID: 10, KeyID: 11, Title: "Fix it", Comment: &ActivityIssueComment{ID: 13, Content: "Done"}},
+					{ID: 14, KeyID: 15, Title: "Test it"},
+				},
 				Changes: []*ActivityIssueMultiChange{{Field: "priority", NewValue: "2", Type: "standard"}},
 			}},
 		},
