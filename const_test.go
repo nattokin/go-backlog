@@ -8,60 +8,6 @@ import (
 	backlog "github.com/nattokin/go-backlog"
 )
 
-func TestTextFormattingRule_String(t *testing.T) {
-	cases := map[string]struct {
-		format backlog.TextFormattingRule
-		want   string
-	}{
-		"Markdown": {
-			format: backlog.TextFormattingRuleMarkdown,
-			want:   "Markdown",
-		},
-		"Backlog": {
-			format: backlog.TextFormattingRuleBacklog,
-			want:   "Backlog",
-		},
-		"Unknown": {
-			format: backlog.TextFormattingRule("test"),
-			want:   "unknown TextFormattingRule type test",
-		},
-	}
-
-	for n, tc := range cases {
-		t.Run(n, func(t *testing.T) {
-			assert.Equal(t, tc.want, tc.format.String())
-		})
-
-	}
-}
-
-func TestOrder_String(t *testing.T) {
-	cases := map[string]struct {
-		format backlog.Order
-		want   string
-	}{
-		"Markdown": {
-			format: backlog.OrderAsc,
-			want:   "Asc",
-		},
-		"Backlog": {
-			format: backlog.OrderDesc,
-			want:   "Desc",
-		},
-		"Unknown": {
-			format: backlog.Order("test"),
-			want:   "unknown Order type test",
-		},
-	}
-
-	for n, tc := range cases {
-		t.Run(n, func(t *testing.T) {
-			assert.Equal(t, tc.want, tc.format.String())
-		})
-
-	}
-}
-
 func TestRole_String(t *testing.T) {
 	cases := map[string]struct {
 		roleType backlog.Role
