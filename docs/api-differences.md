@@ -29,7 +29,7 @@ The API does not accept or apply these as documented.
 | [Add Project] | `useWiki` enables the wiki | It is ignored, and the project is created with `useWiki` set to `false`. [Update Project] applies it | `WithUseWiki` is accepted only by `ProjectService.Update` | 2026-12-24, [#1086] |
 | [Add Custom Field] | An empty `applicableIssueTypes[]` enables the field for all issue types | An empty value returns 400. Leaving the parameter out enables the field for all issue types. [Update Custom Field] accepts an empty value | `WithApplicableIssueTypeIDs` rejects an empty slice. `WithoutApplicableIssueTypes` is accepted only by `Update` | 2026-12-24, [#1074], [#1075] |
 | [Add Comment Notification] | `notifiedUserId[]` is not marked as required | Leaving it out returns 400 | `userIDs` is an argument of `IssueCommentService.Notify`, and must not be empty | 2026-12-24, [#1080] |
-| [Add Webhook] | `activityTypeIds[]` is not marked as required | It is required unless `allEvent` is `true`. Leaving it out returns 400 | As is | 2026-12-24, [#1074] |
+| [Add Webhook] | `activityTypeIds[]` is not marked as required | It is required unless `allEvent` is `true`. Leaving it out returns 400 | The doc comment of `ProjectWebhookService.Create` says so | 2026-12-26, [#1074], [#1217] |
 | [Update Space Notification] | `content` is required (Japanese page) | An empty `content` is accepted, and clears the notification | `SpaceService.UpdateNotification` accepts an empty string | 2026-12-20, [#1010] |
 | [Delete Wiki Page] | `mailNotify` sends a mail about the deletion | No mail is sent, even with `true`. [Add Wiki Page] and [Update Wiki Page] send one | `WithMailNotify` is accepted, and its doc comment says so | 2026-12-25, [#1130] |
 | [Get Wiki Page History] | `minId` and `maxId` are IDs | They are compared with `version` | The options are named `WithVersionAfter` and `WithVersionBefore` | 2026-12-07, [#845] |
@@ -147,6 +147,7 @@ Neither the English nor the Japanese pages describe these.
 | [Delete Document] | The document is deleted permanently, and does not go to the trash | 2026-12-14, [#892] |
 | [Add Document Attachment] | An empty file returns 400 (code 1, `Internal error`) | 2026-12-25, [#1184] |
 | [Link Shared Files to Issue], [Link Shared Files to Wiki] | An ID that is already linked or does not exist is not an error. Only the files that were newly linked are returned | 2026-12-21, [#906], [#939] |
+| [Add Pull Request Comment] | An ID in `attachmentId[]` that does not exist is not an error. The comment is added without the file | 2026-12-26, [#1216] |
 | [Add Star] | A request without a target returns 204, as if it had succeeded. `StarService.Add` takes the target as a required argument | 2026-12-20, [#930] |
 
 ### Values in responses
@@ -188,6 +189,7 @@ These issues ask for information that could not be obtained on the spaces used f
 | Whether [Get Wiki Page Attachment] redirects | [#1195] |
 | The types of `price`, `initialCosts`, `paymentId`, `paymentMonth` and `licenceKey` of [Get Licence] | [#1120], [#1206] |
 | Some values in the content of member and Subversion activities | [#1207] |
+| What causes the notification reasons 5, 9 and 18 | [#1194] |
 | The values of `statusId` of documents other than 1, and `updatedUser` of teams | [#1208] |
 
 ## Updating this page
@@ -203,6 +205,7 @@ These issues ask for information that could not be obtained on the spaces used f
 [Add List Item for List Type Custom Field]: https://developer.nulab.com/docs/backlog/api/2/add-list-item-for-list-type-custom-field/
 [Add Project]: https://developer.nulab.com/docs/backlog/api/2/add-project/
 [Add Pull Request]: https://developer.nulab.com/docs/backlog/api/2/add-pull-request/
+[Add Pull Request Comment]: https://developer.nulab.com/docs/backlog/api/2/add-pull-request-comment/
 [Add Related Issue]: https://developer.nulab.com/docs/backlog/api/2/add-related-issue/
 [Add Star]: https://developer.nulab.com/docs/backlog/api/2/add-star/
 [Add Status]: https://developer.nulab.com/docs/backlog/api/2/add-status/
@@ -345,4 +348,5 @@ These issues ask for information that could not be obtained on the spaces used f
 [#1208]: https://github.com/nattokin/go-backlog/issues/1208
 [#1210]: https://github.com/nattokin/go-backlog/issues/1210
 [#1214]: https://github.com/nattokin/go-backlog/issues/1214
+[#1216]: https://github.com/nattokin/go-backlog/issues/1216
 [#1217]: https://github.com/nattokin/go-backlog/issues/1217
