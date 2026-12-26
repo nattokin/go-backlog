@@ -256,3 +256,7 @@ func TestPullRequestStatusType_ID(t *testing.T) {
 		})
 	}
 }
+
+func TestWikiMigrationStatus_ID(t *testing.T) {
+	assert.Equal(t, 3, backlog.WikiMigrationStatus(3).ID())
+}

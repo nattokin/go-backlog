@@ -1677,6 +1677,7 @@ func wikiFromModel(m *model.Wiki) *Wiki {
 		Attachments: attachments,
 		SharedFiles: sharedFiles,
 		Stars:       stars,
+		Migration:   wikiMigrationFromModel(m.Migration),
 		CreatedUser: userFromModel(m.CreatedUser),
 		Created:     m.Created,
 		UpdatedUser: userFromModel(m.UpdatedUser),
@@ -1693,6 +1694,16 @@ func wikisFromModel(ms []*model.Wiki) []*Wiki {
 		result[i] = wikiFromModel(v)
 	}
 	return result
+}
+
+func wikiMigrationFromModel(m *model.WikiMigration) *WikiMigration {
+	if m == nil {
+		return nil
+	}
+	return &WikiMigration{
+		DocumentID: m.DocumentID,
+		Status:     WikiMigrationStatus(m.Status),
+	}
 }
 
 func wikiHistoryFromModel(m *model.WikiHistory) *WikiHistory {

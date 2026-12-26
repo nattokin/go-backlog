@@ -123,7 +123,10 @@ var Wiki = wikiFixtures{
             "created":"2014-01-23T10:55:19Z" 
         }
     ],
-    "migration": null,
+    "migration": {
+        "documentId": "019d46599c2d7e19adfa562d5b9019a6",
+        "status": 3
+    },
     "createdUser": {
         "id": 1,
         "userId": "admin",
@@ -257,6 +260,10 @@ var Wiki = wikiFixtures{
 				},
 				Created: mustTime("2014-01-23T10:55:19Z"),
 			},
+		},
+		Migration: &backlog.WikiMigration{
+			DocumentID: "019d46599c2d7e19adfa562d5b9019a6",
+			Status:     3,
 		},
 		CreatedUser: &backlog.User{
 			ID:          1,

@@ -1320,6 +1320,7 @@ func Test_fromModel_nil(t *testing.T) {
 		"wiki":                     {call: func() any { return wikiFromModel(nil) }},
 		"wiki_history":             {call: func() any { return wikiHistoryFromModel(nil) }},
 		"wiki_histories":           {call: func() any { return wikiHistoriesFromModel(nil) }},
+		"wiki_migration":           {call: func() any { return wikiMigrationFromModel(nil) }},
 		"wiki_tag":                 {call: func() any { return wikiTagFromModel(nil) }},
 		"wiki_tags":                {call: func() any { return wikiTagsFromModel(nil) }},
 		"wikis":                    {call: func() any { return wikisFromModel(nil) }},

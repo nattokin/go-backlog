@@ -463,3 +463,14 @@ const (
 	WatchingSortUpdated      WatchingSort = "updated"
 	WatchingSortIssueUpdated WatchingSort = "issueUpdated"
 )
+
+// WikiMigrationStatus defines the status of the migration of a wiki page to a
+// document. The Backlog API does not document its values, so they have no
+// constants. On a real space it was 0 after the migration started, 2 for a few
+// seconds on pages with long content, and 3 after the migration was completed.
+type WikiMigrationStatus int
+
+// ID returns the status ID used by the Backlog API.
+func (s WikiMigrationStatus) ID() int {
+	return int(s)
+}
