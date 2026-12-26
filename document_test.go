@@ -1285,9 +1285,9 @@ func TestDocumentOptionService(t *testing.T) {
 			wantValue: []string{"1", "2"},
 		},
 		"with-sort": {
-			option:    o.WithSort(backlog.DocumentSortTitle),
+			option:    o.WithSort(backlog.DocumentSortCreated),
 			key:       option.ParamSort.Value(),
-			wantValue: []string{"title"},
+			wantValue: []string{"created"},
 		},
 		"with-title": {
 			option:    o.WithTitle("title"),

@@ -191,7 +191,8 @@ func (s *DocumentService) List(ctx context.Context, opts ...RequestOption) ([]*D
 // returned more than once. When consistency matters, sort by a field that does
 // not change, such as [DocumentSortCreated] with
 // [DocumentOptionService.WithSort], and de-duplicate the results by their ID
-// field.
+// field. The API ignores the sort when a keyword is given, so only the
+// de-duplication helps then.
 //
 // This method supports the following options returned by methods in
 // [DocumentOptionService]:
@@ -549,6 +550,7 @@ func (s *DocumentOptionService) WithOffset(offset int) RequestOption {
 }
 
 // WithOrder sets the sort order of results.
+// It has no effect together with [DocumentOptionService.WithKeyword].
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *DocumentOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
@@ -567,6 +569,7 @@ func (s *DocumentOptionService) WithProjectIDs(ids []int) RequestOption {
 }
 
 // WithSort sets the field to sort results by.
+// It has no effect together with [DocumentOptionService.WithKeyword].
 // Use the [DocumentSort] constants; other non-empty values are sent to the API as is.
 func (s *DocumentOptionService) WithSort(sort DocumentSort) RequestOption {
 	return &requestOption{opt: option.WithDocumentSort("sort", string(sort)).SetName("WithSort")}
