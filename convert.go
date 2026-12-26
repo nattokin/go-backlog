@@ -70,12 +70,7 @@ func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
 		Summary:     m.Summary,
 		Description: m.Description,
 	}
-	if m.Comment != nil {
-		out.Comment = &ActivityIssueComment{
-			ID:      m.Comment.ID,
-			Content: m.Comment.Content,
-		}
-	}
+	out.Comment = activityIssueCommentFromModel(m.Comment)
 	if m.Changes != nil {
 		out.Changes = make([]*ActivityIssueChange, len(m.Changes))
 		for i, v := range m.Changes {
@@ -116,6 +111,16 @@ func activityIssueFromModel(m *model.ActivityIssue) *ActivityIssue {
 	return out
 }
 
+func activityIssueCommentFromModel(m *model.ActivityIssueComment) *ActivityIssueComment {
+	if m == nil {
+		return nil
+	}
+	return &ActivityIssueComment{
+		ID:      m.ID,
+		Content: m.Content,
+	}
+}
+
 func activityIssueMultiFromModel(m *model.ActivityIssueMulti) *ActivityIssueMulti {
 	if m == nil {
 		return nil
@@ -144,6 +149,7 @@ func activityIssueMultiItemsFromModel(ms []*model.ActivityIssueMultiLink) []*Act
 			ID:      v.ID,
 			KeyID:   v.KeyID,
 			Summary: v.Title,
+			Comment: activityIssueCommentFromModel(v.Comment),
 		}
 	}
 	return out
