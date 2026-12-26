@@ -6,8 +6,8 @@ name: Release
 # publishes the release.
 #
 # To put an introduction above the generated release notes, add it to main as
-# .github/release-notes/<version>.md before the release. A major release must
-# have one (see .github/scripts/release-introduction.js).
+# .github/release-introductions/<version>.md before the release. A major
+# release must have one (see .github/scripts/release-introduction.js).
 #
 # The tag and the release are created in this workflow, with a token of the
 # release GitHub App that the tag ruleset for v* lets through. Nothing runs on

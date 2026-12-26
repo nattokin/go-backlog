@@ -35,7 +35,7 @@ test('composeNotes fails when a major release has no introduction', () => {
     const { error } = composeNotes(version, previous, null, generated);
     assert.equal(
       error,
-      `${version} is a major release and needs an introduction. Add .github/release-notes/${version}.md to main.`,
+      `${version} is a major release and needs an introduction. Add .github/release-introductions/${version}.md to main.`,
     );
   }
 });
@@ -44,7 +44,7 @@ test('composeNotes fails when the introduction is empty', () => {
   for (const introduction of ['', ' \n\n']) {
     assert.equal(
       composeNotes('v0.41.0', 'v0.40.0', introduction, generated).error,
-      '.github/release-notes/v0.41.0.md is empty.',
+      '.github/release-introductions/v0.41.0.md is empty.',
     );
   }
 });
