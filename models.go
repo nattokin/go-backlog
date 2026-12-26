@@ -177,9 +177,9 @@ type ActivityIssueMultiItem struct {
 // ActivityDocument represents the document in the content of an activity.
 type ActivityDocument struct {
 	// ID is the document ID. Like in [Document], it is a string.
-	ID        string
-	Title     string
-	IsDeleted bool
+	ID      string
+	Title   string
+	Deleted bool
 	// Comment is set for the activities about a comment on the document.
 	Comment *ActivityDocumentComment
 	// Reply is set for the activities about a reply to a comment on the
@@ -216,9 +216,9 @@ type ActivityProjectMemberTeam struct {
 // about a document. It holds only what the activity returns.
 type ActivityDocumentComment struct {
 	// ID is the comment ID. Like in [DocumentComment], it is a string.
-	ID        string
-	Content   string
-	IsDeleted bool
+	ID      string
+	Content string
+	Deleted bool
 }
 
 // ActivityDocumentCommentReply represents the reply in the content of an
@@ -228,7 +228,7 @@ type ActivityDocumentCommentReply struct {
 	// CommentID is the ID of the comment replied to.
 	CommentID string
 	Content   string
-	IsDeleted bool
+	Deleted   bool
 }
 
 // ActivityWiki represents the wiki page in the content of an activity.

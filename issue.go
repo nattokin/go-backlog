@@ -268,8 +268,8 @@ type IssueService struct {
 //   - [IssueOptionService.WithCreatedUserIDs]
 //   - [IssueOptionService.WithResolutionIDs]
 //   - [IssueOptionService.WithParentChild]
-//   - [IssueOptionService.WithAttachment]
-//   - [IssueOptionService.WithSharedFile]
+//   - [IssueOptionService.WithHasAttachment]
+//   - [IssueOptionService.WithHasSharedFile]
 //   - [IssueOptionService.WithExpand]
 //   - [IssueOptionService.WithSort]
 //   - [IssueOptionService.WithCustomFieldSort]
@@ -336,8 +336,8 @@ func (s *IssueService) List(ctx context.Context, opts ...RequestOption) ([]*Issu
 //   - [IssueOptionService.WithCreatedUserIDs]
 //   - [IssueOptionService.WithResolutionIDs]
 //   - [IssueOptionService.WithParentChild]
-//   - [IssueOptionService.WithAttachment]
-//   - [IssueOptionService.WithSharedFile]
+//   - [IssueOptionService.WithHasAttachment]
+//   - [IssueOptionService.WithHasSharedFile]
 //   - [IssueOptionService.WithExpand]
 //   - [IssueOptionService.WithSort]
 //   - [IssueOptionService.WithCustomFieldSort]
@@ -394,8 +394,8 @@ func (s *IssueService) All(ctx context.Context, perPage int, opts ...RequestOpti
 //   - [IssueOptionService.WithCreatedUserIDs]
 //   - [IssueOptionService.WithResolutionIDs]
 //   - [IssueOptionService.WithParentChild]
-//   - [IssueOptionService.WithAttachment]
-//   - [IssueOptionService.WithSharedFile]
+//   - [IssueOptionService.WithHasAttachment]
+//   - [IssueOptionService.WithHasSharedFile]
 //   - [IssueOptionService.WithCreatedSince]
 //   - [IssueOptionService.WithCreatedUntil]
 //   - [IssueOptionService.WithUpdatedSince]
@@ -732,12 +732,6 @@ func (s *IssueOptionService) WithAssigneeIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithAssigneeIDs("ids", ids).SetName("WithAssigneeIDs")}
 }
 
-// WithAttachment filters to the issues that have attachments if enabled is
-// true, or to the issues that have none if it is false.
-func (s *IssueOptionService) WithAttachment(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithAttachment(enabled).SetName("WithAttachment")}
-}
-
 // WithAttachmentIDs sets the IDs of the attachments to attach to the issue.
 func (s *IssueOptionService) WithAttachmentIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithAttachmentIDs("ids", ids).SetName("WithAttachmentIDs")}
@@ -968,6 +962,12 @@ func (s *IssueOptionService) WithExpand(expands []IssueExpand) RequestOption {
 	return &requestOption{opt: option.WithIssueExpand("expands", values).SetName("WithExpand")}
 }
 
+// WithHasAttachment filters to the issues that have attachments if enabled is
+// true, or to the issues that have none if it is false.
+func (s *IssueOptionService) WithHasAttachment(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithAttachment(enabled).SetName("WithHasAttachment")}
+}
+
 // WithHasNoDueDate filters to the issues that have no due date.
 //
 // To get only the issues that have a due date, use
@@ -975,6 +975,12 @@ func (s *IssueOptionService) WithExpand(expands []IssueExpand) RequestOption {
 // instead.
 func (s *IssueOptionService) WithHasNoDueDate() RequestOption {
 	return &requestOption{opt: option.WithHasDueDate(false).SetName("WithHasNoDueDate")}
+}
+
+// WithHasSharedFile filters to the issues that have shared files if enabled is
+// true, or to the issues that have none if it is false.
+func (s *IssueOptionService) WithHasSharedFile(enabled bool) RequestOption {
+	return &requestOption{opt: option.WithSharedFile(enabled).SetName("WithHasSharedFile")}
 }
 
 // WithIDs filters issues by issue IDs.
@@ -1067,12 +1073,6 @@ func (s *IssueOptionService) WithResolutionID(id int) RequestOption {
 // ids must not be empty.
 func (s *IssueOptionService) WithResolutionIDs(ids []int) RequestOption {
 	return &requestOption{opt: option.WithResolutionIDs("ids", ids).SetName("WithResolutionIDs")}
-}
-
-// WithSharedFile filters to the issues that have shared files if enabled is
-// true, or to the issues that have none if it is false.
-func (s *IssueOptionService) WithSharedFile(enabled bool) RequestOption {
-	return &requestOption{opt: option.WithSharedFile(enabled).SetName("WithSharedFile")}
 }
 
 // WithSort sets the field to sort issue list results by.

@@ -65,7 +65,7 @@ var WikiHistory = wikiHistoryFixtures{
 `,
 	List: []*backlog.WikiHistory{
 		{
-			PageID:  34,
+			WikiID:  34,
 			Version: 2,
 			Name:    "Home",
 			Content: "## Updated content",
@@ -88,7 +88,7 @@ var WikiHistory = wikiHistoryFixtures{
 			Created: mustTime("2014-06-10T09:00:00Z"),
 		},
 		{
-			PageID:  34,
+			WikiID:  34,
 			Version: 1,
 			Name:    "Home",
 			Content: "## Initial content",

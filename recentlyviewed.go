@@ -37,7 +37,7 @@ type RecentlyViewedProject struct {
 // RecentlyViewedWiki represents an entry in the recently viewed wikis list.
 // Updated is the time the Wiki page was last viewed.
 type RecentlyViewedWiki struct {
-	Page    *Wiki
+	Wiki    *Wiki
 	Updated time.Time
 }
 

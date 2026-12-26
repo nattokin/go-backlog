@@ -1143,7 +1143,7 @@ func TestRecentlyViewedService_AllWikis(t *testing.T) {
 					break
 				}
 				got = append(got, v)
-				gotIDs = append(gotIDs, v.Page.ID)
+				gotIDs = append(gotIDs, v.Wiki.ID)
 				if tc.limit > 0 && len(got) == tc.limit {
 					break
 				}

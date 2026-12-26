@@ -250,15 +250,15 @@ func activityDocumentFromModel(m *model.ActivityDocument) *ActivityDocument {
 		return nil
 	}
 	out := &ActivityDocument{
-		ID:        m.ID,
-		Title:     m.Title,
-		IsDeleted: m.IsDeleted,
+		ID:      m.ID,
+		Title:   m.Title,
+		Deleted: m.IsDeleted,
 	}
 	if m.Comment != nil {
 		out.Comment = &ActivityDocumentComment{
-			ID:        m.Comment.ID,
-			Content:   m.Comment.Content,
-			IsDeleted: m.Comment.IsDeleted,
+			ID:      m.Comment.ID,
+			Content: m.Comment.Content,
+			Deleted: m.Comment.IsDeleted,
 		}
 	}
 	if m.Reply != nil {
@@ -266,7 +266,7 @@ func activityDocumentFromModel(m *model.ActivityDocument) *ActivityDocument {
 			ID:        m.Reply.ID,
 			CommentID: m.Reply.CommentID,
 			Content:   m.Reply.Content,
-			IsDeleted: m.Reply.IsDeleted,
+			Deleted:   m.Reply.IsDeleted,
 		}
 	}
 	return out
@@ -1355,7 +1355,7 @@ func recentlyViewedWikiFromModel(m *model.RecentlyViewedWiki) *RecentlyViewedWik
 		return nil
 	}
 	return &RecentlyViewedWiki{
-		Page:    wikiFromModel(m.Page),
+		Wiki:    wikiFromModel(m.Page),
 		Updated: m.Updated,
 	}
 }
@@ -1711,7 +1711,7 @@ func wikiHistoryFromModel(m *model.WikiHistory) *WikiHistory {
 		return nil
 	}
 	return &WikiHistory{
-		PageID:      m.PageID,
+		WikiID:      m.PageID,
 		Version:     m.Version,
 		Name:        m.Name,
 		Content:     m.Content,
