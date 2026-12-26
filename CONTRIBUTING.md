@@ -189,4 +189,4 @@ The maintainer publishes releases with a release workflow, based on milestones. 
 - A pull request that appears in the release notes (`feat`, `fix`, `refactor` and `docs`) must have a milestone. The maintainer sets it, so the milestone check of a contributor's pull request may fail until then.
 - The milestone must be open and greater than the previous release, and no pull request already on `main` may have a greater milestone. Otherwise its version could not be released.
 - The release workflow checks the same again at release, for every pull request since the previous release.
-- The release notes are generated from the commits. To put an introduction above them, add `.github/release-notes/<version>.md`, such as `v1.2.3.md`, in a `chore` pull request before the release. A release that raises the major version must have one.
+- The release notes are generated from the commits. To put an introduction above them, add `.github/release-introductions/<version>.md`, such as `v1.2.3.md`, in a `chore` pull request before the release. A release that raises the major version must have one.

@@ -2,9 +2,9 @@
 // Puts the hand-written introduction of a release, if there is one, above the
 // notes that git-cliff generated.
 //
-// - The introduction of v1.2.3 is .github/release-notes/v1.2.3.md. It is read
-//   from the checked-out commit, the head of main, not from the commit to tag,
-//   so it can be merged after the last pull request of the release.
+// - The introduction of v1.2.3 is .github/release-introductions/v1.2.3.md. It
+//   is read from the checked-out commit, the head of main, not from the commit
+//   to tag, so it can be merged after the last pull request of the release.
 // - A release that raises the major version must have an introduction. For
 //   other releases it is optional.
 //
@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseVersion } = require('./release-lib');
 
-const INTRODUCTION_DIR = '.github/release-notes';
+const INTRODUCTION_DIR = '.github/release-introductions';
 
 /**
  * @param {string} version
