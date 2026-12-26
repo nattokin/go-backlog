@@ -14,6 +14,7 @@ import (
 
 var pullRequestCommentAddValidTypes = []option.ParamType{
 	option.ParamNotifiedUserIDs,
+	option.ParamAttachmentIDs,
 }
 
 // PullRequestCommentService handles communication with the pull request comment-related methods of the Backlog API.
@@ -120,6 +121,7 @@ func (s *PullRequestCommentService) All(ctx context.Context, projectIDOrKey stri
 // This method supports the following options returned by methods in
 // [PullRequestCommentOptionService]:
 //   - [PullRequestCommentOptionService.WithNotifiedUserIDs]
+//   - [PullRequestCommentOptionService.WithAttachmentIDs]
 //
 // It also accepts the options of [OptionService], which every method accepts.
 //
@@ -241,6 +243,13 @@ func (s *PullRequestCommentOptionService) WithNotifiedUserIDs(ids []int) Request
 // Use the [Order] constants; other non-empty values are sent to the API as is.
 func (s *PullRequestCommentOptionService) WithOrder(order Order) RequestOption {
 	return &requestOption{opt: option.WithOrder("order", string(order)).SetName("WithOrder")}
+}
+
+// WithAttachmentIDs sets the IDs of the attachments to add with the comment.
+// The files are attached to the pull request, and the API ignores an ID that
+// does not exist.
+func (s *PullRequestCommentOptionService) WithAttachmentIDs(ids []int) RequestOption {
+	return &requestOption{opt: option.WithAttachmentIDs("ids", ids).SetName("WithAttachmentIDs")}
 }
 
 func newPullRequestCommentService(method *client.Method) *PullRequestCommentService {
