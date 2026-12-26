@@ -48,6 +48,7 @@ go-backlog has no constants for these values. They can still be passed or compar
 | Activity types 50 and 51 | Related Issue Added, Related Issue Deleted | Relating and unrelating issues records no activity. Webhooks accept the values, but are not sent for them | 2026-12-21, [#1024], [#1053], [#1054] |
 | Notification reason 5 | File Added | Never seen. Attaching a file to an issue gives 4 (Issue Updated) | 2026-12-26, [#1185], [#1194] |
 | Notification reason 9 | Other | Never seen, and no action that causes it is known | 2026-12-26, [#1185], [#1194] |
+| Notification reason 18 | Issues added in bulk, notified (Japanese page) | Never seen. The batch import on the web page has no field for users to notify | 2026-12-26, [#1194], [#1214] |
 
 ## Responses
 
@@ -106,7 +107,8 @@ The API returns these keys, but the example of the documentation does not have t
 | [Update Space Notification] | `content` is not listed | Listed, and required | Used, but can be empty (2026-12-20, [#1010]) | An argument of `UpdateNotification` |
 | [Add Webhook] | `name`, `hookUrl` and `allEvent` are not marked as required | Required | Not checked | `name` and `hookURL` are arguments of `Create`. `WithAllEvent` is an option |
 | [Add List Item for List Type Custom Field] | `name` is not marked as required | Required | Not checked | An argument of `AddListItem` |
-| [Get Notification], [Get Activity] | Do not list the notification reasons 16 and 18 | 16 is issues added in bulk (set as the assignee), and 18 is issues added in bulk (notified) | Not checked | No constants |
+| [Get Notification], [Get Activity] | Do not list the notification reason 16 | Issues added in bulk (set as the assignee) | Returned for a user who is set as the assignee by the batch import on the web page (2026-12-26, [#1214]) | `NotificationReasonIssueMultiAssigned` |
+| [Get Notification], [Get Activity] | Do not list the notification reason 18 | Issues added in bulk (notified) | Never seen (2026-12-26, [#1194], [#1214]) | No constant |
 | [Get Notification] | The example lacks `document`, `documentComment` and `documentCommentReply` | Has them | Returned. `documentCommentReply` was always `null`, also for a reply (2026-12-25, [#1125]) | `Notification.Document`, `Notification.DocumentComment` |
 | [Get Activity] | `notifications` in the example lacks `resourceAlreadyRead` | Has it | Returned (2026-12-20, [#928]) | `Notification.ResourceAlreadyRead` |
 | [Get Space Disk Usage] | The example lacks `pullRequest`, and `document` outside `details` | Has them | Returned (2026-12-20, [#927]) | `Document` and `PullRequest` of `SpaceDiskUsage` and `ProjectDiskUsage` |
@@ -161,6 +163,7 @@ Neither the English nor the Japanese pages describe these.
 | [Get Custom Field List] | `version` does not fit in 32 bits | 2026-12-21, [#912] |
 | [Get List of Shared Files] | `type` is `file` or `directory` | 2026-12-25, [#1123] |
 | [Get Notification] | For a reply to a comment on a document (reason 15), the reply is in `replies` of `documentComment` | 2026-12-25, [#1125] |
+| [Get Notification] | For issues added in bulk (reason 16), one notification stands for all the issues, and `issue` is `null` | 2026-12-26, [#1214] |
 | Recent updates | `notifications` is always `[]`. Only [Get Activity] returns them | 2026-12-20, [#910], [#928] |
 | [Get Recent Updates] | `shared_files` of wiki activities was always `[]`, also after linking a shared file | 2026-12-22, [#1036], [#1059] |
 | Error 429 | The response also has a `Retry-After` header | 2026-12-25, [#1131] |
@@ -341,3 +344,4 @@ These issues ask for information that could not be obtained on the spaces used f
 [#1207]: https://github.com/nattokin/go-backlog/issues/1207
 [#1208]: https://github.com/nattokin/go-backlog/issues/1208
 [#1210]: https://github.com/nattokin/go-backlog/issues/1210
+[#1214]: https://github.com/nattokin/go-backlog/issues/1214
