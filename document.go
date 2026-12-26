@@ -226,6 +226,9 @@ func (s *DocumentService) All(ctx context.Context, perPage int, opts ...RequestO
 // list of documents filtered by keyword is requested with an offset past the
 // last match: 400 with code 1 and no message. Without a keyword, the API
 // returns an empty list instead.
+//
+// This works around what looks like a bug of Backlog. Remove it when the API
+// returns an empty list here too (#1196).
 func isPastLastMatch(err error) bool {
 	var apiErr *APIResponseError
 	if !errors.As(err, &apiErr) || apiErr.StatusCode() != http.StatusBadRequest {
