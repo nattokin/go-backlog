@@ -23,9 +23,9 @@ type SpaceAttachmentService struct {
 // Upload uploads any file to the space.
 //
 // To attach the file, pass the ID of the returned [Attachment] to the
-// WithAttachmentIDs option of an issue, an issue comment or a pull request, or
-// to [WikiAttachmentService.Attach]. If attaching the file fails, the uploaded
-// file is deleted an hour later.
+// WithAttachmentIDs option of an issue, a pull request or a comment on either,
+// or to [WikiAttachmentService.Attach]. If attaching the file fails, the
+// uploaded file is deleted an hour later.
 //
 // fileName must not be empty and r must not be nil.
 //

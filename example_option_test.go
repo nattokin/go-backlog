@@ -1351,12 +1351,18 @@ func ExamplePullRequestOptionService_clear() {
 }
 
 // ExamplePullRequestCommentOptionService_add demonstrates adding a comment to a
-// pull request and notifying users.
+// pull request that notifies users and attaches an uploaded file.
 func ExamplePullRequestCommentOptionService_add() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
 	)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+
+	attachment, err := c.Space.Attachment.Upload(context.Background(), "test.txt", strings.NewReader("hello"))
 	if err != nil {
 		fmt.Println("error:", err)
 		return
@@ -1369,6 +1375,7 @@ func ExamplePullRequestCommentOptionService_add() {
 		1,
 		"This is a comment.",
 		c.PullRequest.Comment.Option.WithNotifiedUserIDs([]int{1, 2}),
+		c.PullRequest.Comment.Option.WithAttachmentIDs([]int{attachment.ID}),
 	)
 	if err != nil {
 		fmt.Println("error:", err)

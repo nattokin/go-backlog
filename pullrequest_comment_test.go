@@ -539,6 +539,22 @@ func TestPullRequestCommentService_Add(t *testing.T) {
 			},
 			want: fixture.PullRequestComment.Single,
 		},
+		"success-with-attachmentIDs": {
+			projectIDOrKey:     "TEST",
+			repositoryIDOrName: "repo",
+			prNumber:           1,
+			content:            "With attachments.",
+			opts:               []backlog.RequestOption{o.WithAttachmentIDs([]int{7, 8})},
+			doFunc: func(t *testing.T, req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				assert.Equal(t, url.Values{
+					"content":        {"With attachments."},
+					"attachmentId[]": {"7", "8"},
+				}, req.PostForm)
+				return mock.NewCreatedResponse(fixture.PullRequestComment.SingleJSON), nil
+			},
+			want: fixture.PullRequestComment.Single,
+		},
 
 		"error-validation-projectIDOrKey-empty": {
 			projectIDOrKey:        "",
@@ -1019,6 +1035,7 @@ func TestPullRequestCommentOptionService(t *testing.T) {
 		"WithIDBefore":        {option: s.WithIDBefore(100), wantType: option.ParamMaxID.Value()},
 		"WithIDAfter":         {option: s.WithIDAfter(1), wantType: option.ParamMinID.Value()},
 		"WithNotifiedUserIDs": {option: s.WithNotifiedUserIDs([]int{1}), wantType: option.ParamNotifiedUserIDs.Value()},
+		"WithAttachmentIDs":   {option: s.WithAttachmentIDs([]int{1}), wantType: option.ParamAttachmentIDs.Value()},
 		"WithOrder":           {option: s.WithOrder(backlog.OrderAsc), wantType: option.ParamOrder.Value()},
 	}
 
