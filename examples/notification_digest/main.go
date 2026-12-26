@@ -25,6 +25,7 @@ var reasons = map[backlog.NotificationReason]string{
 	backlog.NotificationReasonPullRequestUpdated:     "updated",
 	backlog.NotificationReasonDocumentCommented:      "commented",
 	backlog.NotificationReasonDocumentCommentReplied: "replied",
+	backlog.NotificationReasonIssueMultiAssigned:     "assigned",
 	backlog.NotificationReasonDocumentMentioned:      "mentioned",
 }
 

@@ -184,13 +184,17 @@ func TestNotificationReason_ID(t *testing.T) {
 			reason: backlog.NotificationReasonIssueAssigned,
 			want:   1,
 		},
+		"IssueMultiAssigned": {
+			reason: backlog.NotificationReasonIssueMultiAssigned,
+			want:   16,
+		},
 		"DocumentMentioned": {
 			reason: backlog.NotificationReasonDocumentMentioned,
 			want:   17,
 		},
 		"NoConstant": {
-			reason: backlog.NotificationReason(16),
-			want:   16,
+			reason: backlog.NotificationReason(18),
+			want:   18,
 		},
 	}
 

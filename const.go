@@ -307,9 +307,10 @@ const (
 type NotificationReason int
 
 // NotificationReason constants for the Reason field of [Notification].
-// The Backlog API does not document the values 7, 8 and 16. It documents 5 (File
-// Added) and 9 (Other), but no notification with them was found on real spaces,
-// so they have no constant.
+// The Backlog API does not document the values 7 and 8. It documents 5 (File
+// Added), 9 (Other) and 18 (issues being created in bulk, only on the Japanese
+// page), but no notification with them was found on real spaces, so they have no
+// constant.
 const (
 	// NotificationReasonIssueAssigned is the user being assigned to an issue.
 	NotificationReasonIssueAssigned NotificationReason = 1
@@ -333,6 +334,9 @@ const (
 	NotificationReasonDocumentCommented NotificationReason = 14
 	// NotificationReasonDocumentCommentReplied is a reply being added to a comment on a document.
 	NotificationReasonDocumentCommentReplied NotificationReason = 15
+	// NotificationReasonIssueMultiAssigned is the user being assigned to issues created in
+	// bulk. The Issue field of the notification is nil.
+	NotificationReasonIssueMultiAssigned NotificationReason = 16
 	// NotificationReasonDocumentMentioned is the user being mentioned in a document.
 	NotificationReasonDocumentMentioned NotificationReason = 17
 )
