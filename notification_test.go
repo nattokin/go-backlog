@@ -115,7 +115,7 @@ func TestNotificationService_List(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -317,7 +317,7 @@ func TestNotificationService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{5, 4},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -448,7 +448,7 @@ func TestNotificationService_Count(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -518,7 +518,7 @@ func TestNotificationService_ResetUnreadCount(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -604,7 +604,7 @@ func TestNotificationService_MarkAsRead(t *testing.T) {
 		"error-response-api-error": {
 			notificationID: 299,
 			doFunc:         mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 

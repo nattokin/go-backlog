@@ -87,15 +87,15 @@ func moduleVersion(info *debug.BuildInfo) string {
 	return ""
 }
 
-// Error represents one of Backlog API response errors.
-type Error struct {
+// ErrorEntry represents one of Backlog API response errors.
+type ErrorEntry struct {
 	Message  string `json:"message,omitempty"`
 	Code     int    `json:"code,omitempty"`
 	MoreInfo string `json:"moreInfo,omitempty"`
 }
 
 // Error implements the error interface.
-func (e *Error) Error() string {
+func (e *ErrorEntry) Error() string {
 	if e.MoreInfo == "" {
 		return fmt.Sprintf("%s (code %d)", e.Message, e.Code)
 	}
@@ -103,10 +103,10 @@ func (e *Error) Error() string {
 	return fmt.Sprintf("%s (code %d, more info: %s)", e.Message, e.Code, e.MoreInfo)
 }
 
-// APIResponseError represents Error Response of Backlog API.
-type APIResponseError struct {
+// APIError represents Error Response of Backlog API.
+type APIError struct {
 	StatusCode      int              `json:"-"` // HTTP status code (3xx, 4xx or 5xx)
-	Errors          []*Error         `json:"errors,omitempty"`
+	Errors          []*ErrorEntry    `json:"errors,omitempty"`
 	RateLimitStatus *RateLimitStatus `json:"-"` // nil when the rate limit headers are missing or invalid
 }
 
@@ -119,7 +119,7 @@ type RateLimitStatus struct {
 }
 
 // Error implements the error interface.
-func (e *APIResponseError) Error() string {
+func (e *APIError) Error() string {
 	msg := statusLine(e.StatusCode)
 
 	if len(e.Errors) == 0 {
@@ -208,7 +208,7 @@ func (e *AccessTokenError) Unwrap() error { return e.Err }
 type OAuthError struct {
 	Code        string
 	Description string
-	Response    *APIResponseError
+	Response    *APIError
 }
 
 // Error implements the error interface.
@@ -222,7 +222,7 @@ func (e *OAuthError) Error() string {
 	return msg + ": " + e.Description
 }
 
-// Unwrap returns the underlying *APIResponseError.
+// Unwrap returns the underlying *APIError.
 func (e *OAuthError) Unwrap() error {
 	return e.Response
 }
@@ -256,7 +256,7 @@ type Doer interface {
 
 // DefaultDoer is the Doer used when none is set with WithDoer. It sends
 // requests with http.DefaultTransport and does not follow redirects, so a 3xx
-// response is returned as an *APIResponseError. Following a redirect would
+// response is returned as an *APIError. Following a redirect would
 // forward the Backlog-API-Key header to the redirect target, and would resend
 // a POST, PATCH or DELETE request as a GET without its body. Download follows
 // redirects itself, without sending the credential to another host.
@@ -725,7 +725,7 @@ func (c *Client) writeMultipart(mw MultipartWriter, form url.Values, fileName st
 //
 // It follows redirects, since the API redirects some files, such as the icon
 // of a user, to another host. The credential is not sent to another host. A
-// redirect that cannot be followed is returned as an *APIResponseError.
+// redirect that cannot be followed is returned as an *APIError.
 func (c *Client) Download(ctx context.Context, spath string, query url.Values, cfg option.CallConfig) (*http.Response, error) {
 	return c.do(ctx, http.MethodGet, spath, cfg, true, WithQuery(query))
 }
@@ -797,7 +797,7 @@ func redirectRequest(req *http.Request, resp *http.Response) *http.Request {
 
 // CheckResponse validates an HTTP response and decodes API errors if present.
 // When the WWW-Authenticate header carries a Bearer error (RFC 6750), the
-// returned error is an *OAuthError wrapping the *APIResponseError.
+// returned error is an *OAuthError wrapping the *APIError.
 // It closes the response body in error cases to avoid leaks.
 func CheckResponse(r *http.Response) (*http.Response, error) {
 	sc := r.StatusCode
@@ -818,7 +818,7 @@ func CheckResponse(r *http.Response) (*http.Response, error) {
 		}
 	}()
 
-	e := &APIResponseError{StatusCode: sc, RateLimitStatus: ParseRateLimitStatus(r.Header)}
+	e := &APIError{StatusCode: sc, RateLimitStatus: ParseRateLimitStatus(r.Header)}
 
 	if r.Body != nil {
 		// A body that is not a JSON error response leaves Errors empty.

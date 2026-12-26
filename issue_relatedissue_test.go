@@ -75,7 +75,7 @@ func TestIssueRelatedIssueService_List(t *testing.T) {
 		"error-response-api-error": {
 			issueIDOrKey: "TEST-1",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "TEST-1",
@@ -197,7 +197,7 @@ func TestIssueRelatedIssueService_Add(t *testing.T) {
 			issueIDOrKey:  "TEST-1",
 			targetIssueID: 1,
 			doFunc:        mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:   mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:   mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey:  "TEST-1",
@@ -321,7 +321,7 @@ func TestIssueRelatedIssueService_Remove(t *testing.T) {
 			issueIDOrKey:   "TEST-1",
 			relatedIssueID: 1,
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey:   "TEST-1",

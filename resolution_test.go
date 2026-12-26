@@ -50,7 +50,7 @@ func TestResolutionService_List(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {

@@ -214,7 +214,7 @@ type ClientOption struct {
 //
 // If this option is not provided, or doer is nil, an *http.Client that uses
 // [net/http.DefaultTransport] and does not follow redirects is used. A 3xx
-// response is returned as an [*APIResponseError], except that the methods that
+// response is returned as an [*APIError], except that the methods that
 // download a file, such as [UserService.Icon], follow redirects without sending
 // the credential to another host. It has no timeout, so a request can block
 // indefinitely if the server does not respond. Set a deadline on the context

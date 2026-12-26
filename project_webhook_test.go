@@ -76,7 +76,7 @@ func TestProjectWebhookService_List(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -338,7 +338,7 @@ func TestProjectWebhookService_Create(t *testing.T) {
 			name:           "webhook",
 			hookURL:        "https://example.com/webhook",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -449,7 +449,7 @@ func TestProjectWebhookService_One(t *testing.T) {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -711,7 +711,7 @@ func TestProjectWebhookService_Update(t *testing.T) {
 			webhookID:      1,
 			opt:            o.WithAllEvent(true),
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -825,7 +825,7 @@ func TestProjectWebhookService_Delete(t *testing.T) {
 			projectIDOrKey: "TEST",
 			webhookID:      1,
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",

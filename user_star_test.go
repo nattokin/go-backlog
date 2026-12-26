@@ -124,7 +124,7 @@ func TestUserStarService_List(t *testing.T) {
 		"error-response-api-error": {
 			userID:      1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			userID: 1,
@@ -344,7 +344,7 @@ func TestUserStarService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{5, 4},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -508,7 +508,7 @@ func TestUserStarService_Count(t *testing.T) {
 		"error-response-api-error": {
 			userID:      1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			userID: 1,

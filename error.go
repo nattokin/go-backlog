@@ -15,34 +15,34 @@ import (
 // passes through convertError before it reaches the caller.
 const errPrefix = "backlog: "
 
-// Error represents one of the individual error entries in a Backlog API response.
-// It is used as an element of [APIResponseError.Errors] and is not an error itself.
-type Error struct {
+// ErrorEntry represents one of the individual error entries in a Backlog API response.
+// It is used as an element of [APIError.Errors] and is not an error itself.
+type ErrorEntry struct {
 	// Message is the detailed error message from the API.
 	Message  string
 	Code     int
 	MoreInfo string
 }
 
-// APIResponseError represents an error response from the Backlog API.
-// Use [errors.As] to check whether a returned error is an *APIResponseError.
+// APIError represents an error response from the Backlog API.
+// Use [errors.As] to check whether a returned error is an *APIError.
 // When an OAuth 2.0 access token is rejected, the returned error is an
-// [*OAuthError], which wraps *APIResponseError.
-type APIResponseError struct {
-	inner *client.APIResponseError
+// [*OAuthError], which wraps *APIError.
+type APIError struct {
+	inner *client.APIError
 }
 
 // Error implements the error interface.
-func (e *APIResponseError) Error() string { return errPrefix + e.inner.Error() }
+func (e *APIError) Error() string { return errPrefix + e.inner.Error() }
 
 // StatusCode returns the HTTP status code of the error response.
-func (e *APIResponseError) StatusCode() int { return e.inner.StatusCode }
+func (e *APIError) StatusCode() int { return e.inner.StatusCode }
 
 // Errors returns the individual error entries in the response.
-func (e *APIResponseError) Errors() []*Error {
-	out := make([]*Error, len(e.inner.Errors))
+func (e *APIError) Errors() []*ErrorEntry {
+	out := make([]*ErrorEntry, len(e.inner.Errors))
 	for i, ce := range e.inner.Errors {
-		out[i] = &Error{
+		out[i] = &ErrorEntry{
 			Message:  ce.Message,
 			Code:     ce.Code,
 			MoreInfo: ce.MoreInfo,
@@ -54,7 +54,7 @@ func (e *APIResponseError) Errors() []*Error {
 // RateLimitStatus returns the rate limit status reported in the
 // X-RateLimit-* response headers, or nil when the headers are missing or
 // cannot be parsed. After a 429 response, use Reset to decide how long to wait.
-func (e *APIResponseError) RateLimitStatus() *RateLimitStatus {
+func (e *APIError) RateLimitStatus() *RateLimitStatus {
 	return rateLimitStatusFromClient(e.inner.RateLimitStatus)
 }
 
@@ -63,16 +63,16 @@ func (e *APIResponseError) RateLimitStatus() *RateLimitStatus {
 // from the WWW-Authenticate response header (RFC 6750).
 //
 // To check whether authentication failed, use the status code (401).
-// OAuthError wraps *APIResponseError, so [errors.As] works with either type.
-// Authentication errors for an API key are returned as *APIResponseError;
-// see [APIResponseError.Errors] for their details.
+// OAuthError wraps *APIError, so [errors.As] works with either type.
+// Authentication errors for an API key are returned as *APIError;
+// see [APIError.Errors] for their details.
 //
 // Description is informational text from the API. Expired and invalid tokens
 // share the same Code ("invalid_token"), so do not rely on Description to
 // tell them apart.
 type OAuthError struct {
 	inner *client.OAuthError
-	resp  *APIResponseError
+	resp  *APIError
 }
 
 // Error implements the error interface.
@@ -87,7 +87,7 @@ func (e *OAuthError) Description() string { return e.inner.Description }
 // StatusCode returns the HTTP status code of the error response.
 func (e *OAuthError) StatusCode() int { return e.inner.Response.StatusCode }
 
-// Unwrap returns the underlying *APIResponseError.
+// Unwrap returns the underlying *APIError.
 func (e *OAuthError) Unwrap() error { return e.resp }
 
 // UnsupportedOptionError is returned when a method does not support an
@@ -233,9 +233,9 @@ func convertError(err error) error {
 
 	switch e := err.(type) {
 	case *client.OAuthError:
-		return &OAuthError{inner: e, resp: &APIResponseError{inner: e.Response}}
-	case *client.APIResponseError:
-		return &APIResponseError{inner: e}
+		return &OAuthError{inner: e, resp: &APIError{inner: e.Response}}
+	case *client.APIError:
+		return &APIError{inner: e}
 	case *option.UnsupportedError:
 		return &UnsupportedOptionError{opt: e}
 	case *option.DuplicateError:

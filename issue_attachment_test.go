@@ -68,7 +68,7 @@ func TestIssueAttachmentService_List(t *testing.T) {
 		"error-response-api-error": {
 			issueIDOrKey: "TEST-1",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "TEST-1",
@@ -185,7 +185,7 @@ func TestIssueAttachmentService_Delete(t *testing.T) {
 			issueIDOrKey: "TEST-1",
 			attachmentID: 8,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "TEST-1",
@@ -305,7 +305,7 @@ func TestIssueAttachmentService_Download(t *testing.T) {
 			issueIDOrKey: "TEST-1",
 			attachmentID: 10,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-no-content": {
 			issueIDOrKey: "TEST-1",

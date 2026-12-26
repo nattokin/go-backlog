@@ -98,7 +98,7 @@ func TestRecentlyViewedService_Issues(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -296,7 +296,7 @@ func TestRecentlyViewedService_AllIssues(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{1, 2},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -421,7 +421,7 @@ func TestRecentlyViewedService_AddIssue(t *testing.T) {
 		"error-response-api-error": {
 			issueIDOrKey: "1",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "1",
@@ -550,7 +550,7 @@ func TestRecentlyViewedService_Projects(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -748,7 +748,7 @@ func TestRecentlyViewedService_AllProjects(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{1, 2},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -897,7 +897,7 @@ func TestRecentlyViewedService_Wikis(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -1095,7 +1095,7 @@ func TestRecentlyViewedService_AllWikis(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{1, 2},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -1211,7 +1211,7 @@ func TestRecentlyViewedService_AddWiki(t *testing.T) {
 		"error-response-api-error": {
 			wikiID:      10,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID: 10,

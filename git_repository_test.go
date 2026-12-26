@@ -58,7 +58,7 @@ func TestGitRepositoryService_List(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -172,7 +172,7 @@ func TestGitRepositoryService_One(t *testing.T) {
 			projectIDOrKey:     "TEST",
 			repositoryIDOrName: "foo",
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "TEST",

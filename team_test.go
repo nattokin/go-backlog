@@ -100,7 +100,7 @@ func TestTeamService_List(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -298,7 +298,7 @@ func TestTeamService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{1, 2},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -411,7 +411,7 @@ func TestTeamService_One(t *testing.T) {
 		"error-response-api-error": {
 			teamID:      1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			teamID: 1,
@@ -530,7 +530,7 @@ func TestTeamService_Icon(t *testing.T) {
 		"error-response-api-error": {
 			teamID:      1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-no-content": {
 			teamID:      1,

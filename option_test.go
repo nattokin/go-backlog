@@ -59,7 +59,7 @@ func TestOptionService_CaptureHeader_errorResponse(t *testing.T) {
 	var h backlog.ResponseHeader
 	_, err := c.Wiki.List(t.Context(), "PRJ", c.Option.CaptureHeader(&h))
 
-	mock.ErrorAs[*backlog.APIResponseError]()(t, err)
+	mock.ErrorAs[*backlog.APIError]()(t, err)
 	assert.Equal(t, "ok", h.Get("X-Test"))
 }
 
@@ -152,7 +152,7 @@ func TestOptionService_CaptureHeader_redirect(t *testing.T) {
 				return respond(http.StatusNotFound, http.Header{"Etag": {"b"}}), nil
 			},
 			wantETags:   []string{"", "b"},
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-client": {
 			last:        func() (*http.Response, error) { return nil, errDoer },
@@ -280,7 +280,7 @@ func TestOptionService_CaptureRawJSON_errorResponse(t *testing.T) {
 	raw = json.RawMessage(`"stale"`)
 	_, err := c.Wiki.List(t.Context(), "PRJ", opt)
 
-	mock.ErrorAs[*backlog.APIResponseError]()(t, err)
+	mock.ErrorAs[*backlog.APIError]()(t, err)
 	assert.Nil(t, raw)
 }
 

@@ -34,17 +34,17 @@ func newErrorClient(status int) (*backlog.Client, error) {
 func issueExists(ctx context.Context, c *backlog.Client, issueKey string) (bool, error) {
 	_, err := c.Issue.One(ctx, issueKey)
 
-	var apiErr *backlog.APIResponseError
+	var apiErr *backlog.APIError
 	if errors.As(err, &apiErr) && apiErr.StatusCode() == http.StatusNotFound {
 		return false, nil
 	}
 	return err == nil, err
 }
 
-// ExampleAPIResponseError_testing demonstrates testing your own error handling.
+// ExampleAPIError_testing demonstrates testing your own error handling.
 // A Doer set with WithDoer returns the error response, so that the Client
-// creates the same *APIResponseError as for a response from the API.
-func ExampleAPIResponseError_testing() {
+// creates the same *APIError as for a response from the API.
+func ExampleAPIError_testing() {
 	for _, status := range []int{http.StatusNotFound, http.StatusForbidden} {
 		c, err := newErrorClient(status)
 		if err != nil {

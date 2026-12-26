@@ -67,7 +67,7 @@ func TestWikiStarService_List(t *testing.T) {
 		"error-response-api-error": {
 			wikiID:      34,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,
@@ -142,7 +142,7 @@ func TestWikiStarService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.Wiki.Star.Add(ctx, 34)
-				var target *backlog.APIResponseError
+				var target *backlog.APIError
 				assert.ErrorAs(t, err, &target)
 			},
 		},
@@ -166,7 +166,7 @@ func TestWikiStarService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.Wiki.Star.Remove(ctx, 42)
-				var target *backlog.APIResponseError
+				var target *backlog.APIError
 				assert.ErrorAs(t, err, &target)
 			},
 		},

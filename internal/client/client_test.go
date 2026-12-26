@@ -368,7 +368,7 @@ func TestDefaultDoer_redirect(t *testing.T) {
 
 			resp, err := tc.send(c)
 			assert.Nil(t, resp)
-			var apiErr *client.APIResponseError
+			var apiErr *client.APIError
 			require.ErrorAs(t, err, &apiErr)
 			assert.Equal(t, http.StatusFound, apiErr.StatusCode)
 			assert.False(t, targetCalled.Load(), "redirect must not be followed")
@@ -475,7 +475,7 @@ func TestWithDoer_httpClientRedirect(t *testing.T) {
 			resp, err := tc.send(c)
 			if !tc.wantFollow {
 				assert.Nil(t, resp)
-				var apiErr *client.APIResponseError
+				var apiErr *client.APIError
 				require.ErrorAs(t, err, &apiErr)
 				assert.Equal(t, http.StatusSeeOther, apiErr.StatusCode)
 				assert.Empty(t, targetHeaders, "redirect must not be followed")
@@ -519,7 +519,7 @@ func TestClient_Download_redirect(t *testing.T) {
 		// whether the credential is sent.
 		wantURLs       []string
 		wantCredential []bool
-		wantStatus     int // of the *client.APIResponseError, or 0 for success
+		wantStatus     int // of the *client.APIError, or 0 for success
 		wantErr        error
 	}{
 		"no-redirect": {
@@ -714,7 +714,7 @@ func TestClient_Download_redirect(t *testing.T) {
 				}
 				if tc.wantStatus != 0 {
 					assert.Nil(t, resp)
-					var apiErr *client.APIResponseError
+					var apiErr *client.APIError
 					require.ErrorAs(t, err, &apiErr)
 					assert.Equal(t, tc.wantStatus, apiErr.StatusCode)
 					return
@@ -768,7 +768,7 @@ func TestClient_Do(t *testing.T) {
 		wantStatusCode int
 		wantBody       string
 		wantErr        error
-		wantAPIErr     *client.APIResponseError
+		wantAPIErr     *client.APIError
 	}{
 		"success": {
 			doFunc: func(req *http.Request) (*http.Response, error) {
@@ -795,9 +795,9 @@ func TestClient_Do(t *testing.T) {
 					Body:       io.NopCloser(strings.NewReader(apiErrorBody)),
 				}, nil
 			},
-			wantAPIErr: &client.APIResponseError{
+			wantAPIErr: &client.APIError{
 				StatusCode: http.StatusNotFound,
-				Errors: []*client.Error{
+				Errors: []*client.ErrorEntry{
 					{Message: "No project.", Code: 6},
 				},
 			},
@@ -824,7 +824,7 @@ func TestClient_Do(t *testing.T) {
 			}
 
 			if tc.wantAPIErr != nil {
-				var apiErr *client.APIResponseError
+				var apiErr *client.APIError
 				require.ErrorAs(t, err, &apiErr)
 				assert.Equal(t, tc.wantAPIErr.StatusCode, apiErr.StatusCode)
 				assert.Equal(t, tc.wantAPIErr.Errors, apiErr.Errors)
@@ -2238,8 +2238,8 @@ func TestCheckResponse(t *testing.T) {
 			if tc.wantError {
 				require.Error(t, err)
 
-				apiErr, ok := err.(*client.APIResponseError)
-				if assert.True(t, ok, "Error should be *APIResponseError") {
+				apiErr, ok := err.(*client.APIError)
+				if assert.True(t, ok, "Error should be *APIError") {
 					// Validate StatusCode
 					assert.Equal(t, tc.wantErrStatusCode, apiErr.StatusCode, "StatusCode mismatch")
 
@@ -2372,8 +2372,8 @@ func TestCheckResponse_oauthError(t *testing.T) {
 			r, err := client.CheckResponse(resp)
 			assert.Nil(t, r)
 
-			var apiErr *client.APIResponseError
-			require.ErrorAs(t, err, &apiErr, "errors.As must find *APIResponseError")
+			var apiErr *client.APIError
+			require.ErrorAs(t, err, &apiErr, "errors.As must find *APIError")
 			assert.Equal(t, tc.statusCode, apiErr.StatusCode)
 			assert.Len(t, apiErr.Errors, tc.wantErrorsLen)
 
@@ -2485,7 +2485,7 @@ func TestCheckResponse_rateLimitStatus(t *testing.T) {
 
 			_, err := client.CheckResponse(resp)
 
-			var apiErr *client.APIResponseError
+			var apiErr *client.APIError
 			require.ErrorAs(t, err, &apiErr)
 			assert.Equal(t, tc.want, apiErr.RateLimitStatus)
 		})
@@ -2503,14 +2503,14 @@ func TestOAuthError_Error(t *testing.T) {
 			err: &client.OAuthError{
 				Code:        "invalid_token",
 				Description: "The access token expired",
-				Response:    &client.APIResponseError{StatusCode: 401},
+				Response:    &client.APIError{StatusCode: 401},
 			},
 			want: "401 Unauthorized: oauth error invalid_token: The access token expired",
 		},
 		"without-description": {
 			err: &client.OAuthError{
 				Code:     "insufficient_scope",
-				Response: &client.APIResponseError{StatusCode: 403},
+				Response: &client.APIError{StatusCode: 403},
 			},
 			want: "403 Forbidden: oauth error insufficient_scope",
 		},
@@ -3085,19 +3085,19 @@ func TestDownloadResponse_noContent(t *testing.T) {
 	}
 }
 
-func TestError_Error(t *testing.T) {
+func TestErrorEntry_Error(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
-		err  *client.Error
+		err  *client.ErrorEntry
 		want string
 	}{
 		"with-more-info": {
-			err:  &client.Error{Message: "No project.", Code: 6, MoreInfo: "more info"},
+			err:  &client.ErrorEntry{Message: "No project.", Code: 6, MoreInfo: "more info"},
 			want: "No project. (code 6, more info: more info)",
 		},
 		"without-more-info": {
-			err:  &client.Error{Message: "No project.", Code: 6},
+			err:  &client.ErrorEntry{Message: "No project.", Code: 6},
 			want: "No project. (code 6)",
 		},
 	}
@@ -3111,17 +3111,17 @@ func TestError_Error(t *testing.T) {
 	}
 }
 
-func TestAPIResponseError_Error(t *testing.T) {
+func TestAPIError_Error(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
-		err  *client.APIResponseError
+		err  *client.APIError
 		want string
 	}{
 		"multiple-errors": {
-			err: &client.APIResponseError{
+			err: &client.APIError{
 				StatusCode: 404,
-				Errors: []*client.Error{
+				Errors: []*client.ErrorEntry{
 					{
 						Message:  "1st error",
 						Code:     5,
@@ -3137,18 +3137,18 @@ func TestAPIResponseError_Error(t *testing.T) {
 			want: "404 Not Found: 1st error (code 5, more info: more info 1); 2nd error (code 9, more info: more info 2)",
 		},
 		"rate-limited": {
-			err: &client.APIResponseError{
+			err: &client.APIError{
 				StatusCode: 429,
-				Errors:     []*client.Error{{Message: "Too Many", Code: 0}},
+				Errors:     []*client.ErrorEntry{{Message: "Too Many", Code: 0}},
 			},
 			want: "429 Too Many Requests: Too Many (code 0)",
 		},
 		"no-errors": {
-			err:  &client.APIResponseError{StatusCode: 502},
+			err:  &client.APIError{StatusCode: 502},
 			want: "502 Bad Gateway",
 		},
 		"unknown-status": {
-			err:  &client.APIResponseError{StatusCode: 599},
+			err:  &client.APIError{StatusCode: 599},
 			want: "599",
 		},
 	}
@@ -3162,7 +3162,7 @@ func TestAPIResponseError_Error(t *testing.T) {
 	}
 }
 
-func TestAPIResponseError_errorsAs(t *testing.T) {
+func TestAPIError_errorsAs(t *testing.T) {
 	resp := &http.Response{
 		StatusCode: 404,
 		Body:       nil,
@@ -3172,7 +3172,7 @@ func TestAPIResponseError_errorsAs(t *testing.T) {
 
 	wrapped := fmt.Errorf("wrap: %w", err)
 
-	var target *client.APIResponseError
+	var target *client.APIError
 	require.ErrorAs(t, wrapped, &target)
 	assert.Equal(t, 404, target.StatusCode)
 }

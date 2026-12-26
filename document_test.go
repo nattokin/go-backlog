@@ -104,7 +104,7 @@ func TestDocumentService_List(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -314,7 +314,7 @@ func TestDocumentService_All(t *testing.T) {
 			perPage:         2,
 			doFunc:          thenError(http.StatusBadRequest, pastLastMatch),
 			wantIDs:         []string{"1", "2"},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-past-last-match-on-first-page": {
 			perPage: 2,
@@ -322,28 +322,28 @@ func TestDocumentService_All(t *testing.T) {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
 				return mock.NewErrorResponse(http.StatusBadRequest, pastLastMatch), nil
 			},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-on-second-page-with-keyword-other-status": {
 			perPage:         2,
 			opts:            []backlog.RequestOption{o.WithKeyword("text")},
 			doFunc:          thenError(http.StatusInternalServerError, pastLastMatch),
 			wantIDs:         []string{"1", "2"},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-on-second-page-with-keyword-other-code": {
 			perPage:         2,
 			opts:            []backlog.RequestOption{o.WithKeyword("text")},
 			doFunc:          thenError(http.StatusBadRequest, `{"errors":[{"message":"","code":7,"moreInfo":""}]}`),
 			wantIDs:         []string{"1", "2"},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-on-second-page-with-keyword-with-message": {
 			perPage:         2,
 			opts:            []backlog.RequestOption{o.WithKeyword("text")},
 			doFunc:          thenError(http.StatusBadRequest, `{"errors":[{"message":"Internal error","code":1,"moreInfo":""}]}`),
 			wantIDs:         []string{"1", "2"},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-on-second-page": {
 			perPage: 2,
@@ -358,7 +358,7 @@ func TestDocumentService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []string{"1", "2"},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -475,7 +475,7 @@ func TestDocumentService_Count(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -564,7 +564,7 @@ func TestDocumentService_Tree(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -672,7 +672,7 @@ func TestDocumentService_One(t *testing.T) {
 		"error-response-api-error": {
 			documentID:  "0193b335c62173de9547bab5dd0b5324",
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
@@ -807,7 +807,7 @@ func TestDocumentService_Create(t *testing.T) {
 		"error-response-api-error": {
 			projectID:   1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectID: 1,
@@ -953,7 +953,7 @@ func TestDocumentService_Update(t *testing.T) {
 			documentID:  "0193b335c62173de9547bab5dd0b5324",
 			opt:         o.WithTitle("title"),
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
@@ -1076,7 +1076,7 @@ func TestDocumentService_UpdateContent(t *testing.T) {
 			documentID:  "0193b335c62173de9547bab5dd0b5324",
 			content:     "hello",
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
@@ -1173,7 +1173,7 @@ func TestDocumentService_Delete(t *testing.T) {
 		"error-response-api-error": {
 			documentID:  "0193b335c62173de9547bab5dd0b5324",
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",

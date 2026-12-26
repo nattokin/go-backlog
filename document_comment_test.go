@@ -61,7 +61,7 @@ func TestDocumentCommentService_List(t *testing.T) {
 		"error-response-api-error": {
 			documentID:  "0193b335c62173de9547bab5dd0b5324",
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",

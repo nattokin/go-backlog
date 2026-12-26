@@ -19,28 +19,28 @@ import (
 )
 
 // ──────────────────────────────────────────────────────────────
-//  APIResponseError
+//  APIError
 // ──────────────────────────────────────────────────────────────
 
-func TestAPIResponseError_Error(t *testing.T) {
+func TestAPIError_Error(t *testing.T) {
 	err := callWikiAllWithStatus(t, 404)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "backlog: 404 Not Found")
 	assert.Contains(t, err.Error(), "not found")
 }
 
-func TestAPIResponseError_StatusCode(t *testing.T) {
+func TestAPIError_StatusCode(t *testing.T) {
 	err := callWikiAllWithStatus(t, 403)
 
-	var target *backlog.APIResponseError
+	var target *backlog.APIError
 	require.ErrorAs(t, err, &target)
 	assert.Equal(t, 403, target.StatusCode())
 }
 
-func TestAPIResponseError_Errors(t *testing.T) {
+func TestAPIError_Errors(t *testing.T) {
 	err := callWikiAllWithStatus(t, 404)
 
-	var target *backlog.APIResponseError
+	var target *backlog.APIError
 	require.ErrorAs(t, err, &target)
 
 	errs := target.Errors()
@@ -49,7 +49,7 @@ func TestAPIResponseError_Errors(t *testing.T) {
 	assert.Equal(t, 6, errs[0].Code)
 }
 
-func TestAPIResponseError_RateLimitStatus(t *testing.T) {
+func TestAPIError_RateLimitStatus(t *testing.T) {
 	header := http.Header{}
 	header.Set("X-RateLimit-Limit", "150")
 	header.Set("X-RateLimit-Remaining", "0")
@@ -57,7 +57,7 @@ func TestAPIResponseError_RateLimitStatus(t *testing.T) {
 
 	err := callWikiListWithResponse(t, http.StatusTooManyRequests, header)
 
-	var target *backlog.APIResponseError
+	var target *backlog.APIError
 	require.ErrorAs(t, err, &target)
 
 	rl := target.RateLimitStatus()
@@ -68,10 +68,10 @@ func TestAPIResponseError_RateLimitStatus(t *testing.T) {
 	assert.Equal(t, time.UTC, rl.Reset.Location())
 }
 
-func TestAPIResponseError_RateLimitStatus_missingHeaders(t *testing.T) {
+func TestAPIError_RateLimitStatus_missingHeaders(t *testing.T) {
 	err := callWikiAllWithStatus(t, http.StatusTooManyRequests)
 
-	var target *backlog.APIResponseError
+	var target *backlog.APIError
 	require.ErrorAs(t, err, &target)
 	assert.Nil(t, target.RateLimitStatus())
 }
@@ -93,10 +93,10 @@ func TestOAuthError(t *testing.T) {
 	assert.Equal(t, "backlog: 401 Unauthorized: oauth error invalid_token: The access token expired", target.Error())
 }
 
-func TestOAuthError_unwrapsAPIResponseError(t *testing.T) {
+func TestOAuthError_unwrapsAPIError(t *testing.T) {
 	err := callWikiListWithOAuthError(t, http.StatusUnauthorized, `Bearer error="invalid_token"`)
 
-	var apiErr *backlog.APIResponseError
+	var apiErr *backlog.APIError
 	require.ErrorAs(t, err, &apiErr)
 	assert.Equal(t, http.StatusUnauthorized, apiErr.StatusCode())
 	assert.Empty(t, apiErr.Errors())
@@ -110,7 +110,7 @@ func TestOAuthError_notReturnedWithoutBearerError(t *testing.T) {
 	var target *backlog.OAuthError
 	assert.NotErrorAs(t, err, &target)
 
-	var apiErr *backlog.APIResponseError
+	var apiErr *backlog.APIError
 	assert.ErrorAs(t, err, &apiErr)
 }
 
@@ -126,7 +126,7 @@ func TestOAuthError_rateLimitStatusThroughUnwrap(t *testing.T) {
 	var oauthErr *backlog.OAuthError
 	require.ErrorAs(t, err, &oauthErr)
 
-	var apiErr *backlog.APIResponseError
+	var apiErr *backlog.APIError
 	require.ErrorAs(t, err, &apiErr)
 
 	rl := apiErr.RateLimitStatus()

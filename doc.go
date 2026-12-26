@@ -17,7 +17,7 @@
 // Requests are sent with an *http.Client that uses
 // [net/http.DefaultTransport] unless another HTTP client is given with
 // [WithDoer]. It does not follow redirects, so that the credential is never
-// sent to another host; a 3xx response is returned as an [*APIResponseError].
+// sent to another host; a 3xx response is returned as an [*APIError].
 // Only the methods that download a file, such as [UserService.Icon], follow
 // redirects, without sending the credential to another host.
 // It has no timeout, so set a deadline on the context passed to each method,
@@ -116,11 +116,11 @@
 // Errors are returned as the following types. Use [errors.As] to tell them
 // apart:
 //
-//   - [*APIResponseError]: the API returned an error response.
-//     [APIResponseError.RateLimitStatus] reports the rate limit status. For a
+//   - [*APIError]: the API returned an error response.
+//     [APIError.RateLimitStatus] reports the rate limit status. For a
 //     successful response, use [OptionService.CaptureHeader].
 //   - [*OAuthError]: the API rejected an OAuth 2.0 access token. It wraps an
-//     [*APIResponseError], so check for it first.
+//     [*APIError], so check for it first.
 //   - [*ValidationError]: an argument or option is invalid. No request is sent.
 //     The returned error joins one *ValidationError per failure, even when
 //     only one fails. [errors.As] finds only the first; the Unwrap() []error
