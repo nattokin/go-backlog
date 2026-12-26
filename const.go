@@ -212,18 +212,6 @@ const (
 	TextFormattingRuleBacklog  TextFormattingRule = "backlog"
 )
 
-// String returns the name of the rule, such as "Markdown".
-func (r TextFormattingRule) String() string {
-	switch r {
-	case TextFormattingRuleMarkdown:
-		return "Markdown"
-	case TextFormattingRuleBacklog:
-		return "Backlog"
-	default:
-		return fmt.Sprintf("unknown TextFormattingRule type %s", string(r))
-	}
-}
-
 // IssueRelationType defines the type of the relation between an issue and a
 // related issue.
 type IssueRelationType string
@@ -354,18 +342,6 @@ const (
 	OrderAsc  Order = "asc"
 	OrderDesc Order = "desc"
 )
-
-// String returns the name of the sort order, such as "Asc".
-func (o Order) String() string {
-	switch o {
-	case OrderAsc:
-		return "Asc"
-	case OrderDesc:
-		return "Desc"
-	default:
-		return fmt.Sprintf("unknown Order type %s", string(o))
-	}
-}
 
 // Role defines the role of a user in the space, such as an administrator.
 type Role int
