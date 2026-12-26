@@ -60,6 +60,8 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ## Supported API endpoints
 
+The API does not always behave as its documentation says. See [Differences from the Backlog API documentation](docs/api-differences.md) for the known differences.
+
 ### Client.[Document](https://pkg.go.dev/github.com/nattokin/go-backlog#DocumentService)
 
 - [Get Document List](https://developer.nulab.com/docs/backlog/api/2/get-document-list/) - Returns a list of documents.
