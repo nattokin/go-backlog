@@ -440,6 +440,11 @@ func (s *DocumentService) Update(ctx context.Context, documentID string, opt Req
 // The Plain of the result is the content converted back to Markdown, which may
 // differ from content.
 //
+// In Plain, text with an inline comment is in square brackets, followed by
+// {.inlineComment comment="..."}. Keep this notation to keep the comment on
+// the text. If it is removed, the comment is no longer attached to the text,
+// but it is not deleted.
+//
 // This method accepts only the options of [OptionService], which every
 // method accepts.
 //
@@ -523,6 +528,8 @@ func (s *DocumentOptionService) WithAddLast(enabled bool) RequestOption {
 }
 
 // WithContent sets the content of the document, which is parsed as Markdown.
+// Text in the form of an HTML tag, such as <name>, is removed from the content
+// without an error.
 func (s *DocumentOptionService) WithContent(content string) RequestOption {
 	return &requestOption{opt: option.WithContent("content", content).SetName("WithContent")}
 }

@@ -26,7 +26,8 @@ type DocumentComment struct {
 	// Content is the comment as a ProseMirror document in JSON.
 	// Unmarshal it with [encoding/json] to read the document.
 	Content json.RawMessage
-	// Plain is the text of the comment.
+	// Plain is the text of the comment as plain text. Unlike [Document.Plain],
+	// it is not Markdown.
 	Plain         string
 	Type          DocumentCommentType
 	CreatedUser   *User
