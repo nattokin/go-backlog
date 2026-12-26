@@ -197,13 +197,9 @@ type DocumentSort string
 
 // DocumentSort constants for [DocumentOptionService.WithSort].
 const (
-	// DocumentSortScore sorts by relevance to the keyword. It is the default.
-	DocumentSortScore DocumentSort = "score"
-	// DocumentSortTitle sorts by title.
-	DocumentSortTitle DocumentSort = "title"
 	// DocumentSortCreated sorts by creation date.
 	DocumentSortCreated DocumentSort = "created"
-	// DocumentSortUpdated sorts by last update date.
+	// DocumentSortUpdated sorts by last update date. It is the default.
 	DocumentSortUpdated DocumentSort = "updated"
 )
 

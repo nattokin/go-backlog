@@ -397,8 +397,6 @@ func TestOptionService_string(t *testing.T) {
 			sort       string
 			wantErrMsg string
 		}{
-			"score":   {sort: "score"},
-			"title":   {sort: "title"},
 			"created": {sort: "created"},
 			"updated": {sort: "updated"},
 
