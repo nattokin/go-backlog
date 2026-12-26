@@ -3,8 +3,10 @@ package backlog
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"iter"
 	"maps"
+	"net/http"
 	"net/url"
 	"slices"
 	"strconv"
@@ -212,8 +214,28 @@ func (s *DocumentService) All(ctx context.Context, perPage int, opts ...RequestO
 	return pagination.All(ctx, perPage, func(ctx context.Context, offset int) ([]*Document, error) {
 		q := maps.Clone(baseQuery)
 		q.Set(option.ParamOffset.Value(), strconv.Itoa(offset))
-		return s.list(ctx, q, cfg)
+		docs, err := s.list(ctx, q, cfg)
+		if offset > 0 && q.Has(option.ParamKeyword.Value()) && isPastLastMatch(err) {
+			return nil, nil
+		}
+		return docs, err
 	}), nil
+}
+
+// isPastLastMatch reports whether err is the error that the API returns when a
+// list of documents filtered by keyword is requested with an offset past the
+// last match: 400 with code 1 and no message. Without a keyword, the API
+// returns an empty list instead.
+//
+// This works around what looks like a bug of Backlog. Remove it when the API
+// returns an empty list here too (#1196).
+func isPastLastMatch(err error) bool {
+	var apiErr *APIResponseError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode() != http.StatusBadRequest {
+		return false
+	}
+	errs := apiErr.Errors()
+	return len(errs) == 1 && errs[0].Code == 1 && errs[0].Message == ""
 }
 
 func (s *DocumentService) list(ctx context.Context, query url.Values, cfg option.CallConfig) ([]*Document, error) {

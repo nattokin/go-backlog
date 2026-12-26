@@ -183,6 +183,21 @@ func TestDocumentService_All(t *testing.T) {
 		}
 	}
 
+	// thenError answers the first request with a full page of two documents,
+	// and the second with an error response.
+	thenError := func(statusCode int, body string) func(*testing.T, *http.Request) (*http.Response, error) {
+		var calls atomic.Int32
+		return func(*testing.T, *http.Request) (*http.Response, error) {
+			if calls.Add(1) == 1 {
+				return mock.NewResponse(`[{"id":"1"},{"id":"2"}]`), nil
+			}
+			return mock.NewErrorResponse(statusCode, body), nil
+		}
+	}
+	// pastLastMatch is the response to an offset past the last match of a
+	// keyword.
+	const pastLastMatch = `{"errors":[{"message":"","code":1,"moreInfo":""}]}`
+
 	cases := map[string]struct {
 		perPage int
 		opts    []backlog.RequestOption
@@ -217,6 +232,12 @@ func TestDocumentService_All(t *testing.T) {
 				page{url.Values{"count": {"2"}, "offset": {"0"}}, `[{"id":"1"},{"id":"2"}]`},
 				page{url.Values{"count": {"2"}, "offset": {"2"}}, `[]`},
 			),
+			wantIDs: []string{"1", "2"},
+		},
+		"success-exact-multiple-of-perPage-with-keyword": {
+			perPage: 2,
+			opts:    []backlog.RequestOption{o.WithKeyword("text")},
+			doFunc:  thenError(http.StatusBadRequest, pastLastMatch),
 			wantIDs: []string{"1", "2"},
 		},
 		"success-with-all-options": {
@@ -288,6 +309,41 @@ func TestDocumentService_All(t *testing.T) {
 				return mock.NewResponse(fixture.InvalidJSON), nil
 			},
 			assertIterError: mock.ErrorAs[*json.SyntaxError](),
+		},
+		"error-past-last-match-without-keyword": {
+			perPage:         2,
+			doFunc:          thenError(http.StatusBadRequest, pastLastMatch),
+			wantIDs:         []string{"1", "2"},
+			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-past-last-match-on-first-page": {
+			perPage: 2,
+			opts:    []backlog.RequestOption{o.WithKeyword("text")},
+			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
+				return mock.NewErrorResponse(http.StatusBadRequest, pastLastMatch), nil
+			},
+			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-on-second-page-with-keyword-other-status": {
+			perPage:         2,
+			opts:            []backlog.RequestOption{o.WithKeyword("text")},
+			doFunc:          thenError(http.StatusInternalServerError, pastLastMatch),
+			wantIDs:         []string{"1", "2"},
+			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-on-second-page-with-keyword-other-code": {
+			perPage:         2,
+			opts:            []backlog.RequestOption{o.WithKeyword("text")},
+			doFunc:          thenError(http.StatusBadRequest, `{"errors":[{"message":"","code":7,"moreInfo":""}]}`),
+			wantIDs:         []string{"1", "2"},
+			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+		},
+		"error-on-second-page-with-keyword-with-message": {
+			perPage:         2,
+			opts:            []backlog.RequestOption{o.WithKeyword("text")},
+			doFunc:          thenError(http.StatusBadRequest, `{"errors":[{"message":"Internal error","code":1,"moreInfo":""}]}`),
+			wantIDs:         []string{"1", "2"},
+			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
 		},
 		"error-on-second-page": {
 			perPage: 2,
