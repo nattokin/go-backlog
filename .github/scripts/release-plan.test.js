@@ -35,7 +35,7 @@ test('checkVersion rejects a version that is not stable', () => {
   }
 });
 
-test('planRelease tags the newest pull request of the milestone', () => {
+test('planRelease stops before the first pull request of another milestone', () => {
   const commits = [commit(901, 'v0.40.1'), commit(902, null, 'ci'), commit(904, 'v0.40.1'), commit(903, 'v0.41.0')];
   const plan = planRelease('v0.40.1', commits);
   assert.equal(plan.error, null);
@@ -45,12 +45,24 @@ test('planRelease tags the newest pull request of the milestone', () => {
   assert.deepEqual(plan.left.map(c => c.pr), [903]);
 });
 
-test('planRelease leaves pull requests that need no milestone after the target', () => {
-  const plan = planRelease('v0.40.1', [commit(901, 'v0.40.1'), commit(902, null, 'chore')]);
+test('planRelease includes the pull requests without a milestone after the last one with it', () => {
+  const commits = [commit(901, 'v0.40.1'), commit(902, null, 'chore'), commit(903, null, 'ci')];
+  const plan = planRelease('v0.40.1', commits);
   assert.equal(plan.error, null);
   if (plan.error !== null) return;
-  assert.equal(plan.target.pr, 901);
-  assert.deepEqual(plan.left.map(c => c.pr), [902]);
+  assert.equal(plan.target.pr, 903);
+  assert.deepEqual(plan.included.map(c => c.pr), [901, 902, 903]);
+  assert.deepEqual(plan.left, []);
+});
+
+test('planRelease leaves everything from the first pull request of another milestone', () => {
+  const commits = [commit(901, 'v0.40.1'), commit(902, null, 'ci'), commit(903, 'v0.41.0'), commit(904, null, 'chore')];
+  const plan = planRelease('v0.40.1', commits);
+  assert.equal(plan.error, null);
+  if (plan.error !== null) return;
+  assert.equal(plan.target.pr, 902);
+  assert.deepEqual(plan.included.map(c => c.pr), [901, 902]);
+  assert.deepEqual(plan.left.map(c => c.pr), [903, 904]);
 });
 
 test('planRelease fails when no pull request has the milestone', () => {
@@ -70,9 +82,13 @@ test('planRelease fails when a commit without a pull request is included', () =>
   assert.match(plan.error ?? '', /has no pull request number/);
 });
 
-test('planRelease ignores a commit without a pull request after the target', () => {
-  const plan = planRelease('v0.40.1', [commit(901, 'v0.40.1'), commit(null, null)]);
+test('planRelease stops before a commit without a pull request after the last one with the milestone', () => {
+  const commits = [commit(901, 'v0.40.1'), commit(902, null, 'ci'), commit(null, null), commit(903, null, 'ci')];
+  const plan = planRelease('v0.40.1', commits);
   assert.equal(plan.error, null);
+  if (plan.error !== null) return;
+  assert.equal(plan.target.pr, 902);
+  assert.deepEqual(plan.left.map(c => c.pr), [null, 903]);
 });
 
 test('planRelease fails when a pull request in the release notes has no milestone', () => {

@@ -12,11 +12,13 @@
 // - Every pull request that appears in the release notes (see
 //   RELEASE_NOTES_TYPES in release-lib.js) must have a milestone, wherever it
 //   is in the range. Pull requests of other types need none.
-// - The commit to tag is the newest commit whose pull request has the target
-//   milestone, not HEAD, because changes for two unreleased versions can be on
-//   main at the same time. Every commit up to it must have a pull request, and
-//   none of them may have another milestone. The commits after it are left for
-//   a later release.
+// - Every commit up to the last pull request with the target milestone must
+//   have a pull request, and none of them may have another milestone.
+// - The commit to tag is not always HEAD, because changes for two unreleased
+//   versions can be on main at the same time. The pull requests without a
+//   milestone that follow the last one with the target milestone are included
+//   as well. The first commit after it that has another milestone or no pull
+//   request, and those after that commit, are left for a later release.
 //
 // Uses Node.js built-in modules only (no external dependencies).
 
@@ -70,9 +72,8 @@ function planRelease(version, commits) {
     return { error: `No pull request with milestone "${version}" has been merged since the previous release.` };
   }
 
-  const included = commits.slice(0, last + 1);
   const problems = [];
-  for (const c of included) {
+  for (const c of commits.slice(0, last + 1)) {
     if (c.pr === null) {
       problems.push(`${c.sha.slice(0, 7)} "${c.subject}" has no pull request number.`);
     } else if (c.milestone !== null && c.milestone !== version) {
@@ -87,7 +88,9 @@ function planRelease(version, commits) {
     };
   }
 
-  return { error: null, target: commits[last], included, left: commits.slice(last + 1) };
+  let end = last + 1;
+  while (end < commits.length && commits[end].pr !== null && commits[end].milestone === null) end++;
+  return { error: null, target: commits[end - 1], included: commits.slice(0, end), left: commits.slice(end) };
 }
 
 // ──────────────────────────────────────────────────────────────
