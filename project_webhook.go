@@ -87,6 +87,11 @@ func (s *ProjectWebhookService) List(ctx context.Context, projectIDOrKey string,
 
 // Create creates a webhook in the project.
 //
+// The webhook needs at least one event: pass true to
+// [ProjectWebhookOptionService.WithAllEvent], or the events to
+// [ProjectWebhookOptionService.WithActivityTypeIDs]. Without either, the API
+// returns an error.
+//
 // Only administrators and project administrators can use this method.
 //
 // This method supports the following options returned by methods in
