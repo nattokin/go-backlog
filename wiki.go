@@ -26,10 +26,23 @@ type Wiki struct {
 	Attachments []*Attachment
 	SharedFiles []*SharedFile
 	Stars       []*Star
+	// Migration is set once the migration of the project's wiki to documents has
+	// started, and is nil before that. The official documentation does not
+	// describe it.
+	Migration   *WikiMigration
 	CreatedUser *User
 	Created     time.Time
 	UpdatedUser *User
 	Updated     time.Time
+}
+
+// WikiMigration represents the migration of a wiki page to a document.
+type WikiMigration struct {
+	// DocumentID is the ID of the document that the page is migrated to. It can
+	// be passed to [DocumentService.One].
+	DocumentID string
+	// Status is the status of the migration of the page.
+	Status WikiMigrationStatus
 }
 
 // ──────────────────────────────────────────────────────────────
