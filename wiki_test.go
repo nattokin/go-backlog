@@ -123,7 +123,7 @@ func TestWikiService_List(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -228,7 +228,7 @@ func TestWikiService_Count(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -333,7 +333,7 @@ func TestWikiService_Tags(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -426,7 +426,7 @@ func TestWikiService_One(t *testing.T) {
 		"error-response-api-error": {
 			wikiID:      34,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,
@@ -627,7 +627,7 @@ func TestWikiService_Create(t *testing.T) {
 			name:        "Test Wiki",
 			content:     "content",
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectID: 56,
@@ -850,7 +850,7 @@ func TestWikiService_Update(t *testing.T) {
 			wikiID:      34,
 			opt:         o.WithName("x"),
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,
@@ -1003,7 +1003,7 @@ func TestWikiService_Delete(t *testing.T) {
 		"error-response-api-error": {
 			wikiID:      34,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,

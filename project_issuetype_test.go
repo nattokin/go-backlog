@@ -76,7 +76,7 @@ func TestProjectIssueTypeService_List(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -306,7 +306,7 @@ func TestProjectIssueTypeService_Create(t *testing.T) {
 			name:           "Bug",
 			color:          "#e30000",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -539,7 +539,7 @@ func TestProjectIssueTypeService_Update(t *testing.T) {
 			issueTypeID:    1,
 			opt:            o.WithName("Bug Updated"),
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -665,7 +665,7 @@ func TestProjectIssueTypeService_Delete(t *testing.T) {
 			issueTypeID:           1,
 			substituteIssueTypeID: 2,
 			doFunc:                mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:           mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:           mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:        "TEST",

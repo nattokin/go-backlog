@@ -68,7 +68,7 @@ func TestIssueSharedFileService_List(t *testing.T) {
 		"error-response-api-error": {
 			issueIDOrKey: "TEST-1",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "TEST-1",
@@ -192,7 +192,7 @@ func TestIssueSharedFileService_Link(t *testing.T) {
 			issueIDOrKey:  "TEST-1",
 			sharedFileIDs: []int{454403},
 			doFunc:        mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:   mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:   mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey:  "TEST-1",
@@ -311,7 +311,7 @@ func TestIssueSharedFileService_Unlink(t *testing.T) {
 			issueIDOrKey: "TEST-1",
 			sharedFileID: 454403,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "TEST-1",

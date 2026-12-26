@@ -84,7 +84,7 @@ func TestPullRequestAttachmentService_List(t *testing.T) {
 			repositoryIDOrName: "repo",
 			prNumber:           1,
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "TEST",
@@ -222,7 +222,7 @@ func TestPullRequestAttachmentService_Delete(t *testing.T) {
 			prNumber:           1,
 			attachmentID:       8,
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "TEST",
@@ -361,7 +361,7 @@ func TestPullRequestAttachmentService_Download(t *testing.T) {
 			prNumber:           5,
 			attachmentID:       30,
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-no-content": {
 			projectIDOrKey:     "TEST",

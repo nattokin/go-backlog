@@ -92,7 +92,7 @@ type OptionService struct{}
 // an option that is used again does not clear h until a response is received.
 //
 // The headers are stored for an error response too, so they can be read
-// when the method returns an [*APIResponseError]. They are not stored when
+// when the method returns an [*APIError]. They are not stored when
 // no response is received. With an iterator, such as the one returned by
 // [IssueService.All], h holds the headers of the last page fetched.
 //
@@ -128,7 +128,7 @@ func (s *OptionService) CaptureHeader(h *ResponseHeader) RequestOption {
 // of a successful response that the method decodes as JSON. raw is nil
 // when the method decodes no JSON, such as for a download or a response with
 // no body, and when the API returns an error response, whose errors the
-// returned [*APIResponseError] holds, or no response is received. With an
+// returned [*APIError] holds, or no response is received. With an
 // iterator, such as the one returned by [IssueService.All], raw holds the
 // JSON of the last page fetched.
 //

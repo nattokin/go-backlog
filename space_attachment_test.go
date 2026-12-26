@@ -123,7 +123,7 @@ func TestSpaceAttachmentService_Upload(t *testing.T) {
 		"error-response-api-error": {
 			fileName:    "testfile",
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			fileName: "testfile",

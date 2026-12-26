@@ -158,7 +158,7 @@ func call[T any](ctx context.Context, c *backlog.Client, fn func(capture backlog
 		var h backlog.ResponseHeader
 		v, err := fn(c.Option.CaptureHeader(&h))
 
-		var apiErr *backlog.APIResponseError
+		var apiErr *backlog.APIError
 		if errors.As(err, &apiErr) && apiErr.StatusCode() == http.StatusTooManyRequests && retry < maxRetries {
 			if err := waitForReset(ctx, apiErr.RateLimitStatus()); err != nil {
 				return v, err

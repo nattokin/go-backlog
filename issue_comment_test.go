@@ -125,7 +125,7 @@ func TestIssueCommentService_List(t *testing.T) {
 		"error-response-api-error": {
 			issueIDOrKey: "PRJ-1",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
@@ -345,7 +345,7 @@ func TestIssueCommentService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{5, 4},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -536,7 +536,7 @@ func TestIssueCommentService_Add(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			content:      "x",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
@@ -630,7 +630,7 @@ func TestIssueCommentService_Count(t *testing.T) {
 		"error-response-api-error": {
 			issueIDOrKey: "PRJ-1",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
@@ -743,7 +743,7 @@ func TestIssueCommentService_One(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
@@ -852,7 +852,7 @@ func TestIssueCommentService_Delete(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
@@ -979,7 +979,7 @@ func TestIssueCommentService_Update(t *testing.T) {
 			commentID:    42,
 			content:      "x",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
@@ -1085,7 +1085,7 @@ func TestIssueCommentService_Notifications(t *testing.T) {
 			issueIDOrKey: "PRJ-1",
 			commentID:    42,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
@@ -1224,7 +1224,7 @@ func TestIssueCommentService_Notify(t *testing.T) {
 			commentID:    42,
 			userIDs:      []int{5},
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",

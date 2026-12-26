@@ -184,7 +184,7 @@ func TestPullRequestService_List(t *testing.T) {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -422,7 +422,7 @@ func TestPullRequestService_All(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			perPage:            10,
 			doFunc:             mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertIterError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -448,7 +448,7 @@ func TestPullRequestService_All(t *testing.T) {
 				}
 			}(),
 			wantNumbers:     []int{1, 2},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -640,7 +640,7 @@ func TestPullRequestService_Count(t *testing.T) {
 			projectIDOrKey:     "PRJ",
 			repositoryIDOrName: "repo1",
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -758,7 +758,7 @@ func TestPullRequestService_One(t *testing.T) {
 			repositoryIDOrName: "repo1",
 			prNumber:           1,
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -1061,7 +1061,7 @@ func TestPullRequestService_Create(t *testing.T) {
 			base:               "main",
 			branch:             "feature/foo",
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -1347,7 +1347,7 @@ func TestPullRequestService_Update(t *testing.T) {
 			prNumber:           1,
 			opt:                o.WithSummary("x"),
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "PRJ",
@@ -1425,7 +1425,7 @@ func TestPullRequestStarService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.PullRequest.Star.Add(ctx, 2)
-				var target *backlog.APIResponseError
+				var target *backlog.APIError
 				assert.ErrorAs(t, err, &target)
 			},
 		},
@@ -1449,7 +1449,7 @@ func TestPullRequestStarService(t *testing.T) {
 			doFunc: mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
 			call: func(t *testing.T, c *backlog.Client) {
 				err := c.PullRequest.Star.Remove(ctx, 42)
-				var target *backlog.APIResponseError
+				var target *backlog.APIError
 				assert.ErrorAs(t, err, &target)
 			},
 		},

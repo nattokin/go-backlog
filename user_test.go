@@ -51,7 +51,7 @@ func TestUserService_List(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -134,7 +134,7 @@ func TestUserService_One(t *testing.T) {
 		"error-response-api-error": {
 			userID:      1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			userID: 1,
@@ -212,7 +212,7 @@ func TestUserService_Me(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -321,7 +321,7 @@ func TestUserService_Icon(t *testing.T) {
 		"error-response-api-error": {
 			userID:      1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-no-content": {
 			userID:      1,

@@ -97,7 +97,7 @@ func TestDocumentAttachmentService_Add(t *testing.T) {
 			documentID:  "0193b335c62173de9547bab5dd0b5324",
 			fileName:    "test.png",
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			documentID: "0193b335c62173de9547bab5dd0b5324",
@@ -212,7 +212,7 @@ func TestDocumentAttachmentService_Download(t *testing.T) {
 			documentID:   "0193b335c62173de9547bab5dd0b5324",
 			attachmentID: 22067,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-no-content": {
 			documentID:   "0193b335c62173de9547bab5dd0b5324",

@@ -160,7 +160,7 @@ func TestPullRequestCommentService_List(t *testing.T) {
 			repositoryIDOrName: "repo",
 			prNumber:           1,
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "TEST",
@@ -416,7 +416,7 @@ func TestPullRequestCommentService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{5, 4},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -656,7 +656,7 @@ func TestPullRequestCommentService_Add(t *testing.T) {
 			prNumber:           1,
 			content:            "x",
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "TEST",
@@ -788,7 +788,7 @@ func TestPullRequestCommentService_Count(t *testing.T) {
 			repositoryIDOrName: "repo",
 			prNumber:           1,
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "TEST",
@@ -966,7 +966,7 @@ func TestPullRequestCommentService_Update(t *testing.T) {
 			commentID:          42,
 			content:            "x",
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "TEST",

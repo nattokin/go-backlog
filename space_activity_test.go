@@ -145,7 +145,7 @@ func TestSpaceActivityService_List(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -347,7 +347,7 @@ func TestSpaceActivityService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{5, 4},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -460,7 +460,7 @@ func TestSpaceActivityService_One(t *testing.T) {
 		"error-response-api-error": {
 			activityID:  3153,
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			activityID: 3153,

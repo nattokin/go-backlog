@@ -45,7 +45,7 @@ func TestSpaceService_Info(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -123,7 +123,7 @@ func TestSpaceService_DiskUsage(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -209,7 +209,7 @@ func TestSpaceService_Licence(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -277,7 +277,7 @@ func TestSpaceService_Notification(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			doFunc: func(*testing.T, *http.Request) (*http.Response, error) {
@@ -367,7 +367,7 @@ func TestSpaceService_UpdateNotification(t *testing.T) {
 		"error-response-api-error": {
 			content:     "content",
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			content: "content",
@@ -440,7 +440,7 @@ func TestSpaceService_Icon(t *testing.T) {
 		},
 		"error-response-api-error": {
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-no-content": {
 			doFunc:      mock.IgnoreT(mock.NewNoContentDoFunc()),

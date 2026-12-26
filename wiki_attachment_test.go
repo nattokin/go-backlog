@@ -92,7 +92,7 @@ func TestWikiAttachmentService_Attach(t *testing.T) {
 			wikiID:        34,
 			attachmentIDs: []int{2},
 			doFunc:        mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:   mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:   mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID:        34,
@@ -186,7 +186,7 @@ func TestWikiAttachmentService_List(t *testing.T) {
 		"error-response-api-error": {
 			wikiID:      34,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,
@@ -304,7 +304,7 @@ func TestWikiAttachmentService_Delete(t *testing.T) {
 			wikiID:       34,
 			attachmentID: 8,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID:       34,
@@ -413,7 +413,7 @@ func TestWikiAttachmentService_Download(t *testing.T) {
 			wikiID:       1,
 			attachmentID: 20,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-no-content": {
 			wikiID:       1,

@@ -5,7 +5,7 @@ Export the comments of all issues in a project as [JSON Lines](https://jsonlines
 This example sends a request for each page of issues and comments, so a large project can reach the rate limit. It shows how to handle it:
 
 - `CaptureHeader` saves the `X-RateLimit-*` headers of each response. When no requests remain, the program waits until the limit is reset before sending the next request.
-- When the API responds with `429 Too Many Requests`, the program reads the reset time from `APIResponseError.RateLimitStatus`, waits until then, and sends the request again, up to 3 times.
+- When the API responds with `429 Too Many Requests`, the program reads the reset time from `APIError.RateLimitStatus`, waits until then, and sends the request again, up to 3 times.
 - Press Ctrl+C to stop, even while waiting.
 
 ## Prerequisites

@@ -76,7 +76,7 @@ func TestProjectStatusService_List(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -210,7 +210,7 @@ func TestProjectStatusService_Create(t *testing.T) {
 			name:           "Open",
 			color:          "#ed8077",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -399,7 +399,7 @@ func TestProjectStatusService_Update(t *testing.T) {
 			statusID:       1,
 			opt:            o.WithName("Open"),
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -525,7 +525,7 @@ func TestProjectStatusService_Delete(t *testing.T) {
 			statusID:           1,
 			substituteStatusID: 2,
 			doFunc:             mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:        mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:        mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey:     "TEST",
@@ -645,7 +645,7 @@ func TestProjectStatusService_UpdateOrder(t *testing.T) {
 			projectIDOrKey: "TEST",
 			statusIDs:      []int{2, 1},
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",

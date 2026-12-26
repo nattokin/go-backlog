@@ -134,7 +134,7 @@ func TestWatchingService_List(t *testing.T) {
 		"error-response-api-error": {
 			userID:      1,
 			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			userID: 1,
@@ -350,7 +350,7 @@ func TestWatchingService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{1, 2},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -514,7 +514,7 @@ func TestWatchingService_Count(t *testing.T) {
 		"error-response-api-error": {
 			userID:      1,
 			doFunc:      mock.IgnoreT(mock.NewInternalServerErrorDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			userID: 1,
@@ -607,7 +607,7 @@ func TestWatchingService_One(t *testing.T) {
 		"error-response-api-error": {
 			watchingID:  1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			watchingID: 1,
@@ -750,7 +750,7 @@ func TestWatchingService_Add(t *testing.T) {
 		"error-response-api-error": {
 			issueIDOrKey: "PRJ-1",
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			issueIDOrKey: "PRJ-1",
@@ -857,7 +857,7 @@ func TestWatchingService_Update(t *testing.T) {
 		"error-response-api-error": {
 			watchingID:  1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			watchingID: 1,
@@ -953,7 +953,7 @@ func TestWatchingService_Delete(t *testing.T) {
 		"error-response-api-error": {
 			watchingID:  1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			watchingID: 1,
@@ -1052,7 +1052,7 @@ func TestWatchingService_MarkAsRead(t *testing.T) {
 		"error-response-api-error": {
 			watchingID:  1,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 

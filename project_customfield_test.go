@@ -76,7 +76,7 @@ func TestProjectCustomFieldService_List(t *testing.T) {
 		"error-response-api-error": {
 			projectIDOrKey: "TEST",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -397,7 +397,7 @@ func TestProjectCustomFieldService_Create(t *testing.T) {
 			fieldType:      backlog.CustomFieldTypeText,
 			name:           "Sprint",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -732,7 +732,7 @@ func TestProjectCustomFieldService_Update(t *testing.T) {
 			customFieldID:  1,
 			opt:            o.WithName("Sprint Updated"),
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -906,7 +906,7 @@ func TestProjectCustomFieldService_Delete(t *testing.T) {
 			projectIDOrKey: "TEST",
 			customFieldID:  1,
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -1028,7 +1028,7 @@ func TestProjectCustomFieldService_AddListItem(t *testing.T) {
 			customFieldID:  1,
 			name:           "Item1",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -1166,7 +1166,7 @@ func TestProjectCustomFieldService_UpdateListItem(t *testing.T) {
 			itemID:         10,
 			name:           "Item1 Updated",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -1289,7 +1289,7 @@ func TestProjectCustomFieldService_DeleteListItem(t *testing.T) {
 			customFieldID:  1,
 			itemID:         10,
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",

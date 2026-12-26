@@ -124,7 +124,7 @@ func TestStarService_Add(t *testing.T) {
 		"error-response-api-error": {
 			opt:         o.WithIssueID(1),
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -214,7 +214,7 @@ func TestStarService_Remove(t *testing.T) {
 		"error-response-api-error": {
 			starID:      1,
 			doFunc:      mock.IgnoreT(mock.NewUnauthorizedDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 

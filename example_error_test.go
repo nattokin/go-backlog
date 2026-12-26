@@ -10,8 +10,8 @@ import (
 )
 
 // Example_errorHandling demonstrates telling the returned errors apart with
-// errors.As. Check *OAuthError before *APIResponseError, because an
-// *OAuthError wraps an *APIResponseError.
+// errors.As. Check *OAuthError before *APIError, because an
+// *OAuthError wraps an *APIError.
 func Example_errorHandling() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
@@ -25,7 +25,7 @@ func Example_errorHandling() {
 	describe := func(err error) {
 		var (
 			oauthErr      *backlog.OAuthError
-			apiErr        *backlog.APIResponseError
+			apiErr        *backlog.APIError
 			validationErr *backlog.ValidationError
 			unsupported   *backlog.UnsupportedOptionError
 			duplicate     *backlog.DuplicateOptionError
@@ -74,9 +74,9 @@ func Example_errorHandling() {
 	// duplicate option: keyword
 }
 
-// ExampleAPIResponseError_RateLimitStatus demonstrates reading the rate limit
+// ExampleAPIError_RateLimitStatus demonstrates reading the rate limit
 // status after a 429 Too Many Requests response.
-func ExampleAPIResponseError_RateLimitStatus() {
+func ExampleAPIError_RateLimitStatus() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -89,7 +89,7 @@ func ExampleAPIResponseError_RateLimitStatus() {
 	// The server responds with 429 Too Many Requests.
 	_, err = c.Wiki.One(context.Background(), 2)
 
-	var apiErr *backlog.APIResponseError
+	var apiErr *backlog.APIError
 	if errors.As(err, &apiErr) {
 		if rl := apiErr.RateLimitStatus(); rl != nil {
 			fmt.Println("status:", apiErr.StatusCode())
@@ -106,9 +106,9 @@ func ExampleAPIResponseError_RateLimitStatus() {
 	// reset: 2025-01-01T00:00:00Z
 }
 
-// ExampleAPIResponseError demonstrates reading the status code and the error
+// ExampleAPIError demonstrates reading the status code and the error
 // entries of an error response from the API.
-func ExampleAPIResponseError() {
+func ExampleAPIError() {
 	c, err := backlog.NewClient(
 		"https://example.backlog.com",
 		"apiKey",
@@ -121,7 +121,7 @@ func ExampleAPIResponseError() {
 	// The server responds with 404 Not Found.
 	_, err = c.Wiki.One(context.Background(), 1)
 
-	var apiErr *backlog.APIResponseError
+	var apiErr *backlog.APIError
 	if errors.As(err, &apiErr) {
 		fmt.Println(apiErr)
 		fmt.Println("status:", apiErr.StatusCode())

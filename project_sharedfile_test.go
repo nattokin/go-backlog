@@ -216,7 +216,7 @@ func TestProjectSharedFileService_List(t *testing.T) {
 			projectIDOrKey: "TEST",
 			dirPath:        "/design/",
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			projectIDOrKey: "TEST",
@@ -450,7 +450,7 @@ func TestProjectSharedFileService_All(t *testing.T) {
 				}
 			}(),
 			wantIDs:         []int{1, 2},
-			assertIterError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertIterError: mock.ErrorAs[*backlog.APIError](),
 		},
 	}
 
@@ -629,7 +629,7 @@ func TestProjectSharedFileService_Download(t *testing.T) {
 			projectIDOrKey: "TEST",
 			sharedFileID:   454403,
 			doFunc:         mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:    mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:    mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-no-content": {
 			projectIDOrKey: "TEST",

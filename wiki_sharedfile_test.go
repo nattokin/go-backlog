@@ -60,7 +60,7 @@ func TestWikiSharedFileService_List(t *testing.T) {
 		"error-response-api-error": {
 			wikiID:      34,
 			doFunc:      mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError: mock.ErrorAs[*backlog.APIResponseError](),
+			assertError: mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID: 34,
@@ -184,7 +184,7 @@ func TestWikiSharedFileService_Link(t *testing.T) {
 			wikiID:        34,
 			sharedFileIDs: []int{454403},
 			doFunc:        mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:   mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:   mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID:        34,
@@ -303,7 +303,7 @@ func TestWikiSharedFileService_Unlink(t *testing.T) {
 			wikiID:       34,
 			sharedFileID: 454403,
 			doFunc:       mock.IgnoreT(mock.NewNotFoundDoFunc()),
-			assertError:  mock.ErrorAs[*backlog.APIResponseError](),
+			assertError:  mock.ErrorAs[*backlog.APIError](),
 		},
 		"error-response-invalid-json": {
 			wikiID:       34,
