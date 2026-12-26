@@ -307,7 +307,9 @@ const (
 type NotificationReason int
 
 // NotificationReason constants for the Reason field of [Notification].
-// The Backlog API does not document the values 7, 8 and 16.
+// The Backlog API does not document the values 7, 8 and 16. It documents 5 (File
+// Added) and 9 (Other), but no notification with them was found on real spaces,
+// so they have no constant.
 const (
 	// NotificationReasonIssueAssigned is the user being assigned to an issue.
 	NotificationReasonIssueAssigned NotificationReason = 1
@@ -317,12 +319,8 @@ const (
 	NotificationReasonIssueCreated NotificationReason = 3
 	// NotificationReasonIssueUpdated is an issue being updated.
 	NotificationReasonIssueUpdated NotificationReason = 4
-	// NotificationReasonFileAdded is a file being added.
-	NotificationReasonFileAdded NotificationReason = 5
 	// NotificationReasonProjectUserAdded is a user being added to a project.
 	NotificationReasonProjectUserAdded NotificationReason = 6
-	// NotificationReasonOther is any other reason.
-	NotificationReasonOther NotificationReason = 9
 	// NotificationReasonPullRequestAssigned is the user being assigned to a pull request.
 	NotificationReasonPullRequestAssigned NotificationReason = 10
 	// NotificationReasonPullRequestCommented is a comment being added to a pull request.
