@@ -6,6 +6,6 @@ It applies to all project spaces, including issues, pull requests and reviews.
 
 ## Reporting
 
-If you experience or witness unacceptable behavior, contact the maintainer, [@nattokin](https://github.com/nattokin), at the email address shown on their GitHub profile.
+If you experience or witness unacceptable behavior, contact the maintainer, [@nattokin](https://github.com/nattokin), at [nattokin.oss@gmail.com](mailto:nattokin.oss@gmail.com).
 
 Reports are handled privately. The maintainer will review each report and decide on an appropriate response, as described in the Contributor Covenant's enforcement guidelines.
