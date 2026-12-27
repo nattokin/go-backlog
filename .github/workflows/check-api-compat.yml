@@ -74,16 +74,30 @@ jobs:
       # the base and this is the same as comparing the base with head.
       # The base is compared with head as well, to tell a change to an API that
       # is not released yet from a change that apidiff does not detect.
+      # From v1.0.0, a struct that stops being comparable is left out, because
+      # the compatibility section of README.md does not cover it. A field that
+      # changes its type is still reported, as a change to the field.
+      # A new major version has a new module path, so the path is read from each
+      # directory, and incompatible changes are rejected only if it is the same.
       - name: Compare public API
         id: apidiff
         run: |
-          MODULE=$(cd head && go list -m)
           for dir in release base head; do
-            (cd "$dir" && apidiff -m -w "$RUNNER_TEMP/$dir.export" "$MODULE")
+            (cd "$dir" && apidiff -m -w "$RUNNER_TEMP/$dir.export" "$(go list -m)")
           done
           apidiff -m -incompatible "$RUNNER_TEMP/release.export" "$RUNNER_TEMP/head.export" > "$RUNNER_TEMP/head.txt"
           apidiff -m -incompatible "$RUNNER_TEMP/release.export" "$RUNNER_TEMP/base.export" > "$RUNNER_TEMP/base.txt"
           apidiff -m -incompatible "$RUNNER_TEMP/base.export" "$RUNNER_TEMP/head.export" > "$RUNNER_TEMP/unreleased.txt"
+
+          if [[ "$RELEASE" =~ ^v[1-9] ]]; then
+            for file in head base unreleased; do
+              sed -i '/: old is comparable, new is not$/d' "$RUNNER_TEMP/$file.txt"
+            done
+            if [ "$BASE_REF" = main ] && [ "$(cd release && go list -m)" = "$(cd head && go list -m)" ]; then
+              echo "reject=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
           grep -Fxv -f "$RUNNER_TEMP/base.txt" "$RUNNER_TEMP/head.txt" > "$RUNNER_TEMP/apidiff.txt" || [ $? -eq 1 ]
 
           if [ -s "$RUNNER_TEMP/apidiff.txt" ]; then
@@ -105,6 +119,7 @@ jobs:
           fi
         env:
           RELEASE: ${{ steps.release.outputs.name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
 
       # comment-unreleased-breaking.yml reads from the results of this step and
       # the one above whether only unreleased APIs are changed, because this
@@ -121,6 +136,14 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/unreleased.txt"
+
+      # Pull requests to other branches only need the declaration below, so that
+      # a new major version can be prepared there.
+      - name: Reject incompatible changes to main
+        if: steps.apidiff.outputs.incompatible == 'true' && steps.apidiff.outputs.reject == 'true'
+        run: |
+          echo "::error::Incompatible API changes found. From v1.0.0, they can be made only in a new major version. Keep the existing API, and mark it as Deprecated if it is replaced. See the compatibility section of README.md."
+          exit 1
 
       # The "breaking change" label is applied by label-pr.yml using GITHUB_TOKEN,
       # which does not trigger a new run. The title "!" is checked as well so the
