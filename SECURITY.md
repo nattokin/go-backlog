@@ -2,7 +2,11 @@
 
 ## Supported versions
 
-Until v1.0.0, security fixes are released only for the latest version. Update to the latest release before reporting a problem.
+Until v1.0.0, security fixes are released only for the latest version.
+
+From v1.0.0, security fixes are released only for the latest v1.x version. They are not backported to earlier versions.
+
+Update to the latest release before reporting a problem.
 
 ## Reporting a vulnerability
 

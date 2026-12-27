@@ -195,7 +195,17 @@ When the API is found to behave differently from the documentation, add the diff
 
 ## Breaking changes
 
-Until v1.0.0, breaking changes are accepted when they make the API better. Mark them with `!` in the title and a `BREAKING CHANGE:` footer in the description.
+The [compatibility section](README.md#compatibility) of the README defines what counts as a breaking change. Mark one with `!` in the title and a `BREAKING CHANGE:` footer in the description.
+
+Until v1.0.0, breaking changes are accepted when they make the API better.
+
+From v1.0.0, breaking changes are made only in a new major version:
+
+- A workflow rejects pull requests to `main` that make incompatible changes to the released API, even if they are marked as breaking.
+- The workflow cannot detect a change that breaks only the behavior. If your change might do so, say so in the description.
+- To replace an API, add the new one and keep the old one working. Mark the old one with a `Deprecated:` paragraph in its doc comment that names the replacement. It is removed in the next major version at the earliest.
+- When Backlog announces the end date of an API endpoint, mark its methods as `Deprecated:` in the same way, and keep them until the next major version.
+- If an improvement is not possible without a breaking change, open an issue so that it can be considered for the next major version.
 
 ## Releases
 
