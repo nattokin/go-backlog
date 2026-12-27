@@ -58,6 +58,28 @@ c, err := backlog.NewOAuthClient(
 
 The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) explains authentication, options, pagination and error handling, and has an example for every API method. Complete programs can be found in the [examples/](examples/) directory.
 
+## Compatibility
+
+Until v1.0.0, any release can contain breaking changes. The [release notes](https://github.com/nattokin/go-backlog/releases) describe them and how to migrate.
+
+From v1.0.0, go-backlog follows [Semantic Versioning](https://semver.org/). Breaking changes are made only in a new major version, which has a new module path such as `github.com/nattokin/go-backlog/v2`. A breaking change is one that removes or renames an exported identifier, changes its type or signature, or changes the documented behavior in an incompatible way.
+
+The following are not covered by this promise:
+
+- **New fields in structs.** Write struct literals with field names. Do not compare the structs with `==` or use them as map keys, because a struct that is comparable today stops being comparable when a slice or a map is added to it.
+- **The result of encoding the public models with `encoding/json`.** Today the keys are the Go field names, and a `time.Time` field without a value is written as `0001-01-01T00:00:00Z`. To store or pass on the data as JSON, convert it to your own types.
+- **The text of error messages.** Use `errors.As` and `errors.Is` to tell errors apart.
+- **The values of `RequestOption.Type` that are not API parameters**, such as `_clearAssigneeId`.
+- **IDs greater than 2147483647 on 32-bit platforms.** IDs are `int`, so a response that has such an ID cannot be decoded there.
+
+### Supported Go versions
+
+go-backlog supports the Go version in [go.mod](go.mod) and later. Raising that version is not a breaking change.
+
+### API endpoints that Backlog removes
+
+When Backlog announces the end date of an API endpoint, its methods are marked as `Deprecated`. They are kept until the next major version, and return the error of the API once the endpoint is gone.
+
 ## Supported API endpoints
 
 The API does not always behave as its documentation says. See [Differences from the Backlog API documentation](docs/api-differences.md) for the known differences.
