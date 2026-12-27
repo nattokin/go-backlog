@@ -98,15 +98,13 @@ The API returns these keys, but the example of the documentation does not have t
 
 ## Differences between the English and Japanese pages
 
-"Not checked" means that it is not known which page is right.
-
 | API | English | Japanese | Actual behavior | go-backlog |
 |---|---|---|---|---|
 | [Get List of Shared Files] | `count` is 1 to 100, and 20 by default | 1 to 1000, and 1000 by default | As the Japanese page says (2026-12-03, [#526]) | `WithCount` accepts 1 to 1000 |
 | [Count Document], [Get Document Tree] | `projectIdOrKey` is not marked as required | Required | Required. Without it, the API returns 400 and 404 (2026-12-14, [#892]) | An argument of `Count` and `Tree` |
 | [Update Space Notification] | `content` is not listed | Listed, and required | Used, but can be empty (2026-12-20, [#1010]) | An argument of `UpdateNotification` |
 | [Add Webhook] | `name`, `hookUrl` and `allEvent` are not marked as required | Required | `name` and `hookUrl` are required, and leaving one out returns 400. `allEvent` can be left out, and is then `false` (2026-12-26, [#1217]) | `name` and `hookURL` are arguments of `Create`. `WithAllEvent` is an option |
-| [Add List Item for List Type Custom Field] | `name` is not marked as required | Required | Not checked | An argument of `AddListItem` |
+| [Add List Item for List Type Custom Field] | `name` is not marked as required | Required | Required. Leaving it out returns 400, and so does an empty value (2026-12-27, [#1232]) | An argument of `AddListItem` |
 | [Get Notification], [Get Activity] | Do not list the notification reason 16 | Issues added in bulk (set as the assignee) | Returned for a user who is set as the assignee by the batch import on the web page (2026-12-26, [#1214]) | `NotificationReasonIssueMultiAssigned` |
 | [Get Notification], [Get Activity] | Do not list the notification reason 18 | Issues added in bulk (notified) | Never seen (2026-12-26, [#1194], [#1214]) | No constant |
 | [Get Notification] | The example lacks `document`, `documentComment` and `documentCommentReply` | Has them | Returned. `documentCommentReply` was always `null`, also for a reply (2026-12-25, [#1125]) | `Notification.Document`, `Notification.DocumentComment` |
@@ -349,3 +347,4 @@ These issues ask for information that could not be obtained on the spaces used f
 [#1214]: https://github.com/nattokin/go-backlog/issues/1214
 [#1216]: https://github.com/nattokin/go-backlog/issues/1216
 [#1217]: https://github.com/nattokin/go-backlog/issues/1217
+[#1232]: https://github.com/nattokin/go-backlog/issues/1232
