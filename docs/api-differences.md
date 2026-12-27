@@ -59,7 +59,7 @@ go-backlog has no constants for these values. They can still be passed or compar
 | [Get User Icon], [Get Team Icon] | 200 with the image | 303 without a body. The image is on another host | Follows the redirects of downloads, without sending the credential to another host | 2026-12-20, [#1003] |
 | Downloads of files | `Content-Type: application/octet-stream` | The type of the file, such as `text/plain` or `image/png`. [Get Space Logo] returns `application/octet-stream` | `FileData.ContentType` has the value as is | 2026-12-20, [#903], [#1188] |
 | Downloads of files | `Content-Disposition: attachment;filename="..."` | `attachment; filename*=UTF-8''...`, with the name percent-encoded | `FileData.Filename` has the decoded name | 2026-12-20, [#903], [#1188] |
-| Error for an invalid OAuth 2.0 access token | `WWW-Authenticate` starts with an extra quote: `"Bearer error="invalid_token", ...` | `Bearer error="invalid_token", ...`, without the extra quote | Reads the actual form into `OAuthError` | 2026-12-25, [#1131] |
+| Error for an invalid or expired OAuth 2.0 access token | `WWW-Authenticate` starts with an extra quote: `"Bearer error="invalid_token", ...` | `Bearer error="invalid_token", ...`, without the extra quote | Reads the actual form into `OAuthError` | 2026-12-27, [#1131], [#1189] |
 
 ### Shapes and values
 
@@ -185,7 +185,6 @@ These issues ask for information that could not be obtained on the spaces used f
 
 | Question | Issue |
 |---|---|
-| The response for an expired OAuth 2.0 access token | [#1189] |
 | Whether [Get Wiki Page Attachment] redirects | [#1195] |
 | The types of `price`, `initialCosts`, `paymentId`, `paymentMonth` and `licenceKey` of [Get Licence] | [#1120], [#1206] |
 | Some values in the content of member and Subversion activities | [#1207] |
