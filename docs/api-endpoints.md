@@ -2,6 +2,8 @@
 
 This page lists the endpoints of the [Backlog API](https://developer.nulab.com/docs/backlog/) that go-backlog supports, grouped by the service that has their methods. See [Differences from the Backlog API documentation](api-differences.md) for the endpoints that do not behave as their documentation says.
 
+The list was checked against the documentation on 2026-12-28, and has all the endpoints in it.
+
 ## Client.[Document](https://pkg.go.dev/github.com/nattokin/go-backlog#DocumentService)
 
 - [Get Document List](https://developer.nulab.com/docs/backlog/api/2/get-document-list/) - Returns a list of documents.
