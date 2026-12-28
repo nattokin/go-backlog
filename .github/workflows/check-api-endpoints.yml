@@ -1,0 +1,73 @@
+name: Check API Endpoints
+
+# Compares the list of supported endpoints with the Backlog API documentation,
+# and updates the badge that shows the count (see
+# .github/scripts/check-api-endpoints.js).
+#
+# This runs on a schedule, not on pull requests, because the documentation
+# changes regardless of the code, and an endpoint that Backlog adds must not
+# block unrelated pull requests.
+
+on:
+  schedule:
+    - cron: "37 0 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    name: Compare with the documentation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      badge: ${{ steps.compare.outputs.badge }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare
+        id: compare
+        run: node .github/scripts/check-api-endpoints.js
+
+  badge:
+    name: Update the badge
+    needs:
+      - check
+    # Also when the check failed, as long as it could count the endpoints. A
+    # manual run on another branch must not change the badge.
+    if: always() && needs.check.outputs.badge != '' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Write the badge to its branch
+        run: node .github/scripts/publish-badge.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BADGE: ${{ needs.check.outputs.badge }}
+
+  notification:
+    name: Notification
+    needs:
+      - check
+      - badge
+    if: always() && (needs.check.result == 'failure' || needs.badge.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+
+    steps:
+      - name: Slack Workflow Notification
+        uses: Gamesight/slack-workflow-status@2e709ce51fd47f02b7221db8547e6e6f49f81f1d # v2.0.0
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
