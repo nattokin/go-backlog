@@ -3,6 +3,7 @@ go-backlog
 [![Go Reference](https://pkg.go.dev/badge/github.com/nattokin/go-backlog.svg)](https://pkg.go.dev/github.com/nattokin/go-backlog)
 [![Test](https://github.com/nattokin/go-backlog/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/nattokin/go-backlog/actions/workflows/test.yml?query=branch%3Amain)
 [![codecov](https://codecov.io/gh/nattokin/go-backlog/branch/main/graph/badge.svg)](https://codecov.io/gh/nattokin/go-backlog)
+[![Backlog API endpoints](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnattokin%2Fgo-backlog%2Fbadges%2Fapi-endpoints.json)](docs/api-endpoints.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 [Go](https://go.dev) client library for [Nulab Backlog API](https://developer.nulab.com/docs/backlog/)
