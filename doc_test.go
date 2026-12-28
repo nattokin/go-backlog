@@ -7,6 +7,7 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -330,6 +331,79 @@ func TestDocMethodsStateRole(t *testing.T) {
 			t.Errorf("%s: method not found", where)
 		}
 	}
+}
+
+// endpointsFile lists the supported endpoints of the Backlog API.
+const endpointsFile = "docs/api-endpoints.md"
+
+var (
+	// methodEndpoint matches the line of a doc comment that links to the
+	// documentation of the endpoint a method calls.
+	methodEndpoint = regexp.MustCompile(`(?m)^Backlog API docs: https://developer\.nulab\.com/docs/backlog/api/2/([a-z0-9-]+)/$`)
+	// listedEndpoint matches an entry of endpointsFile.
+	listedEndpoint = regexp.MustCompile(`^- \[[^]]+\]\(https://developer\.nulab\.com/docs/backlog/api/2/([a-z0-9-]+)/\) - .+\.$`)
+)
+
+// TestDocEndpointsMatchList checks that endpointsFile has the same endpoints as
+// the doc comments of the methods. Endpoints are compared by the last part of
+// the URL of their documentation.
+//
+// A deprecated method may call an endpoint that is not in the list, because an
+// endpoint that Backlog removed is taken off the list while its method is kept.
+func TestDocEndpointsMatchList(t *testing.T) {
+	listed := listedEndpoints(t)
+
+	documented := map[string]bool{}
+	for _, typ := range loadPackageDoc(t).Types {
+		for _, m := range typ.Methods {
+			for _, match := range methodEndpoint.FindAllStringSubmatch(m.Doc, -1) {
+				endpoint := match[1]
+				documented[endpoint] = true
+				if !listed[endpoint] && !isDeprecated(m.Doc) {
+					t.Errorf("%s.%s: endpoint %q is not in %s", typ.Name, m.Name, endpoint, endpointsFile)
+				}
+			}
+		}
+	}
+	for endpoint := range listed {
+		if !documented[endpoint] {
+			t.Errorf("%s: no method links to endpoint %q", endpointsFile, endpoint)
+		}
+	}
+}
+
+// listedEndpoints returns the endpoints in endpointsFile. It reports entries
+// that are not in the expected form and endpoints that are listed twice.
+func listedEndpoints(t *testing.T) map[string]bool {
+	t.Helper()
+
+	b, err := os.ReadFile(endpointsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	listed := map[string]bool{}
+	for i, line := range strings.Split(string(b), "\n") {
+		if !strings.HasPrefix(line, "- ") {
+			continue
+		}
+		match := listedEndpoint.FindStringSubmatch(line)
+		if match == nil {
+			t.Errorf("%s:%d: entry is not in the form %q", endpointsFile, i+1, "- [Name](URL) - Description.")
+			continue
+		}
+		if listed[match[1]] {
+			t.Errorf("%s:%d: endpoint %q is listed twice", endpointsFile, i+1, match[1])
+		}
+		listed[match[1]] = true
+	}
+	return listed
+}
+
+// isDeprecated reports whether a doc comment has a paragraph that starts with
+// "Deprecated: ".
+func isDeprecated(text string) bool {
+	return strings.HasPrefix(text, "Deprecated: ") || strings.Contains(text, "\n\nDeprecated: ")
 }
 
 // takesRequestOptions reports whether the last parameter of fn is
