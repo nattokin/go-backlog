@@ -13,7 +13,7 @@ go-backlog
 - **Idiomatic Go structs** — API responses are mapped to Go structs with proper types (`time.Time` values, typed constants, etc.) instead of raw JSON.
 - **Context support** — Every API method accepts `context.Context` for cancellation and timeout control.
 - **Pagination iterators** — The `All` methods, such as `Issue.All`, `PullRequest.All` and `Issue.Comment.All`, return an iterator that fetches the results page by page, so you can range over every item without handling offsets.
-- **Structured error types** — Errors are returned as typed values (e.g. `*APIError` for API errors, `*ValidationError` for invalid arguments), enabling precise handling with `errors.As`.
+- **Structured error types** — API errors and invalid arguments are returned as typed values (e.g. `*APIError`, `*ValidationError`), enabling precise handling with `errors.As`.
 
 ## Requirements
 
@@ -27,16 +27,25 @@ go get github.com/nattokin/go-backlog
 
 ## Examples
 
-`NewClient` authenticates with a Backlog [API key](https://developer.nulab.com/docs/backlog/auth/#api-key), which is sent in the `Backlog-API-Key` request header.
+`NewClient` authenticates with a Backlog [API key](https://developer.nulab.com/docs/backlog/auth/#api-key), which is sent in the `Backlog-API-Key` request header. The base URL is the URL of your Backlog space, such as `https://example.backlog.com`.
 
 ```go
 c, err := backlog.NewClient(
-    os.Getenv("BACKLOG_BASE_URL"),
+    "https://example.backlog.com",
     os.Getenv("BACKLOG_API_KEY"),
 )
+if err != nil {
+    log.Fatal(err)
+}
 
 // Get the latest issues in the space.
 issues, err := c.Issue.List(context.Background())
+if err != nil {
+    log.Fatal(err)
+}
+for _, issue := range issues {
+    fmt.Println(issue.IssueKey, issue.Summary)
+}
 
 // Filter by keyword using an option.
 issues, err = c.Issue.List(context.Background(),
@@ -48,7 +57,7 @@ To authenticate with an [OAuth 2.0](https://developer.nulab.com/docs/backlog/aut
 
 ```go
 c, err := backlog.NewOAuthClient(
-    os.Getenv("BACKLOG_BASE_URL"),
+    "https://example.backlog.com",
     func(ctx context.Context) (string, error) {
         // Return the current access token, refreshing it when needed.
         return accessToken, nil
@@ -109,6 +118,11 @@ The API does not always behave as its documentation says. See [Differences from 
 - [Add Document Tag](https://developer.nulab.com/docs/backlog/api/2/add-document-tag/) - Adds tags to a document.
 - [Remove Document Tag](https://developer.nulab.com/docs/backlog/api/2/remove-document-tag/) - Removes tags from a document.
 
+### Client.[GitRepository](https://pkg.go.dev/github.com/nattokin/go-backlog#GitRepositoryService)
+
+- [Get List of Git Repositories](https://developer.nulab.com/docs/backlog/api/2/get-list-of-git-repositories/) - Returns a list of Git repositories in a project.
+- [Get Git Repository](https://developer.nulab.com/docs/backlog/api/2/get-git-repository/) - Returns information about a specific Git repository.
+
 ### Client.[Issue](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueService)
 
 - [Get Issue List](https://developer.nulab.com/docs/backlog/api/2/get-issue-list/) - Returns a list of issues.
@@ -117,7 +131,7 @@ The API does not always behave as its documentation says. See [Differences from 
 - [Add Issue](https://developer.nulab.com/docs/backlog/api/2/add-issue/) - Adds a new issue.
 - [Update Issue](https://developer.nulab.com/docs/backlog/api/2/update-issue/) - Updates information about an issue.
 - [Delete Issue](https://developer.nulab.com/docs/backlog/api/2/delete-issue/) - Deletes an issue.
-- [Get Issue Participants](https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list/) - Returns a list of users participating in an issue.
+- [Get Issue Participant List](https://developer.nulab.com/docs/backlog/api/2/get-issue-participant-list/) - Returns a list of users participating in an issue.
 
 ### Client.Issue.[Attachment](https://pkg.go.dev/github.com/nattokin/go-backlog#IssueAttachmentService)
 
@@ -164,7 +178,7 @@ The API does not always behave as its documentation says. See [Differences from 
 - [Get Project List](https://developer.nulab.com/docs/backlog/api/2/get-project-list/) - Returns a list of projects.
 - [Add Project](https://developer.nulab.com/docs/backlog/api/2/add-project/) - Adds a new project.
 - [Get Project](https://developer.nulab.com/docs/backlog/api/2/get-project/) - Returns information about a project.
-- [Update Project](https://developer.nulab.com/docs/backlog/api/2/update-project/) - Updates information about project.
+- [Update Project](https://developer.nulab.com/docs/backlog/api/2/update-project/) - Updates information about a project.
 - [Delete Project](https://developer.nulab.com/docs/backlog/api/2/delete-project/) - Deletes a project.
 - [Get Project Disk Usage](https://developer.nulab.com/docs/backlog/api/2/get-project-disk-usage/) - Returns disk usage of a project.
 - [Get Project Icon](https://developer.nulab.com/docs/backlog/api/2/get-project-icon/) - Returns the icon of a project.
@@ -197,6 +211,11 @@ The API does not always behave as its documentation says. See [Differences from 
 - [Update Issue Type](https://developer.nulab.com/docs/backlog/api/2/update-issue-type/) - Updates an issue type in a project.
 - [Delete Issue Type](https://developer.nulab.com/docs/backlog/api/2/delete-issue-type/) - Deletes an issue type from a project.
 
+### Client.Project.[SharedFile](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectSharedFileService)
+
+- [Get List of Shared Files](https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files/) - Returns a list of shared files in a directory of a project.
+- [Get File](https://developer.nulab.com/docs/backlog/api/2/get-file/) - Downloads a shared file.
+
 ### Client.Project.[Status](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectStatusService)
 
 - [Get Status List of Project](https://developer.nulab.com/docs/backlog/api/2/get-status-list-of-project/) - Returns a list of statuses in a project.
@@ -204,11 +223,6 @@ The API does not always behave as its documentation says. See [Differences from 
 - [Update Status](https://developer.nulab.com/docs/backlog/api/2/update-status/) - Updates a status in a project.
 - [Delete Status](https://developer.nulab.com/docs/backlog/api/2/delete-status/) - Deletes a status from a project.
 - [Update Order of Status](https://developer.nulab.com/docs/backlog/api/2/update-order-of-status/) - Updates the display order of statuses in a project.
-
-### Client.Project.[SharedFile](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectSharedFileService)
-
-- [Get List of Shared Files](https://developer.nulab.com/docs/backlog/api/2/get-list-of-shared-files/) - Returns a list of shared files in a directory of a project.
-- [Get File](https://developer.nulab.com/docs/backlog/api/2/get-file/) - Downloads a shared file.
 
 ### Client.Project.[Team](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectTeamService)
 
@@ -225,6 +239,13 @@ The API does not always behave as its documentation says. See [Differences from 
 - [Get List of Project Administrators](https://developer.nulab.com/docs/backlog/api/2/get-list-of-project-administrators/) - Returns a list of users with the Project Administrator role.
 - [Delete Project Administrator](https://developer.nulab.com/docs/backlog/api/2/delete-project-administrator/) - Removes the Project Administrator role from a user.
 
+### Client.Project.[Version](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectVersionService)
+
+- [Get Version/Milestone List](https://developer.nulab.com/docs/backlog/api/2/get-version-milestone-list/) - Returns a list of versions/milestones in a project.
+- [Add Version/Milestone](https://developer.nulab.com/docs/backlog/api/2/add-version-milestone/) - Adds a new version/milestone to a project.
+- [Update Version/Milestone](https://developer.nulab.com/docs/backlog/api/2/update-version-milestone/) - Updates a version/milestone in a project.
+- [Delete Version](https://developer.nulab.com/docs/backlog/api/2/delete-version/) - Deletes a version/milestone from a project.
+
 ### Client.Project.[Webhook](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectWebhookService)
 
 - [Get List of Webhooks](https://developer.nulab.com/docs/backlog/api/2/get-list-of-webhooks/) - Returns a list of webhooks in a project.
@@ -232,13 +253,6 @@ The API does not always behave as its documentation says. See [Differences from 
 - [Add Webhook](https://developer.nulab.com/docs/backlog/api/2/add-webhook/) - Adds a new webhook to a project.
 - [Update Webhook](https://developer.nulab.com/docs/backlog/api/2/update-webhook/) - Updates a webhook in a project.
 - [Delete Webhook](https://developer.nulab.com/docs/backlog/api/2/delete-webhook/) - Deletes a webhook from a project.
-
-### Client.Project.[Version](https://pkg.go.dev/github.com/nattokin/go-backlog#ProjectVersionService)
-
-- [Get Version/Milestone List](https://developer.nulab.com/docs/backlog/api/2/get-version-milestone-list/) - Returns a list of versions/milestones in a project.
-- [Add Version/Milestone](https://developer.nulab.com/docs/backlog/api/2/add-version-milestone/) - Adds a new version/milestone to a project.
-- [Update Version/Milestone](https://developer.nulab.com/docs/backlog/api/2/update-version-milestone/) - Updates a version/milestone in a project.
-- [Delete Version](https://developer.nulab.com/docs/backlog/api/2/delete-version/) - Deletes a version/milestone from a project.
 
 ### Client.[PullRequest](https://pkg.go.dev/github.com/nattokin/go-backlog#PullRequestService)
 
@@ -250,7 +264,7 @@ The API does not always behave as its documentation says. See [Differences from 
 
 ### Client.PullRequest.[Attachment](https://pkg.go.dev/github.com/nattokin/go-backlog#PullRequestAttachmentService)
 
-- [Get List of Pull Request Attachments](https://developer.nulab.com/docs/backlog/api/2/get-list-of-pull-request-attachment/) - Returns a list of files attached to a pull request.
+- [Get List of Pull Request Attachment](https://developer.nulab.com/docs/backlog/api/2/get-list-of-pull-request-attachment/) - Returns a list of files attached to a pull request.
 - [Download Pull Request Attachment](https://developer.nulab.com/docs/backlog/api/2/download-pull-request-attachment/) - Downloads a file attached to a pull request.
 - [Delete Pull Request Attachments](https://developer.nulab.com/docs/backlog/api/2/delete-pull-request-attachments/) - Removes a file attached to a pull request.
 
@@ -267,16 +281,11 @@ The API does not always behave as its documentation says. See [Differences from 
 
 ### Client.[RecentlyViewed](https://pkg.go.dev/github.com/nattokin/go-backlog#RecentlyViewedService)
 
-- [Get Recently Viewed Issues](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues/) - Returns a list of recently viewed issues.
-- [Get Recently Viewed Projects](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects/) - Returns a list of recently viewed projects.
-- [Get Recently Viewed Wikis](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis/) - Returns a list of recently viewed wiki pages.
-- [Add Recently Viewed Issue](https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue/) - Adds an issue to recently viewed list.
-- [Add Recently Viewed Wiki](https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki/) - Adds a wiki to recently viewed list.
-
-### Client.[GitRepository](https://pkg.go.dev/github.com/nattokin/go-backlog#GitRepositoryService)
-
-- [Get List of Git Repositories](https://developer.nulab.com/docs/backlog/api/2/get-list-of-git-repositories/) - Returns a list of Git repositories in a project.
-- [Get Git Repository](https://developer.nulab.com/docs/backlog/api/2/get-git-repository/) - Returns information about a specific Git repository.
+- [Get List of Recently Viewed Issues](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-issues/) - Returns a list of recently viewed issues.
+- [Get List of Recently Viewed Projects](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-projects/) - Returns a list of recently viewed projects.
+- [Get List of Recently Viewed Wikis](https://developer.nulab.com/docs/backlog/api/2/get-list-of-recently-viewed-wikis/) - Returns a list of recently viewed wiki pages.
+- [Add Recently Viewed Issue](https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-issue/) - Adds an issue to the list of recently viewed issues.
+- [Add Recently Viewed Wiki](https://developer.nulab.com/docs/backlog/api/2/add-recently-viewed-wiki/) - Adds a wiki page to the list of recently viewed wiki pages.
 
 ### Client.[Resolution](https://pkg.go.dev/github.com/nattokin/go-backlog#ResolutionService)
 
@@ -287,7 +296,7 @@ The API does not always behave as its documentation says. See [Differences from 
 - [Get Licence](https://developer.nulab.com/docs/backlog/api/2/get-licence/) - Returns the licence information of your space.
 - [Get Space](https://developer.nulab.com/docs/backlog/api/2/get-space/) - Returns information about your space.
 - [Get Space Disk Usage](https://developer.nulab.com/docs/backlog/api/2/get-space-disk-usage/) - Returns disk usage of your space.
-- [Get Space Logo](https://developer.nulab.com/docs/backlog/api/2/get-space-logo/) - Returns the icon of a space.
+- [Get Space Logo](https://developer.nulab.com/docs/backlog/api/2/get-space-logo/) - Returns the logo of your space.
 - [Get Space Notification](https://developer.nulab.com/docs/backlog/api/2/get-space-notification/) - Returns the space notification.
 - [Update Space Notification](https://developer.nulab.com/docs/backlog/api/2/update-space-notification/) - Updates the space notification.
 
@@ -298,7 +307,7 @@ The API does not always behave as its documentation says. See [Differences from 
 
 ### Client.Space.[Attachment](https://pkg.go.dev/github.com/nattokin/go-backlog#SpaceAttachmentService)
 
-- [Post Attachment File](https://developer.nulab.com/docs/backlog/api/2/post-attachment-file/) - Posts an attachment file for issue or wiki, and returns its ID.
+- [Post Attachment File](https://developer.nulab.com/docs/backlog/api/2/post-attachment-file/) - Uploads a file to attach to an issue, a pull request, a comment or a wiki page, and returns its ID.
 
 ### Client.[Star](https://pkg.go.dev/github.com/nattokin/go-backlog#StarService)
 
@@ -339,24 +348,26 @@ The API does not always behave as its documentation says. See [Differences from 
 
 ### Client.[Wiki](https://pkg.go.dev/github.com/nattokin/go-backlog#WikiService)
 
-- [Get Wiki Page List](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-list/) - Returns a list of Wiki pages.
-- [Count Wiki Page](https://developer.nulab.com/docs/backlog/api/2/count-wiki-page/) - Returns the number of Wiki pages.
-- [Get Wiki Page Tag List](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-tag-list/) - Returns a list of tags used in the project.
-- [Get Wiki Page](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page/) - Returns information about a Wiki page.
-- [Add Wiki Page](https://developer.nulab.com/docs/backlog/api/2/add-wiki-page/) - Adds a new Wiki page.
-- [Update Wiki Page](https://developer.nulab.com/docs/backlog/api/2/update-wiki-page/) - Updates a Wiki page.
-- [Delete Wiki Page](https://developer.nulab.com/docs/backlog/api/2/delete-wiki-page/) - Deletes a Wiki page.
+Since July 14, 2026, Backlog does not provide wikis in new spaces, and they are off by default for new projects in existing spaces. See the [notice from Nulab](https://nulab.com/blog/product-updates/backlog/backlog-wiki-discontinuation-notice/).
+
+- [Get Wiki Page List](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-list/) - Returns a list of wiki pages in a project.
+- [Count Wiki Page](https://developer.nulab.com/docs/backlog/api/2/count-wiki-page/) - Returns the number of wiki pages in a project.
+- [Get Wiki Page Tag List](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-tag-list/) - Returns a list of wiki page tags used in a project.
+- [Get Wiki Page](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page/) - Returns information about a wiki page.
+- [Add Wiki Page](https://developer.nulab.com/docs/backlog/api/2/add-wiki-page/) - Adds a new wiki page.
+- [Update Wiki Page](https://developer.nulab.com/docs/backlog/api/2/update-wiki-page/) - Updates a wiki page.
+- [Delete Wiki Page](https://developer.nulab.com/docs/backlog/api/2/delete-wiki-page/) - Deletes a wiki page.
 
 ### Client.Wiki.[Attachment](https://pkg.go.dev/github.com/nattokin/go-backlog#WikiAttachmentService)
 
-- [Get List of Wiki Attachments](https://developer.nulab.com/docs/backlog/api/2/get-list-of-wiki-attachments/) - Gets a list of files attached to a Wiki.
-- [Get Wiki Page Attachment](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-attachment/) - Downloads a file attached to a Wiki page.
-- [Attach File to Wiki](https://developer.nulab.com/docs/backlog/api/2/attach-file-to-wiki/) - Attaches file to Wiki.
-- [Remove Wiki Attachment](https://developer.nulab.com/docs/backlog/api/2/remove-wiki-attachment/) - Removes files attached to a Wiki.
+- [Get List of Wiki Attachments](https://developer.nulab.com/docs/backlog/api/2/get-list-of-wiki-attachments/) - Returns a list of files attached to a wiki page.
+- [Get Wiki Page Attachment](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-attachment/) - Downloads a file attached to a wiki page.
+- [Attach File to Wiki](https://developer.nulab.com/docs/backlog/api/2/attach-file-to-wiki/) - Attaches uploaded files to a wiki page.
+- [Remove Wiki Attachment](https://developer.nulab.com/docs/backlog/api/2/remove-wiki-attachment/) - Removes a file attached to a wiki page.
 
 ### Client.Wiki.[History](https://pkg.go.dev/github.com/nattokin/go-backlog#WikiHistoryService)
 
-- [Get Wiki Page History](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-history/) - Returns version history of a wiki page.
+- [Get Wiki Page History](https://developer.nulab.com/docs/backlog/api/2/get-wiki-page-history/) - Returns the version history of a wiki page.
 
 ### Client.Wiki.[SharedFile](https://pkg.go.dev/github.com/nattokin/go-backlog#WikiSharedFileService)
 
@@ -370,8 +381,8 @@ The API does not always behave as its documentation says. See [Differences from 
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues and submit pull requests.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues and submit pull requests. To report a security vulnerability, follow the [Security Policy](SECURITY.md) instead of opening a public issue.
 
 ## License
 
-The license of this project is [MIT license](https://opensource.org/licenses/MIT).
+Released under the [MIT License](LICENSE).
