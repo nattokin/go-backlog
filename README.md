@@ -91,7 +91,7 @@ When Backlog announces the end date of an API endpoint, its methods are marked a
 
 ## Supported API endpoints
 
-go-backlog aims to support all the endpoints in the [Backlog API documentation](https://developer.nulab.com/docs/backlog/). See [Supported API endpoints](docs/api-endpoints.md) for the list and the date it was last checked.
+go-backlog supports every endpoint in the [Backlog API documentation](https://developer.nulab.com/docs/backlog/). See [Supported API endpoints](docs/api-endpoints.md) for the list.
 
 The API does not always behave as its documentation says. See [Differences from the Backlog API documentation](docs/api-differences.md) for the known differences.
 
