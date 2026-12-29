@@ -32,7 +32,7 @@ body:
     id: version
     attributes:
       label: go-backlog version
-      placeholder: v0.39.0
+      placeholder: v1.0.0
     validations:
       required: true
   - type: input
