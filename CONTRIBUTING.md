@@ -197,8 +197,6 @@ When the API is found to behave differently from the documentation, add the diff
 
 The [compatibility section](README.md#compatibility) of the README defines what counts as a breaking change. Mark one with `!` in the title and a `BREAKING CHANGE:` footer in the description.
 
-Until v1.0.0, breaking changes are accepted when they make the API better.
-
 From v1.0.0, breaking changes are made only in a new major version:
 
 - A workflow rejects pull requests to `main` that make incompatible changes to the released API, even if they are marked as breaking.
