@@ -45,7 +45,7 @@
 // # Calling the API
 //
 // A [Client] has a service for each group of API endpoints, such as c.Issue,
-// c.Project and c.Wiki, and some services have sub-services, such as
+// c.Project and c.PullRequest, and some services have sub-services, such as
 // c.Issue.Comment. Every method takes a [context.Context]:
 //
 //	issues, err := c.Issue.List(ctx)
@@ -166,10 +166,27 @@
 // A field that has no value, such as the DueDate of an issue without a due
 // date, holds the zero time. Use [time.Time.IsZero] to check for it.
 //
+// # Compatibility
+//
+// From v1.0.0, go-backlog follows [Semantic Versioning]. Breaking changes are
+// made only in a new major version, which has a new module path. This promise
+// does not cover everything. In particular:
+//
+//   - New fields can be added to structs. Write struct literals with field
+//     names, and do not compare the structs with == or use them as map keys.
+//   - The result of encoding the types with [encoding/json] can change. To store
+//     or pass on the data as JSON, convert it to your own types.
+//   - The text of error messages can change. Use [errors.As] and [errors.Is] to
+//     tell errors apart.
+//
+// The README has the full policy:
+// https://github.com/nattokin/go-backlog#compatibility
+//
 // # More examples
 //
 // The examples directory of the repository contains complete programs:
 // https://github.com/nattokin/go-backlog/tree/main/examples
 //
 // [Backlog API]: https://developer.nulab.com/docs/backlog/
+// [Semantic Versioning]: https://semver.org/
 package backlog

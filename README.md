@@ -70,8 +70,6 @@ The [package documentation](https://pkg.go.dev/github.com/nattokin/go-backlog) e
 
 ## Compatibility
 
-Until v1.0.0, any release can contain breaking changes. The [release notes](https://github.com/nattokin/go-backlog/releases) describe them and how to migrate.
-
 From v1.0.0, go-backlog follows [Semantic Versioning](https://semver.org/). Breaking changes are made only in a new major version, which has a new module path such as `github.com/nattokin/go-backlog/v2`. A breaking change is one that removes or renames an exported identifier, changes its type or signature, or changes the documented behavior in an incompatible way.
 
 The following are not covered by this promise:
@@ -81,6 +79,8 @@ The following are not covered by this promise:
 - **The text of error messages.** Use `errors.As` and `errors.Is` to tell errors apart.
 - **The values of `RequestOption.Type` that are not API parameters**, such as `_clearAssigneeId`.
 - **IDs greater than 2147483647 on 32-bit platforms.** IDs are `int`, so a response that has such an ID cannot be decoded there.
+
+Releases before v1.0.0 can contain breaking changes in any version. The [release notes](https://github.com/nattokin/go-backlog/releases) describe them and how to migrate.
 
 ### Supported Go versions
 
