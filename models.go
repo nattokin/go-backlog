@@ -8,12 +8,18 @@ import (
 // Attachment represents a file attached to an issue, wiki page, pull request, or
 // document.
 type Attachment struct {
-	ID   int
-	Name string
+	ID   int    `json:"id"`
+	Name string `json:"name"`
 	// Size is the file size in bytes.
-	Size        int64
-	CreatedUser *User
-	Created     time.Time
+	Size        int64     `json:"size"`
+	CreatedUser *User     `json:"createdUser"`
+	Created     time.Time `json:"created"`
+}
+
+// MarshalJSON encodes the attachment in the format of the Backlog API. A time
+// without a value is null.
+func (a Attachment) MarshalJSON() ([]byte, error) {
+	return marshalModel(a)
 }
 
 // Activity represents a recent update or change in the project or space.
@@ -486,17 +492,23 @@ type Notification struct {
 
 // SharedFile represents a file shared within the project or space.
 type SharedFile struct {
-	ID          int
-	Type        SharedFileType
-	Dir         string
-	Name        string
-	Size        int64
-	CreatedUser *User
-	Created     time.Time
-	UpdatedUser *User
-	Updated     time.Time
+	ID          int            `json:"id"`
+	Type        SharedFileType `json:"type"`
+	Dir         string         `json:"dir"`
+	Name        string         `json:"name"`
+	Size        int64          `json:"size"`
+	CreatedUser *User          `json:"createdUser"`
+	Created     time.Time      `json:"created"`
+	UpdatedUser *User          `json:"updatedUser"`
+	Updated     time.Time      `json:"updated"`
 
-	ProjectID int
+	ProjectID int `json:"projectId"`
+}
+
+// MarshalJSON encodes the shared file in the format of the Backlog API. A time
+// without a value is null.
+func (f SharedFile) MarshalJSON() ([]byte, error) {
+	return marshalModel(f)
 }
 
 // WikiTag represents a tag attached to a wiki page.
@@ -514,14 +526,20 @@ type WikiTag struct {
 // (e.g. 2014-07-01T00:00:00Z is 2014-07-01).
 // Use t.Format(time.DateOnly) to get the date.
 type Version struct {
-	ID             int
-	ProjectID      int
-	Name           string
-	Description    string
-	StartDate      time.Time
-	ReleaseDueDate time.Time
-	Archived       bool
-	DisplayOrder   int
+	ID             int       `json:"id"`
+	ProjectID      int       `json:"projectId"`
+	Name           string    `json:"name"`
+	Description    string    `json:"description"`
+	StartDate      time.Time `json:"startDate"`
+	ReleaseDueDate time.Time `json:"releaseDueDate"`
+	Archived       bool      `json:"archived"`
+	DisplayOrder   int       `json:"displayOrder"`
+}
+
+// MarshalJSON encodes the version in the format of the Backlog API. A time
+// without a value is null.
+func (v Version) MarshalJSON() ([]byte, error) {
+	return marshalModel(v)
 }
 
 // Watching represents an item in a user's watching list.

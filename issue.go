@@ -31,41 +31,47 @@ import (
 // EstimatedHours and ActualHours are nil when they are not set, since 0 is a
 // valid value.
 type Issue struct {
-	ID             int
-	ProjectID      int
-	IssueKey       string
-	KeyID          int
-	IssueType      *IssueType
-	Summary        string
-	Description    string
-	Resolution     *Resolution
-	Priority       *Priority
-	Status         *Status
-	Assignee       *User
-	Categories     []*Category
-	Versions       []*Version
-	Milestones     []*Version
-	StartDate      time.Time
-	DueDate        time.Time
-	EstimatedHours *float64
-	ActualHours    *float64
-	ParentIssueID  int
-	CreatedUser    *User
-	Created        time.Time
-	UpdatedUser    *User
-	Updated        time.Time
-	CustomFields   []*IssueCustomField
-	Attachments    []*Attachment
-	SharedFiles    []*SharedFile
+	ID             int                 `json:"id"`
+	ProjectID      int                 `json:"projectId"`
+	IssueKey       string              `json:"issueKey"`
+	KeyID          int                 `json:"keyId"`
+	IssueType      *IssueType          `json:"issueType"`
+	Summary        string              `json:"summary"`
+	Description    string              `json:"description"`
+	Resolution     *Resolution         `json:"resolution"`
+	Priority       *Priority           `json:"priority"`
+	Status         *Status             `json:"status"`
+	Assignee       *User               `json:"assignee"`
+	Categories     []*Category         `json:"category"`
+	Versions       []*Version          `json:"versions"`
+	Milestones     []*Version          `json:"milestone"`
+	StartDate      time.Time           `json:"startDate"`
+	DueDate        time.Time           `json:"dueDate"`
+	EstimatedHours *float64            `json:"estimatedHours"`
+	ActualHours    *float64            `json:"actualHours"`
+	ParentIssueID  int                 `json:"parentIssueId"`
+	CreatedUser    *User               `json:"createdUser"`
+	Created        time.Time           `json:"created"`
+	UpdatedUser    *User               `json:"updatedUser"`
+	Updated        time.Time           `json:"updated"`
+	CustomFields   []*IssueCustomField `json:"customFields"`
+	Attachments    []*Attachment       `json:"attachments"`
+	SharedFiles    []*SharedFile       `json:"sharedFiles"`
 	// ExternalFileLinks is the links to external files, such as files on Google
 	// Drive, added from the web UI.
-	ExternalFileLinks []*ExternalFileLink
-	Stars             []*Star
+	ExternalFileLinks []*ExternalFileLink `json:"externalFileLinks"`
+	Stars             []*Star             `json:"stars"`
 
 	// ChildIssueSummary is set only when the issue or issue list is requested
 	// with [IssueOptionService.WithExpand] and [IssueExpandChildIssueSummary].
 	// It is nil otherwise.
-	ChildIssueSummary *ChildIssueSummary
+	ChildIssueSummary *ChildIssueSummary `json:"childIssueSummary"`
+}
+
+// MarshalJSON encodes the issue in the format of the Backlog API. A time
+// without a value, and ParentIssueID when it is 0, are null.
+func (i Issue) MarshalJSON() ([]byte, error) {
+	return marshalModel(i, "parentIssueId")
 }
 
 // IssueCustomField represents the value that an issue has for a custom field.
@@ -85,60 +91,108 @@ type Issue struct {
 // A value that is not set, or that does not have the expected shape, is left empty
 // instead of making the call fail. The raw JSON can be read with [OptionService.CaptureRawJSON].
 type IssueCustomField struct {
-	ID   int
-	Type CustomFieldType
-	Name string
+	ID   int             `json:"id"`
+	Type CustomFieldType `json:"fieldTypeId"`
+	Name string          `json:"name"`
+
+	// Text, Number, Date and Items have no tag, since MarshalJSON writes the one
+	// that matches Type as value.
 
 	Text       string
 	Number     *float64
 	Date       time.Time
 	Items      []*CustomFieldItem
-	OtherValue string
+	OtherValue string `json:"otherValue"`
+}
+
+// MarshalJSON encodes the custom field in the format of the Backlog API: the
+// field that matches Type is written as value. A value that is not set is null,
+// except that it is an empty string for the text types, and an empty array for
+// [CustomFieldTypeMultipleList] and [CustomFieldTypeCheckbox].
+func (f IssueCustomField) MarshalJSON() ([]byte, error) {
+	return marshalModel(struct {
+		ID         int             `json:"id"`
+		Type       CustomFieldType `json:"fieldTypeId"`
+		Name       string          `json:"name"`
+		Value      any             `json:"value"`
+		OtherValue string          `json:"otherValue"`
+	}{f.ID, f.Type, f.Name, f.jsonValue(), f.OtherValue}, "otherValue")
+}
+
+// jsonValue returns the value of the custom field in the shape that the API
+// uses for its type, or nil if it has none.
+func (f IssueCustomField) jsonValue() any {
+	switch f.Type {
+	case CustomFieldTypeText, CustomFieldTypeSentence:
+		return f.Text
+	case CustomFieldTypeNumber:
+		return f.Number
+	case CustomFieldTypeDate:
+		if !f.Date.IsZero() {
+			return f.Date
+		}
+	case CustomFieldTypeSingleList, CustomFieldTypeRadio:
+		if len(f.Items) > 0 {
+			return f.Items[0]
+		}
+	case CustomFieldTypeMultipleList, CustomFieldTypeCheckbox:
+		if f.Items == nil {
+			return []*CustomFieldItem{}
+		}
+		return f.Items
+	}
+	return nil
 }
 
 // ExternalFileLink represents a link from an issue to an external file.
 type ExternalFileLink struct {
-	ID int
+	ID int `json:"id"`
 	// ServiceType is the service that has the file, such as "google-drive".
-	ServiceType string
-	Name        string
-	URL         string
-	CreatedUser *User
-	Created     time.Time
-	UpdatedUser *User
-	Updated     time.Time
+	ServiceType string    `json:"serviceType"`
+	Name        string    `json:"name"`
+	URL         string    `json:"url"`
+	CreatedUser *User     `json:"createdUser"`
+	Created     time.Time `json:"created"`
+	UpdatedUser *User     `json:"updatedUser"`
+	Updated     time.Time `json:"updated"`
+}
+
+// MarshalJSON encodes the link in the format of the Backlog API. A time
+// without a value is null.
+func (l ExternalFileLink) MarshalJSON() ([]byte, error) {
+	return marshalModel(l)
 }
 
 // ChildIssueSummary counts the direct child issues of an issue.
 type ChildIssueSummary struct {
 	// Total is the number of direct child issues.
-	Total int
+	Total int `json:"total"`
 	// Closed is the number of direct child issues that are closed.
-	Closed int
+	Closed int `json:"closed"`
 }
 
 // IssueType represents an issue type defined in a project.
 type IssueType struct {
-	ID           int
-	ProjectID    int
-	Name         string
-	Color        string
-	DisplayOrder int
+	ID           int    `json:"id"`
+	ProjectID    int    `json:"projectId"`
+	Name         string `json:"name"`
+	Color        string `json:"color"`
+	DisplayOrder int    `json:"displayOrder"`
 
-	TemplateSummary     string
-	TemplateDescription string
+	TemplateSummary     string `json:"templateSummary"`
+	TemplateDescription string `json:"templateDescription"`
 }
 
 // Priority represents a priority.
 type Priority struct {
-	ID   int
-	Name string
+	ID   int    `json:"id"`
+	Name string `json:"name"`
 }
 
 // Resolution represents a resolution.
 type Resolution struct {
-	ID   int
-	Name string
+	ID   int    `json:"id"`
+	Name string `json:"name"`
 }
 
 // ──────────────────────────────────────────────────────────────

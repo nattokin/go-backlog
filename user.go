@@ -14,38 +14,44 @@ import (
 
 // User represents a user in a Backlog space.
 type User struct {
-	ID          int
-	UserID      string
-	Name        string
-	RoleType    Role
-	Lang        string
-	MailAddress string
+	ID          int    `json:"id"`
+	UserID      string `json:"userId"`
+	Name        string `json:"name"`
+	RoleType    Role   `json:"roleType"`
+	Lang        string `json:"lang"`
+	MailAddress string `json:"mailAddress"`
 
 	// NulabAccount is the Nulab account linked to the user,
 	// or nil if the user has no Nulab account.
-	NulabAccount *NulabAccount
+	NulabAccount *NulabAccount `json:"nulabAccount"`
 
 	// Keyword is not described in the official documentation,
 	// and may be empty.
-	Keyword string
+	Keyword string `json:"keyword"`
 
 	// Icon is the path of the icon image relative to the space URL,
 	// such as "icons/person_168.gif". It is not described in the official
 	// documentation, and may be empty.
-	Icon string
+	Icon string `json:"icon"`
 
-	LastLoginTime time.Time
+	LastLoginTime time.Time `json:"lastLoginTime"`
+}
+
+// MarshalJSON encodes the user in the format of the Backlog API. A time
+// without a value is null.
+func (u User) MarshalJSON() ([]byte, error) {
+	return marshalModel(u)
 }
 
 // NulabAccount represents the Nulab account linked to a Backlog user.
 type NulabAccount struct {
-	NulabID  string
-	Name     string
-	UniqueID string
+	NulabID  string `json:"nulabId"`
+	Name     string `json:"name"`
+	UniqueID string `json:"uniqueId"`
 
 	// IconURL is not described in the official documentation,
 	// and may be empty.
-	IconURL string
+	IconURL string `json:"iconUrl"`
 }
 
 // ──────────────────────────────────────────────────────────────

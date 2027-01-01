@@ -370,3 +370,11 @@ func TestIssueRelatedIssueService_Remove(t *testing.T) {
 		})
 	}
 }
+
+func TestRelatedIssue_MarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	got, err := json.Marshal(fixture.RelatedIssue.Single)
+	require.NoError(t, err)
+	assertAPIFormat(t, fixture.RelatedIssue.SingleJSON, string(got))
+}

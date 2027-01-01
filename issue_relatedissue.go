@@ -22,7 +22,14 @@ type RelatedIssue struct {
 
 	// Type is the type of the relation. At present it is always
 	// [IssueRelationTypeRelates].
-	Type IssueRelationType
+	Type IssueRelationType `json:"type"`
+}
+
+// MarshalJSON encodes the issue and the type of the relation in the format
+// of the Backlog API. A time without a value, and ParentIssueID when it is 0,
+// are null.
+func (i RelatedIssue) MarshalJSON() ([]byte, error) {
+	return marshalModel(i, "parentIssueId")
 }
 
 // ──────────────────────────────────────────────────────────────

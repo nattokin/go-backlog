@@ -1,14 +1,18 @@
 package backlog_test
 
 import (
+	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
+	"reflect"
 	"slices"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -2007,4 +2011,201 @@ func TestIssueOptionService(t *testing.T) {
 			assert.Equal(t, wantKey, tc.option.Key())
 		})
 	}
+}
+
+func TestIssue_MarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	t.Run("response", func(t *testing.T) {
+		t.Parallel()
+
+		c, err := backlog.NewClient("https://example.backlog.com", "apiKey", backlog.WithDoer(mock.NewDoer(t, func(*http.Request) (*http.Response, error) {
+			return mock.NewResponse(fixture.Issue.SingleJSON), nil
+		})))
+		require.NoError(t, err)
+		issue, err := c.Issue.One(context.Background(), "PRJ-1")
+		require.NoError(t, err)
+
+		got, err := json.Marshal(issue)
+		require.NoError(t, err)
+		assertAPIFormat(t, fixture.Issue.SingleJSON, string(got))
+	})
+
+	t.Run("error-time-out-of-range", func(t *testing.T) {
+		t.Parallel()
+
+		_, err := json.Marshal(backlog.Issue{Created: time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC)})
+		assert.ErrorContains(t, err, "year outside of range [0,9999]")
+	})
+
+	t.Run("escape-html", func(t *testing.T) {
+		t.Parallel()
+
+		issue := backlog.Issue{Summary: "a < b"}
+		escaped, err := json.Marshal(issue)
+		require.NoError(t, err)
+		assert.Contains(t, string(escaped), `"summary":"a \u003c b"`)
+
+		var buf bytes.Buffer
+		enc := json.NewEncoder(&buf)
+		enc.SetEscapeHTML(false)
+		require.NoError(t, enc.Encode(issue))
+		assert.Contains(t, buf.String(), `"summary":"a < b"`)
+	})
+}
+
+// TestIssue_MarshalJSON_zeroValue checks the keys of the issue and the models
+// that it contains, their order, and how a field without a value is written.
+func TestIssue_MarshalJSON_zeroValue(t *testing.T) {
+	t.Parallel()
+
+	const issueKeys = `"id":0,"projectId":0,"issueKey":"","keyId":0,"issueType":null,"summary":"","description":"",` +
+		`"resolution":null,"priority":null,"status":null,"assignee":null,"category":null,"versions":null,"milestone":null,` +
+		`"startDate":null,"dueDate":null,"estimatedHours":null,"actualHours":null,"parentIssueId":null,` +
+		`"createdUser":null,"created":null,"updatedUser":null,"updated":null,"customFields":null,"attachments":null,` +
+		`"sharedFiles":null,"externalFileLinks":null,"stars":null,"childIssueSummary":null`
+
+	cases := map[string]struct {
+		model any
+		want  string
+		// untagged is the fields that MarshalJSON writes under another key.
+		untagged []string
+	}{
+		"Issue":        {model: backlog.Issue{}, want: `{` + issueKeys + `}`},
+		"RelatedIssue": {model: backlog.RelatedIssue{}, want: `{` + issueKeys + `,"type":""}`, untagged: []string{"Issue"}},
+		"IssueCustomField": {
+			model:    backlog.IssueCustomField{},
+			want:     `{"id":0,"fieldTypeId":0,"name":"","value":null,"otherValue":null}`,
+			untagged: []string{"Text", "Number", "Date", "Items"},
+		},
+		"CustomFieldItem":   {model: backlog.CustomFieldItem{}, want: `{"id":0,"name":"","displayOrder":0}`},
+		"ExternalFileLink":  {model: backlog.ExternalFileLink{}, want: `{"id":0,"serviceType":"","name":"","url":"","createdUser":null,"created":null,"updatedUser":null,"updated":null}`},
+		"ChildIssueSummary": {model: backlog.ChildIssueSummary{}, want: `{"total":0,"closed":0}`},
+		"IssueType":         {model: backlog.IssueType{}, want: `{"id":0,"projectId":0,"name":"","color":"","displayOrder":0,"templateSummary":"","templateDescription":""}`},
+		"Priority":          {model: backlog.Priority{}, want: `{"id":0,"name":""}`},
+		"Resolution":        {model: backlog.Resolution{}, want: `{"id":0,"name":""}`},
+		"Status":            {model: backlog.Status{}, want: `{"id":0,"projectId":0,"name":"","color":"","displayOrder":0}`},
+		"Category":          {model: backlog.Category{}, want: `{"id":0,"name":"","displayOrder":0,"projectId":0}`},
+		"Version":           {model: backlog.Version{}, want: `{"id":0,"projectId":0,"name":"","description":"","startDate":null,"releaseDueDate":null,"archived":false,"displayOrder":0}`},
+		"User":              {model: backlog.User{}, want: `{"id":0,"userId":"","name":"","roleType":0,"lang":"","mailAddress":"","nulabAccount":null,"keyword":"","icon":"","lastLoginTime":null}`},
+		"NulabAccount":      {model: backlog.NulabAccount{}, want: `{"nulabId":"","name":"","uniqueId":"","iconUrl":""}`},
+		"Attachment":        {model: backlog.Attachment{}, want: `{"id":0,"name":"","size":0,"createdUser":null,"created":null}`},
+		"SharedFile":        {model: backlog.SharedFile{}, want: `{"id":0,"type":"","dir":"","name":"","size":0,"createdUser":null,"created":null,"updatedUser":null,"updated":null,"projectId":0}`},
+		"Star":              {model: backlog.Star{}, want: `{"id":0,"comment":"","url":"","title":"","presenter":null,"created":null}`},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := json.Marshal(tc.model)
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, string(got))
+
+			// A field without a tag is not written, so a new one must not miss it.
+			var untagged []string
+			for f := range reflect.TypeOf(tc.model).Fields() {
+				if f.Tag.Get("json") == "" {
+					untagged = append(untagged, f.Name)
+				}
+			}
+			assert.Equal(t, tc.untagged, untagged)
+		})
+	}
+}
+
+func TestIssueCustomField_MarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	zero := 0.0
+	itemA := &backlog.CustomFieldItem{ID: 1, Name: "A"}
+	itemB := &backlog.CustomFieldItem{ID: 2, Name: "B", DisplayOrder: 1}
+	const (
+		jsonA = `{"id":1,"name":"A","displayOrder":0}`
+		jsonB = `{"id":2,"name":"B","displayOrder":1}`
+	)
+
+	cases := map[string]struct {
+		field     backlog.IssueCustomField
+		wantValue string
+		wantOther string
+	}{
+		"text":                {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeText, Text: "a"}, wantValue: `"a"`},
+		"text-empty":          {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeText}, wantValue: `""`},
+		"sentence":            {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeSentence, Text: "a\nb"}, wantValue: `"a\nb"`},
+		"number-zero":         {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeNumber, Number: &zero}, wantValue: `0`},
+		"number-empty":        {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeNumber}, wantValue: `null`},
+		"date":                {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeDate, Date: time.Date(2024, 2, 1, 0, 0, 0, 0, time.UTC)}, wantValue: `"2024-02-01T00:00:00Z"`},
+		"date-empty":          {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeDate}, wantValue: `null`},
+		"single-list":         {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeSingleList, Items: []*backlog.CustomFieldItem{itemA}}, wantValue: jsonA},
+		"single-list-empty":   {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeSingleList}, wantValue: `null`},
+		"multiple-list":       {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeMultipleList, Items: []*backlog.CustomFieldItem{itemA, itemB}}, wantValue: `[` + jsonA + `,` + jsonB + `]`},
+		"multiple-list-empty": {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeMultipleList}, wantValue: `[]`},
+		"checkbox":            {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeCheckbox, Items: []*backlog.CustomFieldItem{itemA}, OtherValue: "other"}, wantValue: `[` + jsonA + `]`, wantOther: `"other"`},
+		"radio":               {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeRadio, Items: []*backlog.CustomFieldItem{itemB}}, wantValue: jsonB},
+		"radio-other":         {field: backlog.IssueCustomField{Type: backlog.CustomFieldTypeRadio, OtherValue: "other"}, wantValue: `null`, wantOther: `"other"`},
+		"unknown-type":        {field: backlog.IssueCustomField{Type: 99, Text: "a"}, wantValue: `null`},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := json.Marshal(tc.field)
+			require.NoError(t, err)
+
+			var fields map[string]json.RawMessage
+			require.NoError(t, json.Unmarshal(got, &fields))
+			assert.Equal(t, tc.wantValue, string(fields["value"]))
+			assert.Equal(t, cmp.Or(tc.wantOther, "null"), string(fields["otherValue"]))
+		})
+	}
+}
+
+// assertAPIFormat checks that got, which is the JSON of a public model, has the
+// keys and values of response, which is the JSON that the model was decoded
+// from. The model does not keep these differences, so they are allowed:
+//   - a string that is null in the response is empty
+//   - a key that is not in the response is null or an empty string
+func assertAPIFormat(t *testing.T, response, got string) {
+	t.Helper()
+
+	var want, have any
+	require.NoError(t, json.Unmarshal([]byte(response), &want))
+	require.NoError(t, json.Unmarshal([]byte(got), &have))
+	assert.Equal(t, want, alignToResponse(want, have))
+}
+
+// alignToResponse returns have without the differences from want that
+// assertAPIFormat allows.
+func alignToResponse(want, have any) any {
+	switch have := have.(type) {
+	case map[string]any:
+		object, _ := want.(map[string]any)
+		out := map[string]any{}
+		for key, value := range have {
+			wantValue, ok := object[key]
+			if !ok && (value == nil || value == "") {
+				continue
+			}
+			out[key] = alignToResponse(wantValue, value)
+		}
+		return out
+	case []any:
+		array, _ := want.([]any)
+		out := make([]any, len(have))
+		for i, value := range have {
+			var wantValue any
+			if i < len(array) {
+				wantValue = array[i]
+			}
+			out[i] = alignToResponse(wantValue, value)
+		}
+		return out
+	case string:
+		if have == "" && want == nil {
+			return nil
+		}
+	}
+	return have
 }

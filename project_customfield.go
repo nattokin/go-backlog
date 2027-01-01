@@ -62,9 +62,9 @@ type CustomFieldInitialDate struct {
 
 // CustomFieldItem represents one item in a list type [CustomField].
 type CustomFieldItem struct {
-	ID           int
-	Name         string
-	DisplayOrder int
+	ID           int    `json:"id"`
+	Name         string `json:"name"`
+	DisplayOrder int    `json:"displayOrder"`
 }
 
 // ──────────────────────────────────────────────────────────────
