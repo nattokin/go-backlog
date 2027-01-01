@@ -17,11 +17,11 @@ import (
 
 // Category represents a project category.
 type Category struct {
-	ID           int
-	Name         string
-	DisplayOrder int
+	ID           int    `json:"id"`
+	Name         string `json:"name"`
+	DisplayOrder int    `json:"displayOrder"`
 
-	ProjectID int
+	ProjectID int `json:"projectId"`
 }
 
 // ──────────────────────────────────────────────────────────────

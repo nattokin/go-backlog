@@ -17,11 +17,11 @@ import (
 
 // Status represents a project status that can be assigned to issues.
 type Status struct {
-	ID           int
-	ProjectID    int
-	Name         string
-	Color        string
-	DisplayOrder int
+	ID           int    `json:"id"`
+	ProjectID    int    `json:"projectId"`
+	Name         string `json:"name"`
+	Color        string `json:"color"`
+	DisplayOrder int    `json:"displayOrder"`
 }
 
 // ──────────────────────────────────────────────────────────────

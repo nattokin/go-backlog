@@ -2,6 +2,7 @@ package backlog_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	backlog "github.com/nattokin/go-backlog"
@@ -582,4 +583,22 @@ func ExampleIssueStarService_Remove() {
 	fmt.Println("ok")
 	// Output:
 	// ok
+}
+
+func ExampleIssueCustomField_MarshalJSON() {
+	field := &backlog.IssueCustomField{
+		ID:    5,
+		Type:  backlog.CustomFieldTypeSingleList,
+		Name:  "Browser",
+		Items: []*backlog.CustomFieldItem{{ID: 1, Name: "Firefox"}},
+	}
+
+	b, err := json.Marshal(field)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println(string(b))
+	// Output:
+	// {"id":5,"fieldTypeId":5,"name":"Browser","value":{"id":1,"name":"Firefox","displayOrder":0},"otherValue":null}
 }

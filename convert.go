@@ -1,7 +1,11 @@
 package backlog
 
 import (
+	"bytes"
 	"encoding/json"
+	"reflect"
+	"slices"
+	"strconv"
 	"time"
 
 	"github.com/nattokin/go-backlog/internal/model"
@@ -1729,4 +1733,43 @@ func wikiHistoriesFromModel(ms []*model.WikiHistory) []*WikiHistory {
 		result[i] = wikiHistoryFromModel(v)
 	}
 	return result
+}
+
+// marshalModel encodes model, which is a struct, for the MarshalJSON method of
+// a public model. Every exported field that has a json tag is written, in the
+// order of the struct. It differs from [json.Marshal] in that these are null:
+//   - a [time.Time] without a value
+//   - a field whose key is in nullKeys, if it holds the zero value
+//
+// HTML characters are not escaped here, so that the caller of [json.Encoder]
+// can choose it with SetEscapeHTML. [json.Marshal] escapes them afterwards.
+func marshalModel(model any, nullKeys ...string) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+
+	for _, f := range reflect.VisibleFields(reflect.TypeOf(model)) {
+		key, ok := f.Tag.Lookup("json")
+		if !ok {
+			continue
+		}
+		if buf.Len() == 0 {
+			buf.WriteByte('{')
+		} else {
+			buf.WriteByte(',')
+		}
+		buf.WriteString(strconv.Quote(key))
+		buf.WriteByte(':')
+
+		value := reflect.ValueOf(model).FieldByIndex(f.Index)
+		if value.IsZero() && (f.Type == reflect.TypeFor[time.Time]() || slices.Contains(nullKeys, key)) {
+			buf.WriteString("null")
+			continue
+		}
+		if err := enc.Encode(value.Interface()); err != nil {
+			return nil, err
+		}
+	}
+	buf.WriteByte('}')
+	return buf.Bytes(), nil
 }

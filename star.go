@@ -18,12 +18,18 @@ import (
 // Star represents a star added to an issue, wiki page, or pull request, or to a
 // comment on an issue or pull request.
 type Star struct {
-	ID        int
-	Comment   string
-	URL       string
-	Title     string
-	Presenter *User
-	Created   time.Time
+	ID        int       `json:"id"`
+	Comment   string    `json:"comment"`
+	URL       string    `json:"url"`
+	Title     string    `json:"title"`
+	Presenter *User     `json:"presenter"`
+	Created   time.Time `json:"created"`
+}
+
+// MarshalJSON encodes the star in the format of the Backlog API. A time
+// without a value is null.
+func (s Star) MarshalJSON() ([]byte, error) {
+	return marshalModel(s)
 }
 
 // ──────────────────────────────────────────────────────────────
